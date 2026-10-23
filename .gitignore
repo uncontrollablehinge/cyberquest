@@ -1,0 +1,10 @@
+# Only the files the site needs (index.html, css/, js/) are published.
+# Everything below is local development material and stays out of the repo.
+
+# SPDD design files: stories, analyses and REASONS canvases
+requirements/
+spdd/
+
+# Claude Code setup: slash commands, preview config and project notes
+.claude/
+CLAUDE.md

@@ -1,0 +1,175 @@
+/* Colours used across the site, kept in one place so they are easy to change. */
+:root {
+  --bg: #f4f6fb;
+  --text: #1c2333;
+  --muted: #5a6478;
+  --accent: #2f5bd3;
+  --card: #ffffff;
+  --border: #d5dbe8;
+  --correct: #1e7d3a;
+  --correct-bg: #e3f5e8;
+  --wrong: #b3261e;
+  --wrong-bg: #fbe5e3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+header {
+  background: var(--accent);
+  color: #ffffff;
+  padding: 12px 16px;
+}
+
+.site-name {
+  margin: 0;
+  max-width: 640px;
+  margin-inline: auto;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.small {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* Progress and score shown side by side above the email. */
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.status-bar p {
+  margin: 0 0 12px;
+}
+
+/* The example email, styled like a message in an inbox. */
+.email {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  overflow-wrap: anywhere; /* long addresses wrap instead of overflowing on phones */
+}
+
+.email-from,
+.email-subject {
+  margin: 0 0 4px;
+}
+
+.email-subject {
+  font-weight: 700;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.email-body p {
+  margin: 12px 0 0;
+}
+
+/* Looks like a link, but is only text - it goes nowhere. */
+.fake-link {
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: not-allowed;
+}
+
+.attachment {
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+/* Buttons are large enough to tap easily on a phone. */
+button {
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:focus-visible,
+h2:focus-visible {
+  outline: 3px solid #f2a900;
+  outline-offset: 2px;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.option {
+  background: var(--card);
+  color: var(--text);
+  border-color: var(--border);
+  text-align: left;
+}
+
+.option:hover:enabled {
+  border-color: var(--accent);
+}
+
+/* Answered buttons stay fully readable (no faded look). */
+.option:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.option.correct {
+  background: var(--correct-bg);
+  border-color: var(--correct);
+  color: var(--correct);
+}
+
+.option.wrong {
+  background: var(--wrong-bg);
+  border-color: var(--wrong);
+  color: var(--wrong);
+}
+
+.feedback p {
+  margin: 0 0 8px;
+}
+
+.feedback-title {
+  font-weight: 700;
+}
+
+.final-score {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.red-flag-list {
+  padding-left: 20px;
+}
+
+.red-flag-list li {
+  margin-bottom: 8px;
+}

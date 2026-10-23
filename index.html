@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CyberQuiz – Spot the Phish</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <p class="site-name">CyberQuiz</p>
+  </header>
+
+  <main>
+    <!-- Screen 1: introduction -->
+    <section id="start-screen">
+      <h1 id="quiz-title"></h1>
+      <p id="quiz-intro"></p>
+      <p id="quiz-disclaimer" class="small"></p>
+      <button id="start-button">Start quiz</button>
+    </section>
+
+    <!-- Screen 2: one question at a time -->
+    <section id="question-screen" hidden>
+      <div class="status-bar">
+        <p id="progress"></p>
+        <p id="score"></p>
+      </div>
+
+      <article id="email" class="email">
+        <p class="email-from">From: <span id="email-from"></span></p>
+        <p class="email-subject">Subject: <span id="email-subject"></span></p>
+        <div id="email-body" class="email-body"></div>
+      </article>
+
+      <h2 id="question-prompt" tabindex="-1"></h2>
+      <div id="options" class="options"></div>
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+      <button id="next-button" hidden>Next question</button>
+    </section>
+
+    <!-- Screen 3: final score and recap -->
+    <section id="results-screen" hidden>
+      <h2 id="results-heading" tabindex="-1">Your results</h2>
+      <p id="final-score" class="final-score"></p>
+      <p id="result-message"></p>
+      <h3>Red flags to remember</h3>
+      <ul id="red-flag-list" class="red-flag-list"></ul>
+      <button id="try-again-button">Try again</button>
+    </section>
+  </main>
+
+  <!-- questions.js must load first, because quiz.js uses its data -->
+  <script src="js/questions.js" defer></script>
+  <script src="js/quiz.js" defer></script>
+</body>
+</html>
