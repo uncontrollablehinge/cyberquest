@@ -1,18 +1,54 @@
-/* Colours used across the site, kept in one place so they are easy to change. */
+/* Colours used across the site, kept in one place so they are easy to change.
+   Dark mode is the default (the :root block). Light mode is switched on by
+   js/theme.js, which adds data-theme="light" to <html> - the second block then
+   replaces the colours. Rules below only ever use these var(--...) names, so
+   every screen gets both themes automatically. Add any new colour to BOTH blocks. */
 :root {
+  color-scheme: dark; /* makes built-in parts like scrollbars dark too */
+
+  /* The same in both themes: white text and outlines on the blue header, hero and buttons. */
+  --on-accent: #ffffff;
+  --on-accent-soft: rgba(255, 255, 255, 0.7);
+  --on-accent-hover: rgba(255, 255, 255, 0.15);
+  --focus-on-accent: #ffc23d;
+
+  /* Dark theme (default) */
+  --bg: #0d1324;
+  --card: #161e33;
+  --text: #e7ebf5;
+  --muted: #a6b0c6;
+  --border: #2b3552;
+  --link: #8fb0ff;       /* blue TEXT - lighter so it's readable on dark backgrounds */
+  --accent: #2f5bd3;     /* blue FILL - behind white text */
+  --accent-2: #6a3fd1;
+  --correct: #7ad99a;
+  --correct-bg: #12301f;
+  --wrong: #ff9a8f;
+  --wrong-bg: #3b1714;
+  --badge-bg: #26315a;
+  --badge-text: #c9d6ff;
+  --focus: #ffc23d;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+/* Light theme */
+:root[data-theme="light"] {
+  color-scheme: light;
   --bg: #f4f6fb;
+  --card: #ffffff;
   --text: #1c2333;
   --muted: #5a6478;
-  --accent: #2f5bd3;
-  --card: #ffffff;
   --border: #d5dbe8;
+  --link: #2f5bd3;
+  --accent: #2f5bd3;
+  --accent-2: #6a3fd1;
   --correct: #1e7d3a;
   --correct-bg: #e3f5e8;
   --wrong: #b3261e;
   --wrong-bg: #fbe5e3;
-  --accent-2: #6a3fd1;
   --badge-bg: #e4eafc;
   --badge-text: #1e3f9e;
+  --focus: #b36b00;
   --shadow: 0 6px 20px rgba(28, 35, 51, 0.12);
 }
 
@@ -31,19 +67,40 @@ body {
 
 header {
   background: var(--accent);
-  color: #ffffff;
-  padding: 12px 16px;
+  color: var(--on-accent);
+  padding: 8px 16px;
 }
 
-/* The site name links back to the front page. 928px lines it up with the content below. */
-.site-name {
-  display: block;
+/* Site name on the left, theme switch on the right. 928px lines it up with the content below. */
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   max-width: 928px;
   margin: 0 auto;
-  color: #ffffff;
+}
+
+/* The site name links back to the front page. */
+.site-name {
+  color: var(--on-accent);
   text-decoration: none;
   font-weight: 700;
   letter-spacing: 0.05em;
+}
+
+.theme-toggle {
+  min-height: 36px;
+  min-width: 9.5em; /* stops the header shifting when the label changes */
+  padding: 4px 12px;
+  background: transparent;
+  border: 2px solid var(--on-accent-soft);
+  color: var(--on-accent);
+  font-size: 0.875rem;
+}
+
+.theme-toggle:hover {
+  background: var(--on-accent-hover);
 }
 
 /* The front page is wide enough for a grid of cards; challenge screens stay narrower to read easily. */
@@ -61,7 +118,7 @@ main {
 /* Front page: the big coloured welcome panel. */
 .hero {
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #ffffff;
+  color: var(--on-accent);
   border-radius: 16px;
   padding: 32px 24px;
   margin-bottom: 24px;
@@ -174,7 +231,7 @@ main {
 .back-link {
   display: inline-block;
   margin-bottom: 12px;
-  color: var(--accent);
+  color: var(--link);
   font-size: 0.875rem;
   font-weight: 700;
   text-decoration: none;
@@ -228,7 +285,7 @@ main {
 
 /* Looks like a link, but is only text - it goes nowhere. */
 .fake-link {
-  color: var(--accent);
+  color: var(--link);
   text-decoration: underline;
   cursor: not-allowed;
 }
@@ -245,7 +302,7 @@ button,
   border: 2px solid var(--accent);
   border-radius: 8px;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -260,7 +317,7 @@ button,
 
 .button-link.secondary {
   background: var(--card);
-  color: var(--accent);
+  color: var(--link);
 }
 
 .button-row {
@@ -271,8 +328,13 @@ button,
 
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid #f2a900;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* The header is blue in both themes, so it always uses the bright outline. */
+header :focus-visible {
+  outline-color: var(--focus-on-accent);
 }
 
 /* Headings get focus from the code (so keyboard users start in the right place), but don't need an outline. */
