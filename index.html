@@ -5,10 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CyberQuiz – Cybersecurity challenges</title>
   <link rel="stylesheet" href="css/style.css">
+  <!-- Loaded early (no defer) so the saved theme is applied before the page is drawn -->
+  <script src="js/theme.js"></script>
 </head>
 <body>
   <header>
-    <a href="#" class="site-name">CyberQuiz</a>
+    <div class="header-inner">
+      <a href="#" class="site-name">CyberQuiz</a>
+      <button id="theme-toggle" class="theme-toggle" type="button">☀️ Light mode</button>
+    </div>
   </header>
 
   <main>
