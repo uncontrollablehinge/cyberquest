@@ -10,6 +10,10 @@
   --correct-bg: #e3f5e8;
   --wrong: #b3261e;
   --wrong-bg: #fbe5e3;
+  --accent-2: #6a3fd1;
+  --badge-bg: #e4eafc;
+  --badge-text: #1e3f9e;
+  --shadow: 0 6px 20px rgba(28, 35, 51, 0.12);
 }
 
 * {
@@ -31,18 +35,154 @@ header {
   padding: 12px 16px;
 }
 
+/* The site name links back to the front page. 928px lines it up with the content below. */
 .site-name {
-  margin: 0;
-  max-width: 640px;
-  margin-inline: auto;
+  display: block;
+  max-width: 928px;
+  margin: 0 auto;
+  color: #ffffff;
+  text-decoration: none;
   font-weight: 700;
   letter-spacing: 0.05em;
 }
 
+/* The front page is wide enough for a grid of cards; challenge screens stay narrower to read easily. */
 main {
-  max-width: 640px;
+  max-width: 960px;
   margin: 0 auto;
   padding: 16px;
+}
+
+.screen-narrow {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* Front page: the big coloured welcome panel. */
+.hero {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 32px 24px;
+  margin-bottom: 24px;
+}
+
+.hero-eyebrow {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  font-size: 0.875rem;
+  opacity: 0.9;
+}
+
+.hero h1 {
+  margin: 4px 0 8px;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.hero-text {
+  margin: 0;
+  max-width: 36em;
+}
+
+@media (min-width: 700px) {
+  .hero h1 {
+    font-size: 2.5rem;
+  }
+}
+
+.section-title {
+  margin: 0 0 12px;
+}
+
+/* Cards fill as many columns as fit (at least 260px each): one on a phone, three on a laptop. */
+.challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.card:hover:not(.card-soon) {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+
+.card-icon {
+  margin: 0;
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.card-title {
+  margin: 8px 0 4px;
+}
+
+.card-summary {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+/* Small "pills" for difficulty, number of questions and time. */
+.card-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  font-size: 0.875rem;
+}
+
+.card-facts li {
+  background: var(--bg);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.card-facts .badge {
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  font-weight: 600;
+}
+
+/* margin-top: auto pushes Start to the bottom, so buttons line up across cards. */
+.card .button-link {
+  margin-top: auto;
+}
+
+.card-soon {
+  background: transparent;
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.big-icon {
+  margin: 0;
+  font-size: 3rem;
 }
 
 .small {
@@ -97,8 +237,9 @@ main {
   font-family: ui-monospace, Consolas, monospace;
 }
 
-/* Buttons are large enough to tap easily on a phone. */
-button {
+/* Buttons (and links that look like buttons) are large enough to tap easily on a phone. */
+button,
+.button-link {
   min-height: 44px;
   padding: 10px 20px;
   border: 2px solid var(--accent);
@@ -110,10 +251,33 @@ button {
   cursor: pointer;
 }
 
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.button-link.secondary {
+  background: var(--card);
+  color: var(--accent);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 button:focus-visible,
-h2:focus-visible {
+a:focus-visible {
   outline: 3px solid #f2a900;
   outline-offset: 2px;
+}
+
+/* Headings get focus from the code (so keyboard users start in the right place), but don't need an outline. */
+[tabindex="-1"]:focus {
+  outline: none;
 }
 
 .options {
@@ -166,10 +330,10 @@ h2:focus-visible {
   margin: 0;
 }
 
-.red-flag-list {
+.key-point-list {
   padding-left: 20px;
 }
 
-.red-flag-list li {
+.key-point-list li {
   margin-bottom: 8px;
 }
