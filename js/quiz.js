@@ -1,7 +1,8 @@
-// Runs the "Spot the Phish" quiz using the data in questions.js.
+// Plays any quiz challenge from js/challenges/. It never needs to know which one.
 
-// The only data that changes while the quiz runs.
+// The only data that changes while a quiz runs.
 const state = {
+  challenge: null, // the challenge being played
   currentIndex: 0, // which question we are on (0 = first)
   score: 0,
   answered: false  // has the current question been answered yet?
@@ -12,6 +13,7 @@ const startScreen = document.getElementById("start-screen");
 const questionScreen = document.getElementById("question-screen");
 const resultsScreen = document.getElementById("results-screen");
 
+const quizIcon = document.getElementById("quiz-icon");
 const quizTitle = document.getElementById("quiz-title");
 const quizIntro = document.getElementById("quiz-intro");
 const quizDisclaimer = document.getElementById("quiz-disclaimer");
@@ -19,6 +21,7 @@ const startButton = document.getElementById("start-button");
 
 const progressText = document.getElementById("progress");
 const scoreText = document.getElementById("score");
+const emailCard = document.getElementById("email");
 const emailFrom = document.getElementById("email-from");
 const emailSubject = document.getElementById("email-subject");
 const emailBody = document.getElementById("email-body");
@@ -30,27 +33,32 @@ const nextButton = document.getElementById("next-button");
 const resultsHeading = document.getElementById("results-heading");
 const finalScore = document.getElementById("final-score");
 const resultMessage = document.getElementById("result-message");
-const redFlagList = document.getElementById("red-flag-list");
+const recapTitle = document.getElementById("recap-title");
+const keyPointList = document.getElementById("key-point-list");
 const tryAgainButton = document.getElementById("try-again-button");
 
-// Shows one screen and hides the other two.
+// Shows one screen and hides all the others (every screen has the class "screen").
 function showScreen(screen) {
-  startScreen.hidden = true;
-  questionScreen.hidden = true;
-  resultsScreen.hidden = true;
+  for (const other of document.querySelectorAll(".screen")) {
+    other.hidden = true;
+  }
   screen.hidden = false;
 }
 
-// Fills the start screen with the quiz title and introduction.
+// Opens a challenge on its start screen (always starting fresh).
 // We always use textContent (never innerHTML) to put text on the page.
 // textContent treats everything as plain text, so it can never run hidden code (this stops XSS attacks).
-function setUpStartScreen() {
-  quizTitle.textContent = PHISHING_QUIZ.title;
-  quizIntro.textContent = PHISHING_QUIZ.intro;
-  quizDisclaimer.textContent = PHISHING_QUIZ.disclaimer;
+function openChallenge(challenge) {
+  state.challenge = challenge;
+  quizIcon.textContent = challenge.icon;
+  quizTitle.textContent = challenge.title;
+  quizIntro.textContent = challenge.intro;
+  quizDisclaimer.textContent = challenge.disclaimer || "";
+  showScreen(startScreen);
+  quizTitle.focus();
 }
 
-// Resets everything and shows the first question.
+// Resets the score and shows the first question.
 function startQuiz() {
   state.currentIndex = 0;
   state.score = 0;
@@ -90,15 +98,20 @@ function renderEmail(email) {
   }
 }
 
-// Shows the current question with its email and answer buttons.
+// Shows the current question with its email (if it has one) and answer buttons.
 function renderQuestion() {
-  const question = PHISHING_QUIZ.questions[state.currentIndex];
-  const total = PHISHING_QUIZ.questions.length;
+  const question = state.challenge.questions[state.currentIndex];
+  const total = state.challenge.questions.length;
   state.answered = false;
 
   progressText.textContent = "Question " + (state.currentIndex + 1) + " of " + total;
   scoreText.textContent = "Score: " + state.score;
-  renderEmail(question.email);
+
+  // Some challenges have no example emails, so the email box is only shown when there is one.
+  emailCard.hidden = !question.email;
+  if (question.email) {
+    renderEmail(question.email);
+  }
   questionPrompt.textContent = question.prompt;
 
   optionsBox.replaceChildren();
@@ -124,7 +137,7 @@ function chooseAnswer(chosenIndex) {
   }
   state.answered = true;
 
-  const question = PHISHING_QUIZ.questions[state.currentIndex];
+  const question = state.challenge.questions[state.currentIndex];
   const isCorrect = chosenIndex === question.correctIndex;
   if (isCorrect) {
     state.score += 1;
@@ -155,7 +168,7 @@ function chooseAnswer(chosenIndex) {
   explanation.textContent = question.explanation;
   feedbackBox.replaceChildren(title, explanation);
 
-  const isLastQuestion = state.currentIndex === PHISHING_QUIZ.questions.length - 1;
+  const isLastQuestion = state.currentIndex === state.challenge.questions.length - 1;
   nextButton.textContent = isLastQuestion ? "See my results" : "Next question";
   nextButton.hidden = false;
   nextButton.focus();
@@ -164,7 +177,7 @@ function chooseAnswer(chosenIndex) {
 // Moves to the next question, or to the results after the last one.
 function nextQuestion() {
   state.currentIndex += 1;
-  if (state.currentIndex === PHISHING_QUIZ.questions.length) {
+  if (state.currentIndex === state.challenge.questions.length) {
     showResults();
   } else {
     renderQuestion();
@@ -173,17 +186,17 @@ function nextQuestion() {
 
 // Picks the encouraging message for a score (the list is ordered from highest score to lowest).
 function getResultMessage(score) {
-  const match = PHISHING_QUIZ.resultMessages.find(function (entry) {
+  const match = state.challenge.resultMessages.find(function (entry) {
     return score >= entry.minScore;
   });
   return match.message;
 }
 
-// Lists every red flag used in the quiz, once each, in the order they first appear.
-function collectRedFlags() {
+// Lists every key point taught in the challenge, once each, in the order they first appear.
+function collectKeyPoints() {
   const keys = [];
-  for (const question of PHISHING_QUIZ.questions) {
-    for (const key of question.redFlags) {
+  for (const question of state.challenge.questions) {
+    for (const key of question.keyPoints) {
       if (!keys.includes(key)) {
         keys.push(key);
       }
@@ -192,26 +205,27 @@ function collectRedFlags() {
   return keys;
 }
 
-// Shows the final score, a message, and a recap of the red flags.
+// Shows the final score, a message, and a recap of the key points.
 function showResults() {
   showScreen(resultsScreen);
-  finalScore.textContent = "You scored " + state.score + " out of " + PHISHING_QUIZ.questions.length;
+  finalScore.textContent = "You scored " + state.score + " out of " + state.challenge.questions.length;
   resultMessage.textContent = getResultMessage(state.score);
+  recapTitle.textContent = state.challenge.recapTitle;
 
-  redFlagList.replaceChildren();
-  for (const key of collectRedFlags()) {
+  keyPointList.replaceChildren();
+  for (const key of collectKeyPoints()) {
+    const keyPoint = state.challenge.keyPoints[key];
     const item = document.createElement("li");
     const name = document.createElement("strong");
-    name.textContent = RED_FLAGS[key].name;
-    item.append(name, " – " + RED_FLAGS[key].tip);
-    redFlagList.appendChild(item);
+    name.textContent = keyPoint.name;
+    item.append(name, " – " + keyPoint.tip);
+    keyPointList.appendChild(item);
   }
 
   resultsHeading.focus();
 }
 
-// Connect the buttons to the functions above.
-setUpStartScreen();
+// Connect the quiz buttons to the functions above.
 startButton.addEventListener("click", startQuiz);
 nextButton.addEventListener("click", nextQuestion);
 tryAgainButton.addEventListener("click", startQuiz);

@@ -1,0 +1,37 @@
+// The list of every CyberQuiz challenge. Each file in js/challenges/ adds itself to it.
+//
+// HOW TO ADD A CHALLENGE
+//
+// 1. Copy js/challenges/spot-the-phish.js to js/challenges/<new-id>.js and change its contents.
+// 2. In index.html, add this line next to the other challenge scripts, BEFORE js/quiz.js:
+//      <script src="js/challenges/<new-id>.js" defer></script>
+//    The order of these script tags is the order of the cards on the front page.
+//
+// That's it - the front page and the quiz pick up the new challenge automatically.
+//
+// CHALLENGE FORMAT
+//
+//   id             unique, lowercase letters and hyphens. Used in links, e.g. index.html#spot-the-phish
+//   icon           one emoji shown on the card
+//   title          the challenge name
+//   summary        one short line for the card
+//   difficulty     "Beginner", "Intermediate" or "Advanced"
+//   minutes        roughly how long it takes
+//   intro          1-2 sentences shown before the questions start
+//   disclaimer     (optional) small print, e.g. "All emails in this quiz are made up."
+//   recapTitle     heading for the list of key points on the results screen
+//   keyPoints      the lessons this challenge teaches: { key: { name: "...", tip: "..." } }
+//   questions      a list of questions, each with:
+//                    email         (optional) an example email: { from, subject, body: [lines], linkText?, attachment? }
+//                    prompt        the question
+//                    options       2-4 answers to choose from
+//                    correctIndex  which option is right, counting from 0
+//                    keyPoints     keys from the challenge's keyPoints that this question teaches
+//                    explanation   1-3 plain sentences saying why the answer is right
+//   resultMessages encouraging messages by score, highest minScore first.
+//                  The last one must have minScore: 0 so every score gets a message.
+//
+// RULES: every question needs an explanation, and all example content must be made up
+// (use made-up names and .example web and email addresses).
+
+const CHALLENGES = [];
