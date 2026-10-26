@@ -39,7 +39,8 @@ function createCard(challenge) {
     const fact = document.createElement("li");
     fact.textContent = text;
     if (index === 0) {
-      fact.className = "badge"; // the difficulty gets a coloured badge
+      // The difficulty gets a coloured badge, plus a class per level (e.g. "badge-advanced") so CSS can style each one.
+      fact.className = "badge badge-" + challenge.difficulty.toLowerCase();
     }
     facts.appendChild(fact);
   });
