@@ -33,12 +33,6 @@
           <p class="card-summary">New topics are on the way – check back soon!</p>
         </li>
       </ul>
-
-      <!-- Shown once the student has a saved score (app.js shows or hides it) -->
-      <div id="progress-panel" class="progress-panel" hidden>
-        <p class="small">🔒 Your scores are saved only in this browser, on this device (in its "local storage"). They are never sent anywhere.</p>
-        <button id="clear-scores-button" class="secondary" type="button">Clear my scores</button>
-      </div>
     </section>
 
     <!-- Challenge start screen: introduction -->
@@ -48,7 +42,6 @@
       <h2 id="quiz-title" tabindex="-1"></h2>
       <p id="quiz-intro"></p>
       <p id="quiz-disclaimer" class="small"></p>
-      <p id="quiz-progress" class="welcome-back" hidden></p>
       <button id="start-button">Start quiz</button>
     </section>
 
@@ -83,7 +76,6 @@
     <section id="results-screen" class="screen screen-narrow" hidden>
       <h2 id="results-heading" tabindex="-1">Your results</h2>
       <p id="final-score" class="final-score"></p>
-      <p id="best-score-note" class="best-score-note" hidden></p>
       <p id="result-message"></p>
       <h3 id="recap-title"></h3>
       <ul id="key-point-list" class="key-point-list"></ul>
@@ -95,7 +87,7 @@
   </main>
 
   <!-- The order matters: the list of challenges first, then each challenge (in card order),
-       then the saved-scores helper, then the quiz player, and the app last because it uses all of them. -->
+       then the quiz player, and the app last because it uses all of them. -->
   <script src="js/challenges.js" defer></script>
   <script src="js/challenges/spot-the-phish.js" defer></script>
   <script src="js/challenges/password-power-up.js" defer></script>
@@ -108,7 +100,6 @@
   <script src="js/challenges/ai-security.js" defer></script>
   <script src="js/challenges/log-detective.js" defer></script>
   <script src="js/challenges/spot-the-bug.js" defer></script>
-  <script src="js/progress.js" defer></script>
   <script src="js/quiz.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
