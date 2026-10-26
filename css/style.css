@@ -2,36 +2,54 @@
    Dark mode is the default (the :root block). Light mode is switched on by
    js/theme.js, which adds data-theme="light" to <html> - the second block then
    replaces the colours. Rules below only ever use these var(--...) names, so
-   every screen gets both themes automatically. Add any new colour to BOTH blocks. */
+   every screen gets both themes automatically. Add any new colour to BOTH blocks.
+   Dark mode is styled like a terminal: near-black slate with lime (actions),
+   cyan (links and focus) and purple (advanced) accents. */
 :root {
   color-scheme: dark; /* makes built-in parts like scrollbars dark too */
 
-  /* The same in both themes: white text and outlines on the blue header, hero and buttons. */
-  --on-accent: #ffffff;
-  --on-accent-soft: rgba(255, 255, 255, 0.7);
-  --on-accent-hover: rgba(255, 255, 255, 0.15);
-  --focus-on-accent: #ffc23d;
+  /* Dark theme (default) - backdrop and surfaces */
+  --bg: #0a0e14;         /* near-black slate */
+  --card: #121a24;
+  --border: #263445;
+  --code-bg: #05080c;    /* black "terminal" box behind code and logs */
 
-  /* Dark theme (default) */
-  --bg: #0d1324;
-  --card: #161e33;
-  --text: #e7ebf5;
-  --muted: #a6b0c6;
-  --border: #2b3552;
-  --link: #8fb0ff;       /* blue TEXT - lighter so it's readable on dark backgrounds */
-  --accent: #2f5bd3;     /* blue FILL - behind white text */
-  --accent-2: #6a3fd1;
-  --correct: #7ad99a;
-  --correct-bg: #12301f;
-  --wrong: #ff9a8f;
-  --wrong-bg: #3b1714;
-  --badge-bg: #26315a;
-  --badge-text: #c9d6ff;
-  --badge-mid-bg: #3d2f0a;  /* Intermediate badge (amber) */
-  --badge-mid-text: #ffd27a;
-  --code-bg: #080c18;    /* evidence box behind code and logs */
-  --focus: #ffc23d;
-  --shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  /* Text */
+  --text: #e6edf3;
+  --muted: #94a3b8;
+  --link: #22d3ee;       /* neon cyan TEXT for links */
+  --code-text: #a3e635;  /* terminal green in evidence boxes */
+
+  /* Accents */
+  --accent: #a3e635;     /* lime FILL - behind dark text */
+  --accent-2: #c084fc;   /* electric purple */
+  --on-accent: #06090d;  /* dark text on lime and purple fills */
+  --focus: #22d3ee;
+  --shadow: 0 0 0 1px rgba(163, 230, 53, 0.35), 0 0 18px rgba(163, 230, 53, 0.18); /* a faint lime glow */
+
+  /* Header */
+  --header-bg: #0a0e14;
+  --header-text: #a3e635;
+  --header-soft: rgba(163, 230, 53, 0.6);
+  --header-hover: rgba(163, 230, 53, 0.12);
+  --header-line: #a3e635;
+  --focus-header: #22d3ee;
+
+  /* Front-page welcome panel */
+  --hero-bg: #0f1620;
+  --hero-text: #e6edf3;
+  --hero-eyebrow: #22d3ee;
+  --hero-border: #c084fc;
+
+  /* Answers and badges */
+  --correct: #4ade80;
+  --correct-bg: #0d2a17;
+  --wrong: #ff7a90;
+  --wrong-bg: #3a0f1a;
+  --badge-bg: #0b2a33;      /* Beginner badge (cyan) */
+  --badge-text: #67e8f9;
+  --badge-mid-bg: #1f2d0a;  /* Intermediate badge (lime) */
+  --badge-mid-text: #bef264;
 }
 
 /* Light theme */
@@ -56,6 +74,22 @@
   --code-bg: #eef1f8;
   --focus: #b36b00;
   --shadow: 0 6px 20px rgba(28, 35, 51, 0.12);
+  --on-accent: #ffffff;
+  --code-text: #1c2333;
+
+  /* Header: a blue bar with white text */
+  --header-bg: #2f5bd3;
+  --header-text: #ffffff;
+  --header-soft: rgba(255, 255, 255, 0.7);
+  --header-hover: rgba(255, 255, 255, 0.15);
+  --header-line: transparent;
+  --focus-header: #ffc23d;
+
+  /* Front-page welcome panel: a blue-to-purple gradient with white text */
+  --hero-bg: linear-gradient(135deg, #2f5bd3, #6a3fd1);
+  --hero-text: #ffffff;
+  --hero-eyebrow: #ffffff;
+  --hero-border: transparent;
 }
 
 * {
@@ -72,9 +106,12 @@ body {
 }
 
 header {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--header-bg);
+  color: var(--header-text);
   padding: 8px 16px;
+  /* A thin line along the bottom in dark mode (transparent in light).
+     An inset shadow takes no space, so nothing moves. */
+  box-shadow: inset 0 -1px 0 var(--header-line);
 }
 
 /* Site name on the left, theme switch on the right. 928px lines it up with the content below. */
@@ -89,7 +126,7 @@ header {
 
 /* The site name links back to the front page. */
 .site-name {
-  color: var(--on-accent);
+  color: var(--header-text);
   text-decoration: none;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -100,13 +137,13 @@ header {
   min-width: 9.5em; /* stops the header shifting when the label changes */
   padding: 4px 12px;
   background: transparent;
-  border: 2px solid var(--on-accent-soft);
-  color: var(--on-accent);
+  border: 2px solid var(--header-soft);
+  color: var(--header-text);
   font-size: 0.875rem;
 }
 
 .theme-toggle:hover {
-  background: var(--on-accent-hover);
+  background: var(--header-hover);
 }
 
 /* The front page is wide enough for a grid of cards; challenge screens stay narrower to read easily. */
@@ -121,10 +158,11 @@ main {
   margin: 0 auto;
 }
 
-/* Front page: the big coloured welcome panel. */
+/* Front page: the welcome panel. */
 .hero {
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: var(--on-accent);
+  background: var(--hero-bg);
+  color: var(--hero-text);
+  box-shadow: inset 0 0 0 1px var(--hero-border); /* a thin neon edge in dark mode (transparent in light), drawn without taking space */
   border-radius: 16px;
   padding: 32px 24px;
   margin-bottom: 24px;
@@ -136,6 +174,7 @@ main {
   letter-spacing: 0.1em;
   font-weight: 700;
   font-size: 0.875rem;
+  color: var(--hero-eyebrow);
   opacity: 0.9;
 }
 
@@ -335,7 +374,7 @@ main {
 /* pre-wrap keeps the line breaks and spaces but still wraps long lines, so phones never scroll sideways. */
 .evidence-text {
   margin: 0;
-  color: var(--text);
+  color: var(--code-text);
   font-family: ui-monospace, Consolas, monospace;
   font-size: 0.875rem;
   white-space: pre-wrap;
@@ -380,9 +419,9 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-/* The header is blue in both themes, so it always uses the bright outline. */
+/* The header has its own colours, so it uses its own outline colour. */
 header :focus-visible {
-  outline-color: var(--focus-on-accent);
+  outline-color: var(--focus-header);
 }
 
 /* Headings get focus from the code (so keyboard users start in the right place), but don't need an outline. */
