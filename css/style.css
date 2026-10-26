@@ -1,14 +1,11 @@
 /* Colours used across the site, kept in one place so they are easy to change.
-   Dark mode is the default (the :root block). Light mode is switched on by
-   js/theme.js, which adds data-theme="light" to <html> - the second block then
-   replaces the colours. Rules below only ever use these var(--...) names, so
-   every screen gets both themes automatically. Add any new colour to BOTH blocks.
-   Dark mode is styled like a terminal: near-black slate with lime (actions),
-   cyan (links and focus) and purple (advanced) accents. */
+   Rules below only ever use these var(--...) names.
+   CyberQuiz has one look, styled like a terminal: near-black slate with
+   lime (actions), cyan (links and focus) and purple (advanced) accents. */
 :root {
   color-scheme: dark; /* makes built-in parts like scrollbars dark too */
 
-  /* Dark theme (default) - backdrop and surfaces */
+  /* Backdrop and surfaces */
   --bg: #0a0e14;         /* near-black slate */
   --card: #121a24;
   --border: #263445;
@@ -30,10 +27,7 @@
   /* Header */
   --header-bg: #0a0e14;
   --header-text: #a3e635;
-  --header-soft: rgba(163, 230, 53, 0.6);
-  --header-hover: rgba(163, 230, 53, 0.12);
   --header-line: #a3e635;
-  --focus-header: #22d3ee;
 
   /* Front-page welcome panel */
   --hero-bg: #0f1620;
@@ -50,46 +44,6 @@
   --badge-text: #67e8f9;
   --badge-mid-bg: #1f2d0a;  /* Intermediate badge (lime) */
   --badge-mid-text: #bef264;
-}
-
-/* Light theme */
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f4f6fb;
-  --card: #ffffff;
-  --text: #1c2333;
-  --muted: #5a6478;
-  --border: #d5dbe8;
-  --link: #2f5bd3;
-  --accent: #2f5bd3;
-  --accent-2: #6a3fd1;
-  --correct: #1e7d3a;
-  --correct-bg: #e3f5e8;
-  --wrong: #b3261e;
-  --wrong-bg: #fbe5e3;
-  --badge-bg: #e4eafc;
-  --badge-text: #1e3f9e;
-  --badge-mid-bg: #fff1d6;
-  --badge-mid-text: #7a4b00;
-  --code-bg: #eef1f8;
-  --focus: #b36b00;
-  --shadow: 0 6px 20px rgba(28, 35, 51, 0.12);
-  --on-accent: #ffffff;
-  --code-text: #1c2333;
-
-  /* Header: a blue bar with white text */
-  --header-bg: #2f5bd3;
-  --header-text: #ffffff;
-  --header-soft: rgba(255, 255, 255, 0.7);
-  --header-hover: rgba(255, 255, 255, 0.15);
-  --header-line: transparent;
-  --focus-header: #ffc23d;
-
-  /* Front-page welcome panel: a blue-to-purple gradient with white text */
-  --hero-bg: linear-gradient(135deg, #2f5bd3, #6a3fd1);
-  --hero-text: #ffffff;
-  --hero-eyebrow: #ffffff;
-  --hero-border: transparent;
 }
 
 * {
@@ -109,12 +63,11 @@ header {
   background: var(--header-bg);
   color: var(--header-text);
   padding: 8px 16px;
-  /* A thin line along the bottom in dark mode (transparent in light).
-     An inset shadow takes no space, so nothing moves. */
+  /* A thin lime line along the bottom. An inset shadow takes no space. */
   box-shadow: inset 0 -1px 0 var(--header-line);
 }
 
-/* Site name on the left, theme switch on the right. 928px lines it up with the content below. */
+/* The site name, lined up with the content below (928px). */
 .header-inner {
   display: flex;
   align-items: center;
@@ -130,20 +83,6 @@ header {
   text-decoration: none;
   font-weight: 700;
   letter-spacing: 0.05em;
-}
-
-.theme-toggle {
-  min-height: 36px;
-  min-width: 9.5em; /* stops the header shifting when the label changes */
-  padding: 4px 12px;
-  background: transparent;
-  border: 2px solid var(--header-soft);
-  color: var(--header-text);
-  font-size: 0.875rem;
-}
-
-.theme-toggle:hover {
-  background: var(--header-hover);
 }
 
 /* The front page is wide enough for a grid of cards; challenge screens stay narrower to read easily. */
@@ -162,7 +101,7 @@ main {
 .hero {
   background: var(--hero-bg);
   color: var(--hero-text);
-  box-shadow: inset 0 0 0 1px var(--hero-border); /* a thin neon edge in dark mode (transparent in light), drawn without taking space */
+  box-shadow: inset 0 0 0 1px var(--hero-border); /* a thin neon edge, drawn without taking space */
   border-radius: 16px;
   padding: 32px 24px;
   margin-bottom: 24px;
@@ -417,11 +356,6 @@ button:focus-visible,
 a:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
-}
-
-/* The header has its own colours, so it uses its own outline colour. */
-header :focus-visible {
-  outline-color: var(--focus-header);
 }
 
 /* Headings get focus from the code (so keyboard users start in the right place), but don't need an outline. */
