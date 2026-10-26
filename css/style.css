@@ -236,6 +236,14 @@ main {
   color: var(--on-accent);
 }
 
+/* "✓ Done · Best 6 out of 8" on a finished challenge's card. The words carry the meaning, not just the colour. */
+.card-done {
+  margin: -4px 0 16px;
+  color: var(--correct);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
 /* margin-top: auto pushes Start to the bottom, so buttons line up across cards. */
 .card .button-link {
   margin-top: auto;
@@ -245,6 +253,11 @@ main {
   background: transparent;
   border-style: dashed;
   color: var(--muted);
+}
+
+/* Privacy note and Clear button under the cards. */
+.progress-panel {
+  margin-top: 24px;
 }
 
 .back-link {
@@ -264,6 +277,15 @@ main {
 .small {
   font-size: 0.875rem;
   color: var(--muted);
+}
+
+/* "Welcome back!" line on the start screen of a challenge played before. */
+.welcome-back {
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 600;
 }
 
 /* Progress and score shown side by side above the email. */
@@ -363,7 +385,8 @@ button,
   text-decoration: none;
 }
 
-.button-link.secondary {
+.button-link.secondary,
+button.secondary {
   background: var(--card);
   color: var(--link);
 }
@@ -438,6 +461,11 @@ header :focus-visible {
   font-size: 1.75rem;
   font-weight: 700;
   margin: 0;
+}
+
+.best-score-note {
+  margin: 4px 0 0;
+  font-weight: 700;
 }
 
 .key-point-list {

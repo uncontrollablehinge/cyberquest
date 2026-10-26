@@ -5,6 +5,8 @@ const homeScreen = document.getElementById("home-screen");
 const homeHeading = document.getElementById("home-heading");
 const challengeList = document.getElementById("challenge-list");
 const comingSoonCard = document.getElementById("coming-soon");
+const progressPanel = document.getElementById("progress-panel");
+const clearScoresButton = document.getElementById("clear-scores-button");
 
 // Finds the challenge with this id, or gives back undefined if there isn't one.
 function findChallenge(id) {
@@ -13,8 +15,8 @@ function findChallenge(id) {
   });
 }
 
-// Builds one front-page card for a challenge.
-function createCard(challenge) {
+// Builds one front-page card for a challenge. saved is its saved score, or undefined if not finished yet.
+function createCard(challenge, saved) {
   const card = document.createElement("li");
   card.className = "card";
 
@@ -52,19 +54,38 @@ function createCard(challenge) {
   start.textContent = "Start";
   start.setAttribute("aria-label", "Start " + challenge.title);
 
-  card.append(icon, title, summary, facts, start);
+  // A finished challenge shows a "done" line with the best score. The tick is decoration,
+  // so screen readers just hear "Done · Best 6 out of 8".
+  const parts = [icon, title, summary, facts];
+  if (saved) {
+    const done = document.createElement("p");
+    done.className = "card-done";
+    const tick = document.createElement("span");
+    tick.setAttribute("aria-hidden", "true");
+    tick.textContent = "✓ ";
+    done.append(tick, "Done · Best " + saved.best + " out of " + saved.bestTotal);
+    parts.push(done);
+  }
+  parts.push(start);
+  card.append(...parts);
   return card;
 }
 
-// Adds a card for every challenge. insertBefore keeps the "coming soon" card last.
+// Draws a card for every challenge, with any saved scores. It runs each time the front page is shown,
+// so a score just earned appears straight away. insertBefore keeps the "coming soon" card last.
 function renderHome() {
+  const scores = loadScores();
+  challengeList.replaceChildren(comingSoonCard); // remove the old cards, keep "coming soon"
   for (const challenge of CHALLENGES) {
-    challengeList.insertBefore(createCard(challenge), comingSoonCard);
+    challengeList.insertBefore(createCard(challenge, scores[challenge.id]), comingSoonCard);
   }
+  // The privacy note and Clear button only appear once there is something to clear.
+  progressPanel.hidden = Object.keys(scores).length === 0;
 }
 
 // Shows the front page.
 function showHome() {
+  renderHome();
   showScreen(homeScreen);
   document.title = "CyberQuiz – Cybersecurity challenges";
   homeHeading.focus();
@@ -84,6 +105,13 @@ function route() {
   }
 }
 
-renderHome();
+// confirm() shows the browser's own OK / Cancel box, so scores are never deleted by accident.
+clearScoresButton.addEventListener("click", function () {
+  if (confirm("Clear your saved scores for every challenge? This can't be undone.")) {
+    clearScores();
+    showHome(); // redraw the cards without scores (this also moves focus to the heading)
+  }
+});
+
 window.addEventListener("hashchange", route);
 route(); // also handles links that open a challenge directly
