@@ -25,6 +25,9 @@ const emailCard = document.getElementById("email");
 const emailFrom = document.getElementById("email-from");
 const emailSubject = document.getElementById("email-subject");
 const emailBody = document.getElementById("email-body");
+const evidenceBox = document.getElementById("evidence");
+const evidenceLabel = document.getElementById("evidence-label");
+const evidenceText = document.getElementById("evidence-text");
 const questionPrompt = document.getElementById("question-prompt");
 const optionsBox = document.getElementById("options");
 const feedbackBox = document.getElementById("feedback");
@@ -112,6 +115,13 @@ function renderQuestion() {
   if (question.email) {
     renderEmail(question.email);
   }
+
+  // Some questions show evidence (a web address, code or a log) as plain text under the question.
+  evidenceBox.hidden = !question.evidence;
+  if (question.evidence) {
+    evidenceLabel.textContent = question.evidence.label;
+    evidenceText.textContent = question.evidence.lines.join("\n");
+  }
   questionPrompt.textContent = question.prompt;
 
   optionsBox.replaceChildren();
@@ -192,17 +202,13 @@ function getResultMessage(score) {
   return match.message;
 }
 
-// Lists every key point taught in the challenge, once each, in the order they first appear.
+// Lists the key points taught in the challenge, in the order they are written in its keyPoints.
 function collectKeyPoints() {
-  const keys = [];
-  for (const question of state.challenge.questions) {
-    for (const key of question.keyPoints) {
-      if (!keys.includes(key)) {
-        keys.push(key);
-      }
-    }
-  }
-  return keys;
+  return Object.keys(state.challenge.keyPoints).filter(function (key) {
+    return state.challenge.questions.some(function (question) {
+      return question.keyPoints.includes(key);
+    });
+  });
 }
 
 // Shows the final score, a message, and a recap of the key points.
