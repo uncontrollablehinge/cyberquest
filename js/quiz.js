@@ -48,6 +48,21 @@ function showScreen(screen) {
   screen.hidden = false;
 }
 
+// Gives back a shuffled copy of a list (the Fisher-Yates shuffle: walk backwards, swapping each
+// item with a random earlier one, so every order is equally likely). Math.random() is fine here
+// because the order of answers protects nothing - for secrets like reset codes you'd need a
+// secure random generator, as Spot the Bug explains.
+function shuffle(list) {
+  const copy = list.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const temp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = temp;
+  }
+  return copy;
+}
+
 // Opens a challenge on its start screen (always starting fresh).
 // We always use textContent (never innerHTML) to put text on the page.
 // textContent treats everything as plain text, so it can never run hidden code (this stops XSS attacks).
@@ -124,16 +139,24 @@ function renderQuestion() {
   }
   questionPrompt.textContent = question.prompt;
 
+  // Options appear in a new random order each time (unless the question says keepOrder).
+  // Each button remembers its option's place in the written list, so marking never depends on where it appears.
+  const writtenIndexes = question.options.map(function (optionText, index) {
+    return index;
+  });
+  const shownOrder = question.keepOrder ? writtenIndexes : shuffle(writtenIndexes);
+
   optionsBox.replaceChildren();
-  question.options.forEach(function (optionText, index) {
+  for (const index of shownOrder) {
     const button = document.createElement("button");
     button.className = "option";
-    button.textContent = optionText;
+    button.textContent = question.options[index];
+    button.dataset.index = index;
     button.addEventListener("click", function () {
       chooseAnswer(index);
     });
     optionsBox.appendChild(button);
-  });
+  }
 
   feedbackBox.replaceChildren();
   nextButton.hidden = true;
@@ -155,8 +178,9 @@ function chooseAnswer(chosenIndex) {
   }
 
   // Lock every button, and mark the right (and wrong) answer with a symbol as well as a colour.
-  const buttons = optionsBox.querySelectorAll("button");
-  buttons.forEach(function (button, index) {
+  // Buttons are marked by their option's written index (data-index), not by where they appear.
+  for (const button of optionsBox.querySelectorAll("button")) {
+    const index = Number(button.dataset.index);
     button.disabled = true;
     if (index === question.correctIndex) {
       button.classList.add("correct");
@@ -165,7 +189,7 @@ function chooseAnswer(chosenIndex) {
       button.classList.add("wrong");
       button.textContent = "✗ " + button.textContent;
     }
-  });
+  }
 
   const title = document.createElement("p");
   title.className = "feedback-title";

@@ -28,6 +28,8 @@
 //                    prompt        the question
 //                    options       2-4 answers to choose from
 //                    correctIndex  which option is right, counting from 0
+//                    keepOrder     (optional) true keeps the options in the written order. Otherwise they are
+//                                  shuffled each time the question is shown, so a right answer can sit in any position.
 //                    keyPoints     keys from the challenge's keyPoints that this question teaches
 //                    explanation   1-3 plain sentences saying why the answer is right
 //   resultMessages encouraging messages by score, highest minScore first.
