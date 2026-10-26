@@ -219,6 +219,20 @@ main {
   margin-top: auto;
 }
 
+/* On the first visit the cards slide in one after another (app.js gives each its position --i).
+   "backwards" only applies before the animation, so the hover lift still works. */
+.cards-enter > li {
+  animation: card-in 0.4s ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
 .card-soon {
   background: transparent;
   border-style: dashed;
@@ -244,6 +258,19 @@ main {
   color: var(--muted);
 }
 
+/* Readable by screen readers but not shown on screen. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Progress and score shown side by side above the email. */
 .status-bar {
   display: flex;
@@ -254,6 +281,22 @@ main {
 
 .status-bar p {
   margin: 0 0 12px;
+}
+
+/* A thin bar under "Question 3 of 8" that fills as you go. */
+.progress-track {
+  height: 4px;
+  margin: 0 0 16px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s ease-out;
 }
 
 /* The example email, styled like a message in an inbox. */
@@ -318,6 +361,38 @@ main {
   font-size: 0.875rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* Each evidence line fades in after the one before - its delay is set by quiz.js. */
+.evidence-line {
+  display: block;
+  animation: line-in 0.15s ease-out backwards;
+}
+
+/* A blinking block cursor after the last line, like a terminal.
+   It is a shape, not a character, so screen readers ignore it. */
+.evidence-line:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--code-text);
+  animation: cursor-blink 1s steps(1) infinite;
+}
+
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 /* Buttons (and links that look like buttons) are large enough to tap easily on a phone. */
@@ -387,16 +462,35 @@ a:focus-visible {
   opacity: 1;
 }
 
+/* A quick glow for the right answer and a shake for a wrong choice, as well as ✓ and ✗. */
 .option.correct {
   background: var(--correct-bg);
   border-color: var(--correct);
   color: var(--correct);
+  animation: correct-pulse 0.6s ease-out;
 }
 
 .option.wrong {
   background: var(--wrong-bg);
   border-color: var(--wrong);
   color: var(--wrong);
+  animation: wrong-shake 0.35s ease-in-out;
+}
+
+@keyframes correct-pulse {
+  from {
+    box-shadow: 0 0 0 0 var(--correct);
+  }
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+@keyframes wrong-shake {
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
 }
 
 .feedback p {
@@ -419,4 +513,14 @@ a:focus-visible {
 
 .key-point-list li {
   margin-bottom: 8px;
+}
+
+/* Students who ask their device for less motion get none: everything appears in its final state at once. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

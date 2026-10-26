@@ -57,10 +57,14 @@ function createCard(challenge) {
 }
 
 // Adds a card for every challenge. insertBefore keeps the "coming soon" card last.
+// Each card gets its position (--i) so CSS can slide them in one after another.
 function renderHome() {
-  for (const challenge of CHALLENGES) {
-    challengeList.insertBefore(createCard(challenge), comingSoonCard);
-  }
+  CHALLENGES.forEach(function (challenge, index) {
+    const card = createCard(challenge);
+    card.style.setProperty("--i", index);
+    challengeList.insertBefore(card, comingSoonCard);
+  });
+  comingSoonCard.style.setProperty("--i", CHALLENGES.length);
 }
 
 // Shows the front page.
@@ -77,6 +81,7 @@ function route() {
   const id = location.hash.slice(1); // "#spot-the-phish" -> "spot-the-phish"
   const challenge = findChallenge(id);
   if (challenge) {
+    challengeList.classList.remove("cards-enter"); // the cards' entrance only plays on the first visit
     openChallenge(challenge);
     document.title = challenge.title + " – CyberQuiz";
   } else {
