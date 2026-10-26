@@ -17,7 +17,6 @@ const quizIcon = document.getElementById("quiz-icon");
 const quizTitle = document.getElementById("quiz-title");
 const quizIntro = document.getElementById("quiz-intro");
 const quizDisclaimer = document.getElementById("quiz-disclaimer");
-const quizProgress = document.getElementById("quiz-progress");
 const startButton = document.getElementById("start-button");
 
 const progressText = document.getElementById("progress");
@@ -36,7 +35,6 @@ const nextButton = document.getElementById("next-button");
 
 const resultsHeading = document.getElementById("results-heading");
 const finalScore = document.getElementById("final-score");
-const bestScoreNote = document.getElementById("best-score-note");
 const resultMessage = document.getElementById("result-message");
 const recapTitle = document.getElementById("recap-title");
 const keyPointList = document.getElementById("key-point-list");
@@ -50,16 +48,6 @@ function showScreen(screen) {
   screen.hidden = false;
 }
 
-// Builds the start screen's line for a challenge the student has finished before.
-// "Last time" is only added when it's different from the best, so it never repeats itself.
-function welcomeBackText(saved) {
-  let text = "Welcome back! Your best score is " + saved.best + " out of " + saved.bestTotal + ".";
-  if (saved.last !== saved.best || saved.lastTotal !== saved.bestTotal) {
-    text += " Last time you scored " + saved.last + " out of " + saved.lastTotal + ".";
-  }
-  return text;
-}
-
 // Opens a challenge on its start screen (always starting fresh).
 // We always use textContent (never innerHTML) to put text on the page.
 // textContent treats everything as plain text, so it can never run hidden code (this stops XSS attacks).
@@ -69,13 +57,6 @@ function openChallenge(challenge) {
   quizTitle.textContent = challenge.title;
   quizIntro.textContent = challenge.intro;
   quizDisclaimer.textContent = challenge.disclaimer || "";
-
-  // A student who has finished this challenge before sees their scores (saved in this browser only).
-  const saved = getScore(challenge.id);
-  quizProgress.hidden = !saved;
-  if (saved) {
-    quizProgress.textContent = welcomeBackText(saved);
-  }
   showScreen(startScreen);
   quizTitle.focus();
 }
@@ -233,20 +214,7 @@ function collectKeyPoints() {
 // Shows the final score, a message, and a recap of the key points.
 function showResults() {
   showScreen(resultsScreen);
-  const total = state.challenge.questions.length;
-  finalScore.textContent = "You scored " + state.score + " out of " + total;
-
-  // Remember this finish. recordScore gives back the scores from before it, so we can tell if it's a new best.
-  const previous = recordScore(state.challenge.id, state.score, total);
-  bestScoreNote.hidden = !previous; // a first finish shows no note
-  if (previous) {
-    if (isBetter(state.score, total, previous.best, previous.bestTotal)) {
-      bestScoreNote.textContent = "🎉 New best score!";
-    } else {
-      bestScoreNote.textContent = "Your best score is " + previous.best + " out of " + previous.bestTotal + ".";
-    }
-  }
-
+  finalScore.textContent = "You scored " + state.score + " out of " + state.challenge.questions.length;
   resultMessage.textContent = getResultMessage(state.score);
   recapTitle.textContent = state.challenge.recapTitle;
 
