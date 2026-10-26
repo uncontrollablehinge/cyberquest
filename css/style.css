@@ -27,6 +27,8 @@
   --wrong-bg: #3b1714;
   --badge-bg: #26315a;
   --badge-text: #c9d6ff;
+  --badge-mid-bg: #3d2f0a;  /* Intermediate badge (amber) */
+  --badge-mid-text: #ffd27a;
   --code-bg: #080c18;    /* evidence box behind code and logs */
   --focus: #ffc23d;
   --shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
@@ -49,6 +51,8 @@
   --wrong-bg: #fbe5e3;
   --badge-bg: #e4eafc;
   --badge-text: #1e3f9e;
+  --badge-mid-bg: #fff1d6;
+  --badge-mid-text: #7a4b00;
   --code-bg: #eef1f8;
   --focus: #b36b00;
   --shadow: 0 6px 20px rgba(28, 35, 51, 0.12);
@@ -217,6 +221,12 @@ main {
   background: var(--badge-bg);
   color: var(--badge-text);
   font-weight: 600;
+}
+
+/* Intermediate challenges get an amber badge, between Beginner's blue and Advanced's purple. */
+.card-facts .badge-intermediate {
+  background: var(--badge-mid-bg);
+  color: var(--badge-mid-text);
 }
 
 /* Advanced challenges get a filled badge so they stand out from Beginner ones.
