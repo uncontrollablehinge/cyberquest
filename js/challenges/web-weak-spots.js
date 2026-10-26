@@ -64,7 +64,7 @@ CHALLENGES.push({
         label: "Web address",
         lines: ["https://shop.example/orders/1042"]
       },
-      prompt: "You're logged in to ShopZone and viewing your order at the address above. You change 1042 to 1043 and see another customer's name, address and order. Which risk is this?",
+      prompt: "You're logged in to ShopZone and viewing your order at the address below. You change 1042 to 1043 and see another customer's name, address and order. Which risk is this?",
       options: ["Authentication Failures", "Broken Access Control", "Injection", "Security Misconfiguration"],
       correctIndex: 1,
       keyPoints: ["a01"],
@@ -80,7 +80,7 @@ CHALLENGES.push({
           "database.run(query)"
         ]
       },
-      prompt: "A student searches the school portal for the surname O'Neill and gets a database error. The database is where the portal stores its records, and the code above builds the search. What is the best fix?",
+      prompt: "A student searches the school portal for the surname O'Neill and gets a database error. The database is where the portal stores its records, and the code below builds the search. What is the best fix?",
       options: [
         "Block anyone with an apostrophe in their name from searching",
         "Remove apostrophes from whatever is typed before searching",

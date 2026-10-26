@@ -305,7 +305,7 @@ main {
 
 /* Evidence for a question (a web address, code or a log), shown as plain text in a code-style box. */
 .evidence {
-  margin: 0;
+  margin: 0 0 16px; /* space before the answer options below it */
   background: var(--code-bg);
   border: 1px solid var(--border);
   border-left: 4px solid var(--accent-2);

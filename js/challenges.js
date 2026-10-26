@@ -24,7 +24,7 @@
 //                  The results recap lists them in this order (only the ones a question teaches).
 //   questions      a list of questions, each with:
 //                    email         (optional) an example email: { from, subject, body: [lines], linkText?, attachment? }
-//                    evidence      (optional) a clue shown as plain text above the question: { label, lines: [lines] }
+//                    evidence      (optional) a clue shown as plain text between the question and the answers: { label, lines: [lines] }
 //                    prompt        the question
 //                    options       2-4 answers to choose from
 //                    correctIndex  which option is right, counting from 0

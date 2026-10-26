@@ -116,7 +116,7 @@ function renderQuestion() {
     renderEmail(question.email);
   }
 
-  // Some questions show evidence (a web address, code or a log) as plain text above the question.
+  // Some questions show evidence (a web address, code or a log) as plain text under the question.
   evidenceBox.hidden = !question.evidence;
   if (question.evidence) {
     evidenceLabel.textContent = question.evidence.label;
