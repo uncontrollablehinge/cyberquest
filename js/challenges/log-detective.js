@@ -1,0 +1,230 @@
+// The "Log Detective" challenge. This file only holds data - the quiz itself is run by quiz.js.
+// See js/challenges.js for what each field means and how to add a new challenge.
+// To add a question, copy one of the objects in `questions` below and change its text.
+
+CHALLENGES.push({
+  id: "log-detective",
+  icon: "📜",
+  title: "Log Detective",
+  summary: "Read the logs, catch the attacker.",
+  difficulty: "Advanced",
+  minutes: 9,
+  intro: "A log is a record a computer keeps of what happens – every login, download and change. Security analysts read logs the way detectives read clues, and spotting the right pattern can catch an attacker in the act.",
+  disclaimer: "Advanced challenge. All people, accounts and websites here are made up, and the IP addresses come from ranges reserved for examples.",
+
+  // The detective's notebook: patterns and analyst habits. The results recap lists them in this order.
+  recapTitle: "Your log detective's notebook",
+  keyPoints: {
+    bruteForce: {
+      name: "Many failures on one account",
+      tip: "Lots of failed logins on one account within minutes means a computer is guessing. Lockouts and MFA stop it."
+    },
+    spraying: {
+      name: "One try on many accounts",
+      tip: "Password spraying slips under lockout limits. Ban common passwords and alert when one address fails on many accounts."
+    },
+    travel: {
+      name: "Impossible travel",
+      tip: "Logins from places too far apart for the time between them usually mean a stolen password."
+    },
+    exfiltration: {
+      name: "Watch data leaving",
+      tip: "A huge, unusual upload at night to an unknown site can mean data is being stolen."
+    },
+    backdoor: {
+      name: "New admins need a reason",
+      tip: "Attackers create back-door accounts. Check every new admin account against an approved request."
+    },
+    baseline: {
+      name: "Know what normal looks like",
+      tip: "Compare with the baseline, so a busy first morning back isn't mistaken for an attack."
+    },
+    triage: {
+      name: "Triage by harm",
+      tip: "Look first at alerts that could mean harm is happening right now."
+    },
+    rules: {
+      name: "Write rules for patterns, not noise",
+      tip: "Good alert rules catch attack patterns without burying analysts in harmless alerts."
+    }
+  },
+
+  questions: [
+    {
+      evidence: {
+        label: "Portal login log, one night",
+        lines: [
+          "All attempts from 203.0.113.9",
+          "02:14:01  FAIL  jo.tan",
+          "02:14:01  FAIL  jo.tan",
+          "02:14:02  FAIL  jo.tan",
+          "...       (1,204 more FAILs)",
+          "02:31:47  OK    jo.tan"
+        ]
+      },
+      prompt: "This is the school portal's login log for one night. What most likely happened to jo.tan's account?",
+      options: [
+        "Jo forgot the password and kept trying",
+        "A brute-force attack guessed the password",
+        "Someone ran a port scan on the portal",
+        "The login server crashed"
+      ],
+      correctIndex: 1,
+      keyPoints: ["bruteForce"],
+      explanation: "Over a thousand guesses in 17 minutes at 2 am is a computer, not a person – a brute-force attack, trying password after password until one works. The final OK means it succeeded, so the account is now compromised (taken over) and its password must be reset. A lockout after a few failures, or multi-factor authentication, would have stopped it."
+    },
+    {
+      evidence: {
+        label: "Login log, 09:00 to 09:40",
+        lines: [
+          "All attempts from 198.51.100.23",
+          "09:00  FAIL  amir.k",
+          "09:00  FAIL  bea.lim",
+          "09:01  FAIL  carl.ng",
+          "09:01  FAIL  dana.ho",
+          "...    (380 more, 1 try each)"
+        ]
+      },
+      prompt: "One address tried to log in exactly once to each of hundreds of different accounts. What is this pattern?",
+      options: [
+        "Brute force – every password tried on one account",
+        "A denial-of-service attack",
+        "Password spraying – one common password tried on many accounts",
+        "Normal traffic – people often forget passwords"
+      ],
+      correctIndex: 2,
+      keyPoints: ["spraying"],
+      explanation: "This is password spraying: trying one or two common passwords (like 'Summer2024!') across many accounts. Each account sees only one failure, so no lockout is ever triggered – that's what makes it sneaky. Banning common passwords, MFA and an alert for one address failing on many accounts all help."
+    },
+    {
+      evidence: {
+        label: "Successful logins: ms.rivera",
+        lines: [
+          "08:02  OK  Sydney, Australia",
+          "08:11  OK  Toronto, Canada",
+          "Correct password both times",
+          "No VPN in use"
+        ]
+      },
+      prompt: "Ms Rivera's account logged in from two cities 9 minutes apart. What's the most likely explanation?",
+      options: [
+        "Ms Rivera took a very fast plane",
+        "The log's clock is wrong",
+        "Ms Rivera has two computers",
+        "Someone else has Ms Rivera's password"
+      ],
+      correctIndex: 3,
+      keyPoints: ["travel"],
+      explanation: "Sydney and Toronto are about 15,000 km apart, so nobody can be in both within 9 minutes – analysts call this impossible travel. With no VPN to explain it, the likeliest cause is a stolen password being used by someone else. Defenders rule out innocent causes, then reset the password and end the unknown login's session."
+    },
+    {
+      evidence: {
+        label: "Data sent out, by account",
+        lines: [
+          "User     Normal day  Last night",
+          "t.wong   ~40 MB      18,400 MB",
+          "Time:    03:12 to 03:58",
+          "Sent to: dropzone.example",
+          "(a site the school never uses)"
+        ]
+      },
+      prompt: "What should worry an analyst most about t.wong's account?",
+      options: [
+        "Nothing – staff download things all the time",
+        "Huge amounts of data went out at 3 am to an unknown site – it may be stolen",
+        "t.wong's internet connection is too slow",
+        "t.wong forgot to log out"
+      ],
+      correctIndex: 1,
+      keyPoints: ["exfiltration"],
+      explanation: "Sending data out of an organisation without permission is called data exfiltration. Compared with t.wong's normal 40 MB a day, 18,400 MB at 3 am to a site the school never uses stands out – which is why analysts need to know what normal looks like. Next, defenders block the destination, check whether the account was compromised and work out what was taken."
+    },
+    {
+      evidence: {
+        label: "Admin activity log",
+        lines: [
+          "22:47  login OK   it.helpdesk",
+          "       from 203.0.113.77 (new)",
+          "22:49  NEW USER   sys-backup2",
+          "22:49  ADDED TO   Admins",
+          "22:51  logout     it.helpdesk"
+        ]
+      },
+      prompt: "Straight after a late-night login from a new address, a new admin account appears. Why is this a red flag?",
+      options: [
+        "Attackers often create their own admin account so they can get back in later",
+        "New accounts are fine if the name sounds official",
+        "It shows the backups are working",
+        "Admin accounts can't be misused"
+      ],
+      correctIndex: 0,
+      keyPoints: ["backdoor"],
+      explanation: "A hidden back-door account – often with an innocent-sounding name like 'sys-backup2' – lets an attacker return even after the original password is changed. That's why a new admin account, especially at night after a login from a new address, should always raise an alert. Defenders check every new admin against an approved request and remove any that have none."
+    },
+    {
+      evidence: {
+        label: "Login counts, Monday",
+        lines: [
+          "08:55  1,980 logins",
+          "08:56  2,140 logins",
+          "Normal minute: about 30",
+          "Failed logins: normal level",
+          "Day: first day back after",
+          "     the school holidays"
+        ]
+      },
+      prompt: "An alert fires: logins have jumped to about 70 times the normal rate. What's the most likely explanation?",
+      options: [
+        "Every student logging in on the first morning back – a false alarm",
+        "A huge brute-force attack",
+        "Ransomware locking the login server",
+        "A worm spreading through the school"
+      ],
+      correctIndex: 0,
+      keyPoints: ["baseline"],
+      explanation: "An alert for something harmless is called a false positive. Hundreds of students logging in at 9 am on the first day back is expected, and failed logins are at their normal level, so this isn't an attack. Good analysts compare with a baseline – what's normal for that time and day – and tune rules so they don't cry wolf."
+    },
+    {
+      evidence: {
+        label: "Alerts waiting",
+        lines: [
+          "A  1 failed login (bea.lim)",
+          "B  Printer 3 low on toner",
+          "C  New admin acct at 02:13,",
+          "   then 9 GB sent to unknown site",
+          "D  Website slow for 2 minutes"
+        ]
+      },
+      prompt: "Four alerts arrive at once. Which should the analyst look at first?",
+      options: [
+        "Alert A – one failed login",
+        "Alert B – printer low on toner",
+        "Alert C – a new admin account, then 9 GB sent out at night",
+        "Alert D – website slow for 2 minutes"
+      ],
+      correctIndex: 2,
+      keyPoints: ["triage"],
+      explanation: "Triage means deciding what to look at first, based on how much harm could be happening right now. Alert C combines two serious signs – a possible back-door account and possible data theft – so it could be an attack in progress. One failed login, a toner warning and a short slowdown can wait."
+    },
+    {
+      prompt: "You're writing alert rules for the school. Which rule would catch a brute-force attack like the one on jo.tan's account while it's happening?",
+      options: [
+        "Alert whenever anyone logs in",
+        "Alert once a year, on 1 January",
+        "Alert when someone changes their profile picture",
+        "Alert when one account has more than 10 failed logins in 5 minutes"
+      ],
+      correctIndex: 3,
+      keyPoints: ["rules"],
+      explanation: "A good alert rule looks for a pattern that's rare for real people but typical of attacks – like many failures on one account in a short time. 'Alert on every login' would bury analysts in noise until they start ignoring alerts, which is how real attacks get missed. Pair the rule with lockouts and MFA, so the alert and the defence work together."
+    }
+  ],
+
+  // Checked from top to bottom: the first message whose minScore the student reached is shown.
+  resultMessages: [
+    { minScore: 8, message: "A perfect 8! You read logs like a real security analyst. 📜" },
+    { minScore: 6, message: "Great detective work! Check your notebook below to crack the last clues." },
+    { minScore: 3, message: "Good effort – log reading takes practice! Study your notebook below and try again." },
+    { minScore: 0, message: "Logs can look like a wall of text at first! Read your notebook below and have another go." }
+  ]
+});
