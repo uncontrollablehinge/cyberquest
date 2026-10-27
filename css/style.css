@@ -208,7 +208,8 @@ main {
 
 /* A card's scene: a small moving picture across the top, right of the icon (drawn by js/card-scenes.js).
    It ends before the summary and fades out, so it only ever sits behind the big title. It is faint and
-   still until the card is pointed at or focused, and never catches clicks. */
+   drifts slowly, playing at full speed and a little brighter while the card is pointed at or focused
+   (app.js sets the speed). It never catches clicks. */
 .card-scene {
   position: absolute;
   top: 0;
@@ -753,17 +754,6 @@ main {
 @keyframes scene-real-name {
   0%, 20%, 100% { color: var(--link); border-bottom-color: transparent; }
   45%, 80% { color: var(--code-text); border-bottom-color: var(--code-text); }
-}
-
-/* Scenes only move while their card is pointed at or focused. These come after the scene rules on purpose:
-   an "animation" rule above would otherwise set the play state back to running. */
-.card .card-scene * {
-  animation-play-state: paused;
-}
-
-.card:hover .card-scene *,
-.card:focus-within .card-scene * {
-  animation-play-state: running;
 }
 
 .card-icon {

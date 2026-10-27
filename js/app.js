@@ -26,8 +26,19 @@ function findLab(id) {
   });
 }
 
-// Adds a challenge's or lab's scene (a small moving picture, see js/card-scenes.js) to the top of its card.
-// It is decoration, so screen readers skip it. An unknown scene name simply draws nothing.
+// Scenes drift slowly until their card is pointed at or focused, then play at full speed.
+const SCENE_SLOW_SPEED = 0.25;
+
+// Sets how fast a scene's animations play (1 = full speed). updatePlaybackRate carries on from the
+// picture showing now, so changing speed never makes the scene jump.
+function setSceneSpeed(scene, speed) {
+  for (const animation of scene.getAnimations({ subtree: true })) {
+    animation.updatePlaybackRate(speed);
+  }
+}
+
+// Adds a challenge's or lab's scene (a small moving picture, see js/card-scenes.js) to the top of its card,
+// and sets how fast it plays. It is decoration, so screen readers skip it. An unknown scene name simply draws nothing.
 function addScene(card, sceneName) {
   const draw = CARD_SCENES[sceneName];
   if (!draw) {
@@ -38,6 +49,32 @@ function addScene(card, sceneName) {
   scene.setAttribute("aria-hidden", "true");
   draw(scene);
   card.prepend(scene);
+
+  // Full speed while the pointer is over the card or its button has keyboard focus; slow otherwise.
+  let pointerInside = false;
+  let focusInside = false;
+  function updateSpeed() {
+    setSceneSpeed(scene, pointerInside || focusInside ? 1 : SCENE_SLOW_SPEED);
+  }
+  card.addEventListener("pointerenter", function () {
+    pointerInside = true;
+    updateSpeed();
+  });
+  card.addEventListener("pointerleave", function () {
+    pointerInside = false;
+    updateSpeed();
+  });
+  card.addEventListener("focusin", function () {
+    focusInside = true;
+    updateSpeed();
+  });
+  card.addEventListener("focusout", function (event) {
+    focusInside = card.contains(event.relatedTarget); // is focus moving to something else in this card?
+    updateSpeed();
+  });
+  // The animations only exist once the card is on the page (and again if the reduced-motion setting is
+  // switched off), so each one gets its speed as it starts.
+  scene.addEventListener("animationstart", updateSpeed);
 }
 
 // Builds one front-page card for a challenge.
