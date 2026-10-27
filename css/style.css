@@ -138,6 +138,14 @@ main {
   margin: 0 0 12px;
 }
 
+.labs-title {
+  margin-top: 32px;
+}
+
+.section-intro {
+  margin: -4px 0 12px;
+}
+
 /* Cards fill as many columns as fit (at least 260px each): one on a phone, three on a laptop. */
 .challenge-grid {
   display: grid;
@@ -625,6 +633,80 @@ a:focus-visible {
 
 .key-point-list li {
   margin-bottom: 8px;
+}
+
+/* Labs: hands-on tools on their own screen.
+   (No display rule on .lab-facts or .lab-warning: they are shown and hidden with the hidden attribute.) */
+.lab-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.lab-note,
+.lab-tip {
+  margin: 0;
+}
+
+.lab-label {
+  font-weight: 700;
+}
+
+.lab-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  background: var(--code-bg);
+  color: var(--code-text);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 1rem;
+}
+
+.lab-input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+
+.lab-summary {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.lab-facts {
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.lab-facts dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.lab-facts dd {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+.lab-facts dd:last-child {
+  margin-bottom: 0;
+}
+
+.lab-warning {
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--wrong-bg);
+  color: var(--wrong);
+  border-left: 4px solid var(--wrong);
+  border-radius: 8px;
+  font-weight: 600;
 }
 
 /* Students who ask their device for less motion get none: everything appears in its final state at once. */
