@@ -48,6 +48,7 @@ js/labs/              one file per lab
 js/question-types.js  pick one, select all, put in order, click the red flag
 js/quiz.js            plays any challenge
 js/app.js             front page and #hash routing
+js/card-scenes.js     the small moving pictures on the cards
 js/background.js      the digital rain behind the site
 ```
 

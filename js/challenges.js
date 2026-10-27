@@ -13,6 +13,7 @@
 //
 //   id             unique, lowercase letters and hyphens. Used in links, e.g. index.html#spot-the-phish
 //   icon           one emoji shown on the card
+//   scene          (optional) a small moving picture for the card, from js/card-scenes.js, e.g. "phish"
 //   title          the challenge name
 //   summary        one short line for the card
 //   difficulty     "Beginner", "Intermediate" or "Advanced"

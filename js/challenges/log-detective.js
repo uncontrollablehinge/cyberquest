@@ -5,6 +5,7 @@
 CHALLENGES.push({
   id: "log-detective",
   icon: "📜",
+  scene: "logs",
   title: "Log Detective",
   summary: "Read the logs, catch the attacker.",
   difficulty: "Advanced",

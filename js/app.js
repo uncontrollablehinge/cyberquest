@@ -26,6 +26,20 @@ function findLab(id) {
   });
 }
 
+// Adds a challenge's or lab's scene (a small moving picture, see js/card-scenes.js) to the top of its card.
+// It is decoration, so screen readers skip it. An unknown scene name simply draws nothing.
+function addScene(card, sceneName) {
+  const draw = CARD_SCENES[sceneName];
+  if (!draw) {
+    return;
+  }
+  const scene = document.createElement("div");
+  scene.className = "card-scene scene-" + sceneName;
+  scene.setAttribute("aria-hidden", "true");
+  draw(scene);
+  card.prepend(scene);
+}
+
 // Builds one front-page card for a challenge.
 function createCard(challenge) {
   const card = document.createElement("li");
@@ -66,6 +80,9 @@ function createCard(challenge) {
   start.setAttribute("aria-label", "Start " + challenge.title);
 
   card.append(icon, title, summary, facts, start);
+  if (challenge.scene) {
+    addScene(card, challenge.scene);
+  }
   return card;
 }
 
@@ -94,6 +111,9 @@ function createLabCard(lab) {
   open.setAttribute("aria-label", "Open " + lab.title);
 
   card.append(icon, title, summary, open);
+  if (lab.scene) {
+    addScene(card, lab.scene);
+  }
   return card;
 }
 

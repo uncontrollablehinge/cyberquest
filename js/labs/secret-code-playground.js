@@ -68,6 +68,7 @@ function labelledInput(id, labelText, type) {
 LABS.push({
   id: "secret-code-playground",
   icon: "🗝️",
+  scene: "cipher",
   title: "Secret Code Playground",
   summary: "Hide messages with a secret shift, crack a mystery code, and see why encoding isn't encryption.",
   intro: "People have hidden messages for thousands of years. Try one of the oldest codes, the Caesar shift, which moves every letter along the alphabet – then crack a mystery message and find out why real encryption needs much bigger secrets.",
