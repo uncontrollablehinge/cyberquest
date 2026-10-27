@@ -5,11 +5,24 @@ const homeScreen = document.getElementById("home-screen");
 const homeHeading = document.getElementById("home-heading");
 const challengeList = document.getElementById("challenge-list");
 const comingSoonCard = document.getElementById("coming-soon");
+const labList = document.getElementById("lab-list");
+const labScreen = document.getElementById("lab-screen");
+const labIcon = document.getElementById("lab-icon");
+const labTitle = document.getElementById("lab-title");
+const labIntro = document.getElementById("lab-intro");
+const labBody = document.getElementById("lab-body");
 
 // Finds the challenge with this id, or gives back undefined if there isn't one.
 function findChallenge(id) {
   return CHALLENGES.find(function (challenge) {
     return challenge.id === id;
+  });
+}
+
+// Finds the lab whose address is this id (e.g. "lab-password-strength"), or gives back undefined.
+function findLab(id) {
+  return LABS.find(function (lab) {
+    return "lab-" + lab.id === id;
   });
 }
 
@@ -56,6 +69,34 @@ function createCard(challenge) {
   return card;
 }
 
+// Builds one front-page card for a lab: icon, title, summary and an "Open lab" link.
+function createLabCard(lab) {
+  const card = document.createElement("li");
+  card.className = "card";
+
+  const icon = document.createElement("p");
+  icon.className = "card-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = lab.icon;
+
+  const title = document.createElement("h3");
+  title.className = "card-title";
+  title.textContent = lab.title;
+
+  const summary = document.createElement("p");
+  summary.className = "card-summary";
+  summary.textContent = lab.summary;
+
+  const open = document.createElement("a");
+  open.className = "button-link";
+  open.href = "#lab-" + lab.id;
+  open.textContent = "Open lab";
+  open.setAttribute("aria-label", "Open " + lab.title);
+
+  card.append(icon, title, summary, open);
+  return card;
+}
+
 // Adds a card for every challenge. insertBefore keeps the "coming soon" card last.
 // Each card gets its position (--i) so CSS can slide them in one after another.
 function renderHome() {
@@ -65,6 +106,30 @@ function renderHome() {
     challengeList.insertBefore(card, comingSoonCard);
   });
   comingSoonCard.style.setProperty("--i", CHALLENGES.length);
+
+  // The lab cards slide in after the challenge cards.
+  LABS.forEach(function (lab, index) {
+    const card = createLabCard(lab);
+    card.style.setProperty("--i", CHALLENGES.length + 1 + index);
+    labList.appendChild(card);
+  });
+}
+
+// Opens a lab on its own screen. The lab builds its own tool inside the lab body.
+function openLab(lab) {
+  labIcon.textContent = lab.icon;
+  labTitle.textContent = lab.title;
+  labIntro.textContent = lab.intro;
+  labBody.replaceChildren();
+  lab.setup(labBody);
+  showScreen(labScreen);
+  labTitle.focus();
+}
+
+// The cards' entrance only plays on the first visit, so it stops once a challenge or lab opens.
+function stopCardEntrance() {
+  challengeList.classList.remove("cards-enter");
+  labList.classList.remove("cards-enter");
 }
 
 // Shows the front page.
@@ -80,10 +145,15 @@ function showHome() {
 function route() {
   const id = location.hash.slice(1); // "#spot-the-phish" -> "spot-the-phish"
   const challenge = findChallenge(id);
+  const lab = findLab(id);
   if (challenge) {
-    challengeList.classList.remove("cards-enter"); // the cards' entrance only plays on the first visit
+    stopCardEntrance();
     openChallenge(challenge);
     document.title = challenge.title + " – CyberQuiz";
+  } else if (lab) {
+    stopCardEntrance();
+    openLab(lab);
+    document.title = lab.title + " – CyberQuiz";
   } else {
     showHome(); // no id, or one we don't know: go to the front page
   }

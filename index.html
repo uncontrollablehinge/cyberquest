@@ -30,6 +30,10 @@
           <p class="card-summary">New topics are on the way – check back soon!</p>
         </li>
       </ul>
+
+      <h2 class="section-title labs-title">Labs</h2>
+      <p class="small section-intro">Hands-on tools to try security ideas yourself. Nothing you type leaves this page.</p>
+      <ul id="lab-list" class="challenge-grid cards-enter"></ul>
     </section>
 
     <!-- Challenge start screen: introduction -->
@@ -83,10 +87,20 @@
         <a href="#" class="button-link secondary">Back to all challenges</a>
       </div>
     </section>
+
+    <!-- Lab screen: one hands-on lab (app.js fills it; each lab builds its own tool) -->
+    <section id="lab-screen" class="screen screen-narrow" hidden>
+      <a href="#" class="back-link">← All challenges and labs</a>
+      <p id="lab-icon" class="big-icon" aria-hidden="true"></p>
+      <h2 id="lab-title" tabindex="-1"></h2>
+      <p id="lab-intro"></p>
+      <div id="lab-body" class="lab-body"></div>
+    </section>
   </main>
 
   <!-- The order matters: the list of challenges first, then each challenge (in card order),
-       then the question types, then the quiz player, and the app last because it uses all of them. -->
+       then the labs list and each lab (in card order), then the question types, then the quiz player,
+       and the app last because it uses all of them. -->
   <script src="js/challenges.js" defer></script>
   <script src="js/challenges/spot-the-phish.js" defer></script>
   <script src="js/challenges/password-power-up.js" defer></script>
@@ -99,6 +113,8 @@
   <script src="js/challenges/ai-security.js" defer></script>
   <script src="js/challenges/log-detective.js" defer></script>
   <script src="js/challenges/spot-the-bug.js" defer></script>
+  <script src="js/labs.js" defer></script>
+  <script src="js/labs/password-strength.js" defer></script>
   <script src="js/question-types.js" defer></script>
   <script src="js/quiz.js" defer></script>
   <script src="js/app.js" defer></script>
