@@ -11,6 +11,9 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- Decoration only: the "digital rain" behind the site (drawn by js/background.js) -->
+  <canvas id="digital-rain" class="digital-rain" aria-hidden="true"></canvas>
+
   <header>
     <div class="header-inner">
       <a href="#" class="site-name">CyberQuiz</a>
@@ -104,7 +107,7 @@
 
   <!-- The order matters: the list of challenges first, then each challenge (in card order),
        then the labs list and each lab (in card order), then the question types, then the quiz player,
-       and the app last because it uses all of them. -->
+       and the app last because it uses all of them. The background is separate and uses none of them. -->
   <script src="js/challenges.js" defer></script>
   <script src="js/challenges/spot-the-phish.js" defer></script>
   <script src="js/challenges/password-power-up.js" defer></script>
@@ -124,5 +127,6 @@
   <script src="js/question-types.js" defer></script>
   <script src="js/quiz.js" defer></script>
   <script src="js/app.js" defer></script>
+  <script src="js/background.js" defer></script>
 </body>
 </html>

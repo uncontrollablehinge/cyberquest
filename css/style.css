@@ -10,10 +10,11 @@
   --card: #121a24;
   --border: #263445;
   --code-bg: #05080c;    /* black "terminal" box behind code and logs */
+  --rain: #a3e635;       /* the falling "digital rain" characters (js/background.js) */
 
   /* Text */
   --text: #e6edf3;
-  --muted: #94a3b8;
+  --muted: #aab7c9;      /* grey helper text - light enough to stay readable over the digital rain */
   --link: #22d3ee;       /* neon cyan TEXT for links */
   --code-text: #a3e635;  /* terminal green in evidence boxes */
 
@@ -57,6 +58,24 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 1rem;
   line-height: 1.5;
+}
+
+/* The "digital rain" canvas sits behind everything. z-index -1 puts it above the page's backdrop
+   colour but below all content; panels with their own background hide it. It never catches clicks.
+   Three-quarter strength on screens where students read... */
+.digital-rain {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+/* ...and full strength on the front page. */
+body:has(#home-screen:not([hidden])) .digital-rain {
+  opacity: 1;
 }
 
 header {
