@@ -77,6 +77,19 @@ function addScene(card, sceneName) {
   scene.addEventListener("animationstart", updateSpeed);
 }
 
+// Lets a card tilt towards the pointer. It only notes where the pointer is, as --pointer-x and --pointer-y
+// (-0.5 at the left or top edge, 0.5 at the right or bottom edge); css/style.css decides whether and how
+// the card tilts, so phones and students who ask for less motion keep a still card.
+function addTilt(card) {
+  function notePointer(event) {
+    const box = card.getBoundingClientRect();
+    card.style.setProperty("--pointer-x", ((event.clientX - box.left) / box.width - 0.5).toFixed(3));
+    card.style.setProperty("--pointer-y", ((event.clientY - box.top) / box.height - 0.5).toFixed(3));
+  }
+  card.addEventListener("pointerenter", notePointer);
+  card.addEventListener("pointermove", notePointer);
+}
+
 // Builds one front-page card for a challenge.
 function createCard(challenge) {
   const card = document.createElement("li");
@@ -120,6 +133,7 @@ function createCard(challenge) {
   if (challenge.scene) {
     addScene(card, challenge.scene);
   }
+  addTilt(card);
   return card;
 }
 
@@ -151,6 +165,7 @@ function createLabCard(lab) {
   if (lab.scene) {
     addScene(card, lab.scene);
   }
+  addTilt(card);
   return card;
 }
 
