@@ -1,7 +1,8 @@
 // Small moving pictures ("scenes") for the front-page cards. Each hints at what its quiz or lab is about.
 // A challenge or lab picks one with an optional scene field, e.g. scene: "phish" (see js/challenges.js).
 // app.js asks the drawer to fill a decorative band at the top of the card, and css/style.css makes it
-// move - only while the card is pointed at or focused, and never for students who ask for less motion.
+// move. Scenes drift slowly, play at full speed while the card is pointed at or focused (app.js sets
+// the speed), and never move for students who ask for less motion.
 // Drawers build their shapes with createElement / createElementNS and textContent only.
 
 const SCENE_SVG = "http://www.w3.org/2000/svg";
