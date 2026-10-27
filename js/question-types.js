@@ -95,6 +95,7 @@ const QUESTION_TYPES = {
       for (const button of box.querySelectorAll("button")) {
         const index = Number(button.dataset.index);
         button.disabled = true;
+        button.classList.toggle("chosen", index === response); // the answer the student picked stays pushed in
         if (index === question.correctIndex) {
           markRow(button, button, "✓");
         } else if (index === response) {
@@ -320,6 +321,7 @@ const QUESTION_TYPES = {
     reveal: function (question, box, response) {
       for (const button of box.querySelectorAll(".hotspot-part")) {
         button.disabled = true;
+        button.classList.toggle("chosen", button.dataset.part === response); // the part the student clicked stays pushed in
         if (button.dataset.part === question.correctPart) {
           button.classList.add("correct");
           button.querySelector(".part-mark").textContent = "✓ ";

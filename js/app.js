@@ -159,6 +159,9 @@ function route() {
   }
 }
 
+// An empty touch listener lets phones (Safari especially) show a button's pressed look while a finger is on it.
+document.addEventListener("touchstart", function () {}, { passive: true });
+
 renderHome();
 window.addEventListener("hashchange", route);
 route(); // also handles links that open a challenge directly

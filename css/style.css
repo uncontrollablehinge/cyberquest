@@ -25,6 +25,21 @@
   --focus: #22d3ee;
   --shadow: 0 0 0 1px rgba(163, 230, 53, 0.35), 0 0 18px rgba(163, 230, 53, 0.18); /* a faint lime glow */
 
+  /* Buttons drawn as keys: a face, a lime edge underneath, a top highlight and a soft shadow */
+  --accent-hover: #bef264;  /* brighter lime face of an action key being pointed at */
+  --key: #1d2a3d;           /* face of a dark key (answers, up and down, examples) */
+  --key-hover: #253650;
+  --key-border: #3a4f6a;
+  --key-edge: #4d7c0f;      /* the lime side of every key */
+  --key-shadow: rgba(0, 0, 0, 0.55);
+  --key-highlight: rgba(255, 255, 255, 0.14);
+  --selected-bg: #1c2a0b;   /* lime-tinted face of a selected key */
+  --key-raised: inset 0 1px 0 var(--key-highlight), 0 5px 0 var(--key-edge), 0 8px 14px var(--key-shadow);
+  --key-lifted: inset 0 1px 0 var(--key-highlight), 0 7px 0 var(--key-edge), 0 12px 18px var(--key-shadow);
+  --key-selected: 0 2px 0 var(--key-edge), inset 0 2px 8px var(--key-shadow);
+  --key-pressed: inset 0 3px 8px var(--key-shadow);
+  --key-soft: 0 3px 10px var(--key-shadow);
+
   /* Header */
   --header-bg: #0a0e14;
   --header-text: #a3e635;
@@ -444,7 +459,8 @@ button,
 }
 
 .button-link.secondary {
-  background: var(--card);
+  background: var(--key);
+  border-color: var(--key-border);
   color: var(--link);
 }
 
@@ -468,19 +484,15 @@ a:focus-visible {
 .options {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 14px; /* room for each key's edge */
   margin-bottom: 16px;
 }
 
 .option {
-  background: var(--card);
+  background: var(--key);
   color: var(--text);
-  border-color: var(--border);
+  border-color: var(--key-border);
   text-align: left;
-}
-
-.option:hover:enabled {
-  border-color: var(--accent);
 }
 
 /* Answered buttons stay fully readable (no faded look). */
@@ -537,7 +549,7 @@ a:focus-visible {
   gap: 10px;
   min-height: 44px;
   padding: 10px 16px;
-  border: 2px solid var(--border);
+  border: 2px solid var(--key-border);
   border-radius: 8px;
   font-weight: 600;
 }
@@ -546,15 +558,43 @@ a:focus-visible {
   cursor: pointer;
 }
 
-.option-check:has(input:enabled):hover {
-  border-color: var(--accent);
+/* Tick boxes and radio dots drawn in the terminal style. They are still the real inputs underneath,
+   so the keyboard and screen readers work as before - only the picture changes. */
+.option-check input,
+.lab-choice input {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 2px solid var(--muted);
+  background: var(--code-bg);
+  cursor: pointer;
 }
 
 .option-check input {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  accent-color: var(--accent);
+  border-radius: 5px;
+}
+
+.option-check input:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* The tick: two borders of a small box, turned 45 degrees. */
+.option-check input:checked::before {
+  content: "";
+  width: 6px;
+  height: 11px;
+  border: solid var(--on-accent);
+  border-width: 0 3px 3px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.option-check input:disabled {
+  cursor: default;
 }
 
 .option-check input:focus-visible {
@@ -583,9 +623,9 @@ a:focus-visible {
 .move-button {
   min-width: 44px;
   padding: 0;
-  background: var(--card);
+  background: var(--key);
   color: var(--text);
-  border-color: var(--border);
+  border-color: var(--key-border);
 }
 
 .move-button:disabled {
@@ -736,7 +776,7 @@ a:focus-visible {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 12px; /* room for each key's edge */
 }
 
 .lab-examples p {
@@ -747,9 +787,9 @@ a:focus-visible {
 .example-button {
   min-height: 44px;
   padding: 6px 12px;
-  background: var(--card);
+  background: var(--key);
   color: var(--link);
-  border-color: var(--border);
+  border-color: var(--key-border);
   font-size: 0.875rem;
 }
 
@@ -882,7 +922,7 @@ a:focus-visible {
 .lab-choice {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: 10px 12px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -894,23 +934,47 @@ a:focus-visible {
   font-weight: 700;
 }
 
+/* Each choice is a key; the chosen one is shown as selected (see the key states near the end). */
 .lab-choice label {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 44px;
+  padding: 8px 14px;
+  background: var(--key);
+  border: 2px solid var(--key-border);
+  border-radius: 8px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .lab-choice input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--accent);
+  border-radius: 50%;
+}
+
+.lab-choice input:checked {
+  border-color: var(--accent);
+}
+
+.lab-choice input:checked::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 .lab-choice input:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* Windows high-contrast mode replaces our colours, so it gets the browser's own tick boxes and dots back. */
+@media (forced-colors: active) {
+  .option-check input,
+  .lab-choice input {
+    appearance: auto;
+  }
 }
 
 /* A lab's result, shown like terminal output. */
@@ -932,6 +996,103 @@ a:focus-visible {
   border-left: 4px solid var(--correct);
   border-radius: 8px;
   font-weight: 600;
+}
+
+/* ---- Buttons that feel like keys ----
+   Every button is a raised key: a lime edge underneath, a faint highlight on top and a soft shadow.
+   It lifts a little when pointed at, pushes down while pressed, stays half pushed in while it is the
+   selected choice, and lies flat once it can't be pressed. Shadows and movement never change the layout.
+   The rules are in this order on purpose: each state wins over the ones above it. */
+button,
+.button-link,
+.option-check,
+.lab-choice label {
+  box-shadow: var(--key-raised);
+  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out, background-color 0.15s, border-color 0.15s;
+}
+
+/* Lifted: only on devices that can point (a mouse or trackpad), so a tapped key doesn't stay lifted on a phone. */
+@media (hover: hover) {
+  button:hover:enabled,
+  .button-link:hover,
+  .option-check:has(input:enabled):hover,
+  .lab-choice label:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--key-lifted);
+  }
+
+  button:hover:enabled,
+  .button-link:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .option:hover:enabled,
+  .move-button:hover:enabled,
+  .example-button:hover:enabled,
+  .button-link.secondary:hover,
+  .option-check:has(input:enabled):hover,
+  .lab-choice label:hover {
+    background: var(--key-hover);
+    border-color: var(--accent);
+  }
+}
+
+/* Selected: a ticked row or the chosen Encode/Decode stays half pushed in, tinted lime. */
+.option.option-check:has(input:checked),
+.lab-choice label:has(input:checked) {
+  transform: translateY(3px);
+  box-shadow: var(--key-selected);
+}
+
+.option.option-check:has(input:checked):not(.correct, .wrong),
+.lab-choice label:has(input:checked) {
+  background: var(--selected-bg);
+  border-color: var(--accent);
+}
+
+/* Pressed: pushed all the way down while the mouse button, a finger or the Space key is held. */
+button:active:enabled,
+.button-link:active,
+.option-check:has(input:enabled):active,
+.lab-choice label:has(input):active {
+  transform: translateY(5px);
+  box-shadow: var(--key-pressed);
+}
+
+/* Settled: buttons that can't be pressed (answered options, up on the top step) lie flat, with no edge.
+   A ticked row keeps its selected look, because selected is more specific. */
+button:disabled,
+.option-check:has(input:disabled) {
+  transform: translateY(5px);
+  box-shadow: none;
+  cursor: default;
+}
+
+/* Chosen: the answer you picked stays pushed in after answering, as well as showing its tick or cross. */
+button.option.chosen:disabled {
+  box-shadow: var(--key-pressed);
+}
+
+/* Email parts still look like an email: no edge, just a small lift and push. */
+.hotspot-part,
+.hotspot-part:disabled {
+  transform: none;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .hotspot-part:hover:enabled {
+    transform: translateY(-1px);
+    background: var(--key);
+    box-shadow: var(--key-soft);
+  }
+}
+
+.hotspot-part:active:enabled,
+.hotspot-part.chosen:disabled {
+  transform: translateY(1px);
+  box-shadow: var(--key-pressed);
 }
 
 /* Students who ask their device for less motion get none: everything appears in its final state at once. */
