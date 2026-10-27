@@ -14,6 +14,7 @@ A small website that teaches teenagers the basics of cybersecurity through short
 | Password Power-Up | Malware Detective | AI Security: Trust, but Verify |
 | CIA Triad: The Big Three | Guard the Network | Log Detective |
 | Browse Smart | Encryption Explained | Spot the Bug: Secure Code Review |
+| Lock It Twice: MFA and Passkeys | | |
 
 **Labs** (interactive tools that run entirely in your browser)
 
