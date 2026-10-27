@@ -198,11 +198,282 @@ main {
   border-radius: 12px;
   padding: 20px;
   transition: transform 0.15s, box-shadow 0.15s;
+  position: relative; /* so a card's scene can sit at its top */
 }
 
 .card:hover:not(.card-soon) {
   transform: translateY(-3px);
   box-shadow: var(--shadow);
+}
+
+/* A card's scene: a small moving picture across the top, right of the icon (drawn by js/card-scenes.js).
+   It ends before the summary and fades out, so it only ever sits behind the big title. It is faint and
+   still until the card is pointed at or focused, and never catches clicks. */
+.card-scene {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(220px, 75%);
+  height: 96px;
+  overflow: hidden;
+  border-top-right-radius: 12px;
+  pointer-events: none;
+  opacity: 0.3;
+  transition: opacity 0.2s;
+  -webkit-mask-image: linear-gradient(to bottom, black 45%, transparent), linear-gradient(to right, transparent, black 40px);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, black 45%, transparent), linear-gradient(to right, transparent, black 40px);
+  mask-composite: intersect;
+}
+
+/* Everything after the scene sits on top of it. */
+.card-scene ~ * {
+  position: relative;
+}
+
+.card:hover .card-scene,
+.card:focus-within .card-scene {
+  opacity: 0.4;
+}
+
+.card-scene svg {
+  display: block;
+}
+
+/* Spot the Phish: waves, swimming envelopes and a bobbing hook. */
+.scene-wave {
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 1.5;
+  animation: scene-wave 3s linear infinite;
+}
+
+.scene-envelope {
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 1.5;
+  animation: scene-swim 6s linear -2s infinite;
+}
+
+.scene-envelope-late {
+  animation-duration: 7s;
+  animation-delay: -5s;
+}
+
+.scene-hook {
+  fill: none;
+  stroke: var(--wrong);
+  stroke-width: 2;
+  stroke-linecap: round;
+  animation: scene-bob 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes scene-wave {
+  to { transform: translateX(-20px); }
+}
+
+@keyframes scene-swim {
+  0% { transform: translateX(-60px); opacity: 0; }
+  15%, 85% { opacity: 1; }
+  100% { transform: translateX(60px); opacity: 0; }
+}
+
+@keyframes scene-bob {
+  to { transform: translateY(8px); }
+}
+
+/* Password Power-Up: characters roll like a combination lock, beside a padlock. */
+.scene-reels {
+  position: absolute;
+  top: 24px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 700 14px/20px ui-monospace, Consolas, monospace;
+  color: var(--code-text);
+}
+
+.scene-reel {
+  width: 16px;
+  height: 20px;
+  overflow: hidden;
+  text-align: center;
+  background: var(--code-bg);
+  border-radius: 3px;
+}
+
+.scene-strip {
+  display: block;
+  animation: scene-roll 2s steps(9, end) infinite;
+}
+
+.scene-strip span {
+  display: block;
+}
+
+.scene-reel:nth-child(2) .scene-strip { animation-duration: 2.5s; animation-delay: -0.6s; }
+.scene-reel:nth-child(3) .scene-strip { animation-duration: 3s; animation-delay: -1.8s; }
+.scene-reel:nth-child(4) .scene-strip { animation-duration: 3.5s; animation-delay: -0.4s; }
+.scene-reel:nth-child(5) .scene-strip { animation-duration: 4s; animation-delay: -2.9s; }
+
+.scene-padlock {
+  margin-left: 4px;
+  fill: none;
+  stroke: var(--code-text);
+  stroke-width: 2;
+}
+
+/* Nine steps of one character each (20px), then hold on the final character. */
+@keyframes scene-roll {
+  0% { transform: translateY(0); }
+  70%, 100% { transform: translateY(-180px); }
+}
+
+/* CIA Triad: the three corners light up in turn. */
+.scene-triangle {
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 1.5;
+}
+
+.scene-corner {
+  opacity: 0.35;
+  animation: scene-pulse 3s ease-in-out infinite;
+}
+
+.scene-corner:nth-of-type(2) { animation-delay: -2s; }
+.scene-corner:nth-of-type(3) { animation-delay: -1s; }
+
+.scene-corner circle {
+  fill: var(--link);
+}
+
+.scene-corner text {
+  fill: var(--card);
+  font: 700 11px ui-monospace, Consolas, monospace;
+  text-anchor: middle;
+}
+
+@keyframes scene-pulse {
+  0%, 40%, 100% { opacity: 0.35; }
+  15% { opacity: 1; }
+}
+
+/* Guard the Network: the blue packet passes the firewall, the red one is stopped. */
+.scene-link {
+  stroke: var(--accent-2);
+  stroke-width: 1.5;
+}
+
+.scene-node {
+  fill: var(--accent-2);
+}
+
+.scene-firewall {
+  fill: var(--wrong);
+}
+
+.scene-packet {
+  fill: var(--link);
+  animation: scene-packet 3s linear -1s infinite;
+}
+
+.scene-packet-bad {
+  fill: var(--wrong);
+  animation-name: scene-packet-bad;
+  animation-duration: 3.4s;
+  animation-delay: -2.2s;
+}
+
+@keyframes scene-packet {
+  0% { transform: translate(0, 0); opacity: 0; }
+  8% { opacity: 1; }
+  40% { transform: translate(80px, 24px); }
+  92% { opacity: 1; }
+  100% { transform: translate(172px, 24px); opacity: 0; }
+}
+
+@keyframes scene-packet-bad {
+  0% { transform: translate(0, 0); opacity: 0; }
+  8% { opacity: 1; }
+  45% { transform: translate(80px, -24px); }
+  75% { transform: translate(118px, -24px); opacity: 1; }
+  100% { transform: translate(118px, -24px); opacity: 0; }
+}
+
+/* Log Detective: login lines scroll up, failed logins in red. */
+.scene-log-box {
+  position: absolute;
+  inset: 0;
+  padding: 6px 12px;
+  font: 11px/1.6 ui-monospace, Consolas, monospace;
+  color: var(--code-text);
+  white-space: pre;
+  text-align: right;
+}
+
+.scene-log-lines {
+  animation: scene-scroll 12s linear -4s infinite;
+}
+
+.scene-fail {
+  color: var(--wrong);
+}
+
+@keyframes scene-scroll {
+  to { transform: translateY(-50%); }
+}
+
+/* Secret Code Playground: two rings of letters turning opposite ways, like a cipher wheel. */
+.scene-ring-outer,
+.scene-ring-inner {
+  transform-origin: 170px 48px; /* the wheel's centre, so it spins in place */
+  animation: scene-turn 24s linear infinite;
+}
+
+.scene-ring-inner {
+  animation-direction: reverse;
+}
+
+.scene-ring-outer circle {
+  fill: none;
+  stroke: var(--code-text);
+}
+
+.scene-ring-inner circle {
+  fill: none;
+  stroke: var(--accent-2);
+}
+
+.scene-ring-outer text,
+.scene-ring-inner text {
+  font: 700 9px ui-monospace, Consolas, monospace;
+  text-anchor: middle;
+}
+
+.scene-ring-outer text {
+  fill: var(--code-text);
+}
+
+.scene-ring-inner text {
+  fill: var(--accent-2);
+  font-size: 8px;
+}
+
+@keyframes scene-turn {
+  to { transform: rotate(360deg); }
+}
+
+/* Scenes only move while their card is pointed at or focused. These come after the scene rules on purpose:
+   an "animation" rule above would otherwise set the play state back to running. */
+.card .card-scene * {
+  animation-play-state: paused;
+}
+
+.card:hover .card-scene *,
+.card:focus-within .card-scene * {
+  animation-play-state: running;
 }
 
 .card-icon {

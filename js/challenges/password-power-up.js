@@ -5,6 +5,7 @@
 CHALLENGES.push({
   id: "password-power-up",
   icon: "🔐",
+  scene: "password",
   title: "Password Power-Up",
   summary: "Can your password survive a brute-force attack?",
   difficulty: "Beginner",

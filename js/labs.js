@@ -15,6 +15,7 @@
 //
 //   id        unique, lowercase letters and hyphens. Its link is index.html#lab-<id>
 //   icon      one emoji shown on the card
+//   scene     (optional) a small moving picture for the card, from js/card-scenes.js, e.g. "cipher"
 //   title     the lab's name
 //   summary   one short line for the card
 //   intro     1-2 sentences shown above the lab

@@ -5,6 +5,7 @@
 CHALLENGES.push({
   id: "spot-the-phish",
   icon: "🎣",
+  scene: "phish",
   title: "Spot the Phish",
   summary: "Can you tell a real email from a fake one?",
   difficulty: "Beginner",

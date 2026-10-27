@@ -5,6 +5,7 @@
 CHALLENGES.push({
   id: "cia-triad",
   icon: "🔺",
+  scene: "triad",
   title: "CIA Triad: The Big Three",
   summary: "Secret, correct, ready – which one is under attack?",
   difficulty: "Beginner",

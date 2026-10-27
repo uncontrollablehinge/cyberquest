@@ -5,6 +5,7 @@
 CHALLENGES.push({
   id: "guard-the-network",
   icon: "🧱",
+  scene: "network",
   title: "Guard the Network",
   summary: "Firewalls, VPNs and Wi-Fi – can you keep the bad traffic out?",
   difficulty: "Intermediate",
