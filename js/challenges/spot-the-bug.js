@@ -196,14 +196,17 @@ CHALLENGES.push({
       explanation: "This only changes what's on the screen: the session – the server's record that you're logged in – stays alive, so the next person on that computer could go back or reopen the site and still be logged in. A real log-out tells the server to end the session, and sessions should also expire after a while. It's the browser looking secure while the server isn't."
     },
     {
-      prompt: "Which habit would catch bugs like the ones in this quiz before an app goes live?",
+      // A "multi" question: the student ticks every habit that helps, then presses Check.
+      type: "multi",
+      prompt: "Which habits would catch bugs like the ones in this quiz before an app goes live?",
       options: [
+        "Have a second person review every change",
+        "Run automatic checks for secrets and risky code",
         "Ship fast and fix security bugs when users report them",
         "Make the code hard to read so attackers can't understand it",
-        "Have a second person review every change, plus automatic checks for secrets and risky code",
         "Only test the code on your own computer"
       ],
-      correctIndex: 2,
+      correctIndexes: [0, 1],
       keyPoints: ["review"],
       explanation: "Code review means another person reads each change before it's used, and together with automatic tools that scan for secrets and risky patterns, it catches bugs like these before attackers do. Making code confusing just hides bugs from your own team – 'security through obscurity' doesn't work. Fixing a bug after an attack costs far more than spotting it in review."
     }

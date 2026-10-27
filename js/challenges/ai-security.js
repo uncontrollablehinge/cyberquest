@@ -132,22 +132,27 @@ CHALLENGES.push({
         lines: [
           "Job: sort the inbox",
           "✓ Read emails",
+          "✓ Move emails to folders",
           "✓ Send emails",
           "✓ Delete emails",
           "✓ Forward emails",
           "✓ Make payments"
         ]
       },
-      prompt: "MailMate is an AI agent – an assistant that can take actions for you. It only needs to sort the inbox into folders, but it has these permissions. What's the best fix?",
+      // A "multi" question: the student ticks every permission MailMate should keep, then presses Check.
+      type: "multi",
+      prompt: "MailMate is an AI agent – an assistant that can take actions for you. It only needs to sort the inbox into folders. Which permissions should it keep?",
       options: [
-        "Keep them all – the AI will behave",
-        "Give it a stronger password",
-        "Add more permissions so it can do more",
-        "Let it only read and sort, and ask a human before anything risky"
+        "Read emails",
+        "Move emails to folders",
+        "Send emails",
+        "Delete emails",
+        "Forward emails",
+        "Make payments"
       ],
-      correctIndex: 3,
+      correctIndexes: [0, 1],
       keyPoints: ["leastAgency"],
-      explanation: "OWASP calls this LLM06: Excessive Agency – an AI given more power than its job needs. If a tricky email used prompt injection on MailMate, those extra permissions could send, delete or pay on the attacker's behalf. Least privilege applies to AI too: give it only what the job needs, and have a human approve anything risky."
+      explanation: "Sorting the inbox only needs reading emails and moving them into folders. OWASP calls giving an AI more power than its job needs LLM06: Excessive Agency – if a tricky email used prompt injection on MailMate, the extra permissions could send, delete or pay on the attacker's behalf. Least privilege applies to AI too: give it only what the job needs, and have a human approve anything risky."
     },
     {
       evidence: {

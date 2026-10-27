@@ -69,14 +69,16 @@ CHALLENGES.push({
           "  • Use the microphone"
         ]
       },
+      // A "multi" question: the student ticks every permission to allow, then presses Check.
+      type: "multi",
       prompt: "You've just installed BrightBeam Torch, a free app that turns your phone's light on. Which permissions should you allow?",
       options: [
-        "All of them – the app needs them to work",
-        "Only contacts and location",
-        "None – torch apps are always dangerous",
-        "Only the camera flash"
+        "Use the camera flash",
+        "Read your contacts",
+        "Know your precise location",
+        "Use the microphone"
       ],
-      correctIndex: 3,
+      correctIndexes: [0],
       keyPoints: ["checkAppPermissions"],
       explanation: "A torch only needs the light, so the camera flash is the only permission its job needs. Every extra permission is more that an attacker could misuse if the app turned out to be malicious or was ever hacked. This is least privilege for applications, and it's worth checking every app you install this way."
     },

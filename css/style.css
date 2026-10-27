@@ -493,6 +493,81 @@ a:focus-visible {
   80% { transform: translateX(4px); }
 }
 
+/* How to answer a tick-box or ordering question. */
+.answer-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* Tick-box rows and order rows look like the answer buttons (which get their border and padding from the button rule). */
+.option-check,
+.order-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.option-check {
+  cursor: pointer;
+}
+
+.option-check:has(input:enabled):hover {
+  border-color: var(--accent);
+}
+
+.option-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+.option-check input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Steps to put in order, each with ↑ and ↓ buttons. */
+.order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-step {
+  padding: 6px 6px 6px 16px;
+}
+
+.order-step .option-text {
+  flex: 1;
+}
+
+.move-button {
+  min-width: 44px;
+  padding: 0;
+  background: var(--card);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.move-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.check-button {
+  align-self: flex-start;
+}
+
 .feedback p {
   margin: 0 0 8px;
 }
