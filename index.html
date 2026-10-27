@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Content Security Policy: the browser only runs this site's own files, and the page can't
+       send anything anywhere (connect-src 'none'). GitHub Pages can't send security headers, so it
+       goes here as a meta tag. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>CyberQuiz – Cybersecurity challenges</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
