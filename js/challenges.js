@@ -39,6 +39,9 @@
 //                                    "order"   put steps in order, then Check. Use steps instead of options and
 //                                              correctIndex: the steps written in the right order (the student
 //                                              sees them shuffled)
+//                                    "hotspot" click the part of the example email that gives it away. Needs an
+//                                              email and correctPart: "from", "subject", "body-0" (the first
+//                                              message line; "body-1" the second...), "link" or "attachment"
 //                                  prompt, email, evidence, keyPoints and explanation work the same for every type.
 //   resultMessages encouraging messages by score, highest minScore first.
 //                  The last one must have minScore: 0 so every score gets a message.

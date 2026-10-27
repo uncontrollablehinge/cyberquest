@@ -125,8 +125,10 @@ function renderQuestion() {
   scoreText.textContent = "Score: " + state.score;
 
   // Some challenges have no example emails, so the email box is only shown when there is one.
-  emailCard.hidden = !question.email;
-  if (question.email) {
+  // A type that draws its own clickable copy of the email (drawsEmail) gets no second copy here.
+  const type = questionType(question);
+  emailCard.hidden = !question.email || Boolean(type.drawsEmail);
+  if (!emailCard.hidden) {
     renderEmail(question.email);
   }
 
@@ -148,9 +150,9 @@ function renderQuestion() {
   }
   questionPrompt.textContent = question.prompt;
 
-  // The question's type draws its own answer controls (buttons, tick boxes or steps to order).
+  // The question's type draws its own answer controls (buttons, tick boxes, steps to order or a clickable email).
   optionsBox.replaceChildren();
-  questionType(question).render(question, optionsBox, submitAnswer);
+  type.render(question, optionsBox, submitAnswer);
 
   feedbackBox.replaceChildren();
   nextButton.hidden = true;

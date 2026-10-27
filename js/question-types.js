@@ -4,6 +4,8 @@
 //   isCorrect    true only if the response is fully right
 //   reveal       lock the controls and mark them with ✓ and ✗
 //   rightAnswer  the right answer in words, for "Not quite. ..."
+// A type may also set drawsEmail: true if it draws its own clickable copy of the example email
+// (quiz.js then hides the normal one, so the student only sees one).
 // To add a type, add one more entry to QUESTION_TYPES.
 
 // Gives back a shuffled copy of a list (the Fisher-Yates shuffle: walk backwards, swapping each
@@ -49,6 +51,25 @@ function optionOrder(question) {
     return index;
   });
   return question.keepOrder ? writtenIndexes : shuffle(writtenIndexes);
+}
+
+// The parts of an example email that can be clicked in a hotspot question, in the order they appear.
+// Each has a name (what correctPart refers to), a label shown before it, its text, and an optional style.
+function emailParts(email) {
+  const parts = [
+    { name: "from", label: "From: ", text: email.from },
+    { name: "subject", label: "Subject: ", text: email.subject, className: "part-subject" }
+  ];
+  email.body.forEach(function (line, index) {
+    parts.push({ name: "body-" + index, label: "", text: line });
+  });
+  if (email.linkText) {
+    parts.push({ name: "link", label: "", text: email.linkText, className: "fake-link" });
+  }
+  if (email.attachment) {
+    parts.push({ name: "attachment", label: "📎 ", text: email.attachment, className: "attachment" });
+  }
+  return parts;
 }
 
 const QUESTION_TYPES = {
@@ -258,6 +279,71 @@ const QUESTION_TYPES = {
         return (index + 1) + ". " + step;
       });
       return "The right order is: " + numbered.join(" ");
+    }
+  },
+
+  // Click the part of the example email that gives it away. Each part is a real button with no web
+  // address behind it, so nothing can ever be opened. The response is the clicked part's name, e.g. "link".
+  hotspot: {
+    drawsEmail: true,
+    render: function (question, box, answer) {
+      addHint(box, "Click the part of the email that gives it away.");
+      const email = document.createElement("article");
+      email.className = "email email-clickable";
+
+      for (const part of emailParts(question.email)) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "hotspot-part";
+        button.dataset.part = part.name;
+
+        const mark = document.createElement("span"); // filled with ✓ or ✗ after answering
+        mark.className = "part-mark";
+        const label = document.createElement("span");
+        label.className = "part-label";
+        label.textContent = part.label;
+        const text = document.createElement("span");
+        text.className = "part-text" + (part.className ? " " + part.className : "");
+        text.textContent = part.text;
+
+        button.append(mark, label, text);
+        button.addEventListener("click", function () {
+          answer(part.name);
+        });
+        email.appendChild(button);
+      }
+      box.appendChild(email);
+    },
+    isCorrect: function (question, response) {
+      return response === question.correctPart;
+    },
+    reveal: function (question, box, response) {
+      for (const button of box.querySelectorAll(".hotspot-part")) {
+        button.disabled = true;
+        if (button.dataset.part === question.correctPart) {
+          button.classList.add("correct");
+          button.querySelector(".part-mark").textContent = "✓ ";
+        } else if (button.dataset.part === response) {
+          button.classList.add("wrong");
+          button.querySelector(".part-mark").textContent = "✗ ";
+        }
+      }
+    },
+    rightAnswer: function (question) {
+      const part = emailParts(question.email).find(function (each) {
+        return each.name === question.correctPart;
+      });
+      let description = "the line: '" + part.text + "'"; // a message line
+      if (part.name === "from") {
+        description = "the sender's address: " + part.text;
+      } else if (part.name === "subject") {
+        description = "the subject line: " + part.text;
+      } else if (part.name === "link") {
+        description = "the link: " + part.text;
+      } else if (part.name === "attachment") {
+        description = "the attachment: " + part.text;
+      }
+      return "The giveaway is " + description;
     }
   }
 };
