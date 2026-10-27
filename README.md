@@ -1,0 +1,55 @@
+# CyberQuiz
+
+A small website that teaches teenagers the basics of cybersecurity through short quizzes and hands-on mini labs. Every answer comes with a plain-language explanation, so students learn *why*, not just *what*.
+
+**Play it:** once GitHub Pages is turned on, the site is at https://uncontrollablehinge.github.io/cyberquiz/
+
+## What's inside
+
+**Challenges** (quizzes with a mix of question types: pick one, select all that apply, put in order, and click the red flag in an email)
+
+| Beginner | Intermediate | Advanced |
+|---|---|---|
+| Spot the Phish | Just Enough Access | Web Weak Spots: OWASP Top 10 |
+| Password Power-Up | Malware Detective | AI Security: Trust, but Verify |
+| CIA Triad: The Big Three | Guard the Network | Log Detective |
+| Browse Smart | | Spot the Bug: Secure Code Review |
+
+**Labs** (interactive tools that run entirely in your browser)
+
+- **Password Strength Lab**: see how long a practice password might take to crack.
+- **Web Address Inspector**: take a web address apart and spot tricks like look-alike letters.
+- **Secret Code Playground**: try a Caesar shift, crack a mystery message, and see why encoding isn't encryption.
+
+Nothing you type is sent anywhere or saved.
+
+## Run it locally
+
+It's plain HTML, CSS and JavaScript with no build step. Serve the folder and open http://localhost:8000:
+
+```bash
+python -m http.server 8000
+```
+
+## Add your own content
+
+- **A challenge:** add a file in `js/challenges/` plus one `<script>` tag in `index.html`. The format is explained at the top of `js/challenges.js`.
+- **A lab:** add a file in `js/labs/` plus one `<script>` tag. The format is explained at the top of `js/labs.js`.
+
+You never need to touch the quiz player (`js/quiz.js`) or the router (`js/app.js`) to add content.
+
+## Project layout
+
+```
+index.html            every screen (home, quiz, results, lab)
+css/style.css         the dark, terminal-style theme
+js/challenges/        one file per quiz (data only)
+js/labs/              one file per lab
+js/question-types.js  pick one, select all, put in order, click the red flag
+js/quiz.js            plays any challenge
+js/app.js             front page and #hash routing
+```
+
+## Deployment
+
+Turn on GitHub Pages (Settings → Pages → deploy from the `main` branch, root folder) and it serves the files as-is. Keep paths relative (`css/style.css`, not `/css/style.css`) so the site works under `/cyberquiz/`.
