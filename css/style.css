@@ -675,6 +675,7 @@ a:focus-visible {
   margin: 0;
   font-size: 1.125rem;
   font-weight: 700;
+  overflow-wrap: anywhere; /* it can quote a long site name */
 }
 
 .lab-facts {
@@ -693,6 +694,7 @@ a:focus-visible {
 .lab-facts dd {
   margin: 0 0 8px;
   font-weight: 600;
+  overflow-wrap: anywhere; /* long site names wrap on phones */
 }
 
 .lab-facts dd:last-child {
@@ -707,6 +709,59 @@ a:focus-visible {
   border-left: 4px solid var(--wrong);
   border-radius: 8px;
   font-weight: 600;
+  overflow-wrap: anywhere; /* a warning can quote a long site name */
+}
+
+/* Example buttons that fill a lab's box. */
+.lab-examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lab-examples p {
+  width: 100%;
+  margin: 0;
+}
+
+.example-button {
+  min-height: 44px;
+  padding: 6px 12px;
+  background: var(--card);
+  color: var(--link);
+  border-color: var(--border);
+  font-size: 0.875rem;
+}
+
+/* The full site name, with the extra names dimmed and the real one bright. */
+.address-host {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--code-bg);
+  border-radius: 8px;
+  font-family: ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+.host-extra {
+  color: var(--muted);
+}
+
+.host-real {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.lab-warnings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lab-warnings li + li {
+  margin-top: 8px;
 }
 
 /* Students who ask their device for less motion get none: everything appears in its final state at once. */
