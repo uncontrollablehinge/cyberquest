@@ -892,6 +892,74 @@ main {
   100% { opacity: 0; }
 }
 
+/* Lock It Twice: a password, then the phone buzzes with a code, and only then the tick appears.
+   Without animation the picture shows the password, the phone with its code and the tick. */
+.scene-mfa-field {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.scene-mfa-field text {
+  fill: var(--muted);
+  stroke: none;
+  font: 700 11px ui-monospace, Consolas, monospace;
+}
+
+.scene-mfa-phone {
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 2;
+  transform-origin: 146px 28px; /* the phone's middle, so it wobbles in place */
+  animation: scene-mfa-wobble 5s ease-in-out -0.5s infinite;
+}
+
+.scene-mfa-code {
+  fill: var(--code-text);
+  stroke: none;
+  font: 700 8px ui-monospace, Consolas, monospace;
+  text-anchor: middle;
+  animation: scene-mfa-code-in 5s ease-in-out -0.5s infinite;
+}
+
+.scene-mfa-buzz {
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 1.5;
+  animation: scene-mfa-buzz 5s ease-in-out -0.5s infinite;
+}
+
+.scene-mfa-tick {
+  fill: none;
+  stroke: var(--correct);
+  stroke-width: 3;
+  transform-origin: 185px 28px;
+  animation: scene-mfa-tick-in 5s ease-out -0.5s infinite;
+}
+
+@keyframes scene-mfa-wobble {
+  0%, 20%, 40%, 100% { transform: rotate(0); }
+  24%, 32% { transform: rotate(-5deg); }
+  28%, 36% { transform: rotate(5deg); }
+}
+
+@keyframes scene-mfa-buzz {
+  0%, 18%, 42%, 100% { opacity: 0; }
+  24%, 36% { opacity: 1; }
+}
+
+@keyframes scene-mfa-code-in {
+  0%, 38% { opacity: 0; }
+  46%, 92% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes scene-mfa-tick-in {
+  0%, 58% { opacity: 0; transform: scale(0.6); }
+  66%, 92% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
 .card-icon {
   margin: 0;
   font-size: 2.5rem;

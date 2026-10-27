@@ -362,5 +362,29 @@ const CARD_SCENES = {
       sceneShape("path", { d: "M201 32 H188 M191 32 V36 M195 32 V35" })
     );
     svg.append(padlock, key);
+  },
+
+  // Lock It Twice: a password, then a buzzing phone with a code - and only then the tick.
+  mfa: function (container) {
+    const svg = sceneSvg(container);
+    const field = sceneShape("g", {}, "scene-mfa-field");
+    const stars = sceneShape("text", { x: 72, y: 30 });
+    stars.textContent = "****";
+    const plus = sceneShape("text", { x: 118, y: 30 });
+    plus.textContent = "+";
+    field.append(sceneShape("rect", { x: 62, y: 18, width: 50, height: 16, rx: 4 }), stars, plus);
+    const phone = sceneShape("g", {}, "scene-mfa-phone");
+    phone.appendChild(sceneShape("rect", { x: 134, y: 8, width: 24, height: 40, rx: 4 }));
+    for (const [digits, y] of [["482", 25], ["913", 35]]) {
+      const line = sceneShape("text", { x: 146, y: y }, "scene-mfa-code");
+      line.textContent = digits;
+      phone.appendChild(line);
+    }
+    svg.append(
+      field,
+      sceneShape("path", { d: "M129 20 q-4 8 0 16 M163 20 q4 8 0 16" }, "scene-mfa-buzz"),
+      phone,
+      sceneShape("path", { d: "M176 28 l6 6 l12 -14" }, "scene-mfa-tick")
+    );
   }
 };
