@@ -40,6 +40,12 @@
   --key-pressed: inset 0 3px 8px var(--key-shadow);
   --key-soft: 0 3px 10px var(--key-shadow);
 
+  /* Front-page cards are raised slabs (see "Cards are slabs" below). */
+  --card-edge: #2a3a4f;                     /* the slate side of a card */
+  --card-light: rgba(255, 255, 255, 0.05);  /* the faint light under the pointer; brighter would cost the title its 4.5:1 */
+  --card-raised: inset 0 1px 0 var(--key-highlight), 0 6px 0 var(--card-edge), 0 10px 18px var(--key-shadow);
+  --card-lifted: inset 0 1px 0 var(--key-highlight), 0 6px 0 var(--card-edge), 0 22px 32px var(--key-shadow);
+
   /* Header */
   --header-bg: #0a0e14;
   --header-text: #a3e635;
@@ -197,13 +203,58 @@ main {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 20px;
-  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: var(--card-raised);
+  transition: transform 0.4s ease-out, box-shadow 0.4s ease-out;
   position: relative; /* so a card's scene can sit at its top */
 }
 
-.card:hover:not(.card-soon) {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow);
+/* Cards are slabs: a slate edge and a shadow at rest. A card that can be opened lifts towards the student
+   when its button has keyboard focus, and on devices that can point it also tilts so the corner nearest the
+   pointer comes forward, with a faint light under the pointer (app.js writes where the pointer is as
+   --pointer-x and --pointer-y, from -0.5 to 0.5). Only transform and box-shadow change, so nothing else moves.
+   Students who ask for less motion, and touch screens, keep the still slab. */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 180px at calc(50% + var(--pointer-x, 0) * 100%) calc(50% + var(--pointer-y, 0) * 100%),
+    var(--card-light),
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+@media (hover: hover) {
+  .card:not(.card-soon):hover {
+    box-shadow: var(--card-raised), var(--shadow);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card:not(.card-soon):focus-within {
+    z-index: 1;
+    transform: perspective(900px) translateZ(12px);
+    box-shadow: var(--card-lifted), var(--shadow);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:not(.card-soon):hover {
+    z-index: 1;
+    transform: perspective(900px) translateZ(12px)
+      rotateX(calc(var(--pointer-y, 0) * 12deg))
+      rotateY(calc(var(--pointer-x, 0) * -12deg));
+    box-shadow: var(--card-lifted), var(--shadow);
+    transition-duration: 0.12s;
+  }
+
+  .card:not(.card-soon):hover::before {
+    opacity: 1;
+  }
 }
 
 /* A card's scene: a small moving picture across the top, right of the icon (drawn by js/card-scenes.js).
