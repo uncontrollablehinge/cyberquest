@@ -182,14 +182,17 @@ CHALLENGES.push({
       explanation: "This is a port scan: someone knocking on many doors (ports) to see which are open, often the first step before an attack. An intrusion detection system (IDS) watches traffic for patterns like this and alerts defenders, and closing every unused port gives a scan nothing to find. A denial-of-service attack is different: it floods one service with traffic to overwhelm it."
     },
     {
-      prompt: "A school's IT manager says: 'We have a firewall, so we don't need updates, multi-factor authentication or backups.' What's wrong with that?",
+      // A "multi" question: the student ticks everything the school still needs, then presses Check.
+      type: "multi",
+      prompt: "A school's IT manager says: 'We have a firewall, so we don't need anything else.' Which of these should the school still have?",
       options: [
-        "No single defence is perfect, so layers are needed in case one fails",
-        "Nothing – a firewall stops every attack",
-        "Firewalls make updates unnecessary because nothing can get in",
-        "Backups are only needed for photos"
+        "Software updates",
+        "Multi-factor authentication on accounts",
+        "Backups of important files",
+        "Two more firewalls in place of everything else",
+        "Nothing – a firewall stops every attack"
       ],
-      correctIndex: 0,
+      correctIndexes: [0, 1, 2],
       keyPoints: ["layers"],
       explanation: "A firewall can't stop a phishing email, a stolen password or malware someone lets in, so defenders stack several layers – updates, multi-factor authentication, backups and monitoring – which is called defence in depth. If one layer fails, the next can still stop the attack or limit the damage. Think of a castle: walls, a moat and guards, not just a gate."
     }

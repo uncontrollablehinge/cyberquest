@@ -8,7 +8,7 @@ CHALLENGES.push({
   title: "Spot the Phish",
   summary: "Can you tell a real email from a fake one?",
   difficulty: "Beginner",
-  minutes: 5,
+  minutes: 6,
   intro: "Phishing is when someone sends a fake message pretending to be a person or company you trust, to trick you into clicking a bad link or giving away information like your password. Read each email and decide: would you trust it?",
   disclaimer: "All companies, people and emails in this quiz are made up.",
 
@@ -140,13 +140,36 @@ CHALLENGES.push({
       correctIndex: 0,
       keyPoints:["genericGreeting", "urgency", "asksForSecrets"],
       explanation: "Sender addresses can be faked, so a real-looking address isn't enough. 'Dear Customer' instead of your name, a 48-hour deadline and a request for card details are all warning signs. If you're worried, open the StreamFlix app yourself instead of using the email's link."
+    },
+    {
+      // A "multi" question: the student ticks every right answer, then presses Check.
+      type: "multi",
+      email: {
+        from: "Riverton Bank <alerts@riverton-bank-secure.example>",
+        subject: "Final warning: confirm your login tonight",
+        body: [
+          "Hi Alex,",
+          "Your online banking will be locked at midnight. Reply to this email with your username and password to keep access."
+        ]
+      },
+      prompt: "This email has more than one red flag. Which ones can you find?",
+      options: [
+        "The sender's address adds extra words to the bank's name",
+        "It gives you until midnight to act",
+        "It asks you to reply with your password",
+        "It greets you by your name",
+        "It mentions online banking"
+      ],
+      correctIndexes: [0, 1, 2],
+      keyPoints: ["fakeSender", "urgency", "asksForSecrets"],
+      explanation: "There are three red flags: 'riverton-bank-secure.example' is a lookalike of the bank's real address, a midnight deadline is there to rush you, and no real bank asks for your password by email. Using your name and talking about banking are normal – scammers can know your name too, so it doesn't prove an email is real."
     }
   ],
 
   // Checked from top to bottom: the first message whose minScore the student reached is shown.
   resultMessages: [
-    { minScore: 6, message: "Perfect score! You've got sharp phishing-spotting eyes. 🕵️" },
-    { minScore: 4, message: "Great work! You spotted most of the tricks. Check the red flags below to catch them all next time." },
+    { minScore: 7, message: "Perfect score! You've got sharp phishing-spotting eyes. 🕵️" },
+    { minScore: 5, message: "Great work! You spotted most of the tricks. Check the red flags below to catch them all next time." },
     { minScore: 2, message: "Good start! Phishers are sneaky. Look over the red flags below and have another go." },
     { minScore: 0, message: "Phishers are tricky! Have another go – you'll spot more next time." }
   ]

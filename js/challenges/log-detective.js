@@ -8,7 +8,7 @@ CHALLENGES.push({
   title: "Log Detective",
   summary: "Read the logs, catch the attacker.",
   difficulty: "Advanced",
-  minutes: 9,
+  minutes: 10,
   intro: "A log is a record a computer keeps of what happens – every login, download and change. Security analysts read logs the way detectives read clues, and spotting the right pattern can catch an attacker in the act.",
   disclaimer: "Advanced challenge. All people, accounts and websites here are made up, and the IP addresses come from ranges reserved for examples.",
 
@@ -18,6 +18,10 @@ CHALLENGES.push({
     bruteForce: {
       name: "Many failures on one account",
       tip: "Lots of failed logins on one account within minutes means a computer is guessing. Lockouts and MFA stop it."
+    },
+    respond: {
+      name: "Respond in order",
+      tip: "Confirm the attack, contain it, fix the cause, then learn from it so it can't happen again."
     },
     spraying: {
       name: "One try on many accounts",
@@ -72,6 +76,19 @@ CHALLENGES.push({
       correctIndex: 1,
       keyPoints: ["bruteForce"],
       explanation: "Over a thousand guesses in 17 minutes at 2 am is a computer, not a person – a brute-force attack, trying password after password until one works. The final OK means it succeeded, so the account is now compromised (taken over) and its password must be reset. A lockout after a few failures, or multi-factor authentication, would have stopped it."
+    },
+    {
+      // An "order" question: the steps are written in the right order, and shuffled for the student.
+      type: "order",
+      prompt: "jo.tan's account has been broken into. Put the analyst's response steps in the right order.",
+      steps: [
+        "Confirm it: check the log shows a real break-in, not a mistake",
+        "Contain it: lock the account and end its logged-in sessions",
+        "Fix it: reset the password and turn on multi-factor authentication",
+        "Learn from it: add a lockout rule so guessing gets blocked next time"
+      ],
+      keyPoints: ["respond"],
+      explanation: "Analysts confirm what happened, contain it so the attacker can't do more harm, fix the cause, and then learn from it. Resetting the password before ending the account's sessions could leave the attacker logged in. This order is the heart of incident response – how security teams handle an attack."
     },
     {
       evidence: {
@@ -222,8 +239,8 @@ CHALLENGES.push({
 
   // Checked from top to bottom: the first message whose minScore the student reached is shown.
   resultMessages: [
-    { minScore: 8, message: "A perfect 8! You read logs like a real security analyst. 📜" },
-    { minScore: 6, message: "Great detective work! Check your notebook below to crack the last clues." },
+    { minScore: 9, message: "A perfect 9! You read logs like a real security analyst. 📜" },
+    { minScore: 7, message: "Great detective work! Check your notebook below to crack the last clues." },
     { minScore: 3, message: "Good effort – log reading takes practice! Study your notebook below and try again." },
     { minScore: 0, message: "Logs can look like a wall of text at first! Read your notebook below and have another go." }
   ]

@@ -50,19 +50,9 @@ function showScreen(screen) {
   screen.hidden = false;
 }
 
-// Gives back a shuffled copy of a list (the Fisher-Yates shuffle: walk backwards, swapping each
-// item with a random earlier one, so every order is equally likely). Math.random() is fine here
-// because the order of answers protects nothing - for secrets like reset codes you'd need a
-// secure random generator, as Spot the Bug explains.
-function shuffle(list) {
-  const copy = list.slice();
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const temp = copy[i];
-    copy[i] = copy[j];
-    copy[j] = temp;
-  }
-  return copy;
+// Finds how to draw and mark this question (see question-types.js). Questions without a type are single-answer.
+function questionType(question) {
+  return QUESTION_TYPES[question.type || "choice"];
 }
 
 // Has the student asked their device for less motion? Then we skip animations.
@@ -158,64 +148,39 @@ function renderQuestion() {
   }
   questionPrompt.textContent = question.prompt;
 
-  // Options appear in a new random order each time (unless the question says keepOrder).
-  // Each button remembers its option's place in the written list, so marking never depends on where it appears.
-  const writtenIndexes = question.options.map(function (optionText, index) {
-    return index;
-  });
-  const shownOrder = question.keepOrder ? writtenIndexes : shuffle(writtenIndexes);
-
+  // The question's type draws its own answer controls (buttons, tick boxes or steps to order).
   optionsBox.replaceChildren();
-  for (const index of shownOrder) {
-    const button = document.createElement("button");
-    button.className = "option";
-    button.textContent = question.options[index];
-    button.dataset.index = index;
-    button.addEventListener("click", function () {
-      chooseAnswer(index);
-    });
-    optionsBox.appendChild(button);
-  }
+  questionType(question).render(question, optionsBox, submitAnswer);
 
   feedbackBox.replaceChildren();
   nextButton.hidden = true;
   questionPrompt.focus(); // keyboard users start at the new question
 }
 
-// Checks the student's answer, shows whether it was right, and explains why.
-function chooseAnswer(chosenIndex) {
+// Marks the student's answer (whatever kind of question it is), shows whether it was right, and explains why.
+function submitAnswer(response) {
   if (state.answered) {
     return; // only the first answer counts
   }
   state.answered = true;
 
   const question = state.challenge.questions[state.currentIndex];
-  const isCorrect = chosenIndex === question.correctIndex;
+  const type = questionType(question);
+  const isCorrect = type.isCorrect(question, response);
   if (isCorrect) {
     state.score += 1;
     scoreText.textContent = "Score: " + state.score;
   }
 
-  // Lock every button, and mark the right (and wrong) answer with a symbol as well as a colour.
-  // Buttons are marked by their option's written index (data-index), not by where they appear.
-  for (const button of optionsBox.querySelectorAll("button")) {
-    const index = Number(button.dataset.index);
-    button.disabled = true;
-    if (index === question.correctIndex) {
-      button.classList.add("correct");
-      button.textContent = "✓ " + button.textContent;
-    } else if (index === chosenIndex) {
-      button.classList.add("wrong");
-      button.textContent = "✗ " + button.textContent;
-    }
-  }
+  // Lock the controls and mark the right (and wrong) answers with ✓ and ✗ as well as colour.
+  type.reveal(question, optionsBox, response);
 
   const title = document.createElement("p");
   title.className = "feedback-title";
   if (isCorrect) {
     title.textContent = "✅ Correct!";
   } else {
-    title.textContent = "❌ Not quite. The answer is: " + question.options[question.correctIndex];
+    title.textContent = "❌ Not quite. " + type.rightAnswer(question);
   }
   const explanation = document.createElement("p");
   explanation.textContent = question.explanation;

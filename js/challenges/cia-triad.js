@@ -124,15 +124,13 @@ CHALLENGES.push({
           "of your files online."
         ]
       },
+      // A "multi" question: the student ticks every part that is hit, then presses Check.
+      type: "multi",
       prompt: "Ransomware has locked Harbor Logistics' files so staff can't open them, and the criminals have also stolen copies. Which parts of the triad are hit?",
-      options: [
-        "Only availability – staff can't open their files",
-        "Only confidentiality – copies might be posted online",
-        "Both availability and confidentiality"
-      ],
-      correctIndex: 2,
+      options: ["Confidentiality", "Integrity", "Availability"],
+      correctIndexes: [0, 2],
       keyPoints: ["availability", "confidentiality"],
-      explanation: "Both: locked files are an availability problem, and stolen copies that could be posted online are a confidentiality problem. One incident can hit more than one part, which is why it's worth checking all three every time. Backups help with the locked files, and limiting who and what can reach the files helps stop copies being stolen."
+      explanation: "Two parts are hit: locked files are an availability problem, and stolen copies that could be posted online are a confidentiality problem. The files aren't changed to trick anyone – they're locked so nobody can use them – so integrity isn't the main harm. One incident can hit more than one part, which is why it's worth checking all three every time."
     },
     {
       prompt: "A hospital locks its patient records so tightly that, during a night-time emergency, the doctor treating a patient can't open their records. Which part of the triad has been forgotten?",

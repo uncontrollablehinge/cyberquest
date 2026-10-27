@@ -32,6 +32,14 @@
 //                                  shuffled each time the question is shown, so a right answer can sit in any position.
 //                    keyPoints     keys from the challenge's keyPoints that this question teaches
 //                    explanation   1-3 plain sentences saying why the answer is right
+//                    type          (optional) what kind of question it is (see js/question-types.js):
+//                                    "choice"  pick one answer - the default, using options and correctIndex
+//                                    "multi"   tick every right answer, then Check. Use options (up to 6) and
+//                                              correctIndexes: a list of the right options, counting from 0
+//                                    "order"   put steps in order, then Check. Use steps instead of options and
+//                                              correctIndex: the steps written in the right order (the student
+//                                              sees them shuffled)
+//                                  prompt, email, evidence, keyPoints and explanation work the same for every type.
 //   resultMessages encouraging messages by score, highest minScore first.
 //                  The last one must have minScore: 0 so every score gets a message.
 //
