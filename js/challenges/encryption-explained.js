@@ -1,0 +1,180 @@
+// The "Encryption Explained" challenge. This file only holds data - the quiz itself is run by quiz.js.
+// See js/challenges.js for what each field means and how to add a new challenge.
+// To add a question, copy one of the objects in `questions` below and change its text.
+
+CHALLENGES.push({
+  id: "encryption-explained",
+  icon: "🔏",
+  scene: "encrypt",
+  title: "Encryption Explained",
+  summary: "Locks, keys and scrambles – what really keeps secrets safe?",
+  difficulty: "Intermediate",
+  minutes: 8,
+  intro: "Encryption is how your messages, passwords and online shopping stay private – but not everything that looks scrambled is really protected. Find out what encryption, encoding and hashing each do, and what the padlock in your browser really means.",
+  disclaimer: "Intermediate (medium) challenge. All people, sites, passwords and hashes here are made up, and the hashes are shortened.",
+
+  // The encryption toolkit. The results recap lists it in this order.
+  recapTitle: "Your encryption toolkit",
+  keyPoints: {
+    encryption: {
+      name: "Encryption needs a key",
+      tip: "Encryption scrambles data so only someone with the right key can turn it back."
+    },
+    encoding: {
+      name: "Encoding isn't encryption",
+      tip: "Base64 and similar codes can be turned back by anyone, so they hide nothing."
+    },
+    hashing: {
+      name: "Hashes are one-way",
+      tip: "Sites store a hash of your password and compare hashes when you log in."
+    },
+    salting: {
+      name: "Salt every hash",
+      tip: "A random salt makes identical passwords hash differently, so cracking one doesn't reveal the others."
+    },
+    padlock: {
+      name: "The padlock protects the journey",
+      tip: "HTTPS encrypts data on its way, but scam sites have padlocks too."
+    },
+    keyPair: {
+      name: "Public locks, private unlocks",
+      tip: "Anyone can lock a message with your public key; only your private key opens it."
+    },
+    secretKeys: {
+      name: "Only the keys are secret",
+      tip: "Good encryption methods are public and tested – keep your keys and passwords private."
+    },
+    endToEnd: {
+      name: "End-to-end means only you two",
+      tip: "Only the people in the chat hold the keys – not the app company or anyone in between."
+    }
+  },
+
+  questions: [
+    {
+      prompt: "Encryption is used everywhere online. What does encrypting a message actually do?",
+      options: [
+        "Deletes it after it has been read",
+        "Makes the file smaller so it sends faster",
+        "Scrambles it with a secret key, so only someone with the right key can turn it back",
+        "Hides it in a secret folder on your computer"
+      ],
+      correctIndex: 2,
+      keyPoints: ["encryption"],
+      explanation: "Encryption scrambles readable data into nonsense using a key – a secret value, like a very long password. Anyone who grabs the scrambled version sees gibberish, and only someone with the right key can turn it back. Making files smaller is compression, and hiding a file isn't the same as protecting it."
+    },
+    {
+      evidence: {
+        label: "game-settings.txt",
+        lines: [
+          "# Admin password (hidden)",
+          "username = admin",
+          "password = c3VubnlEYXk3IQ=="
+        ]
+      },
+      prompt: "A game's settings file says its admin password is 'hidden'. Is it?",
+      options: [
+        "It's safe – it's been encrypted",
+        "No – it's only encoded (Base64), and anyone can turn it back without a key",
+        "Yes – nobody can read a password that has numbers in it",
+        "No – but only because the username is 'admin'"
+      ],
+      correctIndex: 1,
+      keyPoints: ["encoding"],
+      explanation: "The '==' on the end is a giveaway for Base64 encoding: a way of writing data with letters and numbers that anyone can turn back with a free tool – this says 'sunnyDay7!'. Encoding has no key, so it hides nothing, while encryption needs a secret key. Real passwords shouldn't sit in files like this at all (try Base64 in the Secret Code Playground)."
+    },
+    {
+      prompt: "A well-built website doesn't store your password. It stores a hash – a kind of fingerprint of it. How does it check your password when you log in?",
+      options: [
+        "It decrypts the hash back into your password and compares them",
+        "It emails your password to itself",
+        "It can't – you have to reset your password every time",
+        "It hashes what you type and checks it matches the stored hash"
+      ],
+      correctIndex: 3,
+      keyPoints: ["hashing"],
+      explanation: "Hashing is one-way, like a blender: the same password always makes the same hash, but you can't unblend it back into the password. So the site hashes whatever you type and compares the two fingerprints. If attackers steal the list, they get fingerprints, not passwords – a hash is never 'decrypted'."
+    },
+    {
+      evidence: {
+        label: "Leaked list (hashes shortened)",
+        lines: [
+          "user     password hash",
+          "mia.r    5f4d…a91c",
+          "jay.p    e2b7…04df",
+          "lin.w    5f4d…a91c"
+        ]
+      },
+      prompt: "Attackers stole this list of hashed passwords. What can they tell straight away?",
+      options: [
+        "mia.r and lin.w have the same password",
+        "Nothing at all – hashes reveal nothing",
+        "Everyone's actual password",
+        "Which user logs in most often"
+      ],
+      correctIndex: 0,
+      keyPoints: ["salting"],
+      explanation: "The same password always makes the same hash, so matching hashes give away matching passwords – crack one and you've cracked both. A salt fixes this: the site adds a random extra value to each password before hashing it, so even identical passwords get different hashes. Good sites salt every password and use special slow hashing too."
+    },
+    {
+      prompt: "Your browser shows a padlock next to https://deals-4-u.example. What does the padlock tell you?",
+      options: [
+        "The site is safe and honest",
+        "Data between you and the site is encrypted, so others can't read or change it on the way",
+        "The site has been checked by the police",
+        "Nobody, not even the site, can see what you type"
+      ],
+      correctIndex: 1,
+      keyPoints: ["padlock"],
+      explanation: "HTTPS (the S stands for secure) encrypts the connection between your browser and the site, so people on the same Wi-Fi can't read or change your data on its way. But it says nothing about who runs the site – scam sites get padlocks for free too. Check who you're really talking to, as you learned in Browse Smart."
+    },
+    {
+      // An "order" question: the steps are written in the right order, and shuffled for the student.
+      type: "order",
+      prompt: "Ava wants to send Sam a secret using public-key encryption. Everyone has a pair of keys: a public key they share with anyone, and a private key they keep to themselves. Put Ava's steps in order.",
+      steps: [
+        "Ava gets Sam's public key – Sam shares it openly",
+        "Ava locks the message with Sam's public key",
+        "The locked message travels across the internet",
+        "Sam unlocks it with Sam's private key"
+      ],
+      keyPoints: ["keyPair"],
+      explanation: "A public key is like an open padlock that Sam hands out to everyone: anyone can snap it shut on a message, but only Sam's private key opens it. So Ava locks with Sam's public key, and even if someone copies the message on the way, they can't open it. This is how your browser sets up HTTPS with a site it has never met."
+    },
+    {
+      // A "multi" question: the student ticks every right answer, then presses Check.
+      type: "multi",
+      prompt: "Which of these must be kept secret for encryption to keep working? Tick all that apply.",
+      options: [
+        "Your private key",
+        "Your account password",
+        "The key that unlocks an encrypted file",
+        "Your public key",
+        "The name of the encryption method"
+      ],
+      correctIndexes: [0, 1, 2],
+      keyPoints: ["secretKeys"],
+      explanation: "Only the keys – and the passwords that often unlock them – must stay secret. Public keys are made to be shared, and good encryption methods are published so experts everywhere can test them: they stay safe even when everyone knows how they work. Encryption that relies on hiding its method is 'security through obscurity', and it breaks as soon as the secret leaks."
+    },
+    {
+      prompt: "A chat app says its messages are end-to-end encrypted. Who can read a message Priya sends to Tom?",
+      options: [
+        "Priya, Tom and the chat app company",
+        "Anyone on the same Wi-Fi as Priya",
+        "Only Priya and Tom",
+        "Anyone who knows Tom's phone number"
+      ],
+      correctIndex: 2,
+      keyPoints: ["endToEnd"],
+      explanation: "End-to-end encryption means the message is locked on Priya's phone and only unlocked on Tom's, and the keys never leave their phones. The app company passes the message along but only ever sees scrambled data, and so does anyone in between. It can't help if someone gets into an unlocked phone, so a screen lock matters too."
+    }
+  ],
+
+  // Checked from top to bottom: the first message whose minScore the student reached is shown.
+  resultMessages: [
+    { minScore: 8, message: "A perfect 8! Your secrets are locked up tight. 🔏" },
+    { minScore: 6, message: "Great work! You know your keys from your hashes. Check the toolkit below to fill the gaps." },
+    { minScore: 3, message: "Good start! Encryption is tricky – read the toolkit below and have another go." },
+    { minScore: 0, message: "Encryption is a whole new world! Read the toolkit below and try again – you'll crack it." }
+  ]
+});
