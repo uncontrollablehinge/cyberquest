@@ -5,6 +5,7 @@
 CHALLENGES.push({
   id: "ai-security",
   icon: "🤖",
+  scene: "neural",
   title: "AI Security: Trust, but Verify",
   summary: "Can you outsmart the tricks that fool AI?",
   difficulty: "Advanced",

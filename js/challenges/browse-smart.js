@@ -5,6 +5,7 @@
 CHALLENGES.push({
   id: "browse-smart",
   icon: "🧭",
+  scene: "browse",
   title: "Browse Smart",
   summary: "Can you tell a safe site from a sneaky one?",
   difficulty: "Beginner",

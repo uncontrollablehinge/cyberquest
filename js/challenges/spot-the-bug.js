@@ -5,6 +5,7 @@
 CHALLENGES.push({
   id: "spot-the-bug",
   icon: "🐞",
+  scene: "code",
   title: "Spot the Bug: Secure Code Review",
   summary: "Can you find the security flaw before attackers do?",
   difficulty: "Advanced",

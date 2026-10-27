@@ -147,6 +147,7 @@ function addressWarnings(url, site, typedName) {
 LABS.push({
   id: "web-address-inspector",
   icon: "🔍",
+  scene: "address",
   title: "Web Address Inspector",
   summary: "Take a web address apart and spot the tricks hiding in it.",
   intro: "Scammers make fake addresses that look almost right. Type or paste a web address to see its parts, find the real site name and spot the warning signs. This lab only reads the text – it never opens the address.",

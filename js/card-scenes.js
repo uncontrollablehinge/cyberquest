@@ -19,6 +19,24 @@ const SCENE_LOG_LINES = [
   "02:16:44 FAIL jo.tan"
 ];
 
+// Malware Detective's hex dump: each row is [before, bad bytes, after]; "DE AD" is picked out in red.
+// Spot the Bug's code lines: each token is [x, width, colour a/b/c], drawn as a rounded bar.
+const SCENE_HEX_ROWS = [
+  ["4F 2A 9C E1 07", ""],
+  ["B3 6D 10 FF 5A", ""],
+  ["C2 99 ", "DE AD", " 3E"],
+  ["71 0B 8F 24 A6", ""]
+];
+const SCENE_CODE_ROWS = [
+  [[100, 34, "a"], [138, 46, "b"]],
+  [[110, 28, "c"], [142, 52, "a"]],
+  [[110, 60, "b"]],
+  [[120, 40, "a"], [164, 30, "c"]],
+  [[110, 48, "c"]],
+  [[100, 22, "b"], [126, 38, "a"]],
+  [[100, 14, "a"]]
+];
+
 // Makes one SVG shape with its attributes, e.g. sceneShape("circle", { cx: 10, cy: 10, r: 4 }).
 function sceneShape(tag, attributes, className) {
   const shape = document.createElementNS(SCENE_SVG, tag);
@@ -168,5 +186,154 @@ const CARD_SCENES = {
       }
       svg.appendChild(ring);
     }
+  },
+
+  // Browse Smart: a browser's address bar - the web address types itself and the padlock clicks shut.
+  browse: function (container) {
+    const bar = document.createElement("div");
+    bar.className = "scene-addressbar";
+    const padlock = sceneShape("svg", { viewBox: "0 0 14 18", width: 12, height: 16 }, "scene-bar-lock");
+    padlock.append(
+      sceneShape("path", { d: "M3.5 8 V5 a3.5 3.5 0 0 1 7 0 V8" }, "scene-shackle"),
+      sceneShape("rect", { x: 1, y: 8, width: 12, height: 9, rx: 1.5 })
+    );
+    const address = document.createElement("span");
+    address.className = "scene-typed";
+    address.textContent = "https://shop.example";
+    bar.append(padlock, address);
+    container.appendChild(bar);
+  },
+
+  // Just Enough Access: a keycard passes the doors and opens only the one it should.
+  access: function (container) {
+    const svg = sceneSvg(container);
+    [70, 106, 142, 178].forEach(function (x, index) {
+      const door = sceneShape("g", {}, index === 2 ? "scene-door scene-door-allowed" : "scene-door");
+      door.append(
+        sceneShape("rect", { x: x, y: 14, width: 26, height: 44, rx: 2 }, "scene-door-frame"),
+        sceneShape("rect", { x: x + 3, y: 17, width: 20, height: 38, rx: 1 }, "scene-door-light"),
+        sceneShape("circle", { cx: x + 20, cy: 37, r: 2 })
+      );
+      svg.appendChild(door);
+    });
+    const keycard = sceneShape("g", {}, "scene-keycard");
+    keycard.append(
+      sceneShape("rect", { x: 74, y: 68, width: 18, height: 12, rx: 2 }),
+      sceneShape("line", { x1: 74, y1: 72, x2: 92, y2: 72 })
+    );
+    svg.appendChild(keycard);
+  },
+
+  // Malware Detective: a scanner line sweeps over a file's hex code and the bad bytes glow red.
+  scan: function (container) {
+    const hex = document.createElement("div");
+    hex.className = "scene-hex";
+    for (const [before, bad, after] of SCENE_HEX_ROWS) {
+      const row = document.createElement("div");
+      row.append(before);
+      if (bad) {
+        const badBytes = document.createElement("span");
+        badBytes.className = "scene-bad-bytes";
+        badBytes.textContent = bad;
+        row.append(badBytes, after);
+      }
+      hex.appendChild(row);
+    }
+    const scanner = document.createElement("div");
+    scanner.className = "scene-scanner";
+    container.append(hex, scanner);
+  },
+
+  // Web Weak Spots: a spider's web (the web!) with one weak strand glowing red.
+  web: function (container) {
+    const svg = sceneSvg(container);
+    const centre = [170, 46];
+    const corner = function (radius, i) {
+      const angle = (i / 8) * 2 * Math.PI;
+      return [(centre[0] + Math.cos(angle) * radius).toFixed(1), (centre[1] + Math.sin(angle) * radius).toFixed(1)];
+    };
+    for (let i = 0; i < 8; i += 1) {
+      const [x, y] = corner(44, i);
+      svg.appendChild(sceneShape("line", { x1: centre[0], y1: centre[1], x2: x, y2: y }, "scene-strand"));
+    }
+    for (const radius of [14, 28, 42]) {
+      const points = [];
+      for (let i = 0; i < 8; i += 1) {
+        points.push(corner(radius, i).join(","));
+      }
+      svg.appendChild(sceneShape("polygon", { points: points.join(" ") }, "scene-strand"));
+    }
+    // The weak spot: two strands of the middle ring across the top of the web (225 to 315 degrees),
+    // where the band isn't faded out, drawn thick with a soft red glow behind them.
+    const weakPoints = [5, 6, 7].map(function (i) {
+      return corner(28, i).join(",");
+    }).join(" ");
+    const weakSpot = sceneShape("g", {}, "scene-weak-spot");
+    weakSpot.append(
+      sceneShape("polyline", { points: weakPoints }, "scene-weak-glow"),
+      sceneShape("polyline", { points: weakPoints }, "scene-weak-strand")
+    );
+    svg.appendChild(weakSpot);
+  },
+
+  // AI Security: signals flow through a small neural network; one poisoned input sends red signals.
+  neural: function (container) {
+    const svg = sceneSvg(container);
+    const layers = [[[110, 20], [110, 48], [110, 76]], [[155, 14], [155, 38], [155, 58], [155, 82]], [[200, 34], [200, 62]]];
+    for (let layer = 0; layer < 2; layer += 1) {
+      const edges = sceneShape("g", {}, layer === 0 ? "scene-edges scene-edges-in" : "scene-edges scene-edges-out");
+      for (const [x1, y1] of layers[layer]) {
+        for (const [x2, y2] of layers[layer + 1]) {
+          const poisoned = layer === 0 && y1 === 20; // the first input is the poisoned one
+          edges.appendChild(sceneShape("line", { x1: x1, y1: y1, x2: x2, y2: y2 }, poisoned ? "scene-edge-poisoned" : ""));
+        }
+      }
+      svg.appendChild(edges);
+    }
+    layers.forEach(function (nodes, layer) {
+      for (const [x, y] of nodes) {
+        const poisoned = layer === 0 && y === 20;
+        svg.appendChild(sceneShape("circle", { cx: x, cy: y, r: 4.5 }, poisoned ? "scene-neuron scene-neuron-poisoned" : "scene-neuron"));
+      }
+    });
+  },
+
+  // Spot the Bug: lines of code in an editor, with a red squiggle under the buggy line.
+  code: function (container) {
+    const svg = sceneSvg(container);
+    svg.appendChild(sceneShape("rect", { x: 92, y: 8, width: 120, height: 10, rx: 2 }, "scene-current-line"));
+    SCENE_CODE_ROWS.forEach(function (tokens, row) {
+      for (const [x, width, colour] of tokens) {
+        svg.appendChild(sceneShape("rect", { x: x, y: 10 + row * 12, width: width, height: 6, rx: 3 }, "scene-token scene-token-" + colour));
+      }
+    });
+    let squiggle = "M120 54";
+    for (let i = 0; i < 9; i += 1) {
+      squiggle += " q2.5 -3 5 0 t5 0";
+    }
+    svg.appendChild(sceneShape("path", { d: squiggle }, "scene-squiggle"));
+  },
+
+  // Password Strength Lab: a password grows dot by dot while the strength meter fills from red to green.
+  meter: function (container) {
+    const svg = sceneSvg(container);
+    for (let i = 0; i < 8; i += 1) {
+      svg.appendChild(sceneShape("circle", { cx: 112 + i * 12, cy: 26, r: 3.5 }, "scene-password-dot"));
+    }
+    svg.appendChild(sceneShape("rect", { x: 106, y: 46, width: 96, height: 10, rx: 5 }, "scene-meter-track"));
+    svg.appendChild(sceneShape("rect", { x: 106, y: 46, width: 96, height: 10, rx: 5 }, "scene-meter-fill"));
+  },
+
+  // Web Address Inspector: a web address splits into its parts, and the real site name lights up.
+  address: function (container) {
+    const parts = document.createElement("div");
+    parts.className = "scene-address-parts";
+    for (const [text, className] of [["https://", "scene-part-start"], ["shop.example", "scene-part-real"], ["/sale", "scene-part-path"]]) {
+      const part = document.createElement("span");
+      part.className = className;
+      part.textContent = text;
+      parts.appendChild(part);
+    }
+    container.appendChild(parts);
   }
 };
