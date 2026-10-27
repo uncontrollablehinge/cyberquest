@@ -754,6 +754,68 @@ a:focus-visible {
   text-decoration: underline;
 }
 
+/* A look-alike letter from another alphabet, boxed in red so it can't be missed. */
+.host-lookalike {
+  padding: 0 2px;
+  color: var(--wrong);
+  background: var(--wrong-bg);
+  outline: 2px solid var(--wrong);
+  border-radius: 3px;
+  font-weight: 700;
+}
+
+/* Why a look-alike letter makes a different site, in plain words. */
+.lab-why {
+  margin-top: 10px;
+  padding: 0 12px 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+/* Padding (not display: flex) keeps the summary's open/closed triangle visible. */
+.lab-why summary {
+  padding: 10px 0;
+  color: var(--link);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lab-why summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.lab-why p {
+  margin: 8px 0 0;
+}
+
+/* "You see" next to "Your browser reads", for addresses with look-alike letters.
+   (No display rule: its wrapper is shown and hidden with the hidden attribute.) */
+.address-compare {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--code-bg);
+  border: 1px solid var(--wrong);
+  border-radius: 8px;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.address-compare dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.address-compare dd {
+  margin: 0 0 8px;
+  color: var(--code-text);
+  overflow-wrap: anywhere;
+}
+
+.address-compare dd:last-child {
+  margin-bottom: 0;
+}
+
 .lab-warnings {
   margin: 0;
   padding: 0;

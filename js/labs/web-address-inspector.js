@@ -13,6 +13,61 @@ function isIpAddress(hostname) {
   return /^[0-9]{1,3}(\.[0-9]{1,3}){3}$/.test(hostname) || hostname.startsWith("[");
 }
 
+// The site name exactly as the student typed it. (URL() rewrites names with letters from other
+// alphabets into the "xn--" form, which looks nothing like what was typed.)
+function typedSiteName(text) {
+  let name = text.trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, ""); // remove a start like https://
+  name = name.split(/[/?#]/)[0]; // stop at the first / ? or #
+  name = name.slice(name.lastIndexOf("@") + 1); // anything before an @ is ignored by browsers
+  return name.replace(/:[0-9]+$/, "").toLowerCase(); // drop a :port number at the end
+}
+
+// Common look-alike letters and the English letter each one imitates. These are only the most
+// common ones - the lab still warns about any letter that isn't plain English.
+const LOOKALIKE_TWINS = {
+  "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "і": "i", "ј": "j", "ѕ": "s", "ԁ": "d", "ӏ": "l", // Cyrillic
+  "ο": "o", "α": "a", "ι": "i", "κ": "k", "ν": "v", "ρ": "p" // Greek
+};
+
+// Which alphabet a letter comes from, in plain words.
+function letterAlphabet(letter) {
+  if (/\p{Script=Cyrillic}/u.test(letter)) {
+    return "Cyrillic";
+  }
+  if (/\p{Script=Greek}/u.test(letter)) {
+    return "Greek";
+  }
+  if (/\p{Script=Armenian}/u.test(letter)) {
+    return "Armenian";
+  }
+  return /\p{Script=Latin}/u.test(letter) ? "accented" : "unusual";
+}
+
+// The letters in a name that aren't plain English (a-z, numbers and the usual symbols), without repeats.
+function lookalikeLetters(name) {
+  const letters = [];
+  for (const letter of name) {
+    if (letter.charCodeAt(0) > 127 && !letters.includes(letter)) {
+      letters.push(letter);
+    }
+  }
+  return letters;
+}
+
+// What a name with look-alike letters pretends to be, e.g. "shopsmаrt.example" -> "shopsmart.example",
+// or "" if one of its letters has no known English twin.
+function englishLookalike(name) {
+  let result = "";
+  for (const letter of name) {
+    const twin = letter.charCodeAt(0) > 127 ? LOOKALIKE_TWINS[letter] : letter;
+    if (!twin) {
+      return "";
+    }
+    result += twin;
+  }
+  return result;
+}
+
 // Reads the text as a web address, or gives back null if it isn't one.
 // Making a URL only reads the text - it never contacts the address.
 function readAddress(text) {
@@ -44,7 +99,7 @@ function realSiteName(hostname) {
 }
 
 // The warning signs in an address, as a list of plain-language sentences.
-function addressWarnings(url, site) {
+function addressWarnings(url, site, typedName) {
   const warnings = [];
   if (url.protocol === "http:") {
     warnings.push("⚠️ It starts with http, not https, so anything you send could be read on the way. Shops and log-in pages use https.");
@@ -55,8 +110,28 @@ function addressWarnings(url, site) {
   if (isIpAddress(url.hostname)) {
     warnings.push("⚠️ It uses a number (an IP address) instead of a site name. Shops, banks and schools use names, so be very careful.");
   }
-  if (url.hostname.includes("xn--")) {
-    warnings.push("⚠️ It contains 'xn--': the name uses look-alike letters from another alphabet, written in a special form. A name that looks right may not be.");
+  const lookalikes = lookalikeLetters(typedName);
+  if (url.hostname.includes("xn--") && lookalikes.length > 0) {
+    // Say exactly which letters are look-alikes, and what the name pretends to be.
+    const described = lookalikes.map(function (letter) {
+      const alphabet = letterAlphabet(letter);
+      const twin = LOOKALIKE_TWINS[letter];
+      if (alphabet === "accented") {
+        return "the '" + letter + "' is an accented letter";
+      }
+      const article = /^[AEIOU]/.test(alphabet) ? "an " : "a "; // "an Armenian letter", "a Greek letter"
+      return "the '" + letter + "' is " + (alphabet === "unusual" ? "an unusual letter" : article + alphabet + " letter") +
+        (twin ? ", not the English '" + twin + "'" : "");
+    }).join(" and ");
+    const pretendsToBe = englishLookalike(typedName);
+    if (pretendsToBe) {
+      warnings.push("⚠️ This looks like '" + pretendsToBe + "', but " + described + ". To your browser it's a completely different site, written as '" + url.hostname + "'. Scammers register look-alike names like this to fool you.");
+    } else {
+      // Nothing to say it imitates: names like this can be real sites in other languages.
+      warnings.push("⚠️ The name has letters that aren't plain English: " + described + ". Your browser writes it as '" + url.hostname + "'. Names like this can be real sites in other languages, but scammers also use them to imitate sites you know, so check carefully.");
+    }
+  } else if (url.hostname.includes("xn--")) {
+    warnings.push("⚠️ It contains 'xn--': this is how browsers write names that use letters from another alphabet. The real name may only look like a site you know.");
   }
   const endingInFront = site.extra.some(function (part) {
     return COMMON_ENDINGS.includes(part);
@@ -132,6 +207,79 @@ LABS.push({
     const hostReal = document.createElement("span");
     hostReal.className = "host-real";
     host.append(hostExtra, hostReal);
+    // For names with look-alike letters: the address the student sees next to the one the browser reads.
+    const compare = document.createElement("div");
+    const compareList = document.createElement("dl");
+    compareList.className = "address-compare";
+    const youSeeTerm = document.createElement("dt");
+    youSeeTerm.textContent = "You see";
+    const youSee = document.createElement("dd");
+    const browserReadsTerm = document.createElement("dt");
+    browserReadsTerm.textContent = "Your browser reads";
+    const browserReads = document.createElement("dd");
+    compareList.append(youSeeTerm, youSee, browserReadsTerm, browserReads);
+    const compareNote = document.createElement("p");
+    compareNote.className = "small lab-tip";
+    compareNote.textContent = "They look the same, but the highlighted letter is from another alphabet – so they're two different addresses.";
+    // "Why is it a different site?" - open by default so students see it, but they can fold it away.
+    // Each paragraph has a bold lead-in; the rest is filled in from the student's own address in update().
+    const why = document.createElement("details");
+    why.className = "lab-why";
+    why.open = true;
+    const whySummary = document.createElement("summary");
+    whySummary.textContent = "Why is it a different site?";
+    why.appendChild(whySummary);
+    const whyText = {};
+    for (const [key, leadIn] of [["numbers", "Every letter is a number."], ["lookup", "Website names are looked up exactly."],
+      ["code", "Other alphabets are written in a code."], ["scam", "Not every xn-- name is a scam."]]) {
+      const paragraph = document.createElement("p");
+      const bold = document.createElement("strong");
+      bold.textContent = leadIn + " ";
+      const rest = document.createElement("span");
+      paragraph.append(bold, rest);
+      why.appendChild(paragraph);
+      whyText[key] = rest;
+    }
+    whyText.lookup.textContent = "When you visit a site, your computer looks its name up in the internet's address book, called the DNS. The lookup is exact, letter by letter – so if even one letter is different, it's a different website, belonging to whoever registered that name.";
+    whyText.scam.textContent = "Real sites in other languages use them too. The danger is a letter chosen to imitate a name you already trust. A password manager won't fill in your password on a look-alike site, because to it the name is different – and typing important addresses yourself avoids the trick completely.";
+    compare.append(compareList, compareNote, why);
+
+    // Fills in the parts of the explanation that use the student's own address.
+    function explainLookalike(typedName, hostname) {
+      const letter = lookalikeLetters(typedName)[0];
+      const twin = LOOKALIKE_TWINS[letter];
+      const alphabet = letterAlphabet(letter);
+      // codePointAt gives a letter's number, e.g. 97 for the English "a".
+      whyText.numbers.textContent = twin
+        ? "To a computer, the English '" + twin + "' is number " + twin.codePointAt(0) + ", but the " + alphabet + " '" + letter + "' is number " + letter.codePointAt(0) + ". They look the same on screen, but to a computer they're as different as 'a' and 'z'."
+        : "To a computer, the '" + letter + "' here is number " + letter.codePointAt(0) + " – a different number from any plain English letter.";
+
+      // The xn-- part of the name, e.g. "xn--shopsmrt-66g": plain letters, then a code after the last "-".
+      const label = hostname.split(".").find(function (part) {
+        return part.startsWith("xn--");
+      });
+      const encoded = label.slice(4);
+      const split = encoded.lastIndexOf("-");
+      const intro = "The address book only understands plain letters (a to z), numbers and hyphens. So names with letters from other alphabets are rewritten in a code called Punycode, marked with 'xn--' at the front. ";
+      whyText.code.textContent = split > 0
+        ? intro + "In '" + label + "', '" + encoded.slice(0, split) + "' is the plain letters kept in order and '" + encoded.slice(split + 1) + "' is a code saying which special letter goes where."
+        : intro + "In '" + label + "', the part after xn-- is a code for the special letters.";
+    }
+
+    // Writes text into an element, picking out each letter that isn't plain English in red.
+    function writeHighlighted(element, text) {
+      element.replaceChildren();
+      for (const letter of text) {
+        if (letter.charCodeAt(0) > 127) {
+          const mark = document.createElement("span");
+          mark.className = "host-lookalike";
+          mark.textContent = letter;
+          element.appendChild(mark);
+        } else {
+          element.append(letter);
+        }
+      }
+    }
 
     const facts = document.createElement("dl");
     facts.className = "lab-facts";
@@ -159,6 +307,7 @@ LABS.push({
     function showNothing(message) {
       summary.textContent = message;
       host.hidden = true;
+      compare.hidden = true;
       facts.hidden = true;
       warningList.hidden = true;
     }
@@ -177,18 +326,29 @@ LABS.push({
 
       const url = address.url;
       const site = realSiteName(url.hostname);
-      hostExtra.textContent = site.extra.length > 0 ? site.extra.join(".") + "." : "";
-      hostReal.textContent = site.real;
+      const typedName = typedSiteName(input.value);
+      const hasLookalikes = url.hostname.includes("xn--") && lookalikeLetters(typedName).length > 0;
+
+      // Show the name as typed when it has look-alike letters (the xn-- form looks nothing like it).
+      const shownSite = hasLookalikes ? realSiteName(typedName) : site;
+      writeHighlighted(hostExtra, shownSite.extra.length > 0 ? shownSite.extra.join(".") + "." : "");
+      writeHighlighted(hostReal, shownSite.real);
       host.hidden = false;
+      writeHighlighted(youSee, input.value.trim());
+      browserReads.textContent = url.href;
+      compare.hidden = !hasLookalikes;
+      if (hasLookalikes) {
+        explainLookalike(typedName, url.hostname);
+      }
 
       values.start.textContent = url.protocol.replace(":", "") + (address.addedStart ? " (not typed – browsers usually add https)" : "");
-      values.site.textContent = url.hostname + (url.port ? ":" + url.port : "");
+      values.site.textContent = url.hostname + (url.port ? ":" + url.port : "") + (hasLookalikes ? " (typed as " + typedName + ")" : "");
       values.real.textContent = site.real;
       const rest = url.pathname + url.search + url.hash;
       values.rest.textContent = rest === "/" ? "(nothing)" : rest;
       facts.hidden = false;
 
-      const warnings = addressWarnings(url, site);
+      const warnings = addressWarnings(url, site, typedName);
       warningList.replaceChildren();
       for (const warning of warnings) {
         const item = document.createElement("li");
@@ -198,13 +358,14 @@ LABS.push({
       }
       warningList.hidden = warnings.length === 0;
 
-      summary.textContent = "Real site: " + site.real + ". " + (warnings.length === 0
+      const pretendsToBe = hasLookalikes ? englishLookalike(typedName) : "";
+      summary.textContent = "Real site: " + site.real + (pretendsToBe ? " – not " + realSiteName(pretendsToBe).real : "") + ". " + (warnings.length === 0
         ? "No warning signs found."
         : warnings.length + (warnings.length === 1 ? " warning sign" : " warning signs") + " found.");
     }
 
     input.addEventListener("input", update);
-    container.append(label, input, examples, summary, host, facts, warningList, clueNote, endingNote);
+    container.append(label, input, examples, compare, summary, host, facts, warningList, clueNote, endingNote);
     update();
   }
 });
