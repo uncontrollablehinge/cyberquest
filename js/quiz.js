@@ -5,7 +5,8 @@ const state = {
   challenge: null, // the challenge being played
   currentIndex: 0, // which question we are on (0 = first)
   score: 0,
-  answered: false  // has the current question been answered yet?
+  answered: false, // has the current question been answered yet?
+  countUpTimer: null // the running score count-up on the results screen, so it can be stopped
 };
 
 // Page elements, found once by their id in index.html.
@@ -20,6 +21,7 @@ const quizDisclaimer = document.getElementById("quiz-disclaimer");
 const startButton = document.getElementById("start-button");
 
 const progressText = document.getElementById("progress");
+const progressFill = document.getElementById("progress-fill");
 const scoreText = document.getElementById("score");
 const emailCard = document.getElementById("email");
 const emailFrom = document.getElementById("email-from");
@@ -63,6 +65,11 @@ function shuffle(list) {
   return copy;
 }
 
+// Has the student asked their device for less motion? Then we skip animations.
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 // Opens a challenge on its start screen (always starting fresh).
 // We always use textContent (never innerHTML) to put text on the page.
 // textContent treats everything as plain text, so it can never run hidden code (this stops XSS attacks).
@@ -78,6 +85,7 @@ function openChallenge(challenge) {
 
 // Resets the score and shows the first question.
 function startQuiz() {
+  clearInterval(state.countUpTimer); // stop a score still counting up from the last play
   state.currentIndex = 0;
   state.score = 0;
   state.answered = false;
@@ -123,6 +131,7 @@ function renderQuestion() {
   state.answered = false;
 
   progressText.textContent = "Question " + (state.currentIndex + 1) + " of " + total;
+  progressFill.style.width = ((state.currentIndex + 1) / total) * 100 + "%"; // the bar fills as you go
   scoreText.textContent = "Score: " + state.score;
 
   // Some challenges have no example emails, so the email box is only shown when there is one.
@@ -135,7 +144,17 @@ function renderQuestion() {
   evidenceBox.hidden = !question.evidence;
   if (question.evidence) {
     evidenceLabel.textContent = question.evidence.label;
-    evidenceText.textContent = question.evidence.lines.join("\n");
+    // Each line is its own row, so the lines can appear one after another like terminal output.
+    // All the text is in the page straight away (only its fade-in is delayed), so screen readers get it all at once.
+    evidenceText.replaceChildren();
+    const gap = Math.min(70, 600 / question.evidence.lines.length); // ms between lines, so even long logs finish in about 0.6s
+    question.evidence.lines.forEach(function (line, index) {
+      const row = document.createElement("span");
+      row.className = "evidence-line";
+      row.textContent = line === "" ? " " : line; // a blank line keeps its height
+      row.style.animationDelay = index * gap + "ms";
+      evidenceText.appendChild(row);
+    });
   }
   questionPrompt.textContent = question.prompt;
 
@@ -235,10 +254,40 @@ function collectKeyPoints() {
   });
 }
 
+// Shows "You scored 6 out of 8". On screen the number counts up from 0; screen readers get the
+// finished sentence straight away from a visually hidden copy, so nobody waits for the animation.
+function showFinalScore(score, total) {
+  clearInterval(state.countUpTimer);
+  const finalText = "You scored " + score + " out of " + total;
+
+  const forScreenReaders = document.createElement("span");
+  forScreenReaders.className = "visually-hidden";
+  forScreenReaders.textContent = finalText;
+  const onScreen = document.createElement("span");
+  onScreen.setAttribute("aria-hidden", "true");
+  finalScore.replaceChildren(forScreenReaders, onScreen);
+
+  if (score === 0 || prefersReducedMotion()) {
+    onScreen.textContent = finalText;
+    return;
+  }
+
+  let shown = 0;
+  onScreen.textContent = "You scored 0 out of " + total;
+  const step = Math.min(80, 600 / score); // ms per point, so any score finishes in about 0.6s
+  state.countUpTimer = setInterval(function () {
+    shown += 1;
+    onScreen.textContent = "You scored " + shown + " out of " + total;
+    if (shown === score) {
+      clearInterval(state.countUpTimer);
+    }
+  }, step);
+}
+
 // Shows the final score, a message, and a recap of the key points.
 function showResults() {
   showScreen(resultsScreen);
-  finalScore.textContent = "You scored " + state.score + " out of " + state.challenge.questions.length;
+  showFinalScore(state.score, state.challenge.questions.length);
   resultMessage.textContent = getResultMessage(state.score);
   recapTitle.textContent = state.challenge.recapTitle;
 
