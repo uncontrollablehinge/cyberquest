@@ -463,14 +463,16 @@ a:focus-visible {
 }
 
 /* A quick glow for the right answer and a shake for a wrong choice, as well as ✓ and ✗. */
-.option.correct {
+.option.correct,
+.hotspot-part.correct {
   background: var(--correct-bg);
   border-color: var(--correct);
   color: var(--correct);
   animation: correct-pulse 0.6s ease-out;
 }
 
-.option.wrong {
+.option.wrong,
+.hotspot-part.wrong {
   background: var(--wrong-bg);
   border-color: var(--wrong);
   color: var(--wrong);
@@ -566,6 +568,41 @@ a:focus-visible {
 
 .check-button {
   align-self: flex-start;
+}
+
+/* Click the red flag: the email's parts are buttons that still look like the email.
+   A dashed outline on hover and keyboard focus shows they can be clicked. */
+.email-clickable {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+}
+
+.hotspot-part {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  text-align: left;
+  background: transparent;
+  color: var(--text);
+  border: 2px dashed transparent;
+  border-radius: 6px;
+  font-weight: 400;
+}
+
+.hotspot-part:hover:enabled,
+.hotspot-part:focus-visible {
+  border-color: var(--accent);
+}
+
+.hotspot-part:disabled {
+  cursor: default;
+}
+
+.part-subject {
+  font-weight: 700;
 }
 
 .feedback p {

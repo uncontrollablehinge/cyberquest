@@ -8,7 +8,7 @@ CHALLENGES.push({
   title: "Spot the Phish",
   summary: "Can you tell a real email from a fake one?",
   difficulty: "Beginner",
-  minutes: 6,
+  minutes: 7,
   intro: "Phishing is when someone sends a fake message pretending to be a person or company you trust, to trick you into clicking a bad link or giving away information like your password. Read each email and decide: would you trust it?",
   disclaimer: "All companies, people and emails in this quiz are made up.",
 
@@ -142,6 +142,23 @@ CHALLENGES.push({
       explanation: "Sender addresses can be faked, so a real-looking address isn't enough. 'Dear Customer' instead of your name, a 48-hour deadline and a request for card details are all warning signs. If you're worried, open the StreamFlix app yourself instead of using the email's link."
     },
     {
+      // A "hotspot" question: the student clicks the part of the email that gives it away.
+      type: "hotspot",
+      email: {
+        from: "GameZone <support@gamezone.example>",
+        subject: "Please check your account settings",
+        body: [
+          "Hi Alex,",
+          "We've made some changes to how accounts work. Please log in and check your settings are still right:"
+        ],
+        linkText: "https://gamezone.example.account-help.example/login"
+      },
+      correctPart: "link",
+      prompt: "This email looks calm and friendly, but one part shows it's phishing. Click that part.",
+      keyPoints: ["suspiciousLink"],
+      explanation: "The link only starts with 'gamezone.example' – a website's real name is the last part before the first single '/', and here that's 'account-help.example', not GameZone. The sender, greeting and calm tone all look normal, which is exactly why links are worth checking every time. If you're unsure, type the site's address yourself instead of clicking."
+    },
+    {
       // A "multi" question: the student ticks every right answer, then presses Check.
       type: "multi",
       email: {
@@ -168,8 +185,8 @@ CHALLENGES.push({
 
   // Checked from top to bottom: the first message whose minScore the student reached is shown.
   resultMessages: [
-    { minScore: 7, message: "Perfect score! You've got sharp phishing-spotting eyes. 🕵️" },
-    { minScore: 5, message: "Great work! You spotted most of the tricks. Check the red flags below to catch them all next time." },
+    { minScore: 8, message: "Perfect score! You've got sharp phishing-spotting eyes. 🕵️" },
+    { minScore: 6, message: "Great work! You spotted most of the tricks. Check the red flags below to catch them all next time." },
     { minScore: 2, message: "Good start! Phishers are sneaky. Look over the red flags below and have another go." },
     { minScore: 0, message: "Phishers are tricky! Have another go – you'll spot more next time." }
   ]
