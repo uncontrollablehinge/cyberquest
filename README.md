@@ -13,7 +13,7 @@ A small website that teaches teenagers the basics of cybersecurity through short
 | Spot the Phish | Just Enough Access | Web Weak Spots: OWASP Top 10 |
 | Password Power-Up | Malware Detective | AI Security: Trust, but Verify |
 | CIA Triad: The Big Three | Guard the Network | Log Detective |
-| Browse Smart | | Spot the Bug: Secure Code Review |
+| Browse Smart | Encryption Explained | Spot the Bug: Secure Code Review |
 
 **Labs** (interactive tools that run entirely in your browser)
 

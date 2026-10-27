@@ -807,6 +807,91 @@ main {
   45%, 80% { color: var(--code-text); border-bottom-color: var(--code-text); }
 }
 
+/* Encryption Explained: a message goes into the padlock, comes out scrambled, and the key turns it back.
+   Without animation the picture shows message → padlock → scrambled → key. */
+.scene-msg-wire {
+  stroke: var(--muted);
+  stroke-dasharray: 3 4;
+}
+
+.scene-msg-plain,
+.scene-msg-scrambled,
+.scene-msg-unlocked {
+  font: 700 10px ui-monospace, Consolas, monospace;
+}
+
+.scene-msg-plain,
+.scene-msg-unlocked {
+  fill: var(--link);
+}
+
+.scene-msg-scrambled {
+  fill: var(--code-text);
+}
+
+.scene-msg-plain {
+  animation: scene-msg-in 6s ease-in-out -1s infinite;
+}
+
+.scene-msg-scrambled {
+  animation: scene-msg-scramble 6s ease-in-out -1s infinite;
+}
+
+.scene-msg-unlocked {
+  opacity: 0; /* only shown while the key turns */
+  animation: scene-msg-out 6s ease-in-out -1s infinite;
+}
+
+.scene-lockbox {
+  fill: none;
+  stroke: var(--accent-2);
+  stroke-width: 2;
+}
+
+.scene-lockbox-shackle {
+  animation: scene-lockbox-click 6s ease-in-out -1s infinite;
+}
+
+.scene-unlock-key {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  transform-origin: 206px 32px; /* the key's ring, so it turns in place */
+  animation: scene-key-turn 6s ease-in-out -1s infinite;
+}
+
+@keyframes scene-msg-in {
+  0% { opacity: 0; transform: translateX(-10px); }
+  8% { opacity: 1; transform: translateX(0); }
+  28% { opacity: 1; transform: translateX(16px); }
+  36%, 100% { opacity: 0; transform: translateX(24px); }
+}
+
+@keyframes scene-lockbox-click {
+  0%, 30% { transform: translateY(-3px); }
+  36%, 88% { transform: translateY(0); }
+  96%, 100% { transform: translateY(-3px); }
+}
+
+@keyframes scene-msg-scramble {
+  0%, 34% { opacity: 0; transform: translateX(0); }
+  42% { opacity: 1; transform: translateX(4px); }
+  70% { opacity: 1; transform: translateX(18px); }
+  78%, 100% { opacity: 0; transform: translateX(22px); }
+}
+
+@keyframes scene-key-turn {
+  0%, 68% { transform: rotate(0); }
+  76%, 90% { transform: rotate(-35deg); }
+  100% { transform: rotate(0); }
+}
+
+@keyframes scene-msg-out {
+  0%, 74% { opacity: 0; }
+  82%, 94% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 .card-icon {
   margin: 0;
   font-size: 2.5rem;

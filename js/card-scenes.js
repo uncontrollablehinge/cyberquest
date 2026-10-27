@@ -336,5 +336,31 @@ const CARD_SCENES = {
       parts.appendChild(part);
     }
     container.appendChild(parts);
+  },
+
+  // Encryption Explained: a message goes into a padlock, comes out scrambled, and a key turns it back.
+  encrypt: function (container) {
+    const svg = sceneSvg(container);
+    svg.appendChild(sceneShape("line", { x1: 40, y1: 44, x2: 186, y2: 44 }, "scene-msg-wire"));
+    for (const [x, words, className] of [
+      [62, "HI SAM", "scene-msg-plain"],
+      [126, "X7#QK2", "scene-msg-scrambled"],
+      [150, "HI SAM", "scene-msg-unlocked"]
+    ]) {
+      const message = sceneShape("text", { x: x, y: 35 }, className);
+      message.textContent = words;
+      svg.appendChild(message);
+    }
+    const padlock = sceneShape("g", {}, "scene-lockbox");
+    padlock.append(
+      sceneShape("path", { d: "M107 26 V22 a5 5 0 0 1 10 0 V26" }, "scene-lockbox-shackle"),
+      sceneShape("rect", { x: 104, y: 26, width: 16, height: 13, rx: 2 })
+    );
+    const key = sceneShape("g", {}, "scene-unlock-key");
+    key.append(
+      sceneShape("circle", { cx: 206, cy: 32, r: 5 }),
+      sceneShape("path", { d: "M201 32 H188 M191 32 V36 M195 32 V35" })
+    );
+    svg.append(padlock, key);
   }
 };
