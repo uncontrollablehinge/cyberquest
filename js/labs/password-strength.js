@@ -98,6 +98,7 @@ function passwordWarning(text) {
 LABS.push({
   id: "password-strength",
   icon: "🔐",
+  scene: "meter",
   title: "Password Strength Lab",
   summary: "Type a practice password and see how long a computer would take to guess it.",
   intro: "Attackers use computers that can try about a billion passwords every second. Type a made-up practice password to see how long it would take to try every password like it – and what makes that time jump from seconds to centuries.",

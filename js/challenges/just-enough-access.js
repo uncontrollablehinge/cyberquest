@@ -5,6 +5,7 @@
 CHALLENGES.push({
   id: "just-enough-access",
   icon: "🗝️",
+  scene: "access",
   title: "Just Enough Access",
   summary: "Who needs the keys? Give everyone just enough access – and no more.",
   difficulty: "Intermediate",

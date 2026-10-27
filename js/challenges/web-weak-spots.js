@@ -5,6 +5,7 @@
 CHALLENGES.push({
   id: "web-weak-spots",
   icon: "🕸️",
+  scene: "web",
   title: "Web Weak Spots: OWASP Top 10",
   summary: "Can you spot the ten biggest risks hiding in web apps?",
   difficulty: "Advanced",

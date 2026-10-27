@@ -465,6 +465,296 @@ main {
   to { transform: rotate(360deg); }
 }
 
+/* Browse Smart: the address types itself and the padlock clicks shut. */
+.scene-addressbar {
+  position: absolute;
+  top: 22px;
+  right: 12px;
+  left: 30px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1.5px solid var(--link);
+  border-radius: 13px;
+  font: 700 11px/1 ui-monospace, Consolas, monospace;
+  color: var(--link);
+}
+
+.scene-bar-lock {
+  flex: none;
+  fill: none;
+  stroke: var(--code-text);
+  stroke-width: 2;
+}
+
+.scene-shackle {
+  animation: scene-shut 4s ease-out -3.4s infinite;
+}
+
+.scene-typed {
+  overflow: hidden;
+  white-space: nowrap;
+  width: 20ch;
+  animation: scene-type 4s steps(20, end) -3.4s infinite;
+}
+
+@keyframes scene-type {
+  0% { width: 0; }
+  55%, 100% { width: 20ch; }
+}
+
+@keyframes scene-shut {
+  0%, 60% { transform: translateY(-3px); }
+  68%, 100% { transform: translateY(0); }
+}
+
+/* Just Enough Access: the keycard opens only the door it should. */
+.scene-door-frame {
+  fill: none;
+  stroke: var(--accent-2);
+  stroke-width: 1.5;
+}
+
+.scene-door circle {
+  fill: var(--accent-2);
+}
+
+.scene-door-light {
+  fill: var(--code-text);
+  opacity: 0;
+}
+
+.scene-door-allowed .scene-door-light {
+  animation: scene-door-open 4s ease-in-out -2.6s infinite;
+}
+
+.scene-keycard {
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 1.5;
+  animation: scene-keycard 4s ease-in-out -2.6s infinite;
+}
+
+@keyframes scene-keycard {
+  0% { transform: translateX(-20px); opacity: 0; }
+  10% { opacity: 1; }
+  45%, 85% { transform: translateX(72px); opacity: 1; }
+  100% { transform: translateX(72px); opacity: 0; }
+}
+
+@keyframes scene-door-open {
+  0%, 45% { opacity: 0; }
+  55%, 85% { opacity: 0.8; }
+  100% { opacity: 0; }
+}
+
+/* Malware Detective: a scanner sweeps over the hex code; the bad bytes glow red. */
+.scene-hex {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  font: 700 11px/1.55 ui-monospace, Consolas, monospace;
+  color: var(--code-text);
+  white-space: pre;
+}
+
+.scene-bad-bytes {
+  color: var(--wrong);
+  animation: scene-glow 3s ease-in-out -1.5s infinite;
+}
+
+.scene-scanner {
+  position: absolute;
+  top: 12px;
+  right: 8px;
+  width: 116px;
+  height: 2px;
+  background: var(--link);
+  animation: scene-sweep 3s ease-in-out -1.5s infinite alternate;
+}
+
+@keyframes scene-sweep {
+  to { transform: translateY(64px); }
+}
+
+@keyframes scene-glow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+/* Web Weak Spots: a spider's web with one weak strand glowing red. */
+.scene-strand {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+/* The weak spot: a thick red strand with a soft glow behind it, so it stands out from the grey web.
+   It never dims below 65%, and while paused it rests at full glow. */
+.scene-weak-spot {
+  fill: none;
+  stroke: var(--wrong);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: scene-weak-pulse 2.4s ease-in-out -1.2s infinite;
+}
+
+.scene-weak-glow {
+  stroke-width: 10;
+  opacity: 0.55;
+}
+
+.scene-weak-strand {
+  stroke-width: 4;
+}
+
+@keyframes scene-weak-pulse {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+/* AI Security: signals flow through the network; the poisoned input is red. */
+.scene-edges line {
+  stroke: var(--link);
+  stroke-width: 1;
+}
+
+.scene-edges line.scene-edge-poisoned {
+  stroke: var(--wrong);
+}
+
+.scene-edges {
+  opacity: 0.35;
+  animation: scene-signal 2s ease-in-out infinite;
+}
+
+.scene-edges-out {
+  animation-delay: -1s;
+}
+
+.scene-neuron {
+  fill: var(--link);
+}
+
+.scene-neuron-poisoned {
+  fill: var(--wrong);
+}
+
+@keyframes scene-signal {
+  0%, 100% { opacity: 0.35; }
+  30% { opacity: 1; }
+}
+
+/* Spot the Bug: code in an editor, with a red squiggle under the buggy line. */
+.scene-token-a { fill: var(--link); }
+.scene-token-b { fill: var(--accent-2); }
+.scene-token-c { fill: var(--code-text); }
+
+.scene-current-line {
+  fill: var(--muted);
+  opacity: 0.15;
+  animation: scene-cursor 4.2s steps(7, end) -1.2s infinite;
+}
+
+.scene-squiggle {
+  fill: none;
+  stroke: var(--wrong);
+  stroke-width: 1.5;
+  animation: scene-glow 2s ease-in-out infinite;
+}
+
+@keyframes scene-cursor {
+  to { transform: translateY(84px); }
+}
+
+/* Password Strength Lab: the password grows and the meter fills from red to green. */
+/* Each dot appears 0.3s after the one before. The delays are negative so that, while paused, the
+   picture shows a whole password and a full green meter. */
+.scene-password-dot {
+  fill: var(--muted);
+  animation: scene-dot 4s steps(1, end) -3s infinite;
+}
+
+.scene-password-dot:nth-of-type(2) { animation-delay: -2.7s; }
+.scene-password-dot:nth-of-type(3) { animation-delay: -2.4s; }
+.scene-password-dot:nth-of-type(4) { animation-delay: -2.1s; }
+.scene-password-dot:nth-of-type(5) { animation-delay: -1.8s; }
+.scene-password-dot:nth-of-type(6) { animation-delay: -1.5s; }
+.scene-password-dot:nth-of-type(7) { animation-delay: -1.2s; }
+.scene-password-dot:nth-of-type(8) { animation-delay: -0.9s; }
+
+.scene-meter-track {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.scene-meter-fill {
+  fill: var(--correct);
+  transform-box: fill-box;
+  transform-origin: left;
+  animation: scene-fill 4s ease-out -3.4s infinite;
+}
+
+@keyframes scene-dot {
+  0% { opacity: 0; }
+  5%, 90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes scene-fill {
+  0% { transform: scaleX(0.1); fill: var(--wrong); }
+  35% { fill: var(--wrong); }
+  60% { fill: var(--code-text); }
+  80%, 95% { transform: scaleX(1); fill: var(--correct); }
+  100% { transform: scaleX(1); fill: var(--correct); }
+}
+
+/* Web Address Inspector: the address splits into its parts and the real site name lights up. */
+.scene-address-parts {
+  position: absolute;
+  top: 30px;
+  right: 14px;
+  display: flex;
+  font: 700 12px/1 ui-monospace, Consolas, monospace;
+  color: var(--link);
+  white-space: nowrap;
+}
+
+.scene-address-parts span {
+  display: inline-block;
+}
+
+.scene-part-start {
+  animation: scene-split-left 4s ease-in-out -2s infinite;
+}
+
+.scene-part-path {
+  animation: scene-split-right 4s ease-in-out -2s infinite;
+}
+
+.scene-part-real {
+  border-bottom: 2px solid transparent;
+  animation: scene-real-name 4s ease-in-out -2s infinite;
+}
+
+@keyframes scene-split-left {
+  0%, 20%, 100% { transform: translateX(0); }
+  45%, 80% { transform: translateX(-10px); }
+}
+
+@keyframes scene-split-right {
+  0%, 20%, 100% { transform: translateX(0); }
+  45%, 80% { transform: translateX(10px); }
+}
+
+@keyframes scene-real-name {
+  0%, 20%, 100% { color: var(--link); border-bottom-color: transparent; }
+  45%, 80% { color: var(--code-text); border-bottom-color: var(--code-text); }
+}
+
 /* Scenes only move while their card is pointed at or focused. These come after the scene rules on purpose:
    an "animation" rule above would otherwise set the play state back to running. */
 .card .card-scene * {
