@@ -117,16 +117,19 @@ CHALLENGES.push({
       explanation: "The same password always makes the same hash, so matching hashes give away matching passwords – crack one and you've cracked both. A salt fixes this: the site adds a random extra value to each password before hashing it, so even identical passwords get different hashes. Good sites salt every password and use special slow hashing too."
     },
     {
-      prompt: "Your browser shows a padlock next to https://deals-4-u.example. What does the padlock tell you?",
-      options: [
-        "The site is safe and honest",
-        "Data between you and the site is encrypted, so others can't read or change it on the way",
-        "The site has been checked by the police",
-        "Nobody, not even the site, can see what you type"
+      // A "sort" question: the student puts each item in its group, then presses Check.
+      type: "sort",
+      prompt: "HTTPS – the padlock in your address bar – encrypts everything travelling between your browser and a website. Which of these does it protect you against?",
+      groups: ["HTTPS protects against this", "HTTPS doesn't help"],
+      items: [
+        { text: "Someone on the same café Wi-Fi reading your password as you log in", group: 0 },
+        { text: "Someone secretly changing the page on its way to you", group: 0 },
+        { text: "The website itself being a scam", group: 1 },
+        { text: "The website itself reading what you type into it", group: 1 },
+        { text: "Malware hidden in a file you download", group: 1 }
       ],
-      correctIndex: 1,
       keyPoints: ["padlock"],
-      explanation: "HTTPS (the S stands for secure) encrypts the connection between your browser and the site, so people on the same Wi-Fi can't read or change your data on its way. But it says nothing about who runs the site – scam sites get padlocks for free too. Check who you're really talking to, as you learned in Browse Smart."
+      explanation: "HTTPS scrambles your data for the journey, so someone on the same café Wi-Fi can't read your password or secretly change the page on its way to you. But it only protects the journey: the website at the other end unscrambles everything you send, so it can read what you type – and a scam site can get a padlock as easily as an honest one. It doesn't check what's inside files either, so a download can still hide malware (harmful software) – you still have to decide whether to trust the site."
     },
     {
       // An "order" question: the steps are written in the right order, and shuffled for the student.
