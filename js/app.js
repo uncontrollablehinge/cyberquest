@@ -139,7 +139,8 @@ function createCard(challenge) {
   // The question count is worked out from the questions, so it is always right.
   const facts = document.createElement("ul");
   facts.className = "card-facts";
-  const factTexts = [challenge.difficulty, challenge.questions.length + " questions", "About " + challenge.minutes + " min"];
+  const questionCount = challenge.questionCount || challenge.questions.length; // the Gauntlet draws its questions each play, so it says how many
+  const factTexts = [challenge.difficulty, questionCount + " questions", "About " + challenge.minutes + " min"];
   factTexts.forEach(function (text, index) {
     const fact = document.createElement("li");
     fact.textContent = text;
@@ -219,15 +220,19 @@ function renderHome() {
     card.style.setProperty("--i", index);
     challengeList.insertBefore(card, comingSoonCard);
   });
-  comingSoonCard.style.setProperty("--i", CHALLENGES.length);
+  // The Sentinel Gauntlet (js/gauntlet.js) mixes questions from every challenge, so its card comes after theirs.
+  const gauntletCard = createCard(GAUNTLET);
+  gauntletCard.style.setProperty("--i", CHALLENGES.length);
+  challengeList.insertBefore(gauntletCard, comingSoonCard);
+  comingSoonCard.style.setProperty("--i", CHALLENGES.length + 1);
 
   // The lab cards slide in after the challenge cards. insertBefore keeps the labs' "coming soon" card last.
   LABS.forEach(function (lab, index) {
     const card = createLabCard(lab);
-    card.style.setProperty("--i", CHALLENGES.length + 1 + index);
+    card.style.setProperty("--i", CHALLENGES.length + 2 + index);
     labList.insertBefore(card, labsComingSoonCard);
   });
-  labsComingSoonCard.style.setProperty("--i", CHALLENGES.length + 1 + LABS.length);
+  labsComingSoonCard.style.setProperty("--i", CHALLENGES.length + 2 + LABS.length);
 }
 
 // Opens a lab on its own screen. The lab builds its own tool inside the lab body.
@@ -267,7 +272,7 @@ function showPlace(title) {
 // that is why the browser's Back button brings students back to the front page.
 function route() {
   const id = location.hash.slice(1); // "#spot-the-phish" -> "spot-the-phish"
-  const challenge = findChallenge(id);
+  const challenge = id === GAUNTLET.id ? GAUNTLET : findChallenge(id); // the Gauntlet plays like a challenge
   const lab = findLab(id);
   if (challenge) {
     stopCardEntrance();

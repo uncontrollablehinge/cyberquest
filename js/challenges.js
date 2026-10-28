@@ -31,6 +31,8 @@
 //                    correctIndex  which option is right, counting from 0
 //                    keepOrder     (optional) true keeps the options in the written order. Otherwise they are
 //                                  shuffled each time the question is shown, so a right answer can sit in any position.
+//                    gauntlet      (optional) false keeps this question out of the Sentinel Gauntlet (js/gauntlet.js),
+//                                  for a question that only makes sense inside its own challenge (e.g. "in this quiz").
 //                    keyPoints     keys from the challenge's keyPoints that this question teaches
 //                    explanation   1-3 plain sentences saying why the answer is right
 //                    type          (optional) what kind of question it is (see js/question-types.js):
