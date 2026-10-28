@@ -43,6 +43,11 @@
 //                                    "hotspot" click the part of the example email that gives it away. Needs an
 //                                              email and correctPart: "from", "subject", "body-0" (the first
 //                                              message line; "body-1" the second...), "link" or "attachment"
+//                                    "line"    click the line in the evidence that gives it away. Needs evidence and
+//                                              correctLines: a list of the right lines, counting from 0. With one
+//                                              right line a click answers; with several, the student picks them,
+//                                              then presses Check. headerLines (optional) is how many lines at the
+//                                              top are headings that can't be picked. Lines are never shuffled.
 //                                  prompt, email, evidence, keyPoints and explanation work the same for every type.
 //   resultMessages encouraging messages by score, highest minScore first.
 //                  The last one must have minScore: 0 so every score gets a message.

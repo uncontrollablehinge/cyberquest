@@ -133,13 +133,14 @@ function renderQuestion() {
   }
 
   // Some questions show evidence (a web address, code or a log) as plain text under the question.
-  evidenceBox.hidden = !question.evidence;
-  if (question.evidence) {
+  // A type that draws its own clickable copy of the evidence (drawsEvidence) gets no second copy here.
+  evidenceBox.hidden = !question.evidence || Boolean(type.drawsEvidence);
+  if (!evidenceBox.hidden) {
     evidenceLabel.textContent = question.evidence.label;
     // Each line is its own row, so the lines can appear one after another like terminal output.
     // All the text is in the page straight away (only its fade-in is delayed), so screen readers get it all at once.
     evidenceText.replaceChildren();
-    const gap = Math.min(70, 600 / question.evidence.lines.length); // ms between lines, so even long logs finish in about 0.6s
+    const gap = evidenceLineGap(question.evidence.lines); // ms between lines (see question-types.js)
     question.evidence.lines.forEach(function (line, index) {
       const row = document.createElement("span");
       row.className = "evidence-line";
@@ -150,7 +151,7 @@ function renderQuestion() {
   }
   questionPrompt.textContent = question.prompt;
 
-  // The question's type draws its own answer controls (buttons, tick boxes, steps to order or a clickable email).
+  // The question's type draws its own answer controls (buttons, tick boxes, steps to order, a clickable email or clickable evidence).
   optionsBox.replaceChildren();
   type.render(question, optionsBox, submitAnswer);
 

@@ -94,24 +94,22 @@ CHALLENGES.push({
       explanation: "Nothing checks who is asking, so any logged-in user could delete any account – a missing permission check, the heart of Broken Access Control (OWASP's #1 risk). Hiding the button, renaming the function or adding a comment doesn't help, because anyone can send the request directly. The server must check the user's role on every request."
     },
     {
+      // A "line" question: the student clicks the line in the evidence that gives it away.
+      type: "line",
       evidence: {
         label: "Code: on the shop's server",
         lines: [
-          "// what the shop page sends:",
-          "// {item:'hoodie', price:39.99}",
-          "charge(card, request.price)"
+          "// runs when a shopper pays",
+          "item  = request.item",
+          "price = request.price",
+          "charge(card, price)",
+          "sendReceipt(email, item)"
         ]
       },
-      prompt: "A shopper buys a hoodie. Their browser sends the item and its price, and the server charges whatever price it receives. What's wrong?",
-      options: [
-        "The server trusts a price sent by the browser – a shopper could send any price",
-        "Nothing – the page uses HTTPS, so the price can't be changed",
-        "The price should be checked by JavaScript in the browser first",
-        "The price should be stored in a cookie instead"
-      ],
-      correctIndex: 0,
+      correctLines: [2],
+      prompt: "A shopper buys a hoodie. Their browser sends a request saying what they're buying, and this code on the server charges for it. Click the line that lets a shopper choose their own price.",
       keyPoints: ["trustInput"],
-      explanation: "Anything a browser sends can be changed by the person using it, so a shopper could send any price they like. HTTPS only stops other people tampering on the way, and checks in the browser can be skipped, so neither helps. The server should take only the item and quantity from the shopper and look up the real price itself."
+      explanation: "This line takes the price from the browser's request, and anything a browser sends can be changed by the person using it – so a shopper could pay 1 cent for the hoodie. Taking the item from the request is fine, because shoppers do choose what they buy, and charge() just uses whatever price it's handed – the problem is where that price came from. HTTPS only stops other people tampering on the way, and checks in the browser can be skipped, so the server should look up the real price itself."
     },
     {
       evidence: {

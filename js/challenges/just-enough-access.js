@@ -105,6 +105,9 @@ CHALLENGES.push({
       explanation: "Programs you run get the same powers as your account, so if Jamie opens malware (harmful software) it could install itself deep in the system or change any setting. Antivirus helps, but it can miss brand-new threats. A standard account for everyday use, switching to admin only when needed, limits what anything bad can do."
     },
     {
+      // A "line" question: the student clicks the line in the evidence that gives it away.
+      // headerLines: 1 keeps the column headings from being picked.
+      type: "line",
       evidence: {
         label: "School portal – role permissions",
         lines: [
@@ -114,16 +117,11 @@ CHALLENGES.push({
           "Office   everyone's   no"
         ]
       },
-      prompt: "A role is a set of permissions given to everyone with the same job. One role in this school portal has more access than it needs. What's the best fix?",
-      options: [
-        "Let students edit grades, but log every change",
-        "Hide the Edit grades button from students",
-        "Remove 'Edit grades' from the Student role",
-        "Put everyone in the Office role so it's simpler"
-      ],
-      correctIndex: 2,
+      headerLines: 1,
+      correctLines: [1],
+      prompt: "A role is a set of permissions given to everyone with the same job. Click the role in this school portal that has more access than it needs.",
       keyPoints: ["accessByRole"],
-      explanation: "Students only need to see their own grades, so 'Edit grades' should be removed from the Student role. Hiding the button or logging changes isn't enough – the server must refuse the change, or it's Broken Access Control, the #1 risk in the OWASP Top 10. Putting everyone in the Office role would let every student see everyone's grades."
+      explanation: "Students only need to see their own grades, so 'Edits grades' should be taken away from the Student role. Just hiding an Edit button on the page isn't enough – the server itself must refuse the change, or it's Broken Access Control, the #1 risk in the OWASP Top 10. Teachers need to edit their own classes' grades, and the office sees everyone's grades for reports but can't change them."
     },
     {
       evidence: {
