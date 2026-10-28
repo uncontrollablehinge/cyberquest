@@ -64,19 +64,20 @@ CHALLENGES.push({
       explanation: "Each way of proving who you are is called a factor: something you know (a password), something you have (your phone or a security key) or something you are (your fingerprint or face). MFA asks for two different kinds, so a thief with only your password is still locked out. Turn it on for your email, games and social media – email first, because it can reset everything else."
     },
     {
-      // A "multi" question: the student ticks every right answer, then presses Check.
-      type: "multi",
-      prompt: "Which of these could be your second factor after a password? Tick all that apply.",
-      options: [
-        "A 6-digit code from an authenticator app (an app that makes a new code every 30 seconds)",
-        "Your fingerprint",
-        "A security key – a small device you plug in or tap",
-        "A second, different password",
-        "The answer to 'What was your first pet's name?'"
+      // A "sort" question: the student puts each item in its group, then presses Check.
+      type: "sort",
+      prompt: "Every way of proving it's you is one of three kinds of factor. Which kind is each of these?",
+      groups: ["Something you know", "Something you have", "Something you are"],
+      items: [
+        { text: "A second, different password", group: 0 },
+        { text: "The answer to 'What was your first pet's name?'", group: 0 },
+        { text: "A 6-digit code from an authenticator app on your phone (an app that makes a new code every 30 seconds)", group: 1 },
+        { text: "A security key – a small device you plug in or tap", group: 1 },
+        { text: "Your fingerprint", group: 2 },
+        { text: "A scan of your face", group: 2 }
       ],
-      correctIndexes: [0, 1, 2],
       keyPoints: ["factors"],
-      explanation: "The app code and the security key are things you have, and your fingerprint is something you are, so each adds a different kind of lock. A second password or a secret question is just more 'something you know' – a scammer can steal or guess it the same way as the first. Pet names are often on social media anyway, so pick a real second factor."
+      explanation: "A second password and a secret question are both something you know, so a scammer can steal or guess them the same way as your first password – they don't add a real second lock. A code from an authenticator app proves you have your phone, a security key is something you have too, and your fingerprint and face are something you are. Real MFA mixes two different kinds, like a password plus your phone or your fingerprint."
     },
     {
       evidence: {

@@ -30,14 +30,23 @@ CHALLENGES.push({
     }
   },
 
-  // "Which part?" questions always list the options in the same order: C, I, A.
+  // "Which part?" questions always list the options (and the sort question its groups) in the same order: C, I, A.
   questions: [
     {
-      prompt: "On the bus, someone leans over and reads the private messages on Maya's phone. Which part of the triad has been broken?",
-      options: ["Confidentiality", "Integrity", "Availability"],
-      correctIndex: 0,
-      keyPoints: ["confidentiality"],
-      explanation: "This is confidentiality: only the right people should be able to see information, and a stranger reading private messages breaks that. Nothing was changed and the phone still works, so integrity and availability are fine. A privacy screen, or just tilting your phone away, helps protect it."
+      // A "sort" question: the student puts each item in its group, then presses Check.
+      type: "sort",
+      prompt: "Something has gone wrong in each case below. Which part of the triad does each one break?",
+      groups: ["Confidentiality", "Integrity", "Availability"],
+      items: [
+        { text: "A hacker reads a classmate's private messages", group: 0 },
+        { text: "Someone changes the marks in a gradebook", group: 1 },
+        { text: "A power cut takes the library's book catalogue offline all day", group: 2 },
+        { text: "A list of every student's home address is posted online", group: 0 },
+        { text: "A virus quietly changes numbers in the club's budget spreadsheet", group: 1 },
+        { text: "The exam hall's Wi-Fi stops working just before an online test", group: 2 }
+      ],
+      keyPoints: ["confidentiality", "integrity", "availability"],
+      explanation: "Reading someone's private messages and posting everyone's home addresses break confidentiality, because people who shouldn't see the information can. Changing marks in a gradebook and quietly changing numbers in a spreadsheet break integrity: the data is no longer correct, even if nobody notices at first. A power cut and broken Wi-Fi are availability problems – nothing is stolen or changed, but people can't use what they need when they need it."
     },
     {
       evidence: {

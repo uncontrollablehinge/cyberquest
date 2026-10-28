@@ -65,21 +65,6 @@ CHALLENGES.push({
     },
     {
       evidence: {
-        label: "Address bar",
-        lines: ["🔒 https://shopsrnart.example/sale"]
-      },
-      prompt: "ShopSmart's real website is shopsmart.example. You click a link in a message and land on this page. Is it really ShopSmart?",
-      options: [
-        "Yes – the padlock and name look right",
-        "Yes – the /sale part proves it's the real shop",
-        "No – 'rn' is pretending to be 'm'"
-      ],
-      correctIndex: 2,
-      keyPoints: ["realDomain"],
-      explanation: "Look closely: 'shopsrnart' uses the letters r and n side by side to look like an m. Scammers register lookalike names like this because they're easy to miss at a glance. The part after the '/' (like /sale) can be anything, so it proves nothing."
-    },
-    {
-      evidence: {
         label: "Address bar (shown on two lines)",
         lines: [
           "🔒 https://shopsmart.example.",
@@ -95,6 +80,23 @@ CHALLENGES.push({
       correctIndex: 0,
       keyPoints: ["realDomain"],
       explanation: "Find where the website's name ends: just before the first single '/'. Reading from there, the real domain is the name right before the ending – account-verify.example. Anything in front of it (here 'shopsmart.example.') is a subdomain, a label the real owner can set to anything they like."
+    },
+    {
+      // A "sort" question: the student puts each address in its group, then presses Check.
+      // The addresses are plain text, never links.
+      type: "sort",
+      prompt: "ShopSmart's real website is shopsmart.example. Which of these addresses really belong to ShopSmart, and which are lookalikes?",
+      groups: ["Real ShopSmart site", "Lookalike"],
+      items: [
+        { text: "https://shopsmart.example/sale", group: 0 },
+        { text: "https://shopsrnart.example/sale", group: 1 },
+        { text: "https://help.shopsmart.example/returns", group: 0 },
+        { text: "https://sh0psmart.example/login", group: 1 },
+        { text: "https://www.shopsmart.example", group: 0 },
+        { text: "https://shopsmart-deals.example", group: 1 }
+      ],
+      keyPoints: ["realDomain"],
+      explanation: "In the three real addresses, the name just before the ending (.example) is exactly 'shopsmart' – 'help.' and 'www.' in front are labels the real owner chose, and anything after the first single '/' (like /sale or /returns) can be anything. The lookalikes change that name: 'shopsrnart' uses r and n side by side to look like m, 'sh0psmart' swaps the letter o for a zero, and 'shopsmart-deals' is a different name that anyone could register. Scammers pick names like these because they're easy to miss at a glance, so read the real domain every time."
     },
     {
       evidence: {
