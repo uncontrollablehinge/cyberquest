@@ -52,24 +52,22 @@ CHALLENGES.push({
 
   questions: [
     {
+      // A "line" question: the student clicks the line in the evidence that gives it away.
+      type: "line",
       evidence: {
         label: "Code: connect to the database",
         lines: [
           "// connect to the school database",
           "db.connect('admin',",
-          "           'Sup3rS3cret!')"
+          "           'Sup3rS3cret!')",
+          "students = db.read('students')",
+          "showList(students)"
         ]
       },
-      prompt: "This code is in a project the whole team shares. What's the main security problem?",
-      options: [
-        "The password isn't long enough",
-        "The secret password is written in the code, where anyone who sees the code can read it",
-        "The comment should explain more",
-        "Database names should be in capitals"
-      ],
-      correctIndex: 1,
+      correctLines: [2],
+      prompt: "This code is in a project the whole team shares. Click the line that puts the school database at risk.",
       keyPoints: ["secrets"],
-      explanation: "This is a hard-coded secret: anyone who can see the code – teammates, contractors, or the whole internet if it's ever shared publicly – now has the database password, and old copies of code are hard to clean up. Real projects keep secrets outside the code, in protected settings or a secrets manager. A password that leaks this way should be changed straight away, however long it is."
+      explanation: "This line writes the database password straight into the code – a hard-coded secret – so anyone who can see the code (teammates, contractors, or the whole internet if it's ever shared publicly) now has it, and old copies of code are hard to clean up. Real projects keep secrets outside the code, in protected settings or a secrets manager. A password that leaks this way should be changed straight away, however long it is."
     },
     {
       evidence: {
@@ -132,24 +130,23 @@ CHALLENGES.push({
       explanation: "Math.random() is a random number generator made for games and animations, not secrets – its numbers can sometimes be predicted – and a 4-digit code has only 10,000 possibilities, which a computer can try in moments (remember the PIN maths in Password Power-Up). Security code should use a cryptographically secure random generator, longer codes, an expiry time and a limit on wrong tries."
     },
     {
+      // A "line" question: the student clicks the line in the evidence that gives it away.
+      type: "line",
       evidence: {
         label: "Code: login handler",
         lines: [
-          "// record every login attempt",
-          "log('Login: ' + user +",
-          "    ' pw: ' + password)"
+          "// runs when someone logs in",
+          "function login(user, password) {",
+          "  ok = checkPassword(user, password)",
+          "  log('Login: ' + user + ' pw: ' + password)",
+          "  return ok",
+          "}"
         ]
       },
-      prompt: "A log is a record a system keeps of what happens. This code adds every login attempt to the log. What's the security problem?",
-      options: [
-        "Login attempts should never be recorded",
-        "Passwords end up in the log, where many more people and systems can read them",
-        "The message should say 'password' in full",
-        "Logs should only be kept for one day"
-      ],
-      correctIndex: 1,
+      correctLines: [3],
+      prompt: "A log is a record a system keeps of what happens. This code records every login attempt in the log. Click the line that leaks a secret.",
       keyPoints: ["logging"],
-      explanation: "Logging login attempts is good – it's how Log Detective's analysts caught attacks – but writing the password into the log copies a secret to every place logs go, like backups, monitoring tools and support staff. Log who tried and whether it worked, never the password itself. Automatic secret-scanning in code review can catch slips like this."
+      explanation: "This line writes the password into the log, which copies a secret to every place logs go, like backups, monitoring tools and support staff. Checking the password is exactly what a login should do, and logging login attempts is good – it's how Log Detective's analysts caught attacks – so log who tried and whether it worked, never the password itself. Automatic secret-scanning in code review can catch slips like this."
     },
     {
       evidence: {
