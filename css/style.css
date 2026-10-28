@@ -1456,6 +1456,76 @@ main {
   75%, 100% { transform: scale(1.35); opacity: 0; }
 }
 
+/* Sentinel Gauntlet: topic tokens run at the shield one after another, and ten step dots light in turn.
+   Four tokens 1.5s apart on a 6s loop reach the shield every 1.5s, when the ring pulses. */
+.scene-gauntlet-track {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.scene-gauntlet-shield {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.scene-gauntlet-tick {
+  fill: none;
+  stroke: var(--correct);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scene-gauntlet-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scene-gauntlet-pulse 1.5s ease-out -0.6s infinite;
+}
+
+.scene-gauntlet-token {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  animation: scene-gauntlet-run 6s linear infinite;
+}
+
+/* Each token rests where its run is at the start (the still picture under reduced motion); the run takes over from there. */
+.scene-gauntlet-token-0 { stroke: var(--link); transform: translateX(14px); }
+.scene-gauntlet-token-1 { stroke: var(--code-text); transform: translateX(42px); animation-delay: -1.5s; }
+.scene-gauntlet-token-2 { fill: var(--accent-2); stroke: none; transform: translateX(84px); animation-delay: -3s; }
+.scene-gauntlet-token-3 { fill: var(--link); stroke: none; transform: translateX(126px); animation-delay: -4.5s; }
+
+.scene-gauntlet-token text {
+  font: 700 13px ui-monospace, Consolas, monospace;
+  text-anchor: middle;
+}
+
+.scene-gauntlet-step {
+  fill: var(--muted);
+  opacity: 0.35;
+  animation: scene-pulse 6s ease-in-out infinite;
+  animation-delay: calc(var(--step) * 0.6s - 6s);
+}
+
+@keyframes scene-gauntlet-run {
+  0% { transform: translateX(0); opacity: 0; }
+  10% { opacity: 1; }
+  88% { transform: translateX(148px); opacity: 1; }
+  100% { transform: translateX(160px); opacity: 0; }
+}
+
+@keyframes scene-gauntlet-pulse {
+  0% { transform: scale(1); opacity: 0.9; }
+  60%, 100% { transform: scale(1.35); opacity: 0; }
+}
+
 .card-icon {
   margin: 0;
   font-size: 2.5rem;
@@ -1505,6 +1575,13 @@ main {
 .card-facts .badge-advanced {
   background: var(--accent-2);
   color: var(--on-accent);
+}
+
+/* The Sentinel Gauntlet's "Mixed" badge: an outlined key, so it doesn't look like one of the three levels. */
+.card-facts .badge-mixed {
+  background: transparent;
+  color: var(--link);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 /* margin-top: auto pushes Start to the bottom, so buttons line up across cards.
@@ -1616,6 +1693,14 @@ main {
   height: 100%;
   background: var(--accent);
   transition: width 0.3s ease-out;
+}
+
+/* In the Sentinel Gauntlet, the challenge each question comes from. (No display rule: it is shown and hidden with the hidden attribute.) */
+.question-source {
+  margin: 0 0 12px;
+  color: var(--link);
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 /* The example email, styled like a message in an inbox. */
@@ -2180,6 +2265,16 @@ a:focus-visible {
 
 .key-point-list li {
   margin-bottom: 8px;
+}
+
+/* A mixed round's recap: each challenge's name, with its points listed under it. */
+.key-point-group ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
+.key-point-group li {
+  margin-bottom: 4px;
 }
 
 /* Labs: hands-on tools on their own screen.

@@ -3,6 +3,7 @@
 // The only data that changes while a quiz runs.
 const state = {
   challenge: null, // the challenge being played
+  questions: [], // the questions in this play: the challenge's own, or a fresh draw (see startQuiz)
   currentIndex: 0, // which question we are on (0 = first)
   score: 0,
   answered: false, // has the current question been answered yet?
@@ -23,6 +24,7 @@ const startButton = document.getElementById("start-button");
 const progressText = document.getElementById("progress");
 const progressFill = document.getElementById("progress-fill");
 const scoreText = document.getElementById("score");
+const questionSource = document.getElementById("question-source");
 const emailCard = document.getElementById("email");
 const emailFrom = document.getElementById("email-from");
 const emailSubject = document.getElementById("email-subject");
@@ -76,6 +78,8 @@ function openChallenge(challenge) {
 // Resets the score and shows the first question.
 function startQuiz() {
   clearInterval(state.countUpTimer); // stop a score still counting up from the last play
+  // Most challenges play their own questions; a mixed round (the Sentinel Gauntlet) draws a fresh set every play.
+  state.questions = state.challenge.drawQuestions ? state.challenge.drawQuestions() : state.challenge.questions;
   state.currentIndex = 0;
   state.score = 0;
   state.answered = false;
@@ -116,13 +120,25 @@ function renderEmail(email) {
 
 // Shows the current question with its email (if it has one) and answer buttons.
 function renderQuestion() {
-  const question = state.challenge.questions[state.currentIndex];
-  const total = state.challenge.questions.length;
+  const question = state.questions[state.currentIndex];
+  const total = state.questions.length;
   state.answered = false;
 
   progressText.textContent = "Question " + (state.currentIndex + 1) + " of " + total;
   progressFill.style.width = ((state.currentIndex + 1) / total) * 100 + "%"; // the bar fills as you go
   scoreText.textContent = "Score: " + state.score;
+
+  // In a mixed round each question says which challenge it comes from (the email card already has a "From:" line).
+  questionSource.hidden = !question.source;
+  if (question.source) {
+    const intro = document.createElement("span");
+    intro.className = "visually-hidden";
+    intro.textContent = "From the challenge: ";
+    const icon = document.createElement("span");
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = question.source.icon + " ";
+    questionSource.replaceChildren(intro, icon, question.source.title);
+  }
 
   // Some challenges have no example emails, so the email box is only shown when there is one.
   // A type that draws its own clickable copy of the email (drawsEmail) gets no second copy here.
@@ -167,7 +183,7 @@ function submitAnswer(response) {
   }
   state.answered = true;
 
-  const question = state.challenge.questions[state.currentIndex];
+  const question = state.questions[state.currentIndex];
   const type = questionType(question);
   const isCorrect = type.isCorrect(question, response);
   if (isCorrect) {
@@ -189,7 +205,7 @@ function submitAnswer(response) {
   explanation.textContent = question.explanation;
   feedbackBox.replaceChildren(title, explanation);
 
-  const isLastQuestion = state.currentIndex === state.challenge.questions.length - 1;
+  const isLastQuestion = state.currentIndex === state.questions.length - 1;
   nextButton.textContent = isLastQuestion ? "See my results" : "Next question";
   nextButton.hidden = false;
   nextButton.focus();
@@ -198,7 +214,7 @@ function submitAnswer(response) {
 // Moves to the next question, or to the results after the last one.
 function nextQuestion() {
   state.currentIndex += 1;
-  if (state.currentIndex === state.challenge.questions.length) {
+  if (state.currentIndex === state.questions.length) {
     showResults();
   } else {
     renderQuestion();
@@ -213,13 +229,35 @@ function getResultMessage(score) {
   return match.message;
 }
 
-// Lists the key points taught in the challenge, in the order they are written in its keyPoints.
+// Groups the key points taught in this play by the challenge they belong to (a normal challenge has one group).
+// Each question's key points are looked up in its own challenge, and each group keeps its challenge's written order.
 function collectKeyPoints() {
-  return Object.keys(state.challenge.keyPoints).filter(function (key) {
-    return state.challenge.questions.some(function (question) {
-      return question.keyPoints.includes(key);
+  const groups = [];
+  for (const question of state.questions) {
+    const owner = question.source || state.challenge;
+    if (!groups.some(function (group) { return group.challenge === owner; })) {
+      groups.push({ challenge: owner, keys: [] });
+    }
+  }
+  for (const group of groups) {
+    group.keys = Object.keys(group.challenge.keyPoints).filter(function (key) {
+      return state.questions.some(function (question) {
+        return (question.source || state.challenge) === group.challenge && question.keyPoints.includes(key);
+      });
     });
+  }
+  return groups.filter(function (group) {
+    return group.keys.length > 0;
   });
+}
+
+// Builds one recap line: the key point's name in bold, then its tip.
+function keyPointItem(keyPoint) {
+  const item = document.createElement("li");
+  const name = document.createElement("strong");
+  name.textContent = keyPoint.name;
+  item.append(name, " – " + keyPoint.tip);
+  return item;
 }
 
 // Shows "You scored 6 out of 8". On screen the number counts up from 0; screen readers get the
@@ -255,18 +293,32 @@ function showFinalScore(score, total) {
 // Shows the final score, a message, and a recap of the key points.
 function showResults() {
   showScreen(resultsScreen);
-  showFinalScore(state.score, state.challenge.questions.length);
+  showFinalScore(state.score, state.questions.length);
   resultMessage.textContent = getResultMessage(state.score);
   recapTitle.textContent = state.challenge.recapTitle;
 
   keyPointList.replaceChildren();
-  for (const key of collectKeyPoints()) {
-    const keyPoint = state.challenge.keyPoints[key];
-    const item = document.createElement("li");
+  const mixed = state.questions.some(function (question) { return question.source; });
+  for (const group of collectKeyPoints()) {
+    const items = group.keys.map(function (key) {
+      return keyPointItem(group.challenge.keyPoints[key]);
+    });
+    if (!mixed) {
+      keyPointList.append(...items); // one challenge: a simple list, as always
+      continue;
+    }
+    // A mixed round: one entry per challenge, with its own points listed under its name.
+    const groupItem = document.createElement("li");
+    groupItem.className = "key-point-group";
     const name = document.createElement("strong");
-    name.textContent = keyPoint.name;
-    item.append(name, " – " + keyPoint.tip);
-    keyPointList.appendChild(item);
+    const icon = document.createElement("span");
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = group.challenge.icon + " ";
+    name.append(icon, group.challenge.title);
+    const points = document.createElement("ul");
+    points.append(...items);
+    groupItem.append(name, points);
+    keyPointList.appendChild(groupItem);
   }
 
   resultsHeading.focus();

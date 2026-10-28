@@ -16,6 +16,8 @@ A small website that teaches teenagers – our Sentinels – the basics of cyber
 | Browse Smart | Encryption Explained | Spot the Bug: Secure Code Review |
 | Lock It Twice: MFA and Passkeys | | |
 
+**Sentinel Gauntlet**: 10 questions drawn from every challenge, a new mix each play.
+
 **Labs** (interactive tools that run entirely in your browser)
 
 - **Password Strength Lab**: see how long a practice password might take to crack.
@@ -47,6 +49,7 @@ index.html            every screen (home, quiz, results, lab)
 css/style.css         the dark, terminal-style theme and font choices
 fonts/                the site's fonts and their licences
 js/challenges/        one file per quiz (data only)
+js/gauntlet.js        the Sentinel Gauntlet: a mixed round drawn from every challenge
 js/labs/              one file per lab
 js/question-types.js  pick one, select all, put in order, click the red flag, spot the line, sort into groups, settings switches
 js/quiz.js            plays any challenge

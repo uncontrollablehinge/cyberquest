@@ -421,6 +421,42 @@ const CARD_SCENES = {
     svg.appendChild(place);
   },
 
+  // Sentinel Gauntlet: topics from every challenge (an email, a padlock, a packet, a question) run at the
+  // Sentinel's shield one after another, and ten step dots light up like "Question 1 of 10".
+  gauntlet: function (container) {
+    const svg = sceneSvg(container);
+    svg.appendChild(sceneShape("line", { x1: 20, y1: 34, x2: 176, y2: 34 }, "scene-gauntlet-track"));
+    svg.appendChild(sceneShape("circle", { cx: 190, cy: 33, r: 15 }, "scene-gauntlet-ring"));
+    const shield = sceneShape("g", { transform: "translate(179 21)" });
+    shield.append(
+      sceneShape("path", { d: "M11 1.5 l8.5 3.3 v6.7 c0 5.6 -3.8 9.4 -8.5 11.3 c-4.7 -1.9 -8.5 -5.7 -8.5 -11.3 v-6.7 z" }, "scene-gauntlet-shield"),
+      sceneShape("path", { d: "M6.5 12 l3 3 l6 -6.5" }, "scene-gauntlet-tick")
+    );
+    svg.appendChild(shield);
+
+    const tokens = [
+      [sceneShape("rect", { x: -7, y: -5, width: 14, height: 10, rx: 1.5 }), sceneShape("polyline", { points: "-7,-5 0,1 7,-5" })],
+      [sceneShape("path", { d: "M-3.5 -1 v-3 a3.5 3.5 0 0 1 7 0 v3" }), sceneShape("rect", { x: -5.5, y: -1, width: 11, height: 8, rx: 1.5 })],
+      [sceneShape("circle", { cx: 0, cy: 0, r: 4 })],
+      [sceneShape("text", { x: 0, y: 4.5 })]
+    ];
+    tokens[3][0].textContent = "?";
+    tokens.forEach(function (parts, index) {
+      // The outer group places the token at the start of the track; the inner one runs along it.
+      const place = sceneShape("g", { transform: "translate(20 34)" });
+      const token = sceneShape("g", {}, "scene-gauntlet-token scene-gauntlet-token-" + index);
+      token.append(...parts);
+      place.appendChild(token);
+      svg.appendChild(place);
+    });
+
+    for (let step = 0; step < 10; step += 1) {
+      const dot = sceneShape("circle", { cx: 48 + step * 13, cy: 60, r: 2.5 }, "scene-gauntlet-step");
+      dot.style.setProperty("--step", step); // each dot lights a little after the one before
+      svg.appendChild(dot);
+    }
+  },
+
   // The front page's welcome panel: friendly packets (green) cross a small network to a home computer, while an
   // attacker's packet (pink) keeps bouncing off the shield guarding it, which pulses when hit. It has its own
   // wider 320 x 200 grid and keeps to the right of the panel. Packets rest part-way along their links, so the

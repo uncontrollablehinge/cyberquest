@@ -102,6 +102,8 @@
       </div>
       <!-- Decorative: the "Question 3 of 8" text above already says how far along you are -->
       <div class="progress-track" aria-hidden="true"><div id="progress-fill" class="progress-fill"></div></div>
+      <!-- In a mixed round (the Sentinel Gauntlet), which challenge this question comes from (filled by quiz.js) -->
+      <p id="question-source" class="question-source" hidden></p>
 
       <article id="email" class="email">
         <p class="email-from">From: <span id="email-from"></span></p>
@@ -146,7 +148,7 @@
   </main>
 
   <!-- The order matters: the list of challenges first, then each challenge (in card order),
-       then the labs list and each lab (in card order), then the question types, then the quiz player,
+       then the Sentinel Gauntlet that mixes them, then the labs list and each lab (in card order), then the question types, then the quiz player,
        then the card scenes, and the app last because it uses all of them. The background is separate and uses none of them. -->
   <script src="js/challenges.js" defer></script>
   <script src="js/challenges/spot-the-phish.js" defer></script>
@@ -162,6 +164,7 @@
   <script src="js/challenges/ai-security.js" defer></script>
   <script src="js/challenges/log-detective.js" defer></script>
   <script src="js/challenges/spot-the-bug.js" defer></script>
+  <script src="js/gauntlet.js" defer></script>
   <script src="js/labs.js" defer></script>
   <script src="js/labs/password-strength.js" defer></script>
   <script src="js/labs/web-address-inspector.js" defer></script>

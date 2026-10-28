@@ -194,6 +194,7 @@ CHALLENGES.push({
     {
       // A "multi" question: the student ticks every habit that helps, then presses Check.
       type: "multi",
+      gauntlet: false, // it talks about "this quiz", so it stays out of the mixed Sentinel Gauntlet
       prompt: "Which habits would catch bugs like the ones in this quiz before an app goes live?",
       options: [
         "Have a second person review every change",
