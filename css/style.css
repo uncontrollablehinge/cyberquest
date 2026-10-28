@@ -1639,6 +1639,114 @@ a:focus-visible {
   opacity: 0.5;
 }
 
+/* Settings switches: a made-up settings panel. Each row is a label, so tapping anywhere on it flips its
+   switch. The switch is the real tick box drawn as a track and knob, and the word On or Off beside it
+   shows the state without colour. */
+.switch-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0; /* a fieldset is as wide as its longest word by default, which could make a phone scroll sideways */
+  margin: 0;
+  padding: 8px 12px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.switch-panel-title {
+  padding: 0 6px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.switch-panel-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--key-border);
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.switch-row:has(input:disabled) {
+  cursor: default;
+}
+
+/* The name (and, after Check, "should be On" or "should be Off") takes the free space and wraps on a phone. */
+.switch-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+
+.switch-note {
+  font-size: 0.875rem;
+}
+
+.switch-state {
+  flex: none;
+  min-width: 2em;
+  text-align: right;
+}
+
+.switch-row input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  border: 2px solid var(--muted);
+  border-radius: 999px;
+  background: var(--code-bg);
+  cursor: pointer;
+}
+
+/* The knob, which slides right when the switch is On. */
+.switch-row input::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.15s ease-out;
+}
+
+.switch-row input:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.switch-row input:checked::before {
+  background: var(--on-accent);
+  transform: translateX(20px);
+}
+
+.switch-row input:disabled {
+  cursor: default;
+}
+
+.switch-row input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
 .feedback p {
   margin: 0 0 8px;
 }
@@ -1941,12 +2049,23 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-/* Windows high-contrast mode replaces our colours, so it gets the browser's own tick boxes and dots back. */
+/* Windows high-contrast mode replaces our colours, so it gets the browser's own tick boxes, dots and switches back.
+   (A settings switch then shows as a plain tick box, and its word On or Off still says which way it is.) */
 @media (forced-colors: active) {
   .option-check input,
   .lab-choice input,
-  .sort-choice input {
+  .sort-choice input,
+  .switch-row input {
     appearance: auto;
+  }
+
+  .switch-row input {
+    width: 22px;
+    height: 22px;
+  }
+
+  .switch-row input::before {
+    content: none;
   }
 }
 
@@ -2096,6 +2215,16 @@ button.option.chosen:disabled {
 /* After Check, the lines the student picked keep a solid border; right lines they missed stay dashed. */
 .line-part.chosen:disabled {
   border-style: solid;
+}
+
+/* Settings rows lie flat, like a real settings screen. They are never raised, selected or pushed in, because
+   "On" isn't an answer the student picked - the sliding knob and the word show each change instead.
+   Pointing at a row still highlights it. */
+@media (hover: hover) {
+  .switch-row:has(input:enabled):hover {
+    background: var(--key-hover);
+    border-color: var(--accent);
+  }
 }
 
 /* Students who ask their device for less motion get none: everything appears in its final state at once. */

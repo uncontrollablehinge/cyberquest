@@ -144,25 +144,19 @@ CHALLENGES.push({
       explanation: "This is scareware: a fake warning designed to scare you into calling scammers or installing their 'fix'. Real virus warnings come from security software on your device, never from a web page asking you to call a number. If the tab won't close, close the whole browser – and tell an adult if you're worried."
     },
     {
-      evidence: {
-        label: "Browser warning",
-        lines: [
-          "⛔ Dangerous site ahead",
-          "This site has been reported",
-          "for stealing passwords and",
-          "spreading harmful software."
-        ]
-      },
-      prompt: "You click a link on a game forum, and your browser shows this warning instead of the page. What's the best choice?",
-      options: [
-        "Go back – the browser is protecting you",
-        "Continue anyway – warnings are usually wrong",
-        "Turn off warnings so they stop appearing",
-        "Continue, but only stay for a minute"
+      // A "switches" question: the student flips each setting to its safe state, then presses Check.
+      type: "switches",
+      panelTitle: "Web browser settings – shared club laptop",
+      settings: [
+        { name: "Warn me about dangerous sites", startsOn: false, safeOn: true },
+        { name: "Offer to save passwords on this laptop", startsOn: true, safeOn: false },
+        { name: "Update the browser automatically", startsOn: true, safeOn: true },
+        { name: "Let websites send notifications without asking", startsOn: true, safeOn: false },
+        { name: "Allow extensions from outside the official store", startsOn: true, safeOn: false }
       ],
-      correctIndex: 0,
-      keyPoints: ["warnings"],
-      explanation: "Browsers keep lists of sites reported for stealing passwords or spreading harmful software, and show a warning before the page even loads. These warnings are rarely wrong, so going back is the safe choice. Turning them off would throw away a free layer of protection."
+      prompt: "Everyone in your coding club shares one laptop, and someone has changed its web browser's settings. An extension is a small add-on for your browser. Make the browser safe for everyone who uses it: which way should each switch be?",
+      keyPoints: ["warnings", "extensions"],
+      explanation: "Dangerous-site warnings and automatic updates are free protection, so both should be On: warnings stop you before a harmful page loads (if one appears, go back), and updates fix security holes – updates were already On, so the right move was to leave them alone. On a shared laptop, saved passwords would let the next person walk straight into your accounts, and sites that send notifications without asking can pop up fake virus alerts, so both should be Off. Extensions from outside the official store skip its safety checks, so keep that Off too."
     },
     {
       evidence: {
@@ -174,7 +168,7 @@ CHALLENGES.push({
           "• Read your browsing history"
         ]
       },
-      prompt: "An extension is a small add-on for your browser. This one only turns your mouse pointer into a cat. What's the problem?",
+      prompt: "This extension only turns your mouse pointer into a cat. What's the problem?",
       options: [
         "Nothing – all extensions ask for this",
         "It's fine as long as it has good reviews",

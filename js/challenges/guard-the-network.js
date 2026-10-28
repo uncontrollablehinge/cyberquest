@@ -134,27 +134,19 @@ CHALLENGES.push({
       explanation: "Open networks don't encrypt your Wi-Fi traffic at all, so others nearby could see it. WEP is a padlock in name only: it's so old it can be broken in minutes. WPA3 is the newest standard (WPA2 with a strong password is still OK), and on open networks you should rely on HTTPS or a VPN."
     },
     {
-      evidence: {
-        label: "Family home network",
-        lines: [
-          "One Wi-Fi network for everything:",
-          "  laptops, phones, smart camera,",
-          "  smart TV, smart plug",
-          "",
-          "Camera hacked → attacker reaches",
-          "  the family laptop"
-        ]
-      },
-      prompt: "A cheap smart camera with weak security was hacked, and the attacker used it to reach the family laptop. What's the best fix?",
-      options: [
-        "Turn off the router's firewall to make it faster",
-        "Unplug the router every night",
-        "Give every device the same strong password",
-        "Put smart gadgets on their own separate network, such as a guest network"
+      // A "switches" question: the student flips each setting to its safe state, then presses Check.
+      type: "switches",
+      panelTitle: "Home router settings",
+      settings: [
+        { name: "Remote management from the internet", startsOn: true, safeOn: false },
+        { name: "Automatic updates", startsOn: false, safeOn: true },
+        { name: "WPS push-button pairing", startsOn: true, safeOn: false },
+        { name: "Separate network for smart gadgets and guests", startsOn: false, safeOn: true },
+        { name: "Firewall", startsOn: true, safeOn: true }
       ],
-      correctIndex: 3,
-      keyPoints: ["segment"],
-      explanation: "Splitting a network into separate parts is called network segmentation: if one part is hacked, the attacker can't easily reach the rest. Smart gadgets often have weak security, so a separate or guest network keeps a hacked camera away from laptops and phones. It's the blast radius idea from Just Enough Access, applied to networks."
+      prompt: "A cheap smart camera was hacked, and the attacker used it to reach the Westfield family's laptop. A router is the box that connects a home to the internet. Set up the Westfields' router safely: which way should each switch be?",
+      keyPoints: ["segment", "closePorts"],
+      explanation: "Remote management from the internet lets anyone online try to log in to the router, and WPS push-button pairing lets new devices join without the Wi-Fi password, and on many routers WPS has known weaknesses, so both should be Off – close the doors you don't use. Automatic updates should be On so security holes get fixed as soon as the maker releases a fix, and so should the separate network: putting the camera, other smart gadgets and visitors' phones on their own network (network segmentation) means one hacked device can't reach the family laptops. The firewall, which blocks unwanted traffic from the internet, was already On and should stay On – setting up safely means checking every switch, not flipping them all."
     },
     {
       evidence: {

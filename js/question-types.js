@@ -51,6 +51,11 @@ function markRow(element, textElement, mark) {
   textElement.textContent = mark + " " + textElement.textContent;
 }
 
+// The word shown beside a settings switch, so its state is clear without colour.
+function switchWord(isOn) {
+  return isOn ? "On" : "Off";
+}
+
 // The written position of every option (0, 1, 2...), shuffled unless the question says keepOrder.
 function optionOrder(question) {
   const writtenIndexes = question.options.map(function (optionText, index) {
@@ -585,6 +590,102 @@ const QUESTION_TYPES = {
         }
       });
       return "Here's where each one goes. " + sentences.join(" ");
+    }
+  },
+
+  // Flip a made-up settings panel from its risky start to safe, then press Check. Each setting is a real
+  // tick box that screen readers announce as a switch (role="switch"), with the word On or Off beside it,
+  // so its state never depends on colour. settings lists { name, startsOn, safeOn } in the order shown
+  // (true means On); a setting that starts safe should be left alone. The response is each setting's
+  // final state (true = On), by its written position.
+  switches: {
+    render: function (question, box, answer) {
+      addHint(box, "Flip the switches until every setting is safe, then press Check. Some may already be safe.");
+
+      // A fieldset groups the switches, and screen readers read its legend (the panel's title) on the way in.
+      const panel = document.createElement("fieldset");
+      panel.className = "switch-panel";
+      const title = document.createElement("legend");
+      title.className = "switch-panel-title";
+      title.textContent = question.panelTitle;
+      const note = document.createElement("p");
+      note.className = "switch-panel-note";
+      note.textContent = "A made-up example: flipping these changes nothing real.";
+      panel.append(title, note);
+
+      question.settings.forEach(function (setting, index) {
+        const row = document.createElement("label"); // tapping anywhere on the row flips its switch
+        row.className = "option switch-row";
+        const text = document.createElement("span");
+        text.className = "switch-text";
+        const name = document.createElement("span");
+        name.className = "switch-name";
+        name.textContent = setting.name;
+        text.appendChild(name);
+
+        const switchBox = document.createElement("input");
+        switchBox.type = "checkbox";
+        switchBox.setAttribute("role", "switch"); // screen readers say "switch, on" or "switch, off"
+        switchBox.value = index;
+        switchBox.checked = setting.startsOn;
+
+        // The word On or Off. Screen readers skip it, because they already hear on or off from the switch.
+        const stateWord = document.createElement("span");
+        stateWord.className = "switch-state";
+        stateWord.setAttribute("aria-hidden", "true");
+        stateWord.textContent = switchWord(switchBox.checked);
+        switchBox.addEventListener("change", function () {
+          stateWord.textContent = switchWord(switchBox.checked);
+        });
+
+        row.append(text, stateWord, switchBox);
+        panel.appendChild(row);
+      });
+
+      // Check is always on: leaving everything as it is counts as an answer too.
+      const checkButton = document.createElement("button");
+      checkButton.className = "check-button";
+      checkButton.textContent = "Check";
+      checkButton.addEventListener("click", function () {
+        const switchedOn = [];
+        for (const switchBox of panel.querySelectorAll("input")) {
+          switchedOn[Number(switchBox.value)] = switchBox.checked;
+        }
+        answer(switchedOn);
+      });
+
+      box.append(panel, checkButton);
+    },
+    // Right only if every setting ends in its safe state - including any that started safe.
+    isCorrect: function (question, response) {
+      return question.settings.every(function (setting, index) {
+        return response[index] === setting.safeOn;
+      });
+    },
+    reveal: function (question, box, response) {
+      box.querySelector(".check-button").hidden = true;
+      for (const row of box.querySelectorAll(".switch-row")) {
+        const switchBox = row.querySelector("input");
+        const name = row.querySelector(".switch-name");
+        const index = Number(switchBox.value);
+        const setting = question.settings[index];
+        switchBox.disabled = true;
+        if (response[index] === setting.safeOn) {
+          markRow(row, name, "✓");
+        } else {
+          markRow(row, name, "✗");
+          const shouldBe = document.createElement("span"); // which way it should have been
+          shouldBe.className = "switch-note";
+          shouldBe.textContent = "should be " + switchWord(setting.safeOn);
+          name.after(shouldBe);
+        }
+      }
+    },
+    rightAnswer: function (question) {
+      const safeStates = question.settings.map(function (setting) {
+        return setting.name + " – " + switchWord(setting.safeOn);
+      });
+      return "The safe settings are: " + joinList(safeStates);
     }
   }
 };
