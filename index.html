@@ -23,13 +23,32 @@
   <main>
     <!-- Front page: every challenge as a card (cards are added by app.js) -->
     <section id="home-screen" class="screen">
-      <div class="hero">
-        <p class="hero-eyebrow">CyberQuiz</p>
-        <h1 id="home-heading" tabindex="-1">Think like a cyber defender</h1>
-        <p class="hero-text">Bite-sized challenges that show how attackers trick people – and how you can stop them. Pick a challenge to start!</p>
+      <!-- The welcome panel. app.js fills in the two counts, adds its moving picture (the "defender" scene)
+           and makes the two buttons jump to the lists below. -->
+      <div id="welcome" class="hero">
+        <div class="hero-content">
+          <p class="hero-eyebrow">Your cyber training ground</p>
+          <h1 id="home-heading" tabindex="-1">Think like a cyber defender</h1>
+          <p class="hero-text">Every attack leaves clues. Learn to spot them in quick quizzes, then try the ideas yourself in hands-on labs. No experience needed – just curiosity.</p>
+          <ul class="hero-facts">
+            <li id="challenge-count"></li>
+            <li id="lab-count"></li>
+            <li>no sign-up</li>
+          </ul>
+          <div class="button-row">
+            <button type="button" id="pick-challenge">Pick a challenge</button>
+            <button type="button" id="try-lab" class="button-link secondary">Try a lab</button>
+          </div>
+          <p id="starter-label" class="hero-start">Not sure where to start?</p>
+          <ol class="hero-path" aria-labelledby="starter-label">
+            <li><a href="#spot-the-phish">Spot the Phish</a></li>
+            <li><a href="#password-power-up">Password Power-Up</a></li>
+            <li><a href="#lab-password-strength">Password Strength Lab</a></li>
+          </ol>
+        </div>
       </div>
 
-      <h2 class="section-title">Challenges</h2>
+      <h2 id="challenges-heading" class="section-title" tabindex="-1">Challenges</h2>
       <ul id="challenge-list" class="challenge-grid cards-enter">
         <li id="coming-soon" class="card card-soon">
           <p class="card-icon" aria-hidden="true">🚀</p>
@@ -38,7 +57,7 @@
         </li>
       </ul>
 
-      <h2 class="section-title labs-title">Labs</h2>
+      <h2 id="labs-heading" class="section-title labs-title" tabindex="-1">Labs</h2>
       <p class="small section-intro">Hands-on tools to try security ideas yourself. Nothing you type leaves this page.</p>
       <ul id="lab-list" class="challenge-grid cards-enter">
         <li id="labs-coming-soon" class="card card-soon">

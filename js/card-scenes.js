@@ -3,6 +3,7 @@
 // app.js asks the drawer to fill a decorative band at the top of the card, and css/style.css makes it
 // move. Scenes drift slowly, play at full speed while the card is pointed at or focused (app.js sets
 // the speed), and never move for students who ask for less motion.
+// The front page's welcome panel uses one too (defender), on its own wider grid.
 // Drawers build their shapes with createElement / createElementNS and textContent only.
 
 const SCENE_SVG = "http://www.w3.org/2000/svg";
@@ -418,5 +419,29 @@ const CARD_SCENES = {
     }
     place.appendChild(login);
     svg.appendChild(place);
+  },
+
+  // The front page's welcome panel: friendly packets (green) cross a small network to a home computer, while an
+  // attacker's packet (pink) keeps bouncing off the shield guarding it, which pulses when hit. It has its own
+  // wider 320 x 200 grid and keeps to the right of the panel. Packets rest part-way along their links, so the
+  // still picture is complete; CSS moves them from there.
+  defender: function (container) {
+    const svg = sceneShape("svg", { viewBox: "0 0 320 200", width: "100%", height: "100%", preserveAspectRatio: "xMaxYMid meet" });
+    container.appendChild(svg);
+    for (const [x1, y1, x2, y2] of [[40, 40, 150, 100], [40, 160, 150, 100], [150, 100, 258, 100], [180, 26, 244, 79]]) {
+      svg.appendChild(sceneShape("line", { x1: x1, y1: y1, x2: x2, y2: y2 }, "scene-defender-link"));
+    }
+    for (const [x, y] of [[40, 40], [40, 160], [150, 100], [180, 26]]) {
+      svg.appendChild(sceneShape("circle", { cx: x, cy: y, r: 5 }, "scene-defender-node"));
+    }
+    // The home computer: a screen on a stand.
+    svg.appendChild(sceneShape("path", { d: "M258 88 h24 v16 h-24 z M270 104 v6 M264 110 h12" }, "scene-defender-home"));
+    // The shield, with a copy behind it that swells and fades as a pulse when the attacker's packet hits.
+    const shield = "M270 70 l24 9 v18 c0 15 -10 25 -24 31 c-14 -6 -24 -16 -24 -31 v-18 z";
+    svg.appendChild(sceneShape("path", { d: shield }, "scene-defender-ring"));
+    svg.appendChild(sceneShape("path", { d: shield }, "scene-defender-shield"));
+    svg.appendChild(sceneShape("circle", { cx: 95, cy: 70, r: 3.5 }, "scene-defender-packet scene-defender-packet-a"));
+    svg.appendChild(sceneShape("circle", { cx: 95, cy: 130, r: 3.5 }, "scene-defender-packet scene-defender-packet-b"));
+    svg.appendChild(sceneShape("rect", { x: 232, y: 68, width: 8, height: 8, rx: 1 }, "scene-defender-attacker"));
   }
 };
