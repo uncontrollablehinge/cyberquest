@@ -166,7 +166,7 @@ CHALLENGES.push({
       ],
       correctIndex: 0,
       keyPoints: ["safeOutput"],
-      explanation: "This is LLM05: Improper Output Handling – the site treats the AI's answer as trusted code instead of plain text. Anything an AI writes should be checked and shown safely, just like anything a user types; it's why CyberQuiz itself only ever puts text on the page with textContent. It's injection all over again, just with an AI in the middle."
+      explanation: "This is LLM05: Improper Output Handling – the site treats the AI's answer as trusted code instead of plain text. Anything an AI writes should be checked and shown safely, just like anything a user types; it's why CyberQuest itself only ever puts text on the page with textContent. It's injection all over again, just with an AI in the middle."
     },
     {
       evidence: {

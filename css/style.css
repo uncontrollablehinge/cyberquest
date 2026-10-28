@@ -38,7 +38,7 @@
 
 /* Colours used across the site, kept in one place so they are easy to change.
    Rules below only ever use these var(--...) names.
-   CyberQuiz has one look, styled like a cyberpunk terminal: warm near-black with orange (actions),
+   CyberQuest has one look, styled like a cyberpunk terminal: warm near-black with orange (actions),
    amber (evidence), peach (links), white (focus) and hot pink (advanced) accents. */
 :root {
   color-scheme: dark; /* makes built-in parts like scrollbars dark too */

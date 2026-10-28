@@ -1,4 +1,4 @@
-// The list of every CyberQuiz challenge. Each file in js/challenges/ adds itself to it.
+// The list of every CyberQuest challenge. Each file in js/challenges/ adds itself to it.
 //
 // HOW TO ADD A CHALLENGE
 //

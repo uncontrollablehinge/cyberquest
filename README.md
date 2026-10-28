@@ -1,8 +1,8 @@
-# CyberQuiz
+# CyberQuest
 
 A small website that teaches teenagers the basics of cybersecurity through short quizzes and hands-on mini labs. Every answer comes with a plain-language explanation, so students learn *why*, not just *what*.
 
-**Play it:** once GitHub Pages is turned on, the site is at https://uncontrollablehinge.github.io/cyberquiz/
+**Play it:** once GitHub Pages is turned on, the site is at https://uncontrollablehinge.github.io/cyberquest/
 
 ## What's inside
 
@@ -59,4 +59,4 @@ js/background.js      the digital rain behind the site
 
 ## Deployment
 
-Turn on GitHub Pages (Settings → Pages → deploy from the `main` branch, root folder) and it serves the files as-is. Keep paths relative (`css/style.css`, not `/css/style.css`) so the site works under `/cyberquiz/`.
+Turn on GitHub Pages (Settings → Pages → deploy from the `main` branch, root folder) and it serves the files as-is. Keep paths relative (`css/style.css`, not `/css/style.css`) so the site works under `/cyberquest/`.
