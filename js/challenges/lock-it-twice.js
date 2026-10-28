@@ -42,7 +42,7 @@ CHALLENGES.push({
     },
     passkeys: {
       name: "Use passkeys where you can",
-      tip: "A passkey stays on your device and only works on the real site."
+      tip: "A passkey stays with you – on your device or in your password manager – and only works on the real site."
     },
     backup: {
       name: "Keep backup codes safe",
@@ -163,7 +163,7 @@ CHALLENGES.push({
       ],
       correctIndex: 1,
       keyPoints: ["passkeys"],
-      explanation: "A passkey is a pair of keys: the site keeps a public one, and the private one stays on your device, unlocked by your fingerprint, face or PIN – your fingerprint itself never leaves your phone. There's no password to steal or reuse, and a passkey only works on the real site it was made for, so a fake site gets nothing. When a site offers a passkey, it's a great choice."
+      explanation: "A passkey is a pair of keys: the site keeps a public one, and the private one stays with you – on your device or in your password manager – and is never sent to the site. You unlock it with your fingerprint, face or PIN, and your fingerprint itself never leaves your phone. There's no password to steal or reuse, and a passkey only works on the real site it was made for, so a fake site gets nothing. When a site offers a passkey, it's a great choice."
     },
     {
       prompt: "Jay's phone, with the authenticator app on it, falls into a lake. How can Jay get back into their accounts?",
