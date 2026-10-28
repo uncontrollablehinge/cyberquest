@@ -43,7 +43,8 @@ You never need to touch the quiz player (`js/quiz.js`) or the router (`js/app.js
 
 ```
 index.html            every screen (home, quiz, results, lab)
-css/style.css         the dark, terminal-style theme
+css/style.css         the dark, terminal-style theme and font choices
+fonts/                the site's fonts and their licences
 js/challenges/        one file per quiz (data only)
 js/labs/              one file per lab
 js/question-types.js  pick one, select all, put in order, click the red flag
@@ -52,6 +53,8 @@ js/app.js             front page and #hash routing
 js/card-scenes.js     the small moving pictures on the cards
 js/background.js      the digital rain behind the site
 ```
+
+**Fonts:** [Atkinson Hyperlegible Next and Mono](https://www.brailleinstitute.org/freefont/) (Braille Institute) and [Space Grotesk](https://github.com/floriankarsten/space-grotesk) (Florian Karsten), all under the SIL Open Font License. They are stored in `fonts/` with their licences, so the site never loads anything from another server.
 
 ## Deployment
 
