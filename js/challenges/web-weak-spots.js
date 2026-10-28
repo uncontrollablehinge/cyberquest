@@ -93,6 +93,8 @@ CHALLENGES.push({
       explanation: "This is A05:2025 – Injection: the code glues the typed text straight into the database command, so the apostrophe in O'Neill is read as part of the command instead of as a name, and an attacker could use the same gap to change what the command does. Blocking or removing characters breaks real names and can be worked around. A parameterised query sends the command and the typed text separately, so typed text is always treated as plain data."
     },
     {
+      // A "multi" question: the student ticks every right answer, then presses Check.
+      type: "multi",
       evidence: {
         label: "Login page messages",
         lines: [
@@ -100,27 +102,32 @@ CHALLENGES.push({
           "no.one.here  →  No account with that username."
         ]
       },
-      prompt: "A games site's login page gives these messages. It never locks or slows down, even after 500 wrong passwords. Which risk is this?",
-      options: ["Broken Access Control", "Security Logging & Alerting Failures", "Cryptographic Failures", "Authentication Failures"],
-      correctIndex: 3,
+      prompt: "A games site's login page gives these messages. Which problems would help an attacker? Tick all that apply.",
+      options: [
+        "It never limits or slows down guesses",
+        "Its messages show which usernames exist",
+        "It says 'Try again!' in a friendly way",
+        "Usernames have a dot in them",
+        "It asks for a username as well as a password"
+      ],
+      correctIndexes: [0, 1],
       keyPoints: ["a07"],
-      explanation: "This is A07:2025 – Authentication Failures, weaknesses in how a site checks who you are. Unlimited guesses let a computer brute-force passwords, and different messages for real and made-up usernames tell an attacker which accounts exist. Sites should limit guesses, show one message for every failed login, and offer multi-factor authentication."
+      explanation: "This is A07:2025 – Authentication Failures, weaknesses in how a site checks who you are. Still accepting attempt 500 lets a computer brute-force passwords, and a different message for made-up usernames tells an attacker which accounts are real. The friendly wording, the dots and asking for a username are all normal – the fix is to limit guesses, show one message for every failed login, and offer multi-factor authentication."
     },
     {
-      evidence: {
-        label: "Server settings",
-        lines: [
-          "debug_mode      = on",
-          "admin_password  = admin    (factory default)",
-          "sample_pages    = installed",
-          "file_browsing   = on       (anyone can list every file)"
-        ]
-      },
-      prompt: "These are the settings on a live school website. The website's code itself has no bugs. Which risk is this?",
-      options: ["Insecure Design", "Security Misconfiguration", "Software Supply Chain Failures", "Injection"],
-      correctIndex: 1,
+      // A "switches" question: the student flips each setting to its safe state, then presses Check.
+      type: "switches",
+      panelTitle: "School website – settings before going live",
+      settings: [
+        { name: "Debug mode (extra details meant only for developers)", startsOn: true, safeOn: false },
+        { name: "Sample pages", startsOn: true, safeOn: false },
+        { name: "Let anyone list every file", startsOn: true, safeOn: false },
+        { name: "Require a new admin password (not the factory default)", startsOn: false, safeOn: true },
+        { name: "HTTPS on every page", startsOn: true, safeOn: true }
+      ],
+      prompt: "A school website goes live tomorrow. Its code has no bugs, but its settings were never checked. Make it safe: which way should each switch be?",
       keyPoints: ["a02"],
-      explanation: "This is A02:2025 – Security Misconfiguration: the software is fine, but it's been set up unsafely, with debug mode (extra behind-the-scenes information meant only for developers) left on, a factory-default password, sample pages and every file open to browse. Before going live, teams should switch off what they don't need and change every default password. Checking settings automatically on each update stops old mistakes sneaking back."
+      explanation: "This is A02:2025 – Security Misconfiguration: the software is fine, but it's set up unsafely. Debug mode, sample pages and letting anyone list every file should all be Off, because they show attackers things they should never see, and requiring a new admin password should be On, because factory-default passwords like 'admin' are on every attacker's list. HTTPS was already On and should stay On – before going live, switch off what you don't need, change every default password, and check settings automatically on each update so old mistakes don't sneak back."
     },
     {
       evidence: {
@@ -216,6 +223,8 @@ CHALLENGES.push({
       explanation: "This is A08:2025 – Software or Data Integrity Failures: the app installs whatever it downloads without checking its digital signature (a tamper-proof seal from the real developer). If someone swapped the file on the way, the app would install their version instead. Updates should always be signature-checked, and downloaded over HTTPS too."
     },
     {
+      // A "line" question: the student clicks the line in the evidence that gives it away.
+      type: "line",
       evidence: {
         label: "Checkout code (simplified)",
         lines: [
@@ -225,16 +234,10 @@ CHALLENGES.push({
           "send the order to the warehouse"
         ]
       },
-      prompt: "The payment service goes down for an hour, and hundreds of orders are sent out without being paid for. What is the best fix?",
-      options: [
-        "Keep marking orders as paid, but email customers a bill later",
-        "If payment can't be confirmed, stop the order and ask the customer to try again later",
-        "Show customers the full technical error so they know what broke",
-        "Keep retrying the payment forever until it answers"
-      ],
-      correctIndex: 1,
+      correctLines: [2],
+      prompt: "The payment service goes down for an hour, and hundreds of orders are sent out without being paid for. Click the line that let the unpaid orders go out.",
       keyPoints: ["a10"],
-      explanation: "This is A10:2025 – Mishandling of Exceptional Conditions: the code didn't plan safely for something going wrong, so it 'failed open' and let unpaid orders through. Safe code 'fails closed': when a check can't finish, it says no and shows a short, friendly message rather than technical details. Planning for timeouts, crashes and odd inputs is part of security."
+      explanation: "This is A10:2025 – Mishandling of Exceptional Conditions: when the payment service doesn't answer, this line marks the order as paid anyway, so the code 'fails open' and lets unpaid orders through – the comment shows it was meant kindly, to avoid keeping customers waiting. Safe code 'fails closed': when a check can't finish, it stops the order and shows a short, friendly message asking the customer to try again later. Planning for timeouts, crashes and odd inputs is part of security."
     }
   ],
 
