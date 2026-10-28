@@ -24,6 +24,7 @@ A small website that teaches teenagers – our Sentinels – the basics of cyber
 - **Web Address Inspector**: take a web address apart and spot tricks like look-alike letters.
 - **Secret Code Playground**: try a Caesar shift, crack a mystery message, and see why encoding isn't encryption.
 - **What Can the Café Wi-Fi See?**: log in on pretend café Wi-Fi and see what a stranger could read over HTTP, HTTPS and a VPN.
+- **Firewall Rule Builder**: set a school server's firewall rules, then test them with made-up traffic to see which rule decides each connection.
 
 Nothing you type is sent anywhere or saved.
 
