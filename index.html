@@ -14,9 +14,18 @@
   <!-- Decoration only: the "digital rain" behind the site (drawn by js/background.js) -->
   <canvas id="digital-rain" class="digital-rain" aria-hidden="true"></canvas>
 
+  <!-- The banner: the Sentinel logo and name (a link to the front page), then where the student is -
+       a challenge or lab's name, or "Sentinel on watch" on the front page (app.js switches them). -->
   <header>
     <div class="header-inner">
-      <a href="#" class="site-name">CyberQuest</a>
+      <a href="#" class="site-name">
+        <svg class="logo" viewBox="0 0 22 24" width="22" height="24" aria-hidden="true" focusable="false">
+          <path class="logo-shield" d="M11 1.5 l8.5 3.3 v6.7 c0 5.6 -3.8 9.4 -8.5 11.3 c-4.7 -1.9 -8.5 -5.7 -8.5 -11.3 v-6.7 z"/>
+          <ellipse class="logo-eye" cx="11" cy="12" rx="5.2" ry="3.2"/>
+          <circle class="logo-pupil" cx="11" cy="12" r="1.6"/>
+        </svg>CyberQuest</a>
+      <p id="header-place" class="header-place" hidden><span aria-hidden="true">/ </span><span class="visually-hidden">Now in: </span><span id="header-place-name" class="header-place-name"></span></p>
+      <p id="header-status" class="header-status"><span class="status-light" aria-hidden="true"></span>Sentinel on watch</p>
     </div>
   </header>
 

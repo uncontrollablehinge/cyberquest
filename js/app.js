@@ -19,6 +19,9 @@ const pickChallengeButton = document.getElementById("pick-challenge");
 const tryLabButton = document.getElementById("try-lab");
 const challengesHeading = document.getElementById("challenges-heading");
 const labsHeading = document.getElementById("labs-heading");
+const headerPlace = document.getElementById("header-place");
+const headerPlaceName = document.getElementById("header-place-name");
+const headerStatus = document.getElementById("header-status");
 
 // Finds the challenge with this id, or gives back undefined if there isn't one.
 function findChallenge(id) {
@@ -251,6 +254,14 @@ function showHome() {
   homeHeading.focus();
 }
 
+// Shows in the banner where the student is: the open challenge's or lab's name, or (with no title) the
+// front page's "Sentinel on watch" status. Exactly one of the two shows at a time.
+function showPlace(title) {
+  headerPlaceName.textContent = title;
+  headerPlace.hidden = !title;
+  headerStatus.hidden = Boolean(title);
+}
+
 // Shows the screen that matches the address, e.g. #spot-the-phish.
 // Changing only the part after "#" never reloads the page, but it does create a history entry -
 // that is why the browser's Back button brings students back to the front page.
@@ -262,12 +273,15 @@ function route() {
     stopCardEntrance();
     openChallenge(challenge);
     document.title = challenge.title + " – CyberQuest";
+    showPlace(challenge.title);
   } else if (lab) {
     stopCardEntrance();
     openLab(lab);
     document.title = lab.title + " – CyberQuest";
+    showPlace(lab.title);
   } else {
     showHome(); // no id, or one we don't know: go to the front page
+    showPlace("");
   }
 }
 
