@@ -7,6 +7,13 @@
 // site's name was put there to trick you, as in "gamezone.example.account-help.example".
 const COMMON_ENDINGS = ["com", "org", "net", "example", "co", "uk", "gov", "edu", "io", "app"];
 
+// Endings shared by many different owners. When an address ends in one, the real site is the part in front of it
+// plus the ending - "shopsmart.co.uk", not "co.uk". These are only some of them, as the lab's note says.
+// Country endings belong to nobody in particular:
+const COUNTRY_ENDINGS = ["co.uk", "org.uk", "ac.uk", "com.au", "co.nz", "com.sg", "edu.sg", "gov.sg", "co.jp"];
+// Free hosting: anyone can make a site here in minutes, so the name in front is chosen by whoever made the page.
+const FREE_HOSTING = ["github.io", "pages.dev", "web.app", "firebaseapp.com", "netlify.app", "vercel.app", "blogspot.com"];
+
 // Is this site name a number (an IP address) instead of a name?
 // Four numbers with dots, like 203.0.113.5, or the newer kind written in [square brackets].
 function isIpAddress(hostname) {
@@ -88,14 +95,23 @@ function readAddress(text) {
   return isWebAddress ? { url: url, addedStart: addedStart } : null;
 }
 
-// The real site is the last two parts of the name (e.g. "account-help.example").
-// Everything in front of it is extra.
+// The real site is the last two parts of the name (e.g. "account-help.example"), or the last three when the
+// last two are a shared ending (e.g. "shopsmart.co.uk"). Everything in front of it is extra.
+// freeHost is the free-hosting ending the site is on, or "" if it isn't on one.
 function realSiteName(hostname) {
-  const parts = hostname.split(".");
-  if (isIpAddress(hostname) || parts.length <= 2) {
-    return { real: hostname, extra: [] };
+  if (isIpAddress(hostname)) {
+    return { real: hostname, extra: [], freeHost: "" };
   }
-  return { real: parts.slice(-2).join("."), extra: parts.slice(0, -2) };
+  const parts = hostname.split(".");
+  const ending = parts.slice(-2).join("."); // e.g. "co.uk" or "github.io"
+  // A shared ending needs a name in front of it: "github.io" on its own is just github.io.
+  const onShared = parts.length > 2 && (COUNTRY_ENDINGS.includes(ending) || FREE_HOSTING.includes(ending));
+  const size = onShared ? 3 : 2; // how many parts the real name has
+  return {
+    real: parts.slice(-size).join("."),
+    extra: parts.slice(0, -size),
+    freeHost: onShared && FREE_HOSTING.includes(ending) ? ending : ""
+  };
 }
 
 // The warning signs in an address, as a list of plain-language sentences.
@@ -132,6 +148,11 @@ function addressWarnings(url, site, typedName) {
     }
   } else if (url.hostname.includes("xn--")) {
     warnings.push("⚠️ It contains 'xn--': this is how browsers write names that use letters from another alphabet. The real name may only look like a site you know.");
+  }
+  if (site.freeHost) {
+    const maker = site.real.split(".")[0]; // the part whoever made the site chose, e.g. "shopsmart-login"
+    warnings.push("⚠️ This is a free site on " + site.freeHost + ", where anyone can make a site in minutes. It belongs to whoever made '" +
+      maker + "' – not to " + site.freeHost + ", and not necessarily to the company its name suggests. Honest people use free sites too (this quiz is one), so check who made it before you trust it.");
   }
   const endingInFront = site.extra.some(function (part) {
     return COMMON_ENDINGS.includes(part);
@@ -302,7 +323,7 @@ LABS.push({
 
     const endingNote = document.createElement("p");
     endingNote.className = "small lab-tip";
-    endingNote.textContent = "Real site names here are the last two parts. Some countries use three-part endings, like .co.uk – there the real name is the last three.";
+    endingNote.textContent = "Most real site names are the last two parts. Some endings are shared by many sites, like .co.uk or github.io – there the real name is the last three. This lab knows some shared endings, but not all of them.";
 
     // Hides the results when there is no address to show.
     function showNothing(message) {
