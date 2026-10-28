@@ -52,6 +52,12 @@
 //                                              (always shown in the written order), and items instead of options:
 //                                              4-6 of { text, group }, where group is the item's right group,
 //                                              counting from 0. Items are shuffled unless keepOrder is true.
+//                                    "switches" flip a made-up settings panel from its risky start to safe, then
+//                                              Check. Use panelTitle (e.g. "Home router settings") and settings
+//                                              instead of options: 4-6 of { name, startsOn, safeOn }, where true
+//                                              means On, shown in the written order. At least one should start
+//                                              safe and at least one unsafe. Right only if every setting ends in
+//                                              its safe state, so name every safe state in the explanation.
 //                                  prompt, email, evidence, keyPoints and explanation work the same for every type.
 //   resultMessages encouraging messages by score, highest minScore first.
 //                  The last one must have minScore: 0 so every score gets a message.
