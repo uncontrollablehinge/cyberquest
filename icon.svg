@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- CyberQuest's Sentinel: an orange shield with a watchful eye, the same shape as the banner logo.
+       An icon file can't read the page's CSS, so its colours are written out here; they match
+       the accent (#ff7a1a), on-accent (#140800) and link (#ffc08a) colours in css/style.css. -->
+  <path d="M12 1 l9.5 3.6 v7 c0 6 -4.2 10 -9.5 12.2 c-5.3 -2.2 -9.5 -6.2 -9.5 -12.2 v-7 z" fill="#ff7a1a"/>
+  <path d="M5.8 12.3 q6.2 -6.6 12.4 0 q-6.2 6.6 -12.4 0 z" fill="#140800"/>
+  <circle cx="12" cy="12.3" r="2.1" fill="#ffc08a"/>
+</svg>

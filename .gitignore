@@ -1,4 +1,4 @@
-# Only the files the site needs (index.html, css/, js/) are published.
+# Only the files the site needs (index.html, the icons, css/, js/, fonts/) are published.
 # Everything below is local development material and stays out of the repo.
 
 # SPDD design files: stories, analyses and REASONS canvases
