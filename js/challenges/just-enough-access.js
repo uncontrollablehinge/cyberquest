@@ -143,26 +143,18 @@ CHALLENGES.push({
       explanation: "Leo's account is compromised (taken over by an attacker) at both companies, but at Company B it can only reach one folder. How far the damage can spread is called the blast radius, and least privilege keeps it small. You can't stop every account from ever being hacked, but you can limit what a hacked account can do."
     },
     {
-      evidence: {
-        label: "Database account for the website",
-        lines: [
-          "Account:     news_site",
-          "Used by:     GreenValley News",
-          "             (only shows articles)",
-          "Can read:    ✓ every table",
-          "Can change:  ✓ every table",
-          "Can delete:  ✓ every table"
-        ]
-      },
-      prompt: "A database account is the login a website uses to fetch its data. The GreenValley News website only ever shows articles to readers. What's the best fix for its database account?",
-      options: [
-        "Give it a longer password",
-        "Keep it as it is, but back up the database every week",
-        "Give it read-only access to the articles table"
+      // A "switches" question: the student flips each setting to its safe state, then presses Check.
+      type: "switches",
+      panelTitle: "Database account: news_site",
+      settings: [
+        { name: "Read the articles table", startsOn: true, safeOn: true },
+        { name: "Read every other table", startsOn: true, safeOn: false },
+        { name: "Change any table", startsOn: true, safeOn: false },
+        { name: "Delete from any table", startsOn: true, safeOn: false }
       ],
-      correctIndex: 2,
+      prompt: "A database account is the login a website uses to fetch its data. The GreenValley News website only ever shows articles to readers, but its account, news_site, can do anything. Which way should each permission be?",
       keyPoints: ["justEnough", "smallBlastRadius"],
-      explanation: "The website's only job is showing articles, so its database account only needs to read the articles table. If the website were ever hacked, an attacker could then read articles but couldn't change or delete anything. A longer password and backups are good habits, but they don't limit what a hacked website can do."
+      explanation: "The website's only job is showing articles, so 'Read the articles table' stays On, and reading every other table, changing and deleting should all be Off. Then, if the website were ever hacked, an attacker could read articles but couldn't change or delete anything – the blast radius stays small. A longer password and backups are good habits, but they don't limit what a hacked website can do."
     },
     {
       evidence: {

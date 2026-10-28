@@ -30,7 +30,7 @@ CHALLENGES.push({
     }
   },
 
-  // "Which part?" questions always list the options (and the sort question its groups) in the same order: C, I, A.
+  // "Which part?" questions and the sort questions' groups always list the parts in the same order: C, I, A.
   questions: [
     {
       // A "sort" question: the student puts each item in its group, then presses Check.
@@ -85,49 +85,20 @@ CHALLENGES.push({
       explanation: "Prices need to stay correct, so the best protection is limiting who can change them and keeping a record of every change – then an unexpected edit is blocked, or spotted and traced straight away. Encrypting the price list doesn't help: the prices aren't a secret (every shopper needs to see them), and encryption doesn't stop someone who gets in from changing them. A nightly backup would let you put the right price back the next day, but it doesn't stop the change happening, and a faster website has nothing to do with who can edit."
     },
     {
-      evidence: {
-        label: "Download page",
-        lines: [
-          "QuickNotes 4.2 for Windows",
-          "Size:      18.4 MB",
-          "Checksum:  9f2c 41ab 77e0 c3d1"
-        ]
-      },
-      prompt: "A checksum is a short 'fingerprint' worked out from a file. After downloading, you can work it out again: if it matches, you got exactly the file the site published. Which part of the triad does this mainly protect?",
-      options: ["Confidentiality", "Integrity", "Availability"],
-      correctIndex: 1,
-      keyPoints: ["integrity"],
-      explanation: "Checksums protect integrity: if even one tiny part of the file was changed or damaged on the way, the fingerprint wouldn't match. They don't hide the file (confidentiality) or keep the site online (availability). That's why careful download sites publish checksums next to their files."
-    },
-    {
-      evidence: {
-        label: "Sam's backup settings",
-        lines: [
-          "Back up:     Photos, Homework",
-          "How often:   Every night",
-          "Copy kept:   External drive"
-        ]
-      },
-      prompt: "Sam's laptop makes a backup – a spare copy of the files – like this. One day the laptop's drive breaks completely. Which part of the triad did the backup mainly protect?",
-      options: ["Confidentiality", "Integrity", "Availability"],
-      correctIndex: 2,
-      keyPoints: ["availability"],
-      explanation: "Backups protect availability: if the original breaks, gets lost or is locked by ransomware (software that locks your files and demands payment), the data can still be used. They can also help integrity, because you can restore a clean copy if files get changed. Keeping a backup somewhere separate is one of the best habits you can have."
-    },
-    {
-      evidence: {
-        label: "Stolen laptop – encrypted file",
-        lines: [
-          "report.docx, opened without key:",
-          "8f3a 91c2 0b7e d4a9 5c13 e86f",
-          "77d2 a01b 3fe9 c45a 0d68 b2c7"
-        ]
-      },
-      prompt: "Encryption scrambles data so it can only be read with the right key. A thief steals a laptop with an encrypted drive and sees only this. Which part of the triad did encryption protect?",
-      options: ["Confidentiality", "Integrity", "Availability"],
-      correctIndex: 0,
-      keyPoints: ["confidentiality"],
-      explanation: "Encryption protects confidentiality: without the key, the thief sees scrambled nonsense instead of the real report. The laptop is still gone, so encryption doesn't help availability – that's what backups are for. Most phones and laptops can turn on drive encryption in their settings."
+      // A "sort" question: the student puts each item in its group, then presses Check.
+      type: "sort",
+      prompt: "Every defence below mainly protects one part of the triad. Which part does each one protect?",
+      groups: ["Confidentiality", "Integrity", "Availability"],
+      items: [
+        { text: "An encrypted laptop drive", group: 0 },
+        { text: "A privacy screen on your phone", group: 0 },
+        { text: "A checksum next to a download", group: 1 },
+        { text: "A digital signature that proves an app update really came from its maker", group: 1 },
+        { text: "A nightly backup on an external drive", group: 2 },
+        { text: "A spare server that takes over if the main one breaks", group: 2 }
+      ],
+      keyPoints: ["confidentiality", "integrity", "availability"],
+      explanation: "An encrypted drive and a privacy screen protect confidentiality: they stop the wrong people reading your data, even though a thief still has the laptop. A checksum (a short 'fingerprint' worked out from a file) and a digital signature (a tamper-proof seal from the real maker) protect integrity: if anything was changed on the way, they won't match. A nightly backup (a spare copy of your files, kept somewhere separate) and a spare server protect availability: if something breaks, gets lost or is locked by ransomware, you can keep going."
     },
     {
       evidence: {
@@ -158,9 +129,9 @@ CHALLENGES.push({
 
   // Checked from top to bottom: the first message whose minScore the student reached is shown.
   resultMessages: [
-    { minScore: 8, message: "A perfect 8! You can spot the big three in any problem. 🔺" },
-    { minScore: 6, message: "Great work! You've got a sharp eye for what's at stake. Check the recap to lock it in." },
-    { minScore: 3, message: "Good start! Look over the big three below and have another go." },
+    { minScore: 6, message: "A perfect 6! You can spot the big three in any problem. 🔺" },
+    { minScore: 4, message: "Great work! You've got a sharp eye for what's at stake. Check the recap to lock it in." },
+    { minScore: 2, message: "Good start! Look over the big three below and have another go." },
     { minScore: 0, message: "The big three take a little practice! Read the recap and try again – you'll spot them in no time." }
   ]
 });
