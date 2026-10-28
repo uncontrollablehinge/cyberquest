@@ -118,6 +118,15 @@ function addJump(button, heading) {
   });
 }
 
+// A card's key word sits in its own face, so CSS can give the face slanted ends
+// without cutting off the key's focus outline (see "Cards are HUD panels" in style.css).
+function keyFace(text) {
+  const face = document.createElement("span");
+  face.className = "key-face";
+  face.textContent = text;
+  return face;
+}
+
 // Builds one front-page card for a challenge.
 function createCard(challenge) {
   const card = document.createElement("li");
@@ -155,7 +164,7 @@ function createCard(challenge) {
   const start = document.createElement("a");
   start.className = "button-link";
   start.href = "#" + challenge.id;
-  start.textContent = "Start";
+  start.append(keyFace("Start"));
   start.setAttribute("aria-label", "Start " + challenge.title);
 
   card.append(icon, title, summary, facts, start);
@@ -188,7 +197,7 @@ function createLabCard(lab) {
   const open = document.createElement("a");
   open.className = "button-link";
   open.href = "#lab-" + lab.id;
-  open.textContent = "Open lab";
+  open.append(keyFace("Open lab"));
   open.setAttribute("aria-label", "Open " + lab.title);
 
   card.append(icon, title, summary, open);
