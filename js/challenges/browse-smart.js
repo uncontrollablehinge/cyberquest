@@ -176,7 +176,7 @@ CHALLENGES.push({
       ],
       correctIndex: 3,
       keyPoints: ["extensions"],
-      explanation: "A cursor pack only needs to change your pointer, but reading and changing your data on every website would let it see everything you type, including passwords. That's least privilege again: only allow what the job needs. Good reviews can be faked, so stick to extensions you really need from publishers you trust."
+      explanation: "A cursor pack only needs to change your pointer, but reading and changing your data on every website would let it see everything you type, including passwords. That's why security experts follow least privilege: give an app or extension only the access its job needs. Good reviews can be faked, so stick to extensions you really need from publishers you trust."
     },
     {
       prompt: "What does private (or incognito) browsing actually do?",

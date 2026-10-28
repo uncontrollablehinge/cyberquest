@@ -137,11 +137,16 @@ CHALLENGES.push({
         ],
         linkText: "Update payment details"
       },
-      prompt: "The sender address looks real. Is this email phishing or safe?",
-      options: ["Phishing", "Safe"],
+      prompt: "The sender address looks real, and companies really do send emails like this. What's the safest thing to do?",
+      options: [
+        "Open the StreamFlix app, or type its address yourself, and check your account there",
+        "Click 'Update payment details' – the sender address is real",
+        "Reply to the email with your card details so they can fix it",
+        "Ignore every payment email – real companies never send them"
+      ],
       correctIndex: 0,
       keyPoints:["genericGreeting", "urgency", "asksForSecrets"],
-      explanation: "Sender addresses can be faked, so a real-looking address isn't enough. 'Dear Customer' instead of your name, a 48-hour deadline and a request for card details are all warning signs. If you're worried, open the StreamFlix app yourself instead of using the email's link."
+      explanation: "You can't always tell a real payment email from a fake one: sender addresses can be faked, and 'Dear Customer', a 48-hour deadline and a request for card details are warning signs. Real companies do send payment reminders, though, so ignoring them all could mean missing a real problem. Opening the app or typing the address yourself is safe either way – a real problem will show up there, and a fake link never gets the chance to trick you."
     },
     {
       // A "hotspot" question: the student clicks the part of the email that gives it away.

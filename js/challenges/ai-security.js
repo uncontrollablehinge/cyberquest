@@ -192,7 +192,7 @@ CHALLENGES.push({
     {
       // A "multi" question: the student ticks every right answer, then presses Check.
       type: "multi",
-      prompt: "A friend says: 'I can always spot phishing emails – they're full of spelling mistakes.' But AI can now write scam messages with perfect spelling in seconds. Which clues can still give a scam away? Tick all that apply.",
+      prompt: "A friend says: 'I can always spot phishing emails – they're full of spelling mistakes.' But AI can now write scam messages with perfect spelling and grammar in seconds. Which clues still work even when the spelling and grammar are perfect? Tick all that apply.",
       options: [
         "It rushes you with a deadline or a scary warning",
         "It asks for a password, a code or money",
@@ -202,7 +202,7 @@ CHALLENGES.push({
       ],
       correctIndexes: [0, 1, 2],
       keyPoints: ["aiPhishing"],
-      explanation: "Scammers now use AI to write fluent, personalised messages in any language, so spelling and grammar prove nothing either way. The clues AI can't hide are what the scam needs you to do: hurry, hand over a password, code or money, or trust a lookalike sender or link. When in doubt, check through another channel you already trust."
+      explanation: "Scammers now use AI to write fluent, personalised messages in any language, so you can't rely on spotting mistakes – a message with perfect spelling can still be a scam. The clues AI can't hide are what the scam needs you to do: hurry, hand over a password, code or money, or trust a lookalike sender or link. When in doubt, check through another channel you already trust."
     }
   ],
 

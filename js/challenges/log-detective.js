@@ -163,8 +163,8 @@ CHALLENGES.push({
       evidence: {
         label: "Admin activity log",
         lines: [
+          "16:30  update     antivirus OK",
           "16:58  logout     it.helpdesk",
-          "17:30  update     antivirus OK",
           "22:47  login      it.helpdesk",
           "22:49  new user   sys-backup2",
           "22:50  made admin sys-backup2",
@@ -174,7 +174,7 @@ CHALLENGES.push({
       correctLines: [2, 3, 4],
       prompt: "The it.helpdesk account belongs to an IT worker who works 8 am to 5 pm. Click every line in this admin log that should worry an analyst.",
       keyPoints: ["backdoor"],
-      explanation: "A login hours after it.helpdesk's working day, then a brand-new account made an admin within three minutes, is a classic back door: attackers create their own admin account – often with an innocent-sounding name like 'sys-backup2' – so they can get back in even after the original password is changed. The evening update and the nightly backup are routine. Defenders check every new admin against an approved request and remove any that have none."
+      explanation: "A login hours after it.helpdesk's working day, then a brand-new account made an admin within three minutes, is a classic back door: attackers create their own admin account – often with an innocent-sounding name like 'sys-backup2' – so they can get back in even after the original password is changed. The afternoon antivirus update and the automatic nightly backup are routine. Defenders check every new admin against an approved request and remove any that have none."
     },
     {
       evidence: {
@@ -197,7 +197,7 @@ CHALLENGES.push({
       ],
       correctIndex: 0,
       keyPoints: ["baseline"],
-      explanation: "An alert for something harmless is called a false positive. Hundreds of students logging in at 9 am on the first day back is expected, and failed logins are at their normal level, so this isn't an attack. Good analysts compare with a baseline – what's normal for that time and day – and tune rules so they don't cry wolf."
+      explanation: "An alert for something harmless is called a false positive. Thousands of students logging in just before 9 am on the first day back is expected, and failed logins are at their normal level, so this isn't an attack. Good analysts compare with a baseline – what's normal for that time and day – and tune rules so they don't cry wolf."
     },
     {
       evidence: {

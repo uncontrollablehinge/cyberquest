@@ -139,7 +139,7 @@ CHALLENGES.push({
         "Sam unlocks it with Sam's private key"
       ],
       keyPoints: ["keyPair"],
-      explanation: "A public key is like an open padlock that Sam hands out to everyone: anyone can snap it shut on a message, but only Sam's private key opens it. So Ava locks with Sam's public key, and even if someone copies the message on the way, they can't open it. This is how your browser sets up HTTPS with a site it has never met."
+      explanation: "A public key is like an open padlock that Sam hands out to everyone: anyone can snap it shut on a message, but only Sam's private key opens it. So Ava locks with Sam's public key, and even if someone copies the message on the way, they can't open it. Public-key cryptography like this also helps your browser set up HTTPS safely with a site it has never met."
     },
     {
       // A "multi" question: the student ticks every right answer, then presses Check.
@@ -147,14 +147,14 @@ CHALLENGES.push({
       prompt: "Which of these must be kept secret for encryption to keep working? Tick all that apply.",
       options: [
         "Your private key",
-        "Your account password",
+        "The password that unlocks your private key",
         "The key that unlocks an encrypted file",
         "Your public key",
         "The name of the encryption method"
       ],
       correctIndexes: [0, 1, 2],
       keyPoints: ["secretKeys"],
-      explanation: "Only the keys – and the passwords that often unlock them – must stay secret. Public keys are made to be shared, and good encryption methods are published so experts everywhere can test them: they stay safe even when everyone knows how they work. Encryption that relies on hiding its method is 'security through obscurity', and it breaks as soon as the secret leaks."
+      explanation: "Only the keys – and any password that unlocks a key – must stay secret. Public keys are made to be shared, and good encryption methods are published so experts everywhere can test them: they stay safe even when everyone knows how they work. Encryption that relies on hiding its method is 'security through obscurity', and it breaks as soon as the secret leaks."
     },
     {
       // A "sort" question: the student puts each item in its group, then presses Check.
