@@ -38,8 +38,8 @@
 
 /* Colours used across the site, kept in one place so they are easy to change.
    Rules below only ever use these var(--...) names.
-   CyberQuiz has one look, styled like a terminal: near-black slate with
-   lime (actions), cyan (links and focus) and purple (advanced) accents. */
+   CyberQuiz has one look, styled like a cyberpunk terminal: warm near-black with orange (actions),
+   amber (evidence), peach (links), white (focus) and hot pink (advanced) accents. */
 :root {
   color-scheme: dark; /* makes built-in parts like scrollbars dark too */
 
@@ -50,35 +50,35 @@
   --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, Consolas, monospace;
 
   /* Backdrop and surfaces */
-  --bg: #0a0e14;         /* near-black slate */
-  --card: #121a24;
-  --border: #263445;
-  --code-bg: #05080c;    /* black "terminal" box behind code and logs */
-  --rain: #a3e635;       /* the falling "digital rain" characters (js/background.js) */
+  --bg: #0b0b0e;         /* warm near-black */
+  --card: #141418;
+  --border: #3a2416;     /* orange-brown, like faint grid lines */
+  --code-bg: #060607;    /* black "terminal" box behind code and logs */
+  --rain: #ff8a2a;       /* the falling "digital rain" characters (js/background.js) */
 
   /* Text */
-  --text: #e6edf3;
-  --muted: #aab7c9;      /* grey helper text - light enough to stay readable over the digital rain */
-  --link: #22d3ee;       /* neon cyan TEXT for links */
-  --code-text: #a3e635;  /* terminal green in evidence boxes */
+  --text: #f2f2f2;
+  --muted: #b9b4ad;      /* warm grey helper text - light enough to stay readable over the digital rain */
+  --link: #ffc08a;       /* peach TEXT for links, so they never look like the orange buttons */
+  --code-text: #ffb05a;  /* amber terminal text in evidence boxes */
 
   /* Accents */
-  --accent: #a3e635;     /* lime FILL - behind dark text */
-  --accent-2: #c084fc;   /* electric purple */
-  --on-accent: #06090d;  /* dark text on lime and purple fills */
-  --focus: #22d3ee;
-  --shadow: 0 0 0 1px rgba(163, 230, 53, 0.35), 0 0 18px rgba(163, 230, 53, 0.18); /* a faint lime glow */
+  --accent: #ff7a1a;     /* orange FILL - behind dark text */
+  --accent-2: #ff4fa3;   /* hot pink */
+  --on-accent: #140800;  /* dark text on orange and hot pink fills */
+  --focus: #ffffff;      /* white, so the focus ring never blends into an orange button */
+  --shadow: 0 0 0 1px rgba(255, 122, 26, 0.35), 0 0 18px rgba(255, 122, 26, 0.18); /* a faint orange glow */
 
-  /* Buttons drawn as keys: a face, a lime edge underneath, a top highlight and a soft shadow */
-  --accent-hover: #bef264;  /* brighter lime face of an action key being pointed at */
-  --key: #1d2a3d;           /* face of a dark key (answers, up and down, examples) */
-  --key-hover: #253650;
-  --key-border: #3a4f6a;
-  --key-edge: #4d7c0f;      /* the lime side of every key */
+  /* Buttons drawn as keys: a face, an orange edge underneath, a top highlight and a soft shadow */
+  --accent-hover: #ff9440;  /* brighter orange face of an action key being pointed at */
+  --key: #221a14;           /* face of a dark key (answers, up and down, examples) */
+  --key-hover: #2e2219;
+  --key-border: #4a3424;
+  --key-edge: #9a3f00;      /* the orange side of every key */
   --key-shadow: rgba(0, 0, 0, 0.55);
   --key-highlight: rgba(255, 255, 255, 0.14);
   --key-shine: rgba(255, 255, 255, 0.55);   /* the shine that sweeps across the front-page Start buttons */
-  --selected-bg: #1c2a0b;   /* lime-tinted face of a selected key */
+  --selected-bg: #3a1c06;   /* orange-tinted face of a selected key */
   --key-raised: inset 0 1px 0 var(--key-highlight), 0 5px 0 var(--key-edge), 0 8px 14px var(--key-shadow);
   --key-lifted: inset 0 1px 0 var(--key-highlight), 0 7px 0 var(--key-edge), 0 12px 18px var(--key-shadow);
   --key-selected: 0 2px 0 var(--key-edge), inset 0 2px 8px var(--key-shadow);
@@ -86,31 +86,31 @@
   --key-soft: 0 3px 10px var(--key-shadow);
 
   /* Front-page cards are raised slabs (see "Cards are slabs" below). */
-  --card-edge: #2a3a4f;                     /* the slate side of a card */
+  --card-edge: #3a2416;                     /* the orange-brown side of a card */
   --card-light: rgba(255, 255, 255, 0.05);  /* the faint light under the pointer; brighter would cost the title its 4.5:1 */
   --card-raised: inset 0 1px 0 var(--key-highlight), 0 6px 0 var(--card-edge), 0 10px 18px var(--key-shadow);
   --card-lifted: inset 0 1px 0 var(--key-highlight), 0 6px 0 var(--card-edge), 0 22px 32px var(--key-shadow);
 
   /* Header */
-  --header-bg: #0a0e14;
-  --header-text: #a3e635;
-  --header-line: #a3e635;
+  --header-bg: #0b0b0e;
+  --header-text: #ff8a2a;
+  --header-line: #ff8a2a;
 
   /* Front-page welcome panel */
-  --hero-bg: #0f1620;
-  --hero-text: #e6edf3;
-  --hero-eyebrow: #22d3ee;
-  --hero-border: #c084fc;
+  --hero-bg: #111114;
+  --hero-text: #f2f2f2;
+  --hero-eyebrow: #ffc08a;
+  --hero-border: #ff7a1a;
 
   /* Answers and badges */
   --correct: #4ade80;
   --correct-bg: #0d2a17;
   --wrong: #ff7a90;
   --wrong-bg: #3a0f1a;
-  --badge-bg: #0b2a33;      /* Beginner badge (cyan) */
-  --badge-text: #67e8f9;
-  --badge-mid-bg: #1f2d0a;  /* Intermediate badge (lime) */
-  --badge-mid-text: #bef264;
+  --badge-bg: #2b1606;      /* Beginner badge (orange-amber) */
+  --badge-text: #ffb05a;
+  --badge-mid-bg: #2b2306;  /* Intermediate badge (yellow) */
+  --badge-mid-text: #ffd75e;
 }
 
 * {
@@ -156,7 +156,7 @@ header {
   background: var(--header-bg);
   color: var(--header-text);
   padding: 8px 16px;
-  /* A thin lime line along the bottom. An inset shadow takes no space. */
+  /* A thin orange line along the bottom. An inset shadow takes no space. */
   box-shadow: inset 0 -1px 0 var(--header-line);
 }
 
@@ -292,7 +292,7 @@ main {
   position: relative; /* so a card's scene can sit at its top */
 }
 
-/* Cards are slabs: a slate edge and a shadow at rest. A card that can be opened lifts towards the student
+/* Cards are slabs: an orange-brown edge and a shadow at rest. A card that can be opened lifts towards the student
    when its button has keyboard focus, and on devices that can point it also tilts so the corner nearest the
    pointer comes forward, with a faint light under the pointer (app.js writes where the pointer is as
    --pointer-x and --pointer-y, from -0.5 to 0.5). Only transform and box-shadow change, so nothing else moves.
@@ -496,7 +496,7 @@ main {
   15% { opacity: 1; }
 }
 
-/* Guard the Network: the blue packet passes the firewall, the red one is stopped. */
+/* Guard the Network: the peach packet passes the firewall, the red one is stopped. */
 .scene-link {
   stroke: var(--accent-2);
   stroke-width: 1.5;
@@ -1082,7 +1082,7 @@ main {
   font-weight: 600;
 }
 
-/* Intermediate challenges get an amber badge, between Beginner's blue and Advanced's purple. */
+/* Intermediate challenges get a yellow badge, between Beginner's orange and Advanced's hot pink. */
 .card-facts .badge-intermediate {
   background: var(--badge-mid-bg);
   color: var(--badge-mid-text);
@@ -1097,7 +1097,7 @@ main {
 
 /* margin-top: auto pushes Start to the bottom, so buttons line up across cards.
    A soft shine sweeps across the button now and then (drawn below). z-index: 0 makes the button its own layer,
-   so the shine can sit above its lime face but below the word, and overflow keeps the shine inside the button
+   so the shine can sit above its orange face but below the word, and overflow keeps the shine inside the button
    (it doesn't clip the key's edge or the focus ring, which are drawn by the button itself). */
 .card .button-link {
   margin-top: auto;
@@ -2091,7 +2091,7 @@ a:focus-visible {
 }
 
 /* ---- Buttons that feel like keys ----
-   Every button is a raised key: a lime edge underneath, a faint highlight on top and a soft shadow.
+   Every button is a raised key: an orange edge underneath, a faint highlight on top and a soft shadow.
    It lifts a little when pointed at, pushes down while pressed, stays half pushed in while it is the
    selected choice, and lies flat once it can't be pressed. Shadows and movement never change the layout.
    The rules are in this order on purpose: each state wins over the ones above it. */
@@ -2133,7 +2133,7 @@ button,
   }
 }
 
-/* Selected: a ticked row, the chosen Encode/Decode or an item's chosen group stays half pushed in, tinted lime.
+/* Selected: a ticked row, the chosen Encode/Decode or an item's chosen group stays half pushed in, tinted orange.
    A sort key's rule names its box too, so it beats Settled and the student's choice stays visible after Check. */
 .option.option-check:has(input:checked),
 .lab-choice label:has(input:checked),
@@ -2192,7 +2192,7 @@ button.option.chosen:disabled {
   }
 }
 
-/* A picked evidence line stays pushed in with a lime-tinted face until Check, even under the pointer. */
+/* A picked evidence line stays pushed in with an orange-tinted face until Check, even under the pointer. */
 .line-part[aria-pressed="true"]:enabled {
   transform: translateY(1px);
   box-shadow: var(--key-pressed);
