@@ -186,14 +186,45 @@ main {
   margin: -4px 0 12px;
 }
 
-/* Cards fill as many columns as fit (at least 260px each): one on a phone, three on a laptop. */
+/* Cards sit in one column on a phone, two on a tablet and three on a laptop (each at least 260px wide).
+   The column counts are fixed at each width, so the coming-soon card below can tell how much of its row is empty. */
 .challenge-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: 1fr;
   gap: 16px;
   list-style: none;
   padding: 0;
   margin: 0;
+}
+
+/* The coming-soon card is always last in its list, so its position tells how many cards share its row.
+   It stretches over the empty columns, keeping every row complete however many cards there are. */
+@media (min-width: 600px) {
+  .challenge-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .card-soon:nth-child(2n + 1) {
+    grid-column: span 2; /* starts a row: fill it */
+  }
+}
+
+@media (min-width: 880px) {
+  .challenge-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .card-soon:nth-child(3n + 1) {
+    grid-column: span 3; /* starts a row: fill it */
+  }
+
+  .card-soon:nth-child(3n + 2) {
+    grid-column: span 2; /* one card beside it */
+  }
+
+  .card-soon:nth-child(3n) {
+    grid-column: span 1; /* two cards beside it: one column left */
+  }
 }
 
 .card {
