@@ -469,5 +469,122 @@ const QUESTION_TYPES = {
       }
       return "The giveaway lines are " + joinList(rightLines);
     }
+  },
+
+  // Sort into groups: put each item in its group, then press Check. Each item is a fieldset (its legend is the
+  // item) with one radio button per group, drawn as keys - never dragging, which doesn't work with a keyboard,
+  // screen readers or many phones. Items are shuffled unless keepOrder; groups never are, because their order is
+  // part of the lesson (C, I, A). Check marks nothing until every item has a group.
+  // The response lists the group chosen for each item, by the item's written position.
+  sort: {
+    render: function (question, box, answer) {
+      addHint(box, "Choose a group for every item, then press Check.");
+
+      // Told to the student (and read out by screen readers) if they press Check too early.
+      const warning = document.createElement("p");
+      warning.className = "sort-warning";
+      warning.setAttribute("aria-live", "polite");
+
+      const writtenIndexes = question.items.map(function (item, index) {
+        return index;
+      });
+      const shownOrder = question.keepOrder ? writtenIndexes : shuffle(writtenIndexes);
+
+      for (const itemIndex of shownOrder) {
+        const fieldset = document.createElement("fieldset");
+        fieldset.className = "sort-item";
+        fieldset.dataset.index = itemIndex;
+        const legend = document.createElement("legend");
+        legend.textContent = question.items[itemIndex].text;
+        const choices = document.createElement("div");
+        choices.className = "sort-choices";
+
+        question.groups.forEach(function (groupName, groupIndex) {
+          const choice = document.createElement("label");
+          choice.className = "sort-choice";
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = "sort-item-" + itemIndex; // one name per item, so it can only be in one group
+          radio.value = groupIndex;
+          const text = document.createElement("span");
+          text.textContent = groupName;
+          choice.append(radio, text);
+          choices.appendChild(choice);
+        });
+
+        // A new choice makes any "still need a group" message out of date.
+        fieldset.addEventListener("change", function () {
+          warning.textContent = "";
+        });
+        fieldset.append(legend, choices);
+        box.appendChild(fieldset);
+      }
+
+      const checkButton = document.createElement("button");
+      checkButton.className = "check-button";
+      checkButton.textContent = "Check";
+      checkButton.addEventListener("click", function () {
+        const placed = []; // placed[an item's written position] = the group chosen for it
+        let unsorted = 0;
+        for (const fieldset of box.querySelectorAll(".sort-item")) {
+          const chosen = fieldset.querySelector("input:checked");
+          if (chosen) {
+            placed[Number(fieldset.dataset.index)] = Number(chosen.value);
+          } else {
+            unsorted += 1;
+          }
+        }
+        // Nothing is marked until every item has a group, so the student can carry on sorting.
+        if (unsorted > 0) {
+          warning.textContent = unsorted === 1 ?
+            "1 item still needs a group. Choose one, then press Check." :
+            unsorted + " items still need a group. Choose one for each, then press Check.";
+          return;
+        }
+        answer(placed);
+      });
+
+      box.append(checkButton, warning);
+    },
+    // Right only if every item is in its right group.
+    isCorrect: function (question, response) {
+      return question.items.every(function (item, index) {
+        return response[index] === item.group;
+      });
+    },
+    reveal: function (question, box, response) {
+      box.querySelector(".check-button").hidden = true;
+      box.querySelector(".sort-warning").textContent = "";
+      for (const fieldset of box.querySelectorAll(".sort-item")) {
+        const itemIndex = Number(fieldset.dataset.index);
+        const rightGroup = question.items[itemIndex].group;
+        fieldset.disabled = true; // locks every group in this item; the student's choice stays chosen
+        const legend = fieldset.querySelector("legend");
+        if (response[itemIndex] === rightGroup) {
+          markRow(fieldset, legend, "✓");
+        } else {
+          markRow(fieldset, legend, "✗");
+          const note = document.createElement("p");
+          note.className = "sort-answer";
+          note.textContent = "Right group: " + question.groups[rightGroup];
+          fieldset.appendChild(note);
+        }
+      }
+    },
+    // Lists each group with the items that belong in it, e.g. 'Integrity: "…" and "…".'
+    rightAnswer: function (question) {
+      const sentences = [];
+      question.groups.forEach(function (groupName, groupIndex) {
+        const itemsInGroup = question.items.filter(function (item) {
+          return item.group === groupIndex;
+        }).map(function (item) {
+          return "\"" + item.text + "\"";
+        });
+        if (itemsInGroup.length > 0) {
+          sentences.push(groupName + ": " + joinList(itemsInGroup) + ".");
+        }
+      });
+      return "Here's where each one goes. " + sentences.join(" ");
+    }
   }
 };

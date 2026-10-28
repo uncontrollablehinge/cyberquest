@@ -48,6 +48,10 @@
 //                                              right line a click answers; with several, the student picks them,
 //                                              then presses Check. headerLines (optional) is how many lines at the
 //                                              top are headings that can't be picked. Lines are never shuffled.
+//                                    "sort"    put each item in its group, then Check. Use groups: 2-4 group names
+//                                              (always shown in the written order), and items instead of options:
+//                                              4-6 of { text, group }, where group is the item's right group,
+//                                              counting from 0. Items are shuffled unless keepOrder is true.
 //                                  prompt, email, evidence, keyPoints and explanation work the same for every type.
 //   resultMessages encouraging messages by score, highest minScore first.
 //                  The last one must have minScore: 0 so every score gets a message.

@@ -1369,7 +1369,8 @@ a:focus-visible {
 /* A quick glow for the right answer and a shake for a wrong choice, as well as ✓ and ✗. */
 .option.correct,
 .hotspot-part.correct,
-.line-part.correct {
+.line-part.correct,
+.sort-item.correct {
   background: var(--correct-bg);
   border-color: var(--correct);
   color: var(--correct);
@@ -1378,7 +1379,8 @@ a:focus-visible {
 
 .option.wrong,
 .hotspot-part.wrong,
-.line-part.wrong {
+.line-part.wrong,
+.sort-item.wrong {
   background: var(--wrong-bg);
   border-color: var(--wrong);
   color: var(--wrong);
@@ -1428,7 +1430,8 @@ a:focus-visible {
 /* Tick boxes and radio dots drawn in the terminal style. They are still the real inputs underneath,
    so the keyboard and screen readers work as before - only the picture changes. */
 .option-check input,
-.lab-choice input {
+.lab-choice input,
+.sort-choice input {
   appearance: none;
   flex: none;
   display: grid;
@@ -1460,7 +1463,8 @@ a:focus-visible {
   transform: translateY(-1px) rotate(45deg);
 }
 
-.option-check input:disabled {
+.option-check input:disabled,
+.sort-choice input:disabled {
   cursor: default;
 }
 
@@ -1502,6 +1506,56 @@ a:focus-visible {
 
 .check-button {
   align-self: flex-start;
+}
+
+/* Sort into groups: each item is a box (a fieldset) with the item on top and a row of group keys under it.
+   The group keys share the radio-key look of .lab-choice (see the radio and key rules further down). */
+.sort-item {
+  min-width: 0; /* a fieldset is otherwise as wide as its widest content, which would make phones scroll sideways */
+  margin: 0;
+  padding: 12px 14px 14px;
+  border: 2px solid var(--key-border);
+  border-radius: 8px;
+}
+
+/* Floated, the legend sits inside the box like a normal line of text, instead of on its top border. */
+.sort-item legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere; /* long web addresses still wrap on a phone */
+}
+
+.sort-choices {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Keys keep their own text colour, even inside a box marked right or wrong. */
+.sort-choice {
+  color: var(--text);
+}
+
+/* Under a wrongly sorted item after Check: the group it belongs in. */
+.sort-answer {
+  margin: 12px 0 0;
+  font-weight: 700;
+}
+
+/* "2 items still need a group..." - only filled in if Check is pressed too early. */
+.sort-warning {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* While it's empty, the message takes back the gap .options leaves above it, so the space under the question
+   matches every other type. It stays in the page (never display: none) so screen readers still hear it. */
+.sort-warning:empty {
+  margin-top: -14px;
 }
 
 /* Click the red flag: the email's parts are buttons that still look like the email.
@@ -1848,7 +1902,8 @@ a:focus-visible {
 }
 
 /* Each choice is a key; the chosen one is shown as selected (see the key states near the end). */
-.lab-choice label {
+.lab-choice label,
+.sort-choice {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1861,15 +1916,18 @@ a:focus-visible {
   cursor: pointer;
 }
 
-.lab-choice input {
+.lab-choice input,
+.sort-choice input {
   border-radius: 50%;
 }
 
-.lab-choice input:checked {
+.lab-choice input:checked,
+.sort-choice input:checked {
   border-color: var(--accent);
 }
 
-.lab-choice input:checked::before {
+.lab-choice input:checked::before,
+.sort-choice input:checked::before {
   content: "";
   width: 10px;
   height: 10px;
@@ -1877,7 +1935,8 @@ a:focus-visible {
   background: var(--accent);
 }
 
-.lab-choice input:focus-visible {
+.lab-choice input:focus-visible,
+.sort-choice input:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -1885,7 +1944,8 @@ a:focus-visible {
 /* Windows high-contrast mode replaces our colours, so it gets the browser's own tick boxes and dots back. */
 @media (forced-colors: active) {
   .option-check input,
-  .lab-choice input {
+  .lab-choice input,
+  .sort-choice input {
     appearance: auto;
   }
 }
@@ -1919,7 +1979,8 @@ a:focus-visible {
 button,
 .button-link,
 .option-check,
-.lab-choice label {
+.lab-choice label,
+.sort-choice {
   box-shadow: var(--key-raised);
   transition: transform 0.08s ease-out, box-shadow 0.08s ease-out, background-color 0.15s, border-color 0.15s;
 }
@@ -1929,7 +1990,8 @@ button,
   button:hover:enabled,
   .button-link:hover,
   .option-check:has(input:enabled):hover,
-  .lab-choice label:hover {
+  .lab-choice label:hover,
+  .sort-choice:has(input:enabled):hover {
     transform: translateY(-2px);
     box-shadow: var(--key-lifted);
   }
@@ -1945,21 +2007,25 @@ button,
   .example-button:hover:enabled,
   .button-link.secondary:hover,
   .option-check:has(input:enabled):hover,
-  .lab-choice label:hover {
+  .lab-choice label:hover,
+  .sort-choice:has(input:enabled):hover {
     background: var(--key-hover);
     border-color: var(--accent);
   }
 }
 
-/* Selected: a ticked row or the chosen Encode/Decode stays half pushed in, tinted lime. */
+/* Selected: a ticked row, the chosen Encode/Decode or an item's chosen group stays half pushed in, tinted lime.
+   A sort key's rule names its box too, so it beats Settled and the student's choice stays visible after Check. */
 .option.option-check:has(input:checked),
-.lab-choice label:has(input:checked) {
+.lab-choice label:has(input:checked),
+.sort-item .sort-choice:has(input:checked) {
   transform: translateY(3px);
   box-shadow: var(--key-selected);
 }
 
 .option.option-check:has(input:checked):not(.correct, .wrong),
-.lab-choice label:has(input:checked) {
+.lab-choice label:has(input:checked),
+.sort-item .sort-choice:has(input:checked) {
   background: var(--selected-bg);
   border-color: var(--accent);
 }
@@ -1968,15 +2034,17 @@ button,
 button:active:enabled,
 .button-link:active,
 .option-check:has(input:enabled):active,
-.lab-choice label:has(input):active {
+.lab-choice label:has(input):active,
+.sort-choice:has(input:enabled):active {
   transform: translateY(5px);
   box-shadow: var(--key-pressed);
 }
 
-/* Settled: buttons that can't be pressed (answered options, up on the top step) lie flat, with no edge.
-   A ticked row keeps its selected look, because selected is more specific. */
+/* Settled: buttons that can't be pressed (answered options, up on the top step, groups after Check) lie flat,
+   with no edge. A ticked row or chosen group keeps its selected look, because selected is more specific. */
 button:disabled,
-.option-check:has(input:disabled) {
+.option-check:has(input:disabled),
+.sort-choice:has(input:disabled) {
   transform: translateY(5px);
   box-shadow: none;
   cursor: default;

@@ -6,7 +6,7 @@ A small website that teaches teenagers the basics of cybersecurity through short
 
 ## What's inside
 
-**Challenges** (quizzes with a mix of question types: pick one, select all that apply, put in order, click the red flag in an email, and spot the giveaway line in code or a log)
+**Challenges** (quizzes with a mix of question types: pick one, select all that apply, put in order, click the red flag in an email, spot the giveaway line in code or a log, and sort examples into groups)
 
 | Beginner | Intermediate | Advanced |
 |---|---|---|
@@ -47,7 +47,7 @@ css/style.css         the dark, terminal-style theme and font choices
 fonts/                the site's fonts and their licences
 js/challenges/        one file per quiz (data only)
 js/labs/              one file per lab
-js/question-types.js  pick one, select all, put in order, click the red flag, spot the line
+js/question-types.js  pick one, select all, put in order, click the red flag, spot the line, sort into groups
 js/quiz.js            plays any challenge
 js/app.js             front page and #hash routing
 js/card-scenes.js     the small moving pictures on the cards
