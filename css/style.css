@@ -1368,7 +1368,8 @@ a:focus-visible {
 
 /* A quick glow for the right answer and a shake for a wrong choice, as well as ✓ and ✗. */
 .option.correct,
-.hotspot-part.correct {
+.hotspot-part.correct,
+.line-part.correct {
   background: var(--correct-bg);
   border-color: var(--correct);
   color: var(--correct);
@@ -1376,7 +1377,8 @@ a:focus-visible {
 }
 
 .option.wrong,
-.hotspot-part.wrong {
+.hotspot-part.wrong,
+.line-part.wrong {
   background: var(--wrong-bg);
   border-color: var(--wrong);
   color: var(--wrong);
@@ -1535,6 +1537,52 @@ a:focus-visible {
 
 .part-subject {
   font-weight: 700;
+}
+
+/* Spot the line: the evidence's lines are buttons that still look like evidence text.
+   pre-wrap keeps the spaces that line up table columns, and still wraps long lines on phones. */
+.evidence-clickable .evidence-text {
+  margin: 0 -10px; /* so the text lines up with the label, despite each line's padding and border */
+}
+
+/* Headings and blank lines aren't buttons, so they get the same inset as a button's padding and border. */
+.evidence-clickable .evidence-line:not(.line-part) {
+  padding: 0 10px;
+}
+
+.line-part {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  text-align: left;
+  background: transparent;
+  color: var(--code-text);
+  border: 2px dashed transparent;
+  border-radius: 6px;
+  font-weight: 400;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.line-part:hover:enabled,
+.line-part:focus-visible {
+  border-color: var(--accent);
+}
+
+/* The focused line is drawn above its neighbours, so a picked or lifted neighbour never covers its focus ring. */
+.line-part:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+.line-part:disabled {
+  cursor: default;
+}
+
+/* Check stays off until a line is picked. */
+.check-button:disabled {
+  opacity: 0.5;
 }
 
 .feedback p {
@@ -1939,25 +1987,47 @@ button.option.chosen:disabled {
   box-shadow: var(--key-pressed);
 }
 
-/* Email parts still look like an email: no edge, just a small lift and push. */
+/* Email parts and evidence lines still look like an email or evidence: no edge, just a small lift and push. */
 .hotspot-part,
-.hotspot-part:disabled {
+.hotspot-part:disabled,
+.line-part,
+.line-part:disabled {
   transform: none;
   box-shadow: none;
 }
 
 @media (hover: hover) {
-  .hotspot-part:hover:enabled {
+  .hotspot-part:hover:enabled,
+  .line-part:hover:enabled {
     transform: translateY(-1px);
     background: var(--key);
     box-shadow: var(--key-soft);
   }
 }
 
-.hotspot-part:active:enabled,
-.hotspot-part.chosen:disabled {
+/* A picked evidence line stays pushed in with a lime-tinted face until Check, even under the pointer. */
+.line-part[aria-pressed="true"]:enabled {
   transform: translateY(1px);
   box-shadow: var(--key-pressed);
+}
+
+.line-part[aria-pressed="true"]:not(.correct, .wrong) {
+  background: var(--selected-bg);
+  border-style: solid;
+  border-color: var(--accent);
+}
+
+.hotspot-part:active:enabled,
+.hotspot-part.chosen:disabled,
+.line-part:active:enabled,
+.line-part.chosen:disabled {
+  transform: translateY(1px);
+  box-shadow: var(--key-pressed);
+}
+
+/* After Check, the lines the student picked keep a solid border; right lines they missed stay dashed. */
+.line-part.chosen:disabled {
+  border-style: solid;
 }
 
 /* Students who ask their device for less motion get none: everything appears in its final state at once. */

@@ -158,26 +158,23 @@ CHALLENGES.push({
       explanation: "Sending data out of an organisation without permission is called data exfiltration. Compared with t.wong's normal 40 MB a day, 18,400 MB at 3 am to a site the school never uses stands out – which is why analysts need to know what normal looks like. Next, defenders block the destination, check whether the account was compromised and work out what was taken."
     },
     {
+      // A "line" question with several right lines: the student picks every one, then presses Check.
+      type: "line",
       evidence: {
         label: "Admin activity log",
         lines: [
-          "22:47  login OK   it.helpdesk",
-          "       from 203.0.113.77 (new)",
-          "22:49  NEW USER   sys-backup2",
-          "22:49  ADDED TO   Admins",
-          "22:51  logout     it.helpdesk"
+          "16:58  logout     it.helpdesk",
+          "17:30  update     antivirus OK",
+          "22:47  login      it.helpdesk",
+          "22:49  new user   sys-backup2",
+          "22:50  made admin sys-backup2",
+          "23:00  backup     nightly, OK"
         ]
       },
-      prompt: "Straight after a late-night login from a new address, a new admin account appears. Why is this a red flag?",
-      options: [
-        "Attackers often create their own admin account so they can get back in later",
-        "New accounts are fine if the name sounds official",
-        "It shows the backups are working",
-        "Admin accounts can't be misused"
-      ],
-      correctIndex: 0,
+      correctLines: [2, 3, 4],
+      prompt: "The it.helpdesk account belongs to an IT worker who works 8 am to 5 pm. Click every line in this admin log that should worry an analyst.",
       keyPoints: ["backdoor"],
-      explanation: "A hidden back-door account – often with an innocent-sounding name like 'sys-backup2' – lets an attacker return even after the original password is changed. That's why a new admin account, especially at night after a login from a new address, should always raise an alert. Defenders check every new admin against an approved request and remove any that have none."
+      explanation: "A login hours after it.helpdesk's working day, then a brand-new account made an admin within three minutes, is a classic back door: attackers create their own admin account – often with an innocent-sounding name like 'sys-backup2' – so they can get back in even after the original password is changed. The evening update and the nightly backup are routine. Defenders check every new admin against an approved request and remove any that have none."
     },
     {
       evidence: {

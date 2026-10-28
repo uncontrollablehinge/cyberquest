@@ -85,6 +85,8 @@ CHALLENGES.push({
       explanation: "A website has to be open to everyone, and remote admin is already limited to the IT room, but the database only ever needs to talk to the website. Leaving its door open to the whole internet gives attackers a direct way to try for every student record. Close or restrict every door that doesn't need to be open – least privilege for networks."
     },
     {
+      // A "line" question: the student clicks the line in the evidence that gives it away.
+      type: "line",
       evidence: {
         label: "Café firewall rules",
         lines: [
@@ -94,16 +96,10 @@ CHALLENGES.push({
           "4. Anything else: ALLOW"
         ]
       },
-      prompt: "A firewall checks its rules from top to bottom and uses the first one that matches. What's the best fix for this café's rules?",
-      options: [
-        "Add a 'Block' rule for every bad thing you can think of",
-        "Change rule 4 to block anything not allowed above",
-        "Delete rule 1 so nobody can browse",
-        "Move rule 4 to the top of the list"
-      ],
-      correctIndex: 1,
+      correctLines: [3],
+      prompt: "A firewall checks its rules from top to bottom and uses the first one that matches. Click the rule that leaves the café open to things nobody meant to allow.",
       keyPoints: ["denyDefault"],
-      explanation: "With 'Anything else: ALLOW', every service nobody thought to block is open – including ones switched on later by mistake. 'Deny by default' flips this: block everything, then allow only what's needed, so a forgotten service stays closed. You can never list every bad thing, but you can list the few good ones."
+      explanation: "Rule 4, 'Anything else: ALLOW', lets through every service nobody thought to block – including ones switched on later by mistake. 'Deny by default' fixes it: change rule 4 to block everything else, so only what's allowed above gets through and a forgotten service stays closed. You can never list every bad thing, but you can list the few good ones."
     },
     {
       prompt: "On café Wi-Fi, Sam turns on a VPN – an app that sends all internet traffic through an encrypted tunnel to the VPN company's server. What does the VPN actually do?",

@@ -4,8 +4,8 @@
 //   isCorrect    true only if the response is fully right
 //   reveal       lock the controls and mark them with ✓ and ✗
 //   rightAnswer  the right answer in words, for "Not quite. ..."
-// A type may also set drawsEmail: true if it draws its own clickable copy of the example email
-// (quiz.js then hides the normal one, so the student only sees one).
+// A type may also set drawsEmail: true or drawsEvidence: true if it draws its own clickable copy of
+// the example email or the evidence box (quiz.js then hides the normal one, so the student only sees one).
 // To add a type, add one more entry to QUESTION_TYPES.
 
 // Gives back a shuffled copy of a list (the Fisher-Yates shuffle: walk backwards, swapping each
@@ -29,6 +29,12 @@ function joinList(items) {
     return items[0];
   }
   return items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
+}
+
+// How long to wait between evidence lines appearing, in milliseconds, so even a long log finishes in
+// about 0.6s. Used by quiz.js for the normal evidence box and by the "line" type for its clickable copy.
+function evidenceLineGap(lines) {
+  return Math.min(70, 600 / lines.length);
 }
 
 // A short line telling the student how to answer this kind of question.
@@ -346,6 +352,122 @@ const QUESTION_TYPES = {
         description = "the attachment: " + part.text;
       }
       return "The giveaway is " + description;
+    }
+  },
+
+  // Click the line in the evidence that gives it away: a line of code, a log entry, a firewall rule
+  // or a row in a table. Every line is a real button with no web address behind it. correctLines lists
+  // the right lines by their written position (counting from 0). The lines are never shuffled, because
+  // their order is part of the evidence. With one right line a click answers. With several, clicks pick
+  // and un-pick lines (aria-pressed tells screen readers which are picked) and Check answers.
+  // Headings (the first headerLines lines) and blank lines are plain text that can't be picked.
+  // The response is the list of picked lines' written positions.
+  line: {
+    drawsEvidence: true,
+    render: function (question, box, answer) {
+      const severalLines = question.correctLines.length > 1;
+      addHint(box, severalLines ?
+        "Click every line that gives it away, then press Check." :
+        "Click the line in the evidence that gives it away.");
+
+      const figure = document.createElement("figure");
+      figure.className = "evidence evidence-clickable";
+      const label = document.createElement("figcaption");
+      label.className = "evidence-label";
+      label.textContent = question.evidence.label;
+      const lines = document.createElement("div");
+      lines.className = "evidence-text";
+      figure.append(label, lines);
+
+      // Check (only with several right lines) stays off until a line is picked.
+      const checkButton = document.createElement("button");
+      checkButton.className = "check-button";
+      checkButton.textContent = "Check";
+      checkButton.disabled = true;
+      checkButton.addEventListener("click", function () {
+        const picked = [];
+        for (const button of lines.querySelectorAll(".line-part[aria-pressed='true']")) {
+          picked.push(Number(button.dataset.index));
+        }
+        answer(picked);
+      });
+
+      const headerLines = question.headerLines || 0;
+      const gap = evidenceLineGap(question.evidence.lines);
+      question.evidence.lines.forEach(function (line, index) {
+        let row;
+        if (index < headerLines || line === "") {
+          row = document.createElement("span"); // a heading or blank line: shown, but not an answer
+          row.textContent = line === "" ? " " : line;
+        } else {
+          row = document.createElement("button");
+          row.type = "button";
+          row.className = "line-part";
+          row.dataset.index = index;
+          const text = document.createElement("span");
+          text.textContent = line;
+          const mark = document.createElement("span"); // filled with ✓ or ✗ after answering, at the end so columns stay lined up
+          mark.className = "part-mark";
+          row.append(text, mark);
+          if (severalLines) {
+            row.setAttribute("aria-pressed", "false");
+          }
+          row.addEventListener("click", function () {
+            if (!severalLines) {
+              answer([index]);
+              return;
+            }
+            const picked = row.getAttribute("aria-pressed") === "true";
+            row.setAttribute("aria-pressed", picked ? "false" : "true");
+            checkButton.disabled = !lines.querySelector(".line-part[aria-pressed='true']");
+          });
+        }
+        row.classList.add("evidence-line"); // fades in after the line before, like normal evidence
+        row.style.animationDelay = index * gap + "ms";
+        lines.appendChild(row);
+      });
+
+      box.appendChild(figure);
+      if (severalLines) {
+        box.appendChild(checkButton);
+      }
+    },
+    // Right only if exactly the right lines are picked - no more, no fewer.
+    isCorrect: function (question, response) {
+      return response.length === question.correctLines.length &&
+        question.correctLines.every(function (index) {
+          return response.includes(index);
+        });
+    },
+    reveal: function (question, box, response) {
+      const checkButton = box.querySelector(".check-button");
+      if (checkButton) {
+        checkButton.hidden = true;
+      }
+      for (const button of box.querySelectorAll(".line-part")) {
+        const index = Number(button.dataset.index);
+        button.disabled = true;
+        button.style.animationDelay = ""; // so the ✓ glow or ✗ shake plays now, not after the entrance stagger
+        button.classList.toggle("chosen", response.includes(index)); // the student's picks stay pushed in
+        if (question.correctLines.includes(index)) {
+          button.classList.add("correct"); // every right line, picked or not
+          button.querySelector(".part-mark").textContent = " ✓";
+        } else if (response.includes(index)) {
+          button.classList.add("wrong"); // picked, but not a right line
+          button.querySelector(".part-mark").textContent = " ✗";
+        }
+      }
+    },
+    rightAnswer: function (question) {
+      const rightLines = question.correctLines.slice().sort(function (a, b) {
+        return a - b;
+      }).map(function (index) {
+        return "'" + question.evidence.lines[index].trim() + "'";
+      });
+      if (rightLines.length === 1) {
+        return "The giveaway is the line " + rightLines[0];
+      }
+      return "The giveaway lines are " + joinList(rightLines);
     }
   }
 };
