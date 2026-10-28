@@ -12,6 +12,13 @@ const labIcon = document.getElementById("lab-icon");
 const labTitle = document.getElementById("lab-title");
 const labIntro = document.getElementById("lab-intro");
 const labBody = document.getElementById("lab-body");
+const welcome = document.getElementById("welcome");
+const challengeCount = document.getElementById("challenge-count");
+const labCount = document.getElementById("lab-count");
+const pickChallengeButton = document.getElementById("pick-challenge");
+const tryLabButton = document.getElementById("try-lab");
+const challengesHeading = document.getElementById("challenges-heading");
+const labsHeading = document.getElementById("labs-heading");
 
 // Finds the challenge with this id, or gives back undefined if there isn't one.
 function findChallenge(id) {
@@ -98,6 +105,16 @@ function addTilt(card) {
   card.addEventListener("pointermove", notePointer);
 }
 
+// Makes a welcome-panel button jump to a list further down the front page: it scrolls the list's heading to the
+// top (smoothly, unless the student asks for less motion) and moves keyboard focus there. It doesn't change the
+// address, so the Back button works as before.
+function addJump(button, heading) {
+  button.addEventListener("click", function () {
+    heading.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    heading.focus({ preventScroll: true });
+  });
+}
+
 // Builds one front-page card for a challenge.
 function createCard(challenge) {
   const card = document.createElement("li");
@@ -179,6 +196,18 @@ function createLabCard(lab) {
   return card;
 }
 
+// Sets up the welcome panel: counts worked out from the lists (so they are always right), its moving picture,
+// its tilt and its two jump buttons. Its picture plays at one steady speed: the panel holds the heading that
+// gets focus on every visit, so the cards' "faster when focused" rule wouldn't mean anything here.
+function setUpHero() {
+  challengeCount.textContent = CHALLENGES.length + " quick challenges";
+  labCount.textContent = LABS.length + " hands-on labs";
+  addScene(welcome, "defender");
+  addTilt(welcome);
+  addJump(pickChallengeButton, challengesHeading);
+  addJump(tryLabButton, labsHeading);
+}
+
 // Adds a card for every challenge. insertBefore keeps the "coming soon" card last.
 // Each card gets its position (--i) so CSS can slide them in one after another.
 function renderHome() {
@@ -245,6 +274,7 @@ function route() {
 // An empty touch listener lets phones (Safari especially) show a button's pressed look while a finger is on it.
 document.addEventListener("touchstart", function () {}, { passive: true });
 
+setUpHero();
 renderHome();
 window.addEventListener("hashchange", route);
 route(); // also handles links that open a challenge directly
