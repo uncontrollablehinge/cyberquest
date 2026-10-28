@@ -73,11 +73,16 @@ CHALLENGES.push({
           "Moon Miners     49.99      49.99"
         ]
       },
-      prompt: "Overnight, someone without permission changed a price on the PixelPlaza online shop. Which part of the triad has been broken?",
-      options: ["Confidentiality", "Integrity", "Availability"],
-      correctIndex: 1,
+      prompt: "Overnight, someone without permission changed a price on the PixelPlaza online shop. Which change would best protect PixelPlaza's prices?",
+      options: [
+        "Only let a few staff edit prices, and record every change",
+        "Encrypt the price list",
+        "Back the shop up every night",
+        "Make the website load faster"
+      ],
+      correctIndex: 0,
       keyPoints: ["integrity"],
-      explanation: "This is integrity: data shouldn't be changed by anyone who isn't allowed to change it. Nothing secret was revealed, so it's not confidentiality, and the shop stayed online, so it's not availability. Limiting who can edit prices, and recording every change, helps protect it."
+      explanation: "Prices need to stay correct, so the best protection is limiting who can change them and keeping a record of every change – then an unexpected edit is blocked, or spotted and traced straight away. Encrypting the price list doesn't help: the prices aren't a secret (every shopper needs to see them), and encryption doesn't stop someone who gets in from changing them. A nightly backup would let you put the right price back the next day, but it doesn't stop the change happening, and a faster website has nothing to do with who can edit."
     },
     {
       evidence: {
