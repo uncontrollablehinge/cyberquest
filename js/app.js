@@ -27,19 +27,23 @@ function findLab(id) {
   });
 }
 
-// Scenes drift slowly until their card is pointed at or focused, then play at full speed.
-const SCENE_SLOW_SPEED = 0.25;
+// A card's decorations - its scene and the shine on its Start button - drift slowly until the card is pointed at
+// or focused, then play at full speed.
+const CARD_SLOW_SPEED = 0.25;
 
-// Sets how fast a scene's animations play (1 = full speed). updatePlaybackRate carries on from the
-// picture showing now, so changing speed never makes the scene jump.
-function setSceneSpeed(scene, speed) {
-  for (const animation of scene.getAnimations({ subtree: true })) {
-    animation.updatePlaybackRate(speed);
+// Sets how fast a card's decorations play (1 = full speed). Only the CSS animations inside the card change, so the
+// card's own entrance and the buttons' quick press transitions keep their normal speed. updatePlaybackRate carries
+// on from the picture showing now, so changing speed never makes anything jump.
+function setCardSpeed(card, speed) {
+  for (const animation of card.getAnimations({ subtree: true })) {
+    if (animation instanceof CSSAnimation && animation.effect.target !== card) {
+      animation.updatePlaybackRate(speed);
+    }
   }
 }
 
-// Adds a challenge's or lab's scene (a small moving picture, see js/card-scenes.js) to the top of its card,
-// and sets how fast it plays. It is decoration, so screen readers skip it. An unknown scene name simply draws nothing.
+// Adds a challenge's or lab's scene (a small moving picture, see js/card-scenes.js) to the top of its card.
+// It is decoration, so screen readers skip it. An unknown scene name simply draws nothing.
 function addScene(card, sceneName) {
   const draw = CARD_SCENES[sceneName];
   if (!draw) {
@@ -50,12 +54,15 @@ function addScene(card, sceneName) {
   scene.setAttribute("aria-hidden", "true");
   draw(scene);
   card.prepend(scene);
+}
 
-  // Full speed while the pointer is over the card or its button has keyboard focus; slow otherwise.
+// Plays a card's decorations at full speed while the pointer is over the card or its button has keyboard focus,
+// and slowly otherwise.
+function addSpeedControl(card) {
   let pointerInside = false;
   let focusInside = false;
   function updateSpeed() {
-    setSceneSpeed(scene, pointerInside || focusInside ? 1 : SCENE_SLOW_SPEED);
+    setCardSpeed(card, pointerInside || focusInside ? 1 : CARD_SLOW_SPEED);
   }
   card.addEventListener("pointerenter", function () {
     pointerInside = true;
@@ -75,7 +82,7 @@ function addScene(card, sceneName) {
   });
   // The animations only exist once the card is on the page (and again if the reduced-motion setting is
   // switched off), so each one gets its speed as it starts.
-  scene.addEventListener("animationstart", updateSpeed);
+  card.addEventListener("animationstart", updateSpeed);
 }
 
 // Lets a card tilt towards the pointer. It only notes where the pointer is, as --pointer-x and --pointer-y
@@ -134,6 +141,7 @@ function createCard(challenge) {
   if (challenge.scene) {
     addScene(card, challenge.scene);
   }
+  addSpeedControl(card);
   addTilt(card);
   return card;
 }
@@ -166,6 +174,7 @@ function createLabCard(lab) {
   if (lab.scene) {
     addScene(card, lab.scene);
   }
+  addSpeedControl(card);
   addTilt(card);
   return card;
 }

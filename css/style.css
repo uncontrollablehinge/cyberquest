@@ -33,6 +33,7 @@
   --key-edge: #4d7c0f;      /* the lime side of every key */
   --key-shadow: rgba(0, 0, 0, 0.55);
   --key-highlight: rgba(255, 255, 255, 0.14);
+  --key-shine: rgba(255, 255, 255, 0.55);   /* the shine that sweeps across the front-page Start buttons */
   --selected-bg: #1c2a0b;   /* lime-tinted face of a selected key */
   --key-raised: inset 0 1px 0 var(--key-highlight), 0 5px 0 var(--key-edge), 0 8px 14px var(--key-shadow);
   --key-lifted: inset 0 1px 0 var(--key-highlight), 0 7px 0 var(--key-edge), 0 12px 18px var(--key-shadow);
@@ -1042,9 +1043,35 @@ main {
   color: var(--on-accent);
 }
 
-/* margin-top: auto pushes Start to the bottom, so buttons line up across cards. */
+/* margin-top: auto pushes Start to the bottom, so buttons line up across cards.
+   A soft shine sweeps across the button now and then (drawn below). z-index: 0 makes the button its own layer,
+   so the shine can sit above its lime face but below the word, and overflow keeps the shine inside the button
+   (it doesn't clip the key's edge or the focus ring, which are drawn by the button itself). */
 .card .button-link {
   margin-top: auto;
+  position: relative;
+  overflow: hidden;
+  z-index: 0;
+}
+
+/* The shine: a diagonal band of light that glides from left to right, then waits. Each card starts at a
+   different point (its --i), so they don't all sweep together, and app.js slows it to a quarter speed until
+   the card is pointed at or focused. Without animation it rests off the button, so the button is plain. */
+.card .button-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, var(--key-shine) 50%, transparent 70%);
+  transform: translateX(-100%);
+  pointer-events: none;
+  animation: key-sweep 4s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -1.3s);
+}
+
+@keyframes key-sweep {
+  0% { transform: translateX(-100%); }
+  35%, 100% { transform: translateX(100%); }
 }
 
 /* On the first visit the cards slide in one after another (app.js gives each its position --i).
