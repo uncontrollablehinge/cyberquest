@@ -96,6 +96,8 @@ CHALLENGES.push({
       explanation: "Hashing is one-way, like a blender: the same password always makes the same hash, but you can't unblend it back into the password. So the site hashes whatever you type and compares the two fingerprints. If attackers steal the list, they get fingerprints, not passwords – a hash is never 'decrypted'."
     },
     {
+      // A "line" question with several right lines: the student picks every one, then presses Check.
+      type: "line",
       evidence: {
         label: "Leaked list (hashes shortened)",
         lines: [
@@ -105,16 +107,11 @@ CHALLENGES.push({
           "lin.w    5f4d…a91c"
         ]
       },
-      prompt: "Attackers stole this list of hashed passwords. What can they tell straight away?",
-      options: [
-        "mia.r and lin.w have the same password",
-        "Nothing at all – hashes reveal nothing",
-        "Everyone's actual password",
-        "Which user logs in most often"
-      ],
-      correctIndex: 0,
+      headerLines: 1,
+      correctLines: [1, 3],
+      prompt: "Attackers stole this list of hashed passwords. They can't read the passwords, but they can still learn something straight away. Click the users who must have the same password.",
       keyPoints: ["salting"],
-      explanation: "The same password always makes the same hash, so matching hashes give away matching passwords – crack one and you've cracked both. A salt fixes this: the site adds a random extra value to each password before hashing it, so even identical passwords get different hashes. Good sites salt every password and use special slow hashing too."
+      explanation: "mia.r and lin.w have the same hash, and the same password always makes the same hash – so they must share a password, and cracking one cracks both. A salt fixes this: the site adds a random extra value to each password before hashing it, so even identical passwords get different hashes. Good sites salt every password and use special slow hashing too."
     },
     {
       // A "sort" question: the student puts each item in its group, then presses Check.
@@ -160,16 +157,19 @@ CHALLENGES.push({
       explanation: "Only the keys – and the passwords that often unlock them – must stay secret. Public keys are made to be shared, and good encryption methods are published so experts everywhere can test them: they stay safe even when everyone knows how they work. Encryption that relies on hiding its method is 'security through obscurity', and it breaks as soon as the secret leaks."
     },
     {
-      prompt: "A chat app says its messages are end-to-end encrypted. Who can read a message Priya sends to Tom?",
-      options: [
-        "Priya, Tom and the chat app company",
-        "Anyone on the same Wi-Fi as Priya",
-        "Only Priya and Tom",
-        "Anyone who knows Tom's phone number"
+      // A "sort" question: the student puts each item in its group, then presses Check.
+      type: "sort",
+      prompt: "A chat app says its messages are end-to-end encrypted. Priya sends Tom a message from a café. Who can read it, and who sees only scrambled data?",
+      groups: ["Can read the message", "Sees only scrambled data"],
+      items: [
+        { text: "Priya", group: 0 },
+        { text: "Tom", group: 0 },
+        { text: "The chat app company", group: 1 },
+        { text: "Someone on Priya's café Wi-Fi", group: 1 },
+        { text: "Tom's mobile network", group: 1 }
       ],
-      correctIndex: 2,
       keyPoints: ["endToEnd"],
-      explanation: "End-to-end encryption means the message is locked on Priya's phone and only unlocked on Tom's, and the keys never leave their phones. The app company passes the message along but only ever sees scrambled data, and so does anyone in between. It can't help if someone gets into an unlocked phone, so a screen lock matters too."
+      explanation: "End-to-end encryption means the message is locked on Priya's phone and only unlocked on Tom's, and the keys never leave their phones. Unlike an ordinary HTTPS website, which can read what you send it, the chat company only passes the message along and sees scrambled data – and so does everyone in between, like the café Wi-Fi and Tom's mobile network. It can't help if someone gets into an unlocked phone, so a screen lock matters too."
     }
   ],
 

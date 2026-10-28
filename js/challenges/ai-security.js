@@ -86,6 +86,8 @@ CHALLENGES.push({
       explanation: "This is indirect prompt injection: instructions hidden inside content the AI reads – a web page, email or file – instead of typed by the user. The AI can't reliably tell the page's content apart from instructions, which is why OWASP includes it in LLM01: Prompt Injection. Good AI tools treat anything they read as untrusted data and ask a human before acting on it."
     },
     {
+      // A "sort" question: the student puts each item in its group, then presses Check.
+      type: "sort",
       evidence: {
         label: "Zoe's message to a free chatbot",
         lines: [
@@ -94,16 +96,17 @@ CHALLENGES.push({
           "asthma and missed 3 weeks.'"
         ]
       },
-      prompt: "Zoe pastes a note about her classmate into a free public AI chatbot to make it sound nicer. What's the problem?",
-      options: [
-        "The private details may be stored or seen by others, so they shouldn't be pasted in",
-        "Nothing – chatbots forget everything instantly",
-        "The chatbot might add spelling mistakes",
-        "It's fine because the chatbot is free"
+      prompt: "Zoe pasted this note about her classmate into a free public AI chatbot to make it sound nicer. Which of these would be fine to paste into a public chatbot, and which should stay out?",
+      groups: ["Fine to paste", "Keep it out of the chatbot"],
+      items: [
+        { text: "Your own question about how volcanoes work", group: 0 },
+        { text: "A story you made up for English class", group: 0 },
+        { text: "A classmate's full name and home address", group: 1 },
+        { text: "A friend's health condition", group: 1 },
+        { text: "Your school login password", group: 1 }
       ],
-      correctIndex: 0,
       keyPoints: ["privateData"],
-      explanation: "Public chatbots may store what you type, and it may be reviewed by staff or used to train future AI models, so a classmate's address and health details could end up where they shouldn't. Private data leaking through AI tools is what OWASP calls LLM02: Sensitive Information Disclosure. Remove or replace names, addresses and health details first – or don't paste them at all."
+      explanation: "Public chatbots may store what you type, and it may be reviewed by staff or used to train future AI models, so anything private could end up where it shouldn't – OWASP calls this LLM02: Sensitive Information Disclosure. Your own questions and made-up stories are fine, but someone's name and address (like in Zoe's note), anyone's health details and any password should stay out, even when it's about someone else. Remove or replace private details first – or don't paste them at all."
     },
     {
       evidence: {
@@ -128,32 +131,20 @@ CHALLENGES.push({
       explanation: "AI tools can confidently invent names, facts and sources that don't exist – part of OWASP's LLM09: Misinformation. Attackers watch for commonly invented package names and publish harmful packages under them, so 'it exists now' doesn't make it safe. Always check that a package is real, well-known and maintained before you install it."
     },
     {
-      evidence: {
-        label: "MailMate AI – permissions",
-        lines: [
-          "Job: sort the inbox",
-          "✓ Read emails",
-          "✓ Move emails to folders",
-          "✓ Send emails",
-          "✓ Delete emails",
-          "✓ Forward emails",
-          "✓ Make payments"
-        ]
-      },
-      // A "multi" question: the student ticks every permission MailMate should keep, then presses Check.
-      type: "multi",
-      prompt: "MailMate is an AI agent – an assistant that can take actions for you. It only needs to sort the inbox into folders. Which permissions should it keep?",
-      options: [
-        "Read emails",
-        "Move emails to folders",
-        "Send emails",
-        "Delete emails",
-        "Forward emails",
-        "Make payments"
+      // A "switches" question: the student flips each setting to its safe state, then presses Check.
+      type: "switches",
+      panelTitle: "MailMate AI – permissions",
+      settings: [
+        { name: "Read emails", startsOn: true, safeOn: true },
+        { name: "Move emails to folders", startsOn: true, safeOn: true },
+        { name: "Send emails", startsOn: true, safeOn: false },
+        { name: "Delete emails", startsOn: true, safeOn: false },
+        { name: "Forward emails", startsOn: true, safeOn: false },
+        { name: "Make payments", startsOn: true, safeOn: false }
       ],
-      correctIndexes: [0, 1],
+      prompt: "MailMate is an AI agent – an assistant that can take actions for you. Its only job is to sort the inbox into folders. Which way should each of its permissions be?",
       keyPoints: ["leastAgency"],
-      explanation: "Sorting the inbox only needs reading emails and moving them into folders. OWASP calls giving an AI more power than its job needs LLM06: Excessive Agency – if a tricky email used prompt injection on MailMate, the extra permissions could send, delete or pay on the attacker's behalf. Least privilege applies to AI too: give it only what the job needs, and have a human approve anything risky."
+      explanation: "Sorting the inbox only needs Read emails and Move emails to folders, so those stay On, and Send, Delete, Forward and Make payments should all be Off. OWASP calls giving an AI more power than its job needs LLM06: Excessive Agency – if a tricky email used prompt injection on MailMate, those extra permissions could send, delete or pay on the attacker's behalf. Least privilege applies to AI too: give it only what the job needs, and have a human approve anything risky."
     },
     {
       evidence: {
@@ -199,16 +190,19 @@ CHALLENGES.push({
       explanation: "AI can now copy someone's voice from a short clip of them talking, so a familiar voice is no longer proof of who's calling – fakes like this are called deepfakes. Hanging up and calling back on a number she already trusts checks the story safely, while the caller's own number or easy facts like a name prove nothing. Some families agree on a secret code word for emergencies, too."
     },
     {
-      prompt: "A friend says: 'I can always spot phishing emails – they're full of spelling mistakes.' Why is that advice out of date?",
+      // A "multi" question: the student ticks every right answer, then presses Check.
+      type: "multi",
+      prompt: "A friend says: 'I can always spot phishing emails – they're full of spelling mistakes.' But AI can now write scam messages with perfect spelling in seconds. Which clues can still give a scam away? Tick all that apply.",
       options: [
-        "Phishing emails no longer exist",
-        "Spell-checkers now block all phishing",
-        "Scammers only use phone calls now",
-        "AI can write perfect, personalised scam messages in seconds"
+        "It rushes you with a deadline or a scary warning",
+        "It asks for a password, a code or money",
+        "The sender or link is a lookalike of a real company's",
+        "It has spelling mistakes",
+        "It has strange grammar"
       ],
-      correctIndex: 3,
+      correctIndexes: [0, 1, 2],
       keyPoints: ["aiPhishing"],
-      explanation: "Scammers now use AI to write fluent, personalised messages in any language, so perfect spelling proves nothing. Look for the clues AI can't hide: urgency, requests for passwords or money, and lookalike senders and links. When in doubt, check through another channel you already trust."
+      explanation: "Scammers now use AI to write fluent, personalised messages in any language, so spelling and grammar prove nothing either way. The clues AI can't hide are what the scam needs you to do: hurry, hand over a password, code or money, or trust a lookalike sender or link. When in doubt, check through another channel you already trust."
     }
   ],
 
