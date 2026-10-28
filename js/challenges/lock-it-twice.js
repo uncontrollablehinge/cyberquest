@@ -9,7 +9,6 @@ CHALLENGES.push({
   title: "Lock It Twice: MFA and Passkeys",
   summary: "A stolen password shouldn't be enough – add a second lock!",
   difficulty: "Beginner",
-  minutes: 6,
   intro: "Multi-factor authentication (MFA) means proving it's you in two different ways, so a stolen password isn't enough on its own. Learn how to add a second lock to your accounts, dodge the tricks scammers use to get past it, and meet passkeys – logins with no password at all.",
   disclaimer: "All people, games, apps, codes and addresses in this quiz are made up.",
 

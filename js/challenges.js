@@ -17,7 +17,6 @@
 //   title          the challenge name
 //   summary        one short line for the card
 //   difficulty     "Beginner", "Intermediate" or "Advanced"
-//   minutes        roughly how long it takes
 //   intro          1-2 sentences shown before the questions start
 //   disclaimer     (optional) small print, e.g. "All emails in this quiz are made up."
 //   recapTitle     heading for the list of key points on the results screen

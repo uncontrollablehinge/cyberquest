@@ -9,7 +9,6 @@ CHALLENGES.push({
   title: "Password Power-Up",
   summary: "Can your password survive a brute-force attack?",
   difficulty: "Beginner",
-  minutes: 5,
   intro: "A brute-force attack is when a computer tries password after password, super fast, until one works. Find out what makes a password take years to guess instead of seconds – and how to stay safe even if a password gets out.",
   disclaimer: "All example passwords, people and websites in this quiz are made up. Never type your real password into a quiz or share it with anyone.",
 

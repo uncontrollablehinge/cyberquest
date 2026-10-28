@@ -9,7 +9,6 @@ CHALLENGES.push({
   title: "Log Detective",
   summary: "Read the logs, catch the attacker.",
   difficulty: "Advanced",
-  minutes: 10,
   intro: "A log is a record a computer keeps of what happens – every login, download and change. Security analysts read logs the way detectives read clues, and spotting the right pattern can catch an attacker in the act.",
   disclaimer: "Advanced challenge. All people, accounts and websites here are made up, and the IP addresses come from ranges reserved for examples.",
 

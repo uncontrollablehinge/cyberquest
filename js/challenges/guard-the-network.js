@@ -9,7 +9,6 @@ CHALLENGES.push({
   title: "Guard the Network",
   summary: "Firewalls, VPNs and Wi-Fi – can you keep the bad traffic out?",
   difficulty: "Intermediate",
-  minutes: 7,
   intro: "A network is a group of connected devices – like your home Wi-Fi or your school's computers – and defenders protect it in layers. Find out what firewalls, VPNs and Wi-Fi security really do (and don't do), and how defenders spot trouble early.",
   disclaimer: "Intermediate (medium) challenge. All networks, devices and companies here are made up, and 203.0.113.45 is an address reserved for examples.",
 

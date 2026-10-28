@@ -9,7 +9,6 @@ CHALLENGES.push({
   title: "Spot the Phish",
   summary: "Can you tell a real email from a fake one?",
   difficulty: "Beginner",
-  minutes: 7,
   intro: "Phishing is when someone sends a fake message pretending to be a person or company you trust, to trick you into clicking a bad link or giving away information like your password. Read each email and decide: would you trust it?",
   disclaimer: "All companies, people and emails in this quiz are made up.",
 

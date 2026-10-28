@@ -9,7 +9,6 @@ CHALLENGES.push({
   title: "Web Weak Spots: OWASP Top 10",
   summary: "Can you spot the ten biggest risks hiding in web apps?",
   difficulty: "Advanced",
-  minutes: 10,
   intro: "Web applications are websites and apps that run in your browser, like online shops, school portals and games. The OWASP Top 10:2025 is a list, made by security experts around the world, of the ten most critical risks in web apps – study each clue and see if you can spot them all.",
   disclaimer: "Advanced challenge: Spot the Phish and Password Power-Up make a great warm-up. All websites, people and code here are made up – only ever test websites and apps you own or have permission to test.",
 
