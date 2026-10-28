@@ -192,7 +192,7 @@ CHALLENGES.push({
 
   // Checked from top to bottom: the first message whose minScore the student reached is shown.
   resultMessages: [
-    { minScore: 8, message: "Perfect score! You've got sharp phishing-spotting eyes. 🕵️" },
+    { minScore: 8, message: "Perfect score! You've got a Sentinel's eye for phishing. 🕵️" },
     { minScore: 6, message: "Great work! You spotted most of the tricks. Check the red flags below to catch them all next time." },
     { minScore: 2, message: "Good start! Phishers are sneaky. Look over the red flags below and have another go." },
     { minScore: 0, message: "Phishers are tricky! Have another go – you'll spot more next time." }

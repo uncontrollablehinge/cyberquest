@@ -189,7 +189,7 @@ CHALLENGES.push({
 
   // Checked from top to bottom: the first message whose minScore the student reached is shown.
   resultMessages: [
-    { minScore: 8, message: "A perfect 8! The network is safe with you on guard. 🧱" },
+    { minScore: 8, message: "A perfect 8! The network is safe with this Sentinel on guard. 🧱" },
     { minScore: 6, message: "Great work! You know your firewalls from your VPNs. Check the toolkit below to fill the gaps." },
     { minScore: 3, message: "Good start! Networks take practice – read the toolkit below and have another go." },
     { minScore: 0, message: "Networking is a whole new world! Read the toolkit below and try again – you'll get there." }
