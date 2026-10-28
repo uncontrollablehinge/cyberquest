@@ -1,9 +1,53 @@
+/* The site's fonts, stored in fonts/ and served with the site (the security policy only allows files from
+   the site itself). They are open-licensed - see the LICENSE files next to them. "swap" shows the system font
+   straight away and changes to these once they have loaded, so text is never hidden. */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("../fonts/atkinson-hyperlegible-next-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("../fonts/atkinson-hyperlegible-next-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  src: url("../fonts/atkinson-hyperlegible-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  src: url("../fonts/atkinson-hyperlegible-mono-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("../fonts/space-grotesk-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
 /* Colours used across the site, kept in one place so they are easy to change.
    Rules below only ever use these var(--...) names.
    CyberQuiz has one look, styled like a terminal: near-black slate with
    lime (actions), cyan (links and focus) and purple (advanced) accents. */
 :root {
   color-scheme: dark; /* makes built-in parts like scrollbars dark too */
+
+  /* Fonts: Atkinson Hyperlegible (made so letters like I, l and 1 can't be confused) for reading and for
+     evidence and lab text, and Space Grotesk for headings. Each falls back to the device's own fonts. */
+  --font-body: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, Consolas, monospace;
 
   /* Backdrop and surfaces */
   --bg: #0a0e14;         /* near-black slate */
@@ -77,9 +121,17 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-body);
   font-size: 1rem;
   line-height: 1.5;
+}
+
+/* Headings and the site name use the heading font. */
+h1,
+h2,
+h3,
+.site-name {
+  font-family: var(--font-heading);
 }
 
 /* The "digital rain" canvas sits behind everything. z-index -1 puts it above the page's backdrop
@@ -1186,7 +1238,7 @@ main {
 }
 
 .attachment {
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--font-mono);
 }
 
 /* Evidence for a question (a web address, code or a log), shown as plain text in a code-style box. */
@@ -1212,7 +1264,7 @@ main {
 .evidence-text {
   margin: 0;
   color: var(--code-text);
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.875rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -1533,7 +1585,7 @@ a:focus-visible {
   color: var(--code-text);
   border: 2px solid var(--border);
   border-radius: 8px;
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 1rem;
 }
 
@@ -1612,7 +1664,7 @@ a:focus-visible {
   padding: 10px 12px;
   background: var(--code-bg);
   border-radius: 8px;
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--font-mono);
   overflow-wrap: anywhere;
 }
 
@@ -1670,7 +1722,7 @@ a:focus-visible {
   background: var(--code-bg);
   border: 1px solid var(--wrong);
   border-radius: 8px;
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--font-mono);
 }
 
 .address-compare dt {
@@ -1796,7 +1848,7 @@ a:focus-visible {
   background: var(--code-bg);
   color: var(--code-text);
   border-radius: 8px;
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--font-mono);
   overflow-wrap: anywhere;
 }
 
