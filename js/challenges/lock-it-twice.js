@@ -181,7 +181,7 @@ CHALLENGES.push({
 
   // Checked from top to bottom: the first message whose minScore the student reached is shown.
   resultMessages: [
-    { minScore: 8, message: "A perfect 8! Your accounts are double-locked. 📲" },
+    { minScore: 8, message: "A perfect 8! Your accounts are double-locked – a true Sentinel move. 📲" },
     { minScore: 6, message: "Great work! You know how to keep a second lock on. Check the list below to fill the gaps." },
     { minScore: 3, message: "Good start! Read the checklist below and have another go." },
     { minScore: 0, message: "Every expert starts somewhere! Read the checklist below, then turn on MFA for one account today." }
