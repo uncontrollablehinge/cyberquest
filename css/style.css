@@ -91,6 +91,20 @@
   --card-raised: inset 0 1px 0 var(--key-highlight), 0 6px 0 var(--card-edge), 0 10px 18px var(--key-shadow);
   --card-lifted: inset 0 1px 0 var(--key-highlight), 0 6px 0 var(--card-edge), 0 22px 32px var(--key-shadow);
 
+  /* Front-page cards are HUD panels: two cut corners, and a slab drawn with drop-shadows so it follows that
+     shape (see "Cards are HUD panels" below). Every slab chain has the same 7 parts, so changes blend smoothly. */
+  --hud-cut: 18px;    /* how far each cut corner reaches along its two sides */
+  --hud-shape: polygon(var(--hud-cut) 0, 100% 0, 100% calc(100% - var(--hud-cut)), calc(100% - var(--hud-cut)) 100%, 0 100%, 0 var(--hud-cut));
+  --card-glow: rgba(255, 122, 26, 0.3);
+  --card-outline: drop-shadow(1px 0 0 var(--border)) drop-shadow(-1px 0 0 var(--border)) drop-shadow(0 1px 0 var(--border)) drop-shadow(0 -1px 0 var(--border));
+  --card-slab: var(--card-outline) drop-shadow(0 6px 0 var(--card-edge)) drop-shadow(0 10px 9px var(--key-shadow)) drop-shadow(0 0 0 transparent);
+  --card-slab-glow: var(--card-outline) drop-shadow(0 6px 0 var(--card-edge)) drop-shadow(0 10px 9px var(--key-shadow)) drop-shadow(0 0 9px var(--card-glow));
+  --card-slab-lifted: var(--card-outline) drop-shadow(0 6px 0 var(--card-edge)) drop-shadow(0 22px 16px var(--key-shadow)) drop-shadow(0 0 9px var(--card-glow));
+  --key-slant: 10px;  /* how far a card key's ends lean */
+  --key-slab: drop-shadow(0 5px 0 var(--key-edge)) drop-shadow(0 8px 7px var(--key-shadow));
+  --key-slab-lifted: drop-shadow(0 7px 0 var(--key-edge)) drop-shadow(0 12px 9px var(--key-shadow));
+  --key-slab-pressed: drop-shadow(0 0 0 var(--key-edge)) drop-shadow(0 0 0 transparent);
+
   /* Header */
   --header-bg: #0b0b0e;
   --header-text: #ff8a2a;
@@ -508,28 +522,42 @@ main {
   }
 }
 
+/* Cards are HUD panels, like the screens on a sci-fi console: the top-left and bottom-right corners are cut
+   off and an orange line runs along the top. A cut (clip-path) would also cut away anything drawn around the
+   card, so the card itself stays an uncut box that paints nothing: its panel is ::after (below), and its outline,
+   edge and shadow are drop-shadows, which copy the shape the card really paints. */
 .card {
   display: flex;
   flex-direction: column;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: var(--card-raised);
-  transition: transform 0.4s ease-out, box-shadow 0.4s ease-out;
+  padding: 21px; /* 20px, plus the 1px a border used to take, so nothing inside moved */
+  filter: var(--card-slab);
+  transition: transform 0.4s ease-out, filter 0.4s ease-out;
   position: relative; /* so a card's scene can sit at its top */
+  z-index: 0; /* the card is its own layer, so its panel (z-index: -1) stays behind its words but inside the card */
 }
 
-/* Cards are slabs: an orange-brown edge and a shadow at rest. A card that can be opened lifts towards the student
+/* The panel itself: the card's colour and orange top line, cut to the HUD shape. */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--card);
+  border-top: 2px solid var(--accent);
+  clip-path: var(--hud-shape);
+  pointer-events: none;
+}
+
+/* Cards are slabs: an outline, an orange-brown edge and a shadow at rest, all following the cut corners. A card that can be opened lifts towards the student
    when its button has keyboard focus, and on devices that can point it also tilts so the corner nearest the
    pointer comes forward, with a faint light under the pointer (app.js writes where the pointer is as
-   --pointer-x and --pointer-y, from -0.5 to 0.5). Only transform and box-shadow change, so nothing else moves.
+   --pointer-x and --pointer-y, from -0.5 to 0.5). Only transform and filter change, so nothing else moves.
    Students who ask for less motion, and touch screens, keep the still slab. */
 .card::before {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+  clip-path: var(--hud-shape); /* so the cut corners never light up */
   pointer-events: none;
   background: radial-gradient(
     circle 180px at calc(50% + var(--pointer-x, 0) * 100%) calc(50% + var(--pointer-y, 0) * 100%),
@@ -542,7 +570,7 @@ main {
 
 @media (hover: hover) {
   .card:not(.card-soon):hover {
-    box-shadow: var(--card-raised), var(--shadow);
+    filter: var(--card-slab-glow);
   }
 }
 
@@ -550,7 +578,7 @@ main {
   .card:not(.card-soon):focus-within {
     z-index: 1;
     transform: perspective(900px) translateZ(12px);
-    box-shadow: var(--card-lifted), var(--shadow);
+    filter: var(--card-slab-lifted);
   }
 }
 
@@ -560,7 +588,7 @@ main {
     transform: perspective(900px) translateZ(12px)
       rotateX(calc(var(--pointer-y, 0) * 12deg))
       rotateY(calc(var(--pointer-x, 0) * -12deg));
-    box-shadow: var(--card-lifted), var(--shadow);
+    filter: var(--card-slab-lifted);
     transition-duration: 0.12s;
   }
 
@@ -575,12 +603,11 @@ main {
    (app.js sets the speed). It never catches clicks. */
 .card-scene {
   position: absolute;
-  top: 0;
+  top: 2px; /* below the card's orange top line */
   right: 0;
   width: min(220px, 75%);
   height: 96px;
   overflow: hidden;
-  border-top-right-radius: 12px;
   pointer-events: none;
   opacity: 0.3;
   transition: opacity 0.2s;
@@ -1596,7 +1623,7 @@ main {
   color: var(--muted);
 }
 
-/* Small "pills" for difficulty, number of questions and time. */
+/* Small "pills" for difficulty and number of questions. */
 .card-facts {
   display: flex;
   flex-wrap: wrap;
@@ -1639,21 +1666,42 @@ main {
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
-/* margin-top: auto pushes Start to the bottom, so buttons line up across cards.
-   A soft shine sweeps across the button now and then (drawn below). z-index: 0 makes the button its own layer,
-   so the shine can sit above its orange face but below the word, and overflow keeps the shine inside the button
-   (it doesn't clip the key's edge or the focus ring, which are drawn by the button itself). */
+/* A card's key has slanted ends to match the HUD panel. Cutting the link itself would also cut off its focus
+   outline and its orange edge, so the link stays an uncut, see-through box (it keeps the focus outline) and its
+   word sits in a cut face, .key-face (made by keyFace in app.js). The link's edge is a drop-shadow, which follows
+   the slant (its states are in "Buttons that feel like keys"). margin-top: auto pushes it to the bottom, so
+   keys line up across cards. */
 .card .button-link {
   margin-top: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* The orange face, cut to a slanted shape. A soft shine sweeps across it now and then (drawn below):
+   z-index: 0 makes the face its own layer, so the shine sits above the orange but below the word.
+   The cut hides the shine outside the face, and overflow: hidden stops the resting shine (just past the
+   right edge) from making the page wider. */
+.key-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 20px;
+  background: var(--accent);
+  box-shadow: inset 0 1px 0 var(--key-highlight);
+  clip-path: polygon(var(--key-slant) 0, 100% 0, calc(100% - var(--key-slant)) 100%, 0 100%);
   position: relative;
-  overflow: hidden;
   z-index: 0;
+  overflow: hidden;
+  transition: background-color 0.15s, box-shadow 0.08s ease-out;
 }
 
 /* The shine: a diagonal band of light that glides from left to right, then waits. Each card starts at a
    different point (its --i), so they don't all sweep together, and app.js slows it to a quarter speed until
-   the card is pointed at or focused. Without animation it rests off the button, so the button is plain. */
-.card .button-link::before {
+   the card is pointed at or focused. Without animation it rests off the face, so the key is plain. */
+.key-face::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -1684,10 +1732,15 @@ main {
   }
 }
 
+/* "Coming soon" is an empty slot: a panel the colour of the page with a dashed top line. It is filled, not
+   see-through, because the drop-shadow outline traces whatever is drawn, and would otherwise outline its words. */
 .card-soon {
-  background: transparent;
-  border-style: dashed;
   color: var(--muted);
+}
+
+.card-soon::after {
+  background: var(--bg);
+  border-top-style: dashed;
 }
 
 .back-link {
@@ -2637,8 +2690,8 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-/* Windows high-contrast mode replaces our colours, so it gets the browser's own tick boxes, dots and switches back.
-   (A settings switch then shows as a plain tick box, and its word On or Off still says which way it is.) */
+/* Windows high-contrast mode replaces our colours, so it gets the browser's own tick boxes, dots and switches back,
+   and plain card outlines. (A settings switch then shows as a plain tick box, and its word On or Off still says which way it is.) */
 @media (forced-colors: active) {
   .option-check input,
   .lab-choice input,
@@ -2654,6 +2707,31 @@ a:focus-visible {
 
   .switch-row input::before {
     content: none;
+  }
+
+  /* HUD cards and their slanted keys are drawn with cut layers and drop-shadows, which this mode can't
+     recolour, so here they go back to plain boxes with the system's own outline colours. */
+  .card {
+    filter: none !important; /* !important: in every state, lifted and tilted included */
+    border: 1px solid CanvasText;
+  }
+
+  .card-soon {
+    border-style: dashed;
+  }
+
+  .card::before,
+  .card::after {
+    content: none;
+  }
+
+  .card .button-link {
+    filter: none !important;
+    border: 2px solid LinkText;
+  }
+
+  .key-face {
+    clip-path: none;
   }
 }
 
@@ -2844,7 +2922,8 @@ a:focus-visible {
    Every button is a raised key: an orange edge underneath, a faint highlight on top and a soft shadow.
    It lifts a little when pointed at, pushes down while pressed, stays half pushed in while it is the
    selected choice, and lies flat once it can't be pressed. Shadows and movement never change the layout.
-   The rules are in this order on purpose: each state wins over the ones above it. */
+   The rules are in this order on purpose: each state wins over the ones above it. Card keys come last because
+   they swap the shadow for a drop-shadow. */
 button,
 .button-link,
 .option-check,
@@ -2965,6 +3044,35 @@ button.option.chosen:disabled {
 /* After Check, the lines the student picked keep a solid border; right lines they missed stay dashed. */
 .line-part.chosen:disabled {
   border-style: solid;
+}
+
+/* Card keys (slanted, on the front page): the same lift and press as every key, but their edge is a drop-shadow
+   on the link and their face is the cut .key-face, so box-shadow and the link's own background stay off. */
+.card .button-link {
+  box-shadow: none;
+  filter: var(--key-slab);
+  transition: transform 0.08s ease-out, filter 0.08s ease-out;
+}
+
+@media (hover: hover) {
+  .card .button-link:hover {
+    box-shadow: none;
+    background: none;
+    filter: var(--key-slab-lifted);
+  }
+
+  .card .button-link:hover .key-face {
+    background: var(--accent-hover);
+  }
+}
+
+.card .button-link:active {
+  box-shadow: none;
+  filter: var(--key-slab-pressed);
+}
+
+.card .button-link:active .key-face {
+  box-shadow: var(--key-pressed);
 }
 
 /* Settings rows lie flat, like a real settings screen. They are never raised, selected or pushed in, because
