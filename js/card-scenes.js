@@ -386,5 +386,37 @@ const CARD_SCENES = {
       phone,
       sceneShape("path", { d: "M176 28 l6 6 l12 -14" }, "scene-mfa-tick")
     );
+  },
+
+  // What Can the Café Wi-Fi See?: Wi-Fi rises from a café cup, and a login travels past a magnifying glass -
+  // readable on one trip, scrambled on the next.
+  wifi: function (container) {
+    const svg = sceneSvg(container);
+    svg.appendChild(sceneShape("path", { d: "M50 30 h16 v8 a6 6 0 0 1 -6 6 h-4 a6 6 0 0 1 -6 -6 z M66 32 h3 a3 3 0 0 1 0 6 h-3" }, "scene-wifi-cup"));
+    svg.appendChild(sceneShape("circle", { cx: 58, cy: 26, r: 1.5 }, "scene-wifi-dot"));
+    // Three arcs above the cup, each a quarter of a circle around the dot.
+    for (const [radius, className] of [[5, "scene-wifi-arc"], [10, "scene-wifi-arc scene-wifi-arc-2"], [15, "scene-wifi-arc scene-wifi-arc-3"]]) {
+      const reach = radius * 0.7; // how far left, right and up the arc's ends are from the dot
+      svg.appendChild(sceneShape("path", {
+        d: "M" + (58 - reach) + " " + (26 - reach) + " A" + radius + " " + radius + " 0 0 1 " + (58 + reach) + " " + (26 - reach)
+      }, className));
+    }
+    svg.appendChild(sceneShape("line", { x1: 78, y1: 44, x2: 214, y2: 44 }, "scene-wifi-air"));
+    const glass = sceneShape("g", {}, "scene-wifi-glass");
+    glass.append(
+      sceneShape("circle", { cx: 170, cy: 16, r: 8 }),
+      sceneShape("line", { x1: 176, y1: 22, x2: 182, y2: 28 })
+    );
+    svg.appendChild(glass);
+    // The outer group places the login under the glass; the inner one travels (a CSS transform would replace the position).
+    const place = sceneShape("g", { transform: "translate(140 40)" });
+    const login = sceneShape("g", {}, "scene-wifi-login");
+    for (const [words, className] of [["pw=Rocket", "scene-wifi-plain"], ["#Q7%k2x!", "scene-wifi-scrambled"]]) {
+      const text = sceneShape("text", { x: 0, y: 0 }, className);
+      text.textContent = words;
+      login.appendChild(text);
+    }
+    place.appendChild(login);
+    svg.appendChild(place);
   }
 };

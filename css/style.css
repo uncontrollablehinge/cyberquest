@@ -1044,6 +1044,98 @@ main {
   100% { opacity: 0; transform: scale(1); }
 }
 
+/* What Can the Café Wi-Fi See?: Wi-Fi rises from a café cup, and a login travels past a magnifying glass,
+   readable on one trip and scrambled on the next. Without animation the picture shows the cup, all three
+   arcs and the scrambled login under the glass. */
+.scene-wifi-cup,
+.scene-wifi-arc {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.scene-wifi-cup {
+  stroke: var(--muted);
+}
+
+.scene-wifi-dot {
+  fill: var(--link);
+}
+
+.scene-wifi-arc {
+  stroke: var(--link);
+  animation: scene-wifi-pulse 2.4s ease-in-out -2.4s infinite;
+}
+
+.scene-wifi-arc-2 {
+  animation-delay: -1.6s;
+}
+
+.scene-wifi-arc-3 {
+  animation-delay: -0.8s;
+}
+
+.scene-wifi-air {
+  stroke: var(--muted);
+  stroke-dasharray: 3 4;
+}
+
+.scene-wifi-glass {
+  fill: none;
+  stroke: var(--accent-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  animation: scene-wifi-watch 3s ease-in-out -1s infinite;
+}
+
+.scene-wifi-plain,
+.scene-wifi-scrambled {
+  font: 700 10px ui-monospace, Consolas, monospace;
+}
+
+.scene-wifi-plain {
+  fill: var(--link);
+  opacity: 0; /* only shown on the first trip */
+  animation: scene-wifi-first-trip 8s steps(1, end) -1.5s infinite;
+}
+
+.scene-wifi-scrambled {
+  fill: var(--code-text);
+  animation: scene-wifi-second-trip 8s steps(1, end) -1.5s infinite;
+}
+
+.scene-wifi-login {
+  animation: scene-wifi-trip 4s linear -1.5s infinite;
+}
+
+@keyframes scene-wifi-pulse {
+  0%, 100% { opacity: 0.35; }
+  30% { opacity: 1; }
+}
+
+@keyframes scene-wifi-watch {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(2px); }
+}
+
+/* Each trip slides the login from left of the glass to past it, fading in and out at the ends. */
+@keyframes scene-wifi-trip {
+  0% { opacity: 0; transform: translateX(-56px); }
+  12%, 82% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(40px); }
+}
+
+/* The swap happens between trips (at 4s of 8s), while the login is faded out. */
+@keyframes scene-wifi-first-trip {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes scene-wifi-second-trip {
+  0% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
 .card-icon {
   margin: 0;
   font-size: 2.5rem;
@@ -2089,6 +2181,79 @@ a:focus-visible {
   border-left: 4px solid var(--correct);
   border-radius: 8px;
   font-weight: 600;
+}
+
+/* What Can the Café Wi-Fi See?: the two login boxes share a row, and "What you sent" sits beside
+   "What someone else on the café Wi-Fi sees", stacking on phones. */
+.wifi-login > div {
+  flex: 1 1 200px;
+}
+
+.wifi-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.wifi-view {
+  flex: 1 1 260px;
+  min-width: 0; /* lets long values wrap instead of widening the view */
+}
+
+.wifi-rows {
+  margin: 0;
+}
+
+.wifi-rows dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.wifi-rows dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 8px;
+}
+
+.wifi-rows dd:last-child {
+  margin-bottom: 0;
+}
+
+.wifi-value {
+  min-width: 0;
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+/* Whether the stranger can read a piece: a word and a symbol, not just a colour. */
+.wifi-status {
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.wifi-readable {
+  background: var(--wrong-bg);
+  color: var(--wrong);
+}
+
+.wifi-hidden {
+  background: var(--correct-bg);
+  color: var(--correct);
+}
+
+/* What the chosen way hides, and who can still see. */
+.wifi-note {
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--card);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
 }
 
 /* ---- Buttons that feel like keys ----
