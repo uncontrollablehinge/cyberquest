@@ -134,7 +134,7 @@ const CARD_SCENES = {
     }
   },
 
-  // Guard the Network: packets travel between computers; the firewall lets the blue one through and stops the red one.
+  // Guard the Network: packets travel between computers; the firewall lets the peach one through and stops the red one.
   network: function (container) {
     const svg = sceneSvg(container);
     for (const [x1, y1, x2, y2] of [[24, 24, 104, 48], [24, 72, 104, 48], [104, 48, 196, 48]]) {
