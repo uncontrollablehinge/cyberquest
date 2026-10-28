@@ -21,6 +21,7 @@ A small website that teaches teenagers the basics of cybersecurity through short
 - **Password Strength Lab**: see how long a practice password might take to crack.
 - **Web Address Inspector**: take a web address apart and spot tricks like look-alike letters.
 - **Secret Code Playground**: try a Caesar shift, crack a mystery message, and see why encoding isn't encryption.
+- **What Can the Café Wi-Fi See?**: log in on pretend café Wi-Fi and see what a stranger could read over HTTP, HTTPS and a VPN.
 
 Nothing you type is sent anywhere or saved.
 
