@@ -158,24 +158,146 @@ header {
   padding: 8px 16px;
   /* A thin orange line along the bottom. An inset shadow takes no space. */
   box-shadow: inset 0 -1px 0 var(--header-line);
+  /* The light that runs along the bottom line, and the status light's ring, stay inside the banner. */
+  position: relative;
+  overflow: hidden;
 }
 
-/* The site name, lined up with the content below (928px). */
+/* The site name, lined up with the content below (928px), then where the student is. */
 .header-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
   max-width: 928px;
   margin: 0 auto;
 }
 
-/* The site name links back to the front page. */
+/* The site name (with its logo) links back to the front page. */
 .site-name {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
   color: var(--header-text);
   text-decoration: none;
   font-weight: 700;
   letter-spacing: 0.05em;
+}
+
+/* The Sentinel logo: a shield with a watchful eye whose pupil glances left and right now and then. */
+.logo {
+  flex-shrink: 0;
+  margin-right: 8px;
+}
+
+.logo-shield {
+  fill: none;
+  stroke: var(--header-text);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.logo-eye {
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 1.4;
+}
+
+.logo-pupil {
+  fill: var(--link);
+  animation: logo-glance 6s ease-in-out infinite;
+}
+
+@keyframes logo-glance {
+  0%, 40%, 100% { transform: translateX(0); }
+  50%, 60% { transform: translateX(-2.5px); }
+  75%, 85% { transform: translateX(2.5px); }
+}
+
+/* A terminal cursor after the name. It blinks five times when the page loads, then stays lit. */
+.site-name::after {
+  content: "";
+  align-self: flex-end;
+  width: 0.55em;
+  height: 2px;
+  margin: 0 0 0.3em 3px;
+  background: currentColor;
+  animation: cursor-blink 1s steps(1, end) 5;
+}
+
+@keyframes cursor-blink {
+  50% { opacity: 0; }
+}
+
+/* A faint light that runs along the banner's bottom line every few seconds, like a packet on a wire.
+   At rest it waits off the left edge, so without motion the line is plain. */
+header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 120px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--link), transparent);
+  transform: translateX(-120px);
+  pointer-events: none;
+  animation: header-glint 5s linear infinite;
+}
+
+@keyframes header-glint {
+  0% { transform: translateX(-120px); }
+  60%, 100% { transform: translateX(100vw); }
+}
+
+/* Where the student is: "/ Spot the Phish" inside a challenge or lab. A long name is shortened with "…"
+   (the full name stays in the page for screen readers). It never sets display, so hidden always works. */
+.header-place {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.header-place-name {
+  color: var(--link);
+}
+
+/* On the front page: a green light and "Sentinel on watch" at the far right. The light's ring grows and
+   fades like a heartbeat. */
+.header-status {
+  margin: 0 0 0 auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.status-light {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--correct);
+}
+
+.status-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--correct);
+  opacity: 0;
+  animation: status-ping 2.4s ease-out infinite;
+}
+
+@keyframes status-ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  70%, 100% { transform: scale(2.4); opacity: 0; }
 }
 
 /* The front page is wide enough for a grid of cards; challenge screens stay narrower to read easily. */
