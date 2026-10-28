@@ -31,6 +31,12 @@ function joinList(items) {
   return items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
 }
 
+// Puts double quote marks around an answer, so a list of answers that have commas of their own
+// still shows where each one starts and ends.
+function quoted(text) {
+  return "\"" + text + "\"";
+}
+
 // How long to wait between evidence lines appearing, in milliseconds, so even a long log finishes in
 // about 0.6s. Used by quiz.js for the normal evidence box and by the "line" type for its clickable copy.
 function evidenceLineGap(lines) {
@@ -176,7 +182,7 @@ const QUESTION_TYPES = {
       if (rightOptions.length === 1) {
         return "The right answer is: " + rightOptions[0];
       }
-      return "The right answers are: " + joinList(rightOptions);
+      return "The right answers are: " + joinList(rightOptions.map(quoted));
     }
   },
 
@@ -346,7 +352,7 @@ const QUESTION_TYPES = {
       const part = emailParts(question.email).find(function (each) {
         return each.name === question.correctPart;
       });
-      let description = "the line: '" + part.text + "'"; // a message line
+      let description = "the line: " + part.text; // a message line
       if (part.name === "from") {
         description = "the sender's address: " + part.text;
       } else if (part.name === "subject") {
@@ -463,16 +469,16 @@ const QUESTION_TYPES = {
         }
       }
     },
+    // Each right line goes on a row of its own (the feedback keeps line breaks), with no quote marks
+    // around it, because code and logs often have quote marks and commas of their own.
     rightAnswer: function (question) {
       const rightLines = question.correctLines.slice().sort(function (a, b) {
         return a - b;
       }).map(function (index) {
-        return "'" + question.evidence.lines[index].trim() + "'";
+        return question.evidence.lines[index].trim();
       });
-      if (rightLines.length === 1) {
-        return "The giveaway is the line " + rightLines[0];
-      }
-      return "The giveaway lines are " + joinList(rightLines);
+      const lead = rightLines.length === 1 ? "The giveaway is the line:" : "The giveaway lines are:";
+      return [lead].concat(rightLines).join("\n");
     }
   },
 
@@ -583,7 +589,7 @@ const QUESTION_TYPES = {
         const itemsInGroup = question.items.filter(function (item) {
           return item.group === groupIndex;
         }).map(function (item) {
-          return "\"" + item.text + "\"";
+          return quoted(item.text);
         });
         if (itemsInGroup.length > 0) {
           sentences.push(groupName + ": " + joinList(itemsInGroup) + ".");

@@ -1753,6 +1753,7 @@ a:focus-visible {
 
 .feedback-title {
   font-weight: 700;
+  white-space: pre-line; /* a spot-the-line answer puts each line of code or log on its own row */
 }
 
 .final-score {
