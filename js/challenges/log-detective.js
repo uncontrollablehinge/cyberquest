@@ -222,16 +222,20 @@ CHALLENGES.push({
       explanation: "Triage means deciding what to look at first, based on how much harm could be happening right now. Alert C combines two serious signs – a possible back-door account and possible data theft – so it could be an attack in progress. One failed login, a toner warning and a short slowdown can wait."
     },
     {
-      prompt: "You're writing alert rules for the school. Which rule would catch a brute-force attack like the one on jo.tan's account while it's happening?",
-      options: [
-        "Alert whenever anyone logs in",
-        "Alert once a year, on 1 January",
-        "Alert when someone changes their profile picture",
-        "Alert when one account has more than 10 failed logins in 5 minutes"
+      // A "sort" question: the student puts each item in its group, then presses Check.
+      type: "sort",
+      prompt: "You're writing alert rules for the school. Which of these would catch real attacks, and which would just be noise or come too late?",
+      groups: ["Useful alert", "Noise, or too late"],
+      items: [
+        { text: "Alert when one account has more than 10 failed logins in 5 minutes", group: 0 },
+        { text: "Alert when one address fails to log in to 20 different accounts in an hour", group: 0 },
+        { text: "Alert when a new admin account is created", group: 0 },
+        { text: "Alert whenever anyone logs in", group: 1 },
+        { text: "Alert when someone changes their profile picture", group: 1 },
+        { text: "Alert once a year, on 1 January", group: 1 }
       ],
-      correctIndex: 3,
       keyPoints: ["rules"],
-      explanation: "A good alert rule looks for a pattern that's rare for real people but typical of attacks – like many failures on one account in a short time. 'Alert on every login' would bury analysts in noise until they start ignoring alerts, which is how real attacks get missed. Pair the rule with lockouts and MFA, so the alert and the defence work together."
+      explanation: "The useful rules look for patterns that are rare for real people but typical of attacks, just like the clues in this challenge: many failures on one account is brute force, one address failing on many accounts is password spraying, and a new admin account could be a back door. Alerting on every login or profile picture would bury analysts in noise until they start ignoring alerts – which is how real attacks get missed – and a once-a-year check spots an attack months too late. Pair good rules with lockouts and MFA, so the alert and the defence work together."
     }
   ],
 

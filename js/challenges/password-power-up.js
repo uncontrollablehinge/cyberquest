@@ -63,11 +63,20 @@ CHALLENGES.push({
       explanation: "There are 10 choices for each of the 4 digits, so 10 × 10 × 10 × 10 = 10,000 possible PINs. A computer making about a billion guesses a second could try them all in well under a second. That's why short passwords and PINs need extra protection, like your phone locking after a few wrong tries."
     },
     {
-      prompt: "Which of these passwords would take a computer the longest to guess?",
-      options: ["P@55w0rd!", "Tr0ub4dor", "purple-tiger-eats-42-tacos", "Summer2024!"],
-      correctIndex: 2,
+      // A "sort" question: the student puts each item in its group, then presses Check.
+      type: "sort",
+      prompt: "Which of these passwords would a computer guess quickly, and which would take it ages?",
+      groups: ["Guessed quickly", "Takes ages"],
+      items: [
+        { text: "P@55w0rd!", group: 0 },
+        { text: "qwerty123", group: 0 },
+        { text: "Tr0ub4dor", group: 0 },
+        { text: "purple-tiger-eats-42-tacos", group: 1 },
+        { text: "my-cat-hates-rainy-mondays", group: 1 },
+        { text: "Lighthouse-Pancake-Orbit-Velvet", group: 1 }
+      ],
       keyPoints: ["goLong", "skipPatterns"],
-      explanation: "Length wins: every extra character multiplies the number of guesses, and this passphrase (a password made of several words) is 26 characters long. The others are short, and swapping 'a' for '@' or 's' for '5' doesn't help, because attackers' computers already try those swaps. 'Summer2024!' also follows a common pattern that gets guessed early."
+      explanation: "Length wins: every extra character multiplies the number of guesses, so the three passphrases (passwords made of several words) would take ages. The short ones fall fast – swapping 'a' for '@' or 'o' for '0' doesn't help, because attackers' computers try those swaps on every dictionary word, and 'qwerty' is just a row of keys that's on every list of common passwords. Capitals and symbols matter far less than length."
     },
     {
       prompt: "Mia's password is 'Summer2024!'. It has a capital letter, numbers and a symbol. Why is it still easy to guess?",
@@ -92,15 +101,17 @@ CHALLENGES.push({
       explanation: "Brute force needs huge numbers of guesses, but at 5 tries every 15 minutes, even the 10,000 four-digit PINs would take about 3 weeks. Slowing guessers down is the website's job, so a lockout means it's working. If you get locked out or warned about a login you didn't try, change your password."
     },
     {
-      prompt: "PixelQuest, a game site, was hacked and its passwords were leaked. You used the same password for your email. What will attackers most likely do next?",
-      options: [
-        "Try the same email and password on other sites, including your email account",
-        "Nothing – they only care about PixelQuest",
-        "Delete your PixelQuest account"
+      // An "order" question: the steps are written in the right order, and shuffled for the student.
+      type: "order",
+      prompt: "PixelQuest, a game site, was hacked and its passwords were leaked. You used the same password for your email. Put what happens next in order.",
+      steps: [
+        "PixelQuest is hacked and its list of passwords leaks",
+        "Attackers find your email address and password in the leaked list",
+        "They try the same email and password on your email account",
+        "It works, because you used the same password there"
       ],
-      correctIndex: 0,
       keyPoints: ["uniquePasswords", "passwordManager"],
-      explanation: "Attackers know people reuse passwords, so they try leaked logins on lots of other sites. This is called credential stuffing. Use a different password for every account, and let a password manager (an app that safely remembers your passwords for you) keep track of them."
+      explanation: "Attackers know people reuse passwords, so they try leaked logins on lots of other sites – this is called credential stuffing. The last step only works because the same password was used twice, so a different password for every account breaks the chain. A password manager (an app that safely remembers your passwords for you) makes that easy."
     },
     {
       prompt: "An attacker guessed Sam's password, but Sam has multi-factor authentication turned on. What happens when the attacker tries to log in?",

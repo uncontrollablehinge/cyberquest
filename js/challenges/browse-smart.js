@@ -99,6 +99,8 @@ CHALLENGES.push({
       explanation: "In the three real addresses, the name just before the ending (.example) is exactly 'shopsmart' – 'help.' and 'www.' in front are labels the real owner chose, and anything after the first single '/' (like /sale or /returns) can be anything. The lookalikes change that name: 'shopsrnart' uses r and n side by side to look like m, 'sh0psmart' swaps the letter o for a zero, and 'shopsmart-deals' is a different name that anyone could register. Scammers pick names like these because they're easy to miss at a glance, so read the real domain every time."
     },
     {
+      // A "line" question: the student clicks the line in the evidence that gives it away.
+      type: "line",
       evidence: {
         label: "Download page",
         lines: [
@@ -108,19 +110,16 @@ CHALLENGES.push({
           "",
           "QuickNotes 4.2 – 18.4 MB",
           "by quicknotes.example",
-          "[ Download QuickNotes ]"
+          "[ Download QuickNotes ]",
+          "",
+          "Advertisement",
+          "[ ⬇ GET IT FASTER ]"
         ]
       },
-      prompt: "You want to download QuickNotes from this page. Which button should you click?",
-      options: [
-        "START DOWNLOAD",
-        "DOWNLOAD NOW – FAST",
-        "Download QuickNotes, next to the file's name and size",
-        "Whichever one is biggest"
-      ],
-      correctIndex: 2,
+      correctLines: [6],
+      prompt: "You want to download QuickNotes from this page. Click the button that really downloads it.",
       keyPoints: ["realDownload"],
-      explanation: "The big, bright buttons under 'Advertisement' are ads made to look like download buttons, and they can lead to unwanted or harmful software. The real link sits with the file's name, size and publisher. Even better, download straight from the official website."
+      explanation: "The real button sits with the file's name, size and publisher (quicknotes.example). The big, bright buttons under each 'Advertisement' label are ads made to look like download buttons, and they can lead to unwanted or harmful software. Even better, download straight from the official website."
     },
     {
       evidence: {

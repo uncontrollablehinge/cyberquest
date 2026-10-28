@@ -76,19 +76,20 @@ CHALLENGES.push({
       explanation: "This one is safe. It uses your name, doesn't rush you, and doesn't ask you to click a link, log in or share any details. Not every email is a trap, so look for real warning signs rather than being suspicious of everything."
     },
     {
+      // A "hotspot" question: the student clicks the part of the email that gives it away.
+      type: "hotspot",
       email: {
-        from: "GameZone Rewards <prizes@gamezone-free-gems.example>",
+        from: "GameZone Rewards <rewards@gamezone.example>",
         subject: "You've won 10,000 free gems! 🎉",
         body: [
           "Congratulations!",
           "You've been picked to receive 10,000 free gems. To claim them, just reply with your GameZone username and password so we can add the gems to your account."
         ]
       },
-      prompt: "This email is phishing. Which clue gives it away most clearly?",
-      options: ["It has an emoji in the subject", "It asks for your password", "It says congratulations"],
-      correctIndex: 1,
-      keyPoints:["asksForSecrets"],
-      explanation: "No real company will ever ask for your password by email, because they don't need it. Emojis and friendly words appear in real emails too, so they aren't proof on their own. The too-good-to-be-true prize is bait to get your login."
+      correctPart: "body-1",
+      prompt: "This email is phishing. Click the part that gives it away most clearly.",
+      keyPoints: ["asksForSecrets"],
+      explanation: "No real company will ever ask for your password by email, because they don't need it – so the line asking you to reply with your username and password gives it away. The emoji and 'Congratulations!' aren't proof on their own, because real emails use friendly words and emojis too. The too-good-to-be-true prize is just bait to get your login."
     },
     {
       email: {
