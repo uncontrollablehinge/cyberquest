@@ -5,6 +5,7 @@ const homeScreen = document.getElementById("home-screen");
 const homeHeading = document.getElementById("home-heading");
 const challengeList = document.getElementById("challenge-list");
 const comingSoonCard = document.getElementById("coming-soon");
+const labsComingSoonCard = document.getElementById("labs-coming-soon");
 const labList = document.getElementById("lab-list");
 const labScreen = document.getElementById("lab-screen");
 const labIcon = document.getElementById("lab-icon");
@@ -179,12 +180,13 @@ function renderHome() {
   });
   comingSoonCard.style.setProperty("--i", CHALLENGES.length);
 
-  // The lab cards slide in after the challenge cards.
+  // The lab cards slide in after the challenge cards. insertBefore keeps the labs' "coming soon" card last.
   LABS.forEach(function (lab, index) {
     const card = createLabCard(lab);
     card.style.setProperty("--i", CHALLENGES.length + 1 + index);
-    labList.appendChild(card);
+    labList.insertBefore(card, labsComingSoonCard);
   });
+  labsComingSoonCard.style.setProperty("--i", CHALLENGES.length + 1 + LABS.length);
 }
 
 // Opens a lab on its own screen. The lab builds its own tool inside the lab body.
