@@ -247,7 +247,7 @@ function stopCardEntrance() {
 // Shows the front page.
 function showHome() {
   showScreen(homeScreen);
-  document.title = "CyberQuiz – Cybersecurity challenges";
+  document.title = "CyberQuest – Cybersecurity challenges";
   homeHeading.focus();
 }
 
@@ -261,11 +261,11 @@ function route() {
   if (challenge) {
     stopCardEntrance();
     openChallenge(challenge);
-    document.title = challenge.title + " – CyberQuiz";
+    document.title = challenge.title + " – CyberQuest";
   } else if (lab) {
     stopCardEntrance();
     openLab(lab);
-    document.title = lab.title + " – CyberQuiz";
+    document.title = lab.title + " – CyberQuest";
   } else {
     showHome(); // no id, or one we don't know: go to the front page
   }

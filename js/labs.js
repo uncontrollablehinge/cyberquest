@@ -1,4 +1,4 @@
-// The list of every CyberQuiz lab. Each file in js/labs/ adds itself to it.
+// The list of every CyberQuest lab. Each file in js/labs/ adds itself to it.
 // A lab is a hands-on tool students can try. Everything happens in the browser:
 // nothing a student types is ever sent anywhere or saved.
 //
