@@ -421,6 +421,31 @@ const CARD_SCENES = {
     svg.appendChild(place);
   },
 
+  // Firewall Rule Builder: a tiny rule table. An orange scanner checks the rules from the top, one row at a
+  // time, with a packet beside it, and stops at the first row that matches, whose dot pulses.
+  rules: function (container) {
+    const svg = sceneSvg(container);
+    // [y, action colour] for three rules, then the dashed "anything else" row.
+    for (const [y, action] of [[10, "allow"], [26, "allow"], [42, "block"]]) {
+      svg.append(
+        sceneShape("circle", { cx: 84, cy: y + 5, r: 3 }, "scene-rules-dot scene-rules-" + action),
+        sceneShape("rect", { x: 94, y: y + 2, width: 44, height: 6, rx: 2 }, "scene-rules-bar"),
+        sceneShape("rect", { x: 144, y: y + 2, width: 52, height: 6, rx: 2 }, "scene-rules-bar")
+      );
+    }
+    svg.appendChild(sceneShape("rect", { x: 76, y: 58, width: 124, height: 10, rx: 2 }, "scene-rules-default"));
+    svg.appendChild(sceneShape("circle", { cx: 84, cy: 47, r: 6 }, "scene-rules-hit"));
+    // The scanner and its packet start on the top row; CSS moves them down (and rests them on the matching row).
+    const place = sceneShape("g", { transform: "translate(0 10)" });
+    const scanner = sceneShape("g", {}, "scene-rules-scan");
+    scanner.append(
+      sceneShape("rect", { x: 76, y: 0, width: 124, height: 10, rx: 2 }, "scene-rules-scanner"),
+      sceneShape("circle", { cx: 62, cy: 5, r: 3.5 }, "scene-rules-packet")
+    );
+    place.appendChild(scanner);
+    svg.appendChild(place);
+  },
+
   // Sentinel Gauntlet: topics from every challenge (an email, a padlock, a packet, a question) run at the
   // Sentinel's shield one after another, and ten step dots light up like "Question 1 of 10".
   gauntlet: function (container) {
