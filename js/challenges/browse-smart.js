@@ -9,7 +9,6 @@ CHALLENGES.push({
   title: "Browse Smart",
   summary: "Can you tell a safe site from a sneaky one?",
   difficulty: "Beginner",
-  minutes: 5,
   intro: "Your web browser is the app you use to visit websites – and a few quick checks can tell you whether a site is safe or sneaky. Learn to read web addresses, see through fake buttons and scary pop-ups, and find out what the padlock really means.",
   disclaimer: "All websites, companies and phone numbers in this quiz are made up.",
 

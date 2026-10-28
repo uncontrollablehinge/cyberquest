@@ -9,7 +9,6 @@ CHALLENGES.push({
   title: "Encryption Explained",
   summary: "Locks, keys and scrambles – what really keeps secrets safe?",
   difficulty: "Intermediate",
-  minutes: 8,
   intro: "Encryption is how your messages, passwords and online shopping stay private – but not everything that looks scrambled is really protected. Find out what encryption, encoding and hashing each do, and what the padlock in your browser really means.",
   disclaimer: "Intermediate (medium) challenge. All people, sites, passwords and hashes here are made up, and the hashes are shortened.",
 

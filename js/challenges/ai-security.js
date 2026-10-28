@@ -9,7 +9,6 @@ CHALLENGES.push({
   title: "AI Security: Trust, but Verify",
   summary: "Can you outsmart the tricks that fool AI?",
   difficulty: "Advanced",
-  minutes: 8,
   intro: "AI chatbots and assistants are amazing tools, but they bring new risks: they can be tricked by hidden instructions, leak what you tell them, confidently make things up, and even be used to fake voices. Learn how attackers fool AI – and how smart users and builders stay safe.",
   disclaimer: "Advanced challenge. All AI tools, people, companies and websites here are made up, and the example tricks are harmless illustrations, not real attacks. Risk names follow the OWASP Top 10 for LLM Applications (2025).",
 

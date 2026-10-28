@@ -9,7 +9,6 @@ CHALLENGES.push({
   title: "CIA Triad: The Big Three",
   summary: "Secret, correct, ready – which one is under attack?",
   difficulty: "Beginner",
-  minutes: 5,
   intro: "The CIA Triad – nothing to do with the spy agency! – is security's big three: Confidentiality (only the right people see data), Integrity (data isn't changed without permission) and Availability (systems and data work when they're needed). Nearly every security problem hurts at least one of them, so asking 'which one?' is a handy way to work out what's at stake.",
   disclaimer: "All people, companies and websites in this quiz are made up.",
 

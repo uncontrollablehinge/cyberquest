@@ -9,7 +9,6 @@ CHALLENGES.push({
   title: "Spot the Bug: Secure Code Review",
   summary: "Can you find the security flaw before attackers do?",
   difficulty: "Advanced",
-  minutes: 9,
   intro: "Code review means reading code carefully before it goes live, hunting for mistakes an attacker could use. Each question shows a few lines of made-up code – you don't need to know how to program, because every question says what the code does.",
   disclaimer: "Advanced challenge. All code, passwords and apps here are made up and simplified.",
 

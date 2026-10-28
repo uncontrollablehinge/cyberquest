@@ -9,7 +9,6 @@ CHALLENGES.push({
   title: "Just Enough Access",
   summary: "Who needs the keys? Give everyone just enough access – and no more.",
   difficulty: "Intermediate",
-  minutes: 7,
   intro: "The Principle of Least Privilege means people, apps and systems should get only the access (or privileges) they need to do their job – and no more. Then, if one of them is ever taken over by an attacker, the damage it can do stays small.",
   disclaimer: "Intermediate (medium) challenge: a step up from the Beginner ones. All people, apps, companies and websites here are made up.",
 

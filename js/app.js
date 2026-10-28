@@ -140,7 +140,7 @@ function createCard(challenge) {
   const facts = document.createElement("ul");
   facts.className = "card-facts";
   const questionCount = challenge.questionCount || challenge.questions.length; // the Gauntlet draws its questions each play, so it says how many
-  const factTexts = [challenge.difficulty, questionCount + " questions", "About " + challenge.minutes + " min"];
+  const factTexts = [challenge.difficulty, questionCount + " questions"];
   factTexts.forEach(function (text, index) {
     const fact = document.createElement("li");
     fact.textContent = text;

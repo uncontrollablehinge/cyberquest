@@ -39,7 +39,6 @@ const GAUNTLET = {
   title: "Sentinel Gauntlet",
   summary: "Ten questions from every challenge – a new mix every time.",
   difficulty: "Mixed",
-  minutes: 8,
   questionCount: GAUNTLET_SIZE,
   intro: "Ten questions picked at random from every challenge, starting with Beginner ones and building up to Advanced. Each question shows which challenge it comes from, and every play is a new mix. How much do you remember?",
   disclaimer: "Some questions come from Intermediate and Advanced challenges. Everything in them is made up, just as in their own challenges.",
