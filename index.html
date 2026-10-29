@@ -96,29 +96,38 @@
     <!-- Question screen: one question at a time -->
     <section id="question-screen" class="screen screen-narrow" hidden>
       <a href="#" class="back-link">← All challenges</a>
-      <div class="status-bar">
-        <p id="progress"></p>
-        <p id="score"></p>
+      <div class="question-panel">
+        <div class="question-header">
+          <!-- Which challenge this question is from (in the Sentinel Gauntlet, the question's own one), filled by quiz.js -->
+          <p id="question-source" class="question-source"></p>
+          <span id="question-kind" class="question-kind"></span>
+          <span id="question-level" class="badge"></span>
+        </div>
+        <!-- Decorative: "Question 3 of 8" and the score below say the same in words -->
+        <ol id="progress-pips" class="progress-pips" aria-hidden="true"></ol>
+        <div class="status-bar">
+          <p id="progress"></p>
+          <p id="score"></p>
+        </div>
+
+        <!-- The example email, drawn as a message in a made-up mail app by quiz.js -->
+        <article id="email" class="email" hidden></article>
+
+        <h2 id="question-prompt" tabindex="-1"></h2>
+
+        <!-- Evidence: a web address, code or log, for questions that have one (filled by quiz.js) -->
+        <figure id="evidence" class="evidence" hidden>
+          <figcaption id="evidence-label" class="evidence-label"></figcaption>
+          <pre id="evidence-text" class="evidence-text"></pre>
+        </figure>
+
+        <div id="options" class="options"></div>
+        <!-- Shown after answering: whether it was right, why, and the button to go on -->
+        <div id="feedback-card" class="feedback-card" hidden>
+          <div id="feedback" class="feedback" aria-live="polite"></div>
+          <button id="next-button">Next question</button>
+        </div>
       </div>
-      <!-- Decorative: the "Question 3 of 8" text above already says how far along you are -->
-      <div class="progress-track" aria-hidden="true"><div id="progress-fill" class="progress-fill"></div></div>
-      <!-- In a mixed round (the Sentinel Gauntlet), which challenge this question comes from (filled by quiz.js) -->
-      <p id="question-source" class="question-source" hidden></p>
-
-      <!-- The example email, drawn as a message in a made-up mail app by quiz.js -->
-      <article id="email" class="email" hidden></article>
-
-      <h2 id="question-prompt" tabindex="-1"></h2>
-
-      <!-- Evidence: a web address, code or log, for questions that have one (filled by quiz.js) -->
-      <figure id="evidence" class="evidence" hidden>
-        <figcaption id="evidence-label" class="evidence-label"></figcaption>
-        <pre id="evidence-text" class="evidence-text"></pre>
-      </figure>
-
-      <div id="options" class="options"></div>
-      <div id="feedback" class="feedback" aria-live="polite"></div>
-      <button id="next-button" hidden>Next question</button>
     </section>
 
     <!-- Results screen: final score and recap -->

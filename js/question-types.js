@@ -4,6 +4,9 @@
 //   isCorrect    true only if the response is fully right
 //   reveal       lock the controls and mark them with ✓ and ✗
 //   rightAnswer  the right answer in words, for "Not quite. ..."
+//   label        the type's short name, shown in the question's header ("Pick one")
+//   showsAnswer  true when reveal already shows the right answer on screen, so the feedback only says it
+//                to screen readers (it's still always in the words they hear)
 // A type may also set drawsEmail: true or drawsEvidence: true if it draws its own clickable copy of
 // the example email or the evidence box (quiz.js then hides the normal one, so the student only sees one).
 // To add a type, add one more entry to QUESTION_TYPES.
@@ -55,6 +58,16 @@ function addHint(box, text) {
 function markRow(element, textElement, mark) {
   element.classList.add(mark === "✓" ? "correct" : "wrong");
   textElement.textContent = mark + " " + textElement.textContent;
+}
+
+// The letter badge for an answer at this place on screen: A, B, C... Screen readers skip it,
+// because the answers are already a list they can move through.
+function letterSpan(position) {
+  const letter = document.createElement("span");
+  letter.className = "option-letter";
+  letter.setAttribute("aria-hidden", "true");
+  letter.textContent = String.fromCharCode(65 + position); // 65 is "A"
+  return letter;
 }
 
 // The word shown beside a settings switch, so its state is clear without colour.
@@ -166,17 +179,22 @@ const QUESTION_TYPES = {
   // Pick one answer. Each button remembers its option's place in the written list (data-index),
   // so marking never depends on where it appears.
   choice: {
+    label: "Pick one",
+    showsAnswer: true,
     render: function (question, box, answer) {
-      for (const index of optionOrder(question)) {
+      optionOrder(question).forEach(function (index, position) {
         const button = document.createElement("button");
-        button.className = "option";
-        button.textContent = question.options[index];
+        button.className = "option option-lettered";
+        const text = document.createElement("span");
+        text.className = "option-text";
+        text.textContent = question.options[index];
+        button.append(letterSpan(position), text);
         button.dataset.index = index;
         button.addEventListener("click", function () {
           answer(index);
         });
         box.appendChild(button);
-      }
+      });
     },
     isCorrect: function (question, response) {
       return response === question.correctIndex;
@@ -186,10 +204,11 @@ const QUESTION_TYPES = {
         const index = Number(button.dataset.index);
         button.disabled = true;
         button.classList.toggle("chosen", index === response); // the answer the student picked stays pushed in
+        const text = button.querySelector(".option-text");
         if (index === question.correctIndex) {
-          markRow(button, button, "✓");
+          markRow(button, text, "✓");
         } else if (index === response) {
-          markRow(button, button, "✗");
+          markRow(button, text, "✗");
         }
       }
     },
@@ -200,20 +219,22 @@ const QUESTION_TYPES = {
 
   // Tick every right answer, then press Check. The response is the list of ticked options.
   multi: {
+    label: "Select all that apply",
+    showsAnswer: true,
     render: function (question, box, answer) {
       addHint(box, "Tick every answer that applies, then press Check.");
-      for (const index of optionOrder(question)) {
+      optionOrder(question).forEach(function (index, position) {
         const row = document.createElement("label");
-        row.className = "option option-check";
+        row.className = "option option-check option-lettered";
         const tickBox = document.createElement("input");
         tickBox.type = "checkbox";
         tickBox.value = index;
         const text = document.createElement("span");
         text.className = "option-text";
         text.textContent = question.options[index];
-        row.append(tickBox, text);
+        row.append(tickBox, letterSpan(position), text);
         box.appendChild(row);
-      }
+      });
 
       const checkButton = document.createElement("button");
       checkButton.className = "check-button";
@@ -263,6 +284,7 @@ const QUESTION_TYPES = {
   // in the right order, so each step's written position is where it belongs.
   // The response is the steps' written positions in the order the student left them.
   order: {
+    label: "Put in order", // its reveal marks each step, but doesn't show the right order, so the feedback does
     render: function (question, box, answer) {
       addHint(box, "Use ↑ and ↓ to put the steps in order, then press Check.");
 
@@ -376,6 +398,8 @@ const QUESTION_TYPES = {
   // Click the part of the example email that gives it away. Each part is a real button with no web
   // address behind it, so nothing can ever be opened. The response is the clicked part's name, e.g. "link".
   hotspot: {
+    label: "Click the red flag",
+    showsAnswer: true,
     drawsEmail: true,
     render: function (question, box, answer) {
       addHint(box, "Click the part of the email that gives it away.");
@@ -444,6 +468,8 @@ const QUESTION_TYPES = {
   // Headings (the first headerLines lines) and blank lines are plain text that can't be picked.
   // The response is the list of picked lines' written positions.
   line: {
+    label: "Spot the line",
+    showsAnswer: true,
     drawsEvidence: true,
     render: function (question, box, answer) {
       const severalLines = question.correctLines.length > 1;
@@ -558,6 +584,8 @@ const QUESTION_TYPES = {
   // part of the lesson (C, I, A). Check marks nothing until every item has a group.
   // The response lists the group chosen for each item, by the item's written position.
   sort: {
+    label: "Sort into groups",
+    showsAnswer: true,
     render: function (question, box, answer) {
       addHint(box, "Choose a group for every item, then press Check.");
 
@@ -675,6 +703,8 @@ const QUESTION_TYPES = {
   // (true means On); a setting that starts safe should be left alone. The response is each setting's
   // final state (true = On), by its written position.
   switches: {
+    label: "Flip the switches",
+    showsAnswer: true,
     render: function (question, box, answer) {
       addHint(box, "Flip the switches until every setting is safe, then press Check. Some may already be safe.");
 
