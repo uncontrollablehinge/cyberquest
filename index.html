@@ -155,6 +155,11 @@
       <h2 id="results-heading" tabindex="-1">Your results, Sentinel</h2>
       <p id="final-score" class="final-score"></p>
       <p id="result-message"></p>
+      <!-- Every question in this play, right or missed, with its lesson (quiz.js fills it) -->
+      <section class="answer-review" aria-labelledby="answers-title">
+        <h3 id="answers-title">Your answers</h3>
+        <ol id="answer-list" class="answer-list"></ol>
+      </section>
       <h3 id="recap-title"></h3>
       <ul id="key-point-list" class="key-point-list"></ul>
       <!-- The labs that go with this challenge (quiz.js fills it; hidden when there are none) -->
@@ -163,6 +168,8 @@
         <ul id="hands-on-list" class="hands-on-list"></ul>
       </section>
       <div class="button-row">
+        <!-- The next challenge card (quiz.js fills it; hidden after the Sentinel Gauntlet) -->
+        <a id="next-link" class="button-link" href="#" hidden></a>
         <button id="try-again-button">Try again</button>
         <a href="#" class="button-link secondary">Back to all challenges</a>
       </div>
