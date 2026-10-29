@@ -167,8 +167,8 @@ function passwordSuggestions(text) {
   ];
 }
 
-// The vault: a picture of a round steel door that shows the strength. The rim gets thicker, one bolt slides shut
-// per level, a lock lights for each idea on the checklist, and the handle turns as you type. Screen readers skip
+// The vault: a picture of a round steel door that shows the strength. The rim gets thicker with the level, and for
+// each idea on the checklist that's done, its lock lights and its bolt slides out; the handle turns as you type. Screen readers skip
 // it, because the summary and checklist say the same in words. CSS does the colours, the shading and the movement.
 function vaultPicture() {
   const NS = "http://www.w3.org/2000/svg";
@@ -236,10 +236,11 @@ function vaultPicture() {
     svg.appendChild(circle(2.5, "vault-rivet", spot.x, spot.y));
   }
 
-  // 5 bolts around the door, each in a group turned to its place, so sliding it along x moves it outwards.
-  // They are drawn before the door: drawn back they hide under it, and shut they stick out into the recess.
+  // 5 bolts around the door, one per checklist idea, each beside its lock and in a group turned to its place,
+  // so sliding it along x moves it outwards. They are drawn before the door: drawn back they hide under it,
+  // and shut they stick out into the recess.
   const bolts = [];
-  for (let i = 0; i < PASSWORD_LEVELS.length; i++) {
+  for (let i = 0; i < 5; i++) {
     const turned = svgPart("g", { transform: "rotate(" + (-90 + i * 72) + " 130 130)" });
     const bolt = svgPart("g", {}, "vault-bolt");
     bolt.append(
@@ -291,10 +292,11 @@ function vaultPicture() {
     if (text === "") {
       delete box.dataset.level; // an open vault: grey rim, nothing shut or lit
     } else {
-      box.dataset.level = level + 1; // CSS colours the rim and bolts and sets the rim's thickness by this
+      box.dataset.level = level + 1; // CSS colours the rim and sets its thickness by this
     }
+    // A bolt slides out only when its idea on the checklist is done, like the lock beside it.
     bolts.forEach(function (bolt, index) {
-      bolt.classList.toggle("shut", text !== "" && index <= level);
+      bolt.classList.toggle("shut", ideas[index].met);
     });
     locks.forEach(function (lock, index) {
       lock.classList.toggle("on", ideas[index].met);
