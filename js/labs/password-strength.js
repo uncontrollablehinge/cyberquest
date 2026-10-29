@@ -1,14 +1,33 @@
 // The "Password Strength Lab". A student types a made-up practice password and sees how long a
-// computer would take to try every password like it. Everything is worked out right here in the
+// computer would take to try every password like it, a strength bar from "Very weak" to "Very strong",
+// and a checklist of ways to make it stronger. Everything is worked out right here in the
 // browser - the password is never sent anywhere or saved.
 // See js/labs.js for what each field means and how to add a new lab.
 
 const GUESSES_PER_SECOND = 1000000000; // a billion, as in Password Power-Up
+const SECONDS_PER_YEAR = 31557600; // 365.25 days
 
 // A few of the passwords people use most - attackers try lists like this first.
 const COMMON_PASSWORDS = ["123456", "password", "123456789", "12345678", "12345", "qwerty", "abc123",
   "111111", "iloveyou", "letmein", "admin", "welcome", "monkey", "dragon", "football", "password1",
   "qwerty123", "000000", "1234567890", "sunshine"];
+
+// The strength bar's levels, weakest first. The bar fills one step per level. Each level starts at
+// the shortest estimated time (in seconds) to try every password like it that reaches that level.
+const PASSWORD_LEVELS = [
+  { name: "Very weak", from: 0 },
+  { name: "Weak", from: 86400 }, // a day
+  { name: "Fair", from: SECONDS_PER_YEAR },
+  { name: "Strong", from: 1000 * SECONDS_PER_YEAR },
+  { name: "Very strong", from: 1000000 * SECONDS_PER_YEAR }
+];
+
+// What the lab says for each kind of password that attackers try early.
+const PASSWORD_WARNINGS = {
+  common: "⚠️ This is one of the most common passwords. Attackers try lists of these first, so it would be guessed almost instantly.",
+  swapped: "⚠️ This is a common password with letters swapped for look-alike numbers or symbols (like @ for a). Attackers' computers try these swaps automatically, so it would be guessed almost instantly.",
+  pattern: "⚠️ This follows an easy pattern – a word, then numbers or a year. Attackers try patterns like this early, so the real time would be much shorter than this estimate."
+};
 
 // Which kinds of characters a password uses, and how many characters each kind adds to the
 // "pool" an attacker's computer has to try for every position.
@@ -49,17 +68,16 @@ function describeCount(count) {
 
 // Writes a length of time in plain words, e.g. "less than a second", "about 3 minutes" or "over a million years".
 function describeTime(seconds) {
-  const year = 31557600; // seconds in a year (365.25 days)
-  if (!isFinite(seconds) || seconds >= 1000000 * year) {
+  if (!isFinite(seconds) || seconds >= 1000000 * SECONDS_PER_YEAR) {
     return "over a million years";
   }
   if (seconds < 1) {
     return "less than a second";
   }
-  if (seconds >= 1000 * year) {
-    return "about " + Math.round(seconds / year / 1000) + " thousand years";
+  if (seconds >= 1000 * SECONDS_PER_YEAR) {
+    return "about " + Math.round(seconds / SECONDS_PER_YEAR / 1000) + " thousand years";
   }
-  const units = [[year, "year"], [86400, "day"], [3600, "hour"], [60, "minute"], [1, "second"]];
+  const units = [[SECONDS_PER_YEAR, "year"], [86400, "day"], [3600, "hour"], [60, "minute"], [1, "second"]];
   const unit = units.find(function (each) {
     return seconds >= each[0];
   });
@@ -80,19 +98,53 @@ function undoSwaps(text) {
     .replace(/7/g, "t");
 }
 
-// A warning for passwords that attackers try early, or "" if there's nothing to warn about.
-function passwordWarning(text) {
+// Which warning applies to a password ("common", "swapped" or "pattern"), or "" if none does.
+function passwordWarningKind(text) {
   if (COMMON_PASSWORDS.includes(text.toLowerCase())) {
-    return "⚠️ This is one of the most common passwords. Attackers try lists of these first, so it would be guessed almost instantly.";
+    return "common";
   }
   if (COMMON_PASSWORDS.includes(undoSwaps(text))) {
-    return "⚠️ This is a common password with letters swapped for look-alike numbers or symbols (like @ for a). Attackers' computers try these swaps automatically, so it would be guessed almost instantly.";
+    return "swapped";
   }
   // A word, then numbers, then maybe a symbol (like "Summer2024!"), or anything containing a year.
   if (/^[a-z]+[0-9]+[^a-z0-9]*$/i.test(text) || /(19|20)[0-9]{2}/.test(text)) {
-    return "⚠️ This follows an easy pattern – a word, then numbers or a year. Attackers try patterns like this early, so the real time would be much shorter than this estimate.";
+    return "pattern";
   }
   return "";
+}
+
+// The strength level's place in PASSWORD_LEVELS (0 = Very weak, 4 = Very strong).
+// Warnings win, because attackers try those passwords first: the bar never looks strong next to a warning.
+function passwordLevel(seconds, warningKind) {
+  let level = 0;
+  PASSWORD_LEVELS.forEach(function (each, index) {
+    if (seconds >= each.from) {
+      level = index; // a time too big to write (Infinity) reaches every level
+    }
+  });
+  if (warningKind === "common" || warningKind === "swapped") {
+    return 0;
+  }
+  if (warningKind === "pattern") {
+    return Math.min(level, 1);
+  }
+  return level;
+}
+
+// The "Ways to make it stronger" checklist: each idea, and whether the password already has it.
+// They're suggestions, not rules, and the kinds are the ones that make up the pool, so the ticks show exactly
+// what the estimate counted.
+function passwordSuggestions(text) {
+  const used = passwordKinds(text).map(function (kind) {
+    return kind.name;
+  });
+  return [
+    { label: "12 or more characters (you have " + text.length + ")", met: text.length >= 12 },
+    { label: "Lowercase letters (a–z)", met: used.includes("lowercase letters") },
+    { label: "Capital letters (A–Z)", met: used.includes("capital letters") },
+    { label: "Numbers (0–9)", met: used.includes("numbers") },
+    { label: "Symbols or spaces (like ! ? # or a space)", met: used.includes("symbols or spaces") }
+  ];
 }
 
 LABS.push({
@@ -121,41 +173,77 @@ LABS.push({
     input.spellcheck = false;
     input.setAttribute("autocapitalize", "off");
 
+    // The strength bar: 5 steps. Its level's name starts the summary line below, which is also
+    // where screen readers hear it, so the steps are hidden from them.
+    const strength = document.createElement("div");
+    strength.className = "strength";
+    const bar = document.createElement("div");
+    bar.className = "strength-bar";
+    bar.setAttribute("aria-hidden", "true");
+    const steps = [];
+    for (let i = 0; i < PASSWORD_LEVELS.length; i++) {
+      const step = document.createElement("span");
+      step.className = "strength-step";
+      steps.push(step);
+      bar.appendChild(step);
+    }
+    strength.appendChild(bar);
+
     // Screen readers hear just this one line as the student types, not the whole panel.
     const summary = document.createElement("p");
     summary.className = "lab-summary";
     summary.setAttribute("aria-live", "polite");
 
-    // The details: a label (dt) and a value (dd) for each fact.
-    const facts = document.createElement("dl");
-    facts.className = "lab-facts";
-    const values = {};
-    for (const [key, text] of [["length", "Characters"], ["kinds", "Kinds of characters"],
-      ["possible", "Possible passwords of this length and kind"], ["time", "Time to try them all"]]) {
-      const term = document.createElement("dt");
-      term.textContent = text;
-      const value = document.createElement("dd");
-      values[key] = value;
-      facts.append(term, value);
-    }
-
     const warning = document.createElement("p");
     warning.className = "lab-warning";
+
+    // The checklist: a tick (✓) or an empty circle (○) for each idea, and a hidden word that
+    // tells screen readers which, because they would skip the marks.
+    const ideasTitle = document.createElement("h3");
+    ideasTitle.className = "lab-checklist-title";
+    ideasTitle.textContent = "Ways to make it stronger";
+    const ideas = document.createElement("ul");
+    ideas.className = "lab-checklist";
+    const ideaRows = passwordSuggestions("").map(function (idea) {
+      const row = document.createElement("li");
+      row.className = "lab-check";
+      const mark = document.createElement("span");
+      mark.className = "lab-check-mark";
+      mark.setAttribute("aria-hidden", "true");
+      const words = document.createElement("span"); // the label, which also carries the length
+      const status = document.createElement("span");
+      status.className = "visually-hidden";
+      row.append(mark, words, status);
+      ideas.appendChild(row);
+      return { row: row, mark: mark, words: words, status: status };
+    });
+
+    function showSuggestions(text) {
+      passwordSuggestions(text).forEach(function (idea, index) {
+        const each = ideaRows[index];
+        each.row.classList.toggle("met", idea.met);
+        each.words.textContent = idea.label;
+        each.mark.textContent = idea.met ? "✓" : "○";
+        each.status.textContent = idea.met ? ", done" : ", not yet";
+      });
+    }
 
     const tip = document.createElement("p");
     tip.className = "small lab-tip";
     tip.textContent = "💡 Length matters most: every extra character multiplies the guesses. Four or more random, unrelated words make a strong passphrase that's easy to remember.";
 
-    const estimateNote = document.createElement("p");
-    estimateNote.className = "small lab-tip";
-    estimateNote.textContent = "These are estimates for a computer trying a billion guesses a second and testing every possible password of this length and kind. Real attackers try common passwords and patterns first.";
+    // How the time is worked out: the one number not already shown above.
+    const workings = document.createElement("p");
+    workings.className = "small lab-tip";
 
     // Works everything out again each time the student types.
     function update() {
       const text = input.value;
+      showSuggestions(text);
       if (text === "") {
         summary.textContent = "Type a practice password above to see how strong it is.";
-        facts.hidden = true;
+        strength.hidden = true;
+        workings.hidden = true;
         warning.hidden = true;
         return;
       }
@@ -167,25 +255,33 @@ LABS.push({
       // Every position can be any character in the pool, so the number of possible passwords
       // is pool × pool × ... once for each character: pool to the power of the length.
       const possible = Math.pow(pool, text.length);
-      const time = describeTime(possible / GUESSES_PER_SECOND);
+      const seconds = possible / GUESSES_PER_SECOND;
+      const time = describeTime(seconds);
+      const warningKind = passwordWarningKind(text);
+      const level = passwordLevel(seconds, warningKind);
 
-      values.length.textContent = text.length;
-      values.kinds.textContent = kinds.map(function (kind) {
-        return kind.name;
-      }).join(", ");
-      values.possible.textContent = describeCount(possible);
-      values.time.textContent = time;
-      facts.hidden = false;
+      // CSS colours the bar and the level's name by this.
+      strength.dataset.level = level + 1;
+      summary.dataset.level = level + 1;
+      steps.forEach(function (step, index) {
+        step.classList.toggle("filled", index <= level);
+      });
+      strength.hidden = false;
 
-      summary.textContent = text.length + (text.length === 1 ? " character" : " characters") +
-        ": a computer could try every password like this in " + time + ".";
+      const name = document.createElement("strong");
+      name.textContent = PASSWORD_LEVELS[level].name;
+      summary.replaceChildren(name, ": a computer could try every password like this in " + time + ".");
 
-      warning.textContent = passwordWarning(text);
+      warning.textContent = PASSWORD_WARNINGS[warningKind] || "";
       warning.hidden = warning.textContent === "";
+
+      workings.textContent = "🧮 Possible passwords of this length and kind: " + describeCount(possible) +
+        ". The time above is how long a computer would take to try them all. It's only an estimate: real attackers try common passwords and patterns first.";
+      workings.hidden = false;
     }
 
     input.addEventListener("input", update);
-    container.append(note, label, input, summary, facts, warning, tip, estimateNote);
+    container.append(note, label, input, strength, summary, warning, ideasTitle, ideas, tip, workings);
     update();
   }
 });
