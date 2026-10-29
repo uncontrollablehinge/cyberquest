@@ -107,6 +107,7 @@
   --key-slab: drop-shadow(0 5px 0 var(--key-edge)) drop-shadow(0 8px 7px var(--key-shadow));
   --key-slab-lifted: drop-shadow(0 7px 0 var(--key-edge)) drop-shadow(0 12px 9px var(--key-shadow));
   --key-slab-pressed: drop-shadow(0 0 0 var(--key-edge)) drop-shadow(0 0 0 transparent);
+  --key-slab-quiet: drop-shadow(0 5px 0 var(--key-border)) drop-shadow(0 8px 7px var(--key-shadow)); /* a resting card key: a dark key's edge */
 
   /* Header */
   --header-bg: #0b0b0e;
@@ -1865,10 +1866,11 @@ main {
   position: relative;
 }
 
-/* The orange face, cut to a slanted shape. A soft shine sweeps across it now and then (drawn below):
-   z-index: 0 makes the face its own layer, so the shine sits above the orange but below the word.
-   The cut hides the shine outside the face, and overflow: hidden stops the resting shine (just past the
-   right edge) from making the page wider. */
+/* The face, cut to a slanted shape. At rest it is a dark key like the level buttons, so the cards' pictures and
+   titles lead; it turns orange when its card is pointed at, focused or pressed (states in "Buttons that feel like
+   keys"). A soft shine sweeps across it while it is lit (drawn below): z-index: 0 makes the face its own layer, so
+   the shine sits above the face's colour but below the word. The cut hides the shine outside the face, and
+   overflow: hidden stops the resting shine (just past the right edge) from making the page wider. */
 .key-face {
   display: flex;
   align-items: center;
@@ -1876,18 +1878,21 @@ main {
   width: 100%;
   min-height: 44px;
   padding: 10px 20px;
-  background: var(--accent);
+  background: var(--key);
+  color: var(--link);
   box-shadow: inset 0 1px 0 var(--key-highlight);
   clip-path: polygon(var(--key-slant) 0, 100% 0, calc(100% - var(--key-slant)) 100%, 0 100%);
   position: relative;
   z-index: 0;
   overflow: hidden;
-  transition: background-color 0.15s, box-shadow 0.08s ease-out;
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.08s ease-out;
 }
 
 /* The shine: a diagonal band of light that glides from left to right, then waits. Each card starts at a
    different point (its --i), so they don't all sweep together, and app.js slows it to a quarter speed until
-   the card is pointed at or focused. Without animation it rests off the face, so the key is plain. */
+   the card is pointed at or focused. Without animation it rests off the face, so the key is plain. It only shows
+   while the key is lit: a white sweep over the dark resting face would catch the eye. It keeps moving while
+   hidden, so it is already in step when it shows. */
 .key-face::before {
   content: "";
   position: absolute;
@@ -1896,6 +1901,8 @@ main {
   background: linear-gradient(105deg, transparent 30%, var(--key-shine) 50%, transparent 70%);
   transform: translateX(-100%);
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
   animation: key-sweep 4s ease-in-out infinite;
   animation-delay: calc(var(--i, 0) * -1.3s);
 }
@@ -4921,14 +4928,16 @@ button.option.chosen:disabled {
 /* Card keys (slanted, on the front page): the same lift and press as every key, but their edge is a drop-shadow
    and their face is the cut .key-face, so box-shadow and the link's own background stay off. The edge, lift and
    press are on .key-slab, because the link itself must never move or take a filter: that would shrink its
-   card-wide layer back to the key. Pointing at or pressing anywhere on the card is hover or press on the link. */
+   card-wide layer back to the key. Pointing at or pressing anywhere on the card is hover or press on the link.
+   At rest a card key is dark (its face and hidden shine are in the card key block); it lights up orange under the
+   pointer, with keyboard focus and while pressed. */
 .card .button-link {
   box-shadow: none;
   transform: none;
 }
 
 .card .key-slab {
-  filter: var(--key-slab);
+  filter: var(--key-slab-quiet);
   transition: transform 0.08s ease-out, filter 0.08s ease-out;
 }
 
@@ -4946,7 +4955,26 @@ button.option.chosen:disabled {
 
   .card .button-link:hover .key-face {
     background: var(--accent-hover);
+    color: var(--on-accent);
   }
+
+  .card .button-link:hover .key-face::before {
+    opacity: 1;
+  }
+}
+
+/* Lit by keyboard focus too, so keyboard users see which card they're on. */
+.card .button-link:focus-visible .key-slab {
+  filter: var(--key-slab);
+}
+
+.card .button-link:focus-visible .key-face {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.card .button-link:focus-visible .key-face::before {
+  opacity: 1;
 }
 
 .card .button-link:active {
@@ -4960,6 +4988,8 @@ button.option.chosen:disabled {
 }
 
 .card .button-link:active .key-face {
+  background: var(--accent);
+  color: var(--on-accent);
   box-shadow: var(--key-pressed);
 }
 
