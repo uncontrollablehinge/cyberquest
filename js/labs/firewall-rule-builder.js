@@ -1,9 +1,10 @@
-// The "Firewall Rule Builder" lab. Students look after the firewall in front of Northfield School's web
-// server: they set its rules, then send six made-up connections through. The test plays one connection at a
-// time (in at most 15 seconds): a packet leaves where the connection starts and travels to the firewall, each
-// of the student's rules it reaches lights up as "no match" or "match", and the packet goes on to the server
-// or is stopped. Then they see what happened to each connection and how each rule did, and
-// why. It teaches that the first matching rule wins, to open only what's needed, and to block everything else
+// The "Firewall Rule Builder" lab, drawn as a map of the network: where connections come from, the firewall
+// holding the student's rules (and a fixed last line saying what happens when no rule matches), and the
+// server's numbered doors. Students set the rules, then send six made-up connections through. The test plays
+// on the map, one connection at a time (in at most 15 seconds): a packet leaves where the connection starts
+// and travels to the firewall, each of the student's rules it reaches lights up as "no match" or "match", and
+// a packet goes on to the right door or is stopped. Then the mission's goals tick or cross, each rule gets a
+// line saying how it did and why, and a table shows what happened to each connection. It teaches that the first matching rule wins, to open only what's needed, and to block everything else
 // by default. Students only choose from lists; nothing is typed, sent or saved.
 // See js/labs.js for what each field means and how to add a new lab.
 
@@ -14,13 +15,20 @@ const FIREWALL_ACTIONS = [
   { id: "block", name: "Block" }
 ];
 
-// The services on the server. Their port numbers (the "numbered doors" from Guard the Network) are listed in
-// the mission rather than in the lists, so the lists stay short enough to sit side by side.
+// The services on the server, each behind its own numbered door (port), as in Guard the Network.
+// The map draws a door for each one with a port, top to bottom in this order.
 const FIREWALL_SERVICES = [
   { id: "any", name: "any service" },
-  { id: "website", name: "website" },
-  { id: "remote", name: "remote login" },
-  { id: "database", name: "database" }
+  { id: "website", name: "website", port: 443 },
+  { id: "remote", name: "remote login", port: 22 },
+  { id: "database", name: "database", port: 3306 }
+];
+
+// The mission's goals. Each test connection checks one of them (its goal is the place in this list).
+const FIREWALL_GOALS = [
+  "Anyone can visit the school website",
+  "Only the IT room can use remote login",
+  "Everything else is kept out – including the database"
 ];
 
 // Where a rule applies. Places nest: the IT room is part of the school network, and both are part of
@@ -32,42 +40,42 @@ const FIREWALL_PLACES = [
 ];
 
 // The six made-up connections the test sends. short names each one inside a sentence;
-// shouldPass says what the mission wants; why says why, in plain words.
+// shouldPass says what the mission wants; why says why, in plain words; goal is the goal it checks.
 const FIREWALL_CONNECTIONS = [
   {
     who: "A visitor on the internet opens the school website",
     short: "the visitor's website visit",
-    service: "website", from: "internet", shouldPass: true,
+    service: "website", from: "internet", shouldPass: true, goal: 0,
     why: "Anyone should be able to visit the school website."
   },
   {
     who: "A teacher on the school network opens the school website",
     short: "the teacher's website visit",
-    service: "website", from: "school", shouldPass: true,
+    service: "website", from: "school", shouldPass: true, goal: 0,
     why: "People at school need the website too."
   },
   {
     who: "IT staff in the IT room log in remotely to look after the server",
     short: "IT room remote login",
-    service: "remote", from: "itroom", shouldPass: true,
+    service: "remote", from: "itroom", shouldPass: true, goal: 1,
     why: "The IT team needs remote login to look after the server."
   },
   {
     who: "A laptop elsewhere on the school network tries remote login",
     short: "remote login from another school laptop",
-    service: "remote", from: "school", shouldPass: false,
+    service: "remote", from: "school", shouldPass: false, goal: 1,
     why: "Only the IT room needs remote login – any other computer at school could be borrowed or have malware on it."
   },
   {
     who: "Someone on the internet tries remote login",
     short: "remote login from the internet",
-    service: "remote", from: "internet", shouldPass: false,
+    service: "remote", from: "internet", shouldPass: false, goal: 1,
     why: "People online try remote login doors all day, guessing passwords – so it should stay shut to the internet."
   },
   {
     who: "Someone on the internet tries to reach the database",
     short: "the database from the internet",
-    service: "database", from: "internet", shouldPass: false,
+    service: "database", from: "internet", shouldPass: false, goal: 2,
     why: "The database holds students' records and only the website on the server itself needs it, so nobody outside should reach it."
   }
 ];
@@ -326,7 +334,7 @@ LABS.push({
   scene: "rules",
   title: "Firewall Rule Builder",
   summary: "Set a school server's firewall rules, then test them with made-up traffic.",
-  intro: "A firewall checks every connection against its list of rules, from the top, and the first rule that matches decides. You look after the firewall in front of Northfield School's web server – set its rules, then test them.",
+  intro: "You look after the firewall in front of Northfield School's web server. Set its rules so the server is open only where it should be, then test them with made-up connections.",
 
   setup: function (container) {
     // Small helpers to build the page.
@@ -355,61 +363,127 @@ LABS.push({
       element.textContent = text;
       return element;
     }
+    function span(text, className) {
+      const element = document.createElement("span");
+      if (className) {
+        element.className = className;
+      }
+      element.textContent = text;
+      return element;
+    }
 
     // Screen readers hear what a button did (a rule moved, added or removed) through this hidden message.
     const announcer = document.createElement("p");
     announcer.className = "visually-hidden";
     announcer.setAttribute("aria-live", "polite");
 
-    // ---- 1. Your mission ----
-    const missionPart = part("1. Your mission");
+    // Everything the lab shows sits in this box, so Skip can switch every animation off in one go.
+    const lab = document.createElement("div");
+    lab.className = "firewall-lab";
+
+    // ---- The mission: three goals that tick or cross after a test ----
+    const missionPart = part("Your mission");
+    missionPart.classList.add("firewall-mission");
     const goals = document.createElement("ul");
     goals.className = "firewall-goals";
-    for (const goal of [
-      "anyone can visit the school website",
-      "only the IT room can use remote login",
-      "everything else is kept out – including the database."
-    ]) {
+    const goalItems = FIREWALL_GOALS.map(function (goal) {
       const item = document.createElement("li");
-      item.textContent = goal;
+      const box = span("☐", "firewall-goal-box");
+      box.setAttribute("aria-hidden", "true");
+      item.append(box, goal);
       goals.appendChild(item);
-    }
+      return item;
+    });
+    const missionResult = document.createElement("div"); // filled after a test
+    missionResult.className = "firewall-mission-result";
     missionPart.append(
       paragraph("Set the rules so that:"),
       goals,
-      paragraph("The server runs three services, each behind its own numbered door (port): the website (HTTPS, port 443), remote login (SSH, port 22) and the database (port 3306).", "small lab-tip"),
-      paragraph("The firewall checks rules from the top and stops at the first one that matches. If no rule matches, this firewall lets the connection through.", "small lab-tip"));
+      paragraph("The firewall has just one rule now – something's wrong with it. Test it to find out what, then fix it and add the rules you need.", "small lab-tip"),
+      missionResult);
 
-    // ---- 2. Your rules ----
+    // ---- The map: where connections come from, the firewall with its rules, and the server's doors ----
     // The rules are the lab's only state. Each is a copy, so editing never changes the starting rules.
     let rules = FIREWALL_START_RULES.map(function (rule) {
       return Object.assign({}, rule);
     });
 
-    const rulesPart = part("2. Your rules");
+    // The places and the doors are a picture: the rules and the results say the same in words.
+    const sources = document.createElement("div");
+    sources.className = "firewall-map-sources";
+    sources.setAttribute("aria-hidden", "true");
+    sources.appendChild(span("From", "firewall-map-head"));
+    const sourceNodes = FIREWALL_SOURCES.map(function (source) {
+      const node = span(source.name, "firewall-map-node");
+      sources.appendChild(node);
+      return node;
+    });
+
+    // The services with a door on the server, top to bottom.
+    const doorServices = FIREWALL_SERVICES.filter(function (service) {
+      return service.port;
+    });
+    const server = document.createElement("div");
+    server.className = "firewall-map-server";
+    server.setAttribute("aria-hidden", "true");
+    server.appendChild(span("🖥️ School server", "firewall-map-head"));
+    const doors = doorServices.map(function (service) {
+      const door = span("🚪 " + service.name + " ", "firewall-door");
+      const port = document.createElement("b");
+      port.textContent = ":" + service.port;
+      door.appendChild(port);
+      server.appendChild(door);
+      return door;
+    });
+
+    // The packets travel through these two lanes, into the firewall and out of it to a door.
+    const laneIn = document.createElement("div");
+    laneIn.className = "firewall-lane";
+    laneIn.setAttribute("aria-hidden", "true");
+    const laneOut = document.createElement("div");
+    laneOut.className = "firewall-lane";
+    laneOut.setAttribute("aria-hidden", "true");
+
+    // The firewall: its rules, the button to add one, and what happens when no rule matches.
+    const firewall = document.createElement("section");
+    firewall.className = "firewall-box";
+    const firewallTitle = document.createElement("h3");
+    firewallTitle.textContent = "🧱 Firewall";
     const ruleList = document.createElement("ol");
     ruleList.className = "firewall-rules";
     const addButton = button("Add rule", "button-link secondary");
     const addRow = document.createElement("div");
     addRow.className = "button-row";
-    addRow.appendChild(addButton);
-    rulesPart.append(
-      paragraph("This is the only rule the server has now – something's wrong with it. Test it to find out what, then fix it and add the rules you need."),
-      ruleList, addRow, paragraph("This firewall holds up to " + FIREWALL_MAX_RULES + " rules.", "small lab-tip"));
+    addRow.append(addButton, paragraph("It holds up to " + FIREWALL_MAX_RULES + " rules.", "small lab-tip"));
+    // Not a rule you can change: it's what this firewall does when none of your rules match.
+    const fallback = document.createElement("div");
+    fallback.className = "firewall-default";
+    fallback.append(span("No rule matched", ""), span("→ let through", ""));
+    // Framed like a device: a header strip with its name and how it works, then a panel holding the rules.
+    const firewallHead = document.createElement("div");
+    firewallHead.className = "firewall-box-head";
+    firewallHead.append(firewallTitle,
+      paragraph("It checks your rules from the top, and the first one that matches decides.", "small lab-tip"));
+    const firewallBody = document.createElement("div");
+    firewallBody.className = "firewall-box-body";
+    firewallBody.append(ruleList, addRow, fallback);
+    firewall.append(firewallHead, firewallBody);
+
+    const map = document.createElement("div");
+    map.className = "firewall-map";
+    map.append(sources, laneIn, firewall, laneOut, server);
 
     // One drop-down list for a rule: its hidden label names the rule, e.g. "Rule 2 action".
     function choiceList(ruleNumber, field, choices, rule) {
       const label = document.createElement("label");
       label.className = "firewall-field";
-      const name = document.createElement("span");
-      name.className = "visually-hidden";
-      name.textContent = "Rule " + ruleNumber + " " + field;
+      const name = span("Rule " + ruleNumber + " " + field, "visually-hidden");
       const select = document.createElement("select");
       select.className = "lab-select";
       for (const choice of choices) {
         const option = document.createElement("option");
         option.value = choice.id;
-        option.textContent = choice.name;
+        option.textContent = choice.name + (choice.port ? " (port " + choice.port + ")" : "");
         select.appendChild(option);
       }
       select.value = rule[field]; // field is "action", "service" or "from", the rule's own names
@@ -429,9 +503,7 @@ LABS.push({
         const number = index + 1;
         const row = document.createElement("li");
         row.className = "firewall-rule";
-        const label = document.createElement("span");
-        label.className = "firewall-number";
-        label.textContent = "Rule " + number;
+        const label = span("Rule " + number, "firewall-number");
 
         const buttons = document.createElement("div");
         buttons.className = "firewall-buttons";
@@ -459,10 +531,10 @@ LABS.push({
 
         row.append(
           label,
+          buttons,
           choiceList(number, "action", FIREWALL_ACTIONS, rule),
           choiceList(number, "service", FIREWALL_SERVICES, rule),
-          choiceList(number, "from", FIREWALL_PLACES, rule),
-          buttons);
+          choiceList(number, "from", FIREWALL_PLACES, rule));
         ruleList.appendChild(row);
       });
 
@@ -517,19 +589,17 @@ LABS.push({
       announcer.textContent = "Rule " + rules.length + " added at the bottom.";
     });
 
-    // ---- 3. Test your rules ----
-    const testPart = part("3. Test your rules");
+    // ---- Testing ----
     const testButton = button("Test my rules");
     const resetButton = button("Reset", "button-link secondary");
     const testRow = document.createElement("div");
     testRow.className = "button-row";
     testRow.append(testButton, resetButton);
-    // Everything a test shows under the buttons. It is built again on every test and emptied by any change.
+    const runSlot = document.createElement("div"); // the test's card and Skip go here, above the map
+    // Every connection's result, under the buttons. It is built again on every test and emptied by any change.
     const output = document.createElement("div");
     output.className = "firewall-output";
-    testPart.append(testRow, output);
 
-    // While a test plays, a card and a picture of the network sit above the rules, with Skip next to the card.
     const skipButton = button("Skip to results", "button-link secondary");
     // Buttons have their own display rule, which would beat hidden, so Skip is hidden by this plain box.
     const skipBox = document.createElement("span");
@@ -554,111 +624,76 @@ LABS.push({
       return element;
     }
 
-    // Takes the run off the rules. (Changing a list doesn't redraw the rules, so the marks are removed here.)
+    // Takes the run off the map and the rules. (Changing a list doesn't redraw the rules, so marks are removed here.)
     function clearRun() {
       if (runHead) {
         runHead.remove();
         runHead = null;
       }
-      for (const extra of ruleList.querySelectorAll(".firewall-run-marks, .firewall-glow")) {
+      for (const extra of map.querySelectorAll(".firewall-run-marks, .firewall-glow, .firewall-packet")) {
         extra.remove();
       }
-      rulesPart.classList.remove("firewall-skip");
+      lab.classList.remove("firewall-skip", "firewall-running");
       skipBox.hidden = true;
     }
 
+    // Takes every result away, because they would describe rules that have changed.
     function clearResults() {
       clearRun();
+      for (const extra of lab.querySelectorAll(".firewall-badge, .firewall-goal-result")) {
+        extra.remove();
+      }
+      missionResult.replaceChildren();
       output.replaceChildren();
-      output.classList.remove("firewall-skip");
     }
 
-    // The network for the test: where connections come from, the firewall and the server. Each connection's
-    // packet leaves its starting place, travels to the firewall, waits while the rules are checked, then
-    // goes on to the server or is stopped there with a 🚫.
-    function drawNetwork(timeline) {
-      const net = document.createElement("div");
-      net.className = "firewall-net";
-
-      const sources = document.createElement("div");
-      sources.className = "firewall-net-sources";
-      for (const source of FIREWALL_SOURCES) {
-        const place = document.createElement("span");
-        place.className = "firewall-net-source";
-        place.textContent = source.name;
-        for (const turn of timeline) {
-          if (turn.connection.from === source.id) {
-            place.appendChild(moment("span", "firewall-glow firewall-glow-source", "", turn.start, turn.end - turn.start));
-          }
-        }
-        sources.appendChild(place);
-      }
-
-      // The packets travel across this lane; the firewall stands in its middle.
-      const lane = document.createElement("div");
-      lane.className = "firewall-net-lane";
-      const wall = document.createElement("span");
-      wall.className = "firewall-net-wall";
-      const wallName = document.createElement("span");
-      wallName.className = "firewall-net-name";
-      wallName.textContent = "🧱 Firewall";
-      wall.appendChild(wallName);
-      lane.appendChild(wall);
-
-      const server = document.createElement("span");
-      server.className = "firewall-net-server";
-      server.textContent = "🖥️ Server";
-
+    // The packets for the test, on the map. Each connection's place lights up and its packet slides to the
+    // firewall, waits while the rules are checked, then a packet goes on to the right door (which lights up)
+    // or it stays stopped at the firewall with a 🚫. Lanes, places and doors share the same rows, so a packet
+    // sits on its place's row (--row) and moves by whole rows (--rows) to its door.
+    function drawPackets(timeline) {
       for (const turn of timeline) {
         const letIn = turn.deciding === -1 || rules[turn.deciding].action === "allow";
         const row = FIREWALL_SOURCES.findIndex(function (source) {
           return source.id === turn.connection.from;
         });
-        // The firewall flashes green or red as it decides, and the server lights up when a packet arrives.
-        wall.appendChild(moment("span", "firewall-net-flash firewall-net-" + (letIn ? "allow" : "block"), "", turn.decide, turn.end - turn.decide));
-        if (letIn) {
-          server.appendChild(moment("span", "firewall-glow firewall-glow-allow", "", turn.arrive, turn.end - turn.arrive));
-        }
-
-        // A packet is three boxes inside each other, each as wide as the lane, so moving one by 50% of its
-        // own width moves it half-way across: the outer box shows it for its turn, the middle one carries it
-        // to the firewall, and the inner one carries it on to the server (up or down to the server's row)
-        // or bounces it back a little.
-        const packet = moment("span", "firewall-packet", "", turn.start, turn.end - turn.start);
-        packet.style.setProperty("--row", row);
-        const toWall = document.createElement("span");
-        toWall.className = "firewall-packet-go";
-        timed(toWall, turn.start, turn.atWall - turn.start);
-        const onward = document.createElement("span");
-        onward.className = letIn ? "firewall-packet-on" : "firewall-packet-back";
-        onward.style.setProperty("--rows", 1 - row); // the server is level with the middle row
-        timed(onward, turn.decide, turn.arrive - turn.decide);
-        const chip = document.createElement("span");
-        chip.className = "firewall-packet-chip";
-        const service = FIREWALL_SERVICES.find(function (entry) {
-          return entry.id === turn.connection.service;
+        const doorRow = doorServices.findIndex(function (service) {
+          return service.id === turn.connection.service;
         });
-        chip.textContent = "📨 " + service.name;
+        sourceNodes[row].appendChild(moment("span", "firewall-glow firewall-glow-source", "", turn.start, turn.end - turn.start));
+
+        // Into the firewall: a box as wide as the lane slides by its own width, so the packet crosses the lane.
+        const inward = moment("span", "firewall-packet", "", turn.start, (letIn ? turn.decide : turn.end) - turn.start);
+        inward.style.setProperty("--row", row);
+        const toWall = span("", "firewall-packet-go");
+        timed(toWall, turn.start, turn.atWall - turn.start);
+        const chip = span("📨", "firewall-packet-chip");
         if (!letIn) {
-          const stop = document.createElement("span");
-          stop.className = "firewall-reveal";
-          stop.textContent = " 🚫";
+          const stop = span(" 🚫", "firewall-reveal");
           timed(stop, turn.decide);
           chip.appendChild(stop);
         }
-        onward.appendChild(chip);
-        toWall.appendChild(onward);
-        packet.appendChild(toWall);
-        lane.appendChild(packet);
-      }
+        toWall.appendChild(chip);
+        inward.appendChild(toWall);
+        laneIn.appendChild(inward);
 
-      net.append(sources, lane, server);
-      return net;
+        if (letIn) {
+          // Out of the firewall and on to the door of the service it asked for.
+          const outward = moment("span", "firewall-packet", "", turn.decide, turn.end - turn.decide);
+          outward.style.setProperty("--row", row);
+          const toDoor = span("", "firewall-packet-on");
+          toDoor.style.setProperty("--rows", doorRow - row);
+          timed(toDoor, turn.decide, turn.arrive - turn.decide);
+          toDoor.appendChild(span("📨", "firewall-packet-chip"));
+          outward.appendChild(toDoor);
+          laneOut.appendChild(outward);
+          doors[doorRow].appendChild(moment("span", "firewall-glow firewall-glow-allow", "", turn.arrive, turn.end - turn.arrive));
+        }
+      }
     }
 
-    // Plays the test: a card for each connection in turn, the network picture with its packet, a glow and a
-    // mark on each of the student's rules it reaches, and what happened. All of it is a picture of the results
-    // below, so screen readers skip it.
+    // Plays the test: a card for each connection in turn above the map, the packets on the map, and a glow and a
+    // mark on each of the student's rules it reaches. All of it is a picture of the results, so screen readers skip it.
     function showRun(timeline) {
       const finish = timeline[timeline.length - 1].end;
 
@@ -669,35 +704,35 @@ LABS.push({
         cards.appendChild(moment("p", "firewall-run-card", "Test " + (index + 1) + " of " + timeline.length + ": " + turn.connection.who,
           turn.start, turn.end - turn.start));
       });
-      const finished = paragraph("Test finished – your results are below.", "firewall-run-card firewall-reveal");
+      const finished = paragraph("Test finished – your results are on the mission, your rules and below.", "firewall-run-card firewall-reveal");
       timed(finished, finish);
       finished.addEventListener("animationend", function () {
         skipBox.hidden = true; // nothing left to skip
+        lab.classList.remove("firewall-running"); // the rules' badges can show now
       });
       cards.appendChild(finished);
       const top = document.createElement("div");
       top.className = "firewall-run-top";
       top.append(cards, skipBox);
 
-      // What happened to each packet, under the picture.
+      // What happened to each packet, one line per turn in the same place.
       const outcomes = document.createElement("div");
       outcomes.className = "firewall-run-outcomes";
+      outcomes.setAttribute("aria-hidden", "true");
       for (const turn of timeline) {
         const letIn = turn.deciding === -1 || rules[turn.deciding].action === "allow";
         const word = !letIn ? "🚫 Kept out by Rule " + (turn.deciding + 1) : turn.deciding === -1 ? "➜ Let in – no rule matched" : "➜ Let in by Rule " + (turn.deciding + 1);
         outcomes.appendChild(moment("span", "firewall-mark firewall-mark-" + (letIn ? "allow" : "block"), word, turn.arrive, turn.end - turn.arrive));
       }
 
-      const picture = document.createElement("div");
-      picture.className = "firewall-run-picture";
-      picture.setAttribute("aria-hidden", "true");
-      picture.append(drawNetwork(timeline), outcomes);
-
       runHead = document.createElement("div");
       runHead.className = "firewall-run-head";
-      runHead.append(top, picture);
+      runHead.append(top, outcomes);
       skipBox.hidden = false;
-      rulesPart.insertBefore(runHead, ruleList);
+      runSlot.appendChild(runHead);
+      // While it plays, the rules' badges are kept out of the way, so the rules don't jump apart.
+      lab.classList.add("firewall-running");
+      drawPackets(timeline);
 
       Array.from(ruleList.children).forEach(function (row, index) {
         const marks = document.createElement("span");
@@ -717,19 +752,23 @@ LABS.push({
         row.querySelector(".firewall-number").appendChild(marks);
       });
 
-      // Bring the picture into view if it isn't, so the student can watch.
+      // Bring the card and the map into view if they aren't, so the student can watch.
       const shown = runHead.getBoundingClientRect();
       if (shown.top < 0 || shown.bottom > window.innerHeight) {
-        rulesPart.scrollIntoView({ behavior: "smooth", block: "start" });
+        runHead.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
 
-    function heading(text, at) {
-      const title = document.createElement("h4");
-      title.className = "firewall-reveal";
-      title.textContent = text;
-      timed(title, at);
-      return title;
+    // A result line on a rule (or on the "no rule matched" line): ✓ worked, ✗ failed or – never used.
+    // The symbol is a picture of the words, so screen readers skip it. Like the mission's results (firewall-after),
+    // it's kept out of the way while a test plays (it would leave a gap), and fades in when the run ends or on Skip.
+    function badge(status, text) {
+      const line = document.createElement("p");
+      line.className = "firewall-badge firewall-after firewall-badge-" + status;
+      const symbol = span(status === "worked" ? "✓ " : status === "failed" ? "✗ " : "– ", "");
+      symbol.setAttribute("aria-hidden", "true");
+      line.append(symbol, text);
+      return line;
     }
 
     // Sends every made-up connection through the rules. Everything is worked out and put on the page now
@@ -737,63 +776,81 @@ LABS.push({
     testButton.addEventListener("click", function () {
       clearResults();
       const timeline = firewallTimeline(rules);
-      const finish = timeline[timeline.length - 1].end;
       // With less motion there's nothing to watch, so the run isn't shown and everything appears at once.
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      // What happened to each connection, and why - each shown as its turn ends.
-      const results = document.createElement("ol");
-      results.className = "firewall-results";
-      let handledRight = 0;
+      // Each connection's result, as a row of the table, shown as its turn ends.
+      const table = document.createElement("table");
+      table.className = "firewall-table";
+      const head = document.createElement("tr");
+      for (const title of ["Test connection", "Should be", "What happened"]) {
+        const cell = document.createElement("th");
+        cell.scope = "col";
+        cell.textContent = title;
+        head.appendChild(cell);
+      }
+      const headGroup = document.createElement("thead");
+      headGroup.appendChild(head);
+      const body = document.createElement("tbody");
+      const correct = [];
       for (const turn of timeline) {
         const connection = turn.connection;
         const verdict = firewallVerdict(rules, connection);
-        if (verdict.correct) {
-          handledRight += 1;
+        correct.push(verdict.correct);
+        const row = document.createElement("tr");
+        row.className = "firewall-reveal " + (verdict.correct ? "firewall-right" : "firewall-wrong");
+        timed(row, turn.end);
+        const who = document.createElement("td");
+        who.append(span(connection.who, "firewall-who"), span(verdict.reason, "small"));
+        const should = document.createElement("td");
+        should.textContent = connection.shouldPass ? "Let in" : "Kept out";
+        const got = document.createElement("td");
+        got.className = "firewall-got";
+        const symbol = span(verdict.correct ? "✓ " : "✗ ", "");
+        symbol.setAttribute("aria-hidden", "true");
+        got.append(symbol, verdict.outcome);
+        row.append(who, should, got);
+        body.appendChild(row);
+      }
+      table.append(headGroup, body);
+      const tableTitle = document.createElement("h4");
+      tableTitle.className = "firewall-reveal";
+      tableTitle.textContent = "Each test connection";
+      timed(tableTitle, timeline[0].end);
+      output.append(tableTitle, table);
+
+      // The mission: a goal is met when every connection that checks it was handled correctly.
+      const handledRight = correct.filter(Boolean).length;
+      let goalsMet = 0;
+      goalItems.forEach(function (item, goal) {
+        const met = FIREWALL_CONNECTIONS.every(function (connection, position) {
+          return connection.goal !== goal || correct[position];
+        });
+        if (met) {
+          goalsMet += 1;
         }
-        const item = document.createElement("li");
-        item.className = "firewall-result firewall-reveal " + (verdict.correct ? "firewall-right" : "firewall-wrong");
-        timed(item, turn.end);
-        // ✓ and ✗ are pictures of the words after them, so screen readers skip them.
-        const outcome = paragraph("", "firewall-outcome");
-        const symbol = document.createElement("span");
-        symbol.setAttribute("aria-hidden", "true");
-        symbol.textContent = verdict.correct ? "✓ " : "✗ ";
-        outcome.append(symbol, verdict.outcome + (verdict.correct ? " – just right" : " – not what the mission wants"));
-        item.append(paragraph(connection.who, "firewall-who"), outcome, paragraph(verdict.reason, "small"));
-        results.appendChild(item);
+        const result = span(met ? "✓ Done" : "✗ Not yet", "firewall-goal-result firewall-after " + (met ? "firewall-goal-done" : "firewall-goal-not"));
+        item.appendChild(result);
+      });
+      const score = paragraph(goalsMet + " of " + FIREWALL_GOALS.length + " goals met · " + handledRight + " of " + FIREWALL_CONNECTIONS.length +
+        " test connections handled correctly.", "lab-summary firewall-after");
+      missionResult.appendChild(score);
+      if (goalsMet === FIREWALL_GOALS.length) {
+        const success = paragraph("🛡️ Server locked down! The website is open, remote login is only for the IT room, and everything else is blocked.", "lab-success firewall-after");
+        missionResult.appendChild(success);
       }
 
-      const score = paragraph(handledRight + " of " + FIREWALL_CONNECTIONS.length + " handled correctly.", "lab-summary firewall-reveal");
-      timed(score, finish);
-      output.appendChild(score);
-      if (handledRight === FIREWALL_CONNECTIONS.length) {
-        const success = paragraph("🛡️ All 6 handled correctly – the website is open, remote login is only for the IT room, and everything else is blocked. Server locked down!", "lab-success firewall-reveal");
-        timed(success, finish);
-        output.appendChild(success);
-      }
-
-      // How each rule did: ✓ worked, ✗ failed, – never used. The symbols are pictures of the words.
+      // How each rule did, on the rule itself; and the connections no rule matched, on the "no rule matched" line.
       const report = firewallRuleReport(rules);
-      const reportList = document.createElement("ol");
-      reportList.className = "firewall-report firewall-reveal";
-      timed(reportList, finish);
-      const lines = report.rules.slice();
+      report.rules.forEach(function (line, index) {
+        ruleList.children[index].appendChild(badge(line.status, line.text));
+      });
       if (report.noMatch) {
-        lines.push({ status: report.noMatch.correct ? "worked" : "failed", text: report.noMatch.text });
-      }
-      for (const line of lines) {
-        const item = document.createElement("li");
-        item.className = "firewall-report-item firewall-report-" + line.status;
-        const symbol = document.createElement("span");
-        symbol.setAttribute("aria-hidden", "true");
-        symbol.textContent = line.status === "worked" ? "✓ " : line.status === "failed" ? "✗ " : "– ";
-        item.append(symbol, line.text);
-        reportList.appendChild(item);
+        fallback.appendChild(badge(report.noMatch.correct ? "worked" : "failed", report.noMatch.text));
       }
 
-      output.append(heading("How each rule did", finish), reportList, heading("Each test connection", timeline[0].end), results);
-      announcer.textContent = handledRight + " of " + FIREWALL_CONNECTIONS.length + " handled correctly. Your results and how each rule did are below.";
+      announcer.textContent = handledRight + " of " + FIREWALL_CONNECTIONS.length + " handled correctly. " + goalsMet + " of " +
+        FIREWALL_GOALS.length + " goals met. Your results are on your mission, your rules and below.";
       if (!still) {
         showRun(timeline);
       }
@@ -801,10 +858,10 @@ LABS.push({
 
     // Shows the end of the test at once: switching the animations off leaves everything where it ends.
     skipButton.addEventListener("click", function () {
-      rulesPart.classList.add("firewall-skip");
-      output.classList.add("firewall-skip");
+      lab.classList.add("firewall-skip");
+      lab.classList.remove("firewall-running");
       skipBox.hidden = true;
-      testButton.focus(); // the pressed button has gone; Test is just above the results
+      testButton.focus(); // the pressed button has gone; Test is just under the map
     });
 
     resetButton.addEventListener("click", function () {
@@ -816,7 +873,8 @@ LABS.push({
       announcer.textContent = "Rules reset to the start.";
     });
 
-    container.append(missionPart, rulesPart, testPart, announcer);
+    lab.append(missionPart, runSlot, map, testRow, output);
+    container.append(lab, announcer);
     drawRules();
   }
 });
