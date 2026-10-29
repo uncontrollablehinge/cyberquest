@@ -70,23 +70,96 @@ function optionOrder(question) {
   return question.keepOrder ? writtenIndexes : shuffle(writtenIndexes);
 }
 
-// The parts of an example email that can be clicked in a hotspot question, in the order they appear.
-// Each has a name (what correctPart refers to), a label shown before it, its text, and an optional style.
+// The parts of an example email, in the order they are drawn: the subject, the sender, each message line,
+// then any link and attachment. Each has a name (what a click-the-red-flag question's correctPart refers to),
+// its text, and a class that says what kind of part it is.
 function emailParts(email) {
   const parts = [
-    { name: "from", label: "From: ", text: email.from },
-    { name: "subject", label: "Subject: ", text: email.subject, className: "part-subject" }
+    { name: "subject", text: email.subject, className: "email-subject" },
+    { name: "from", text: email.from, className: "email-sender" }
   ];
   email.body.forEach(function (line, index) {
-    parts.push({ name: "body-" + index, label: "", text: line });
+    parts.push({ name: "body-" + index, text: line, className: "email-line" });
   });
   if (email.linkText) {
-    parts.push({ name: "link", label: "", text: email.linkText, className: "fake-link" });
+    parts.push({ name: "link", text: email.linkText, className: "email-link" });
   }
   if (email.attachment) {
-    parts.push({ name: "attachment", label: "📎 ", text: email.attachment, className: "attachment" });
+    parts.push({ name: "attachment", text: email.attachment, className: "email-attachment" });
   }
   return parts;
+}
+
+// Splits a sender like "ShopSmart Security <security@shopsmart.example>" into its name and its address.
+// A sender that is just an address keeps it all as the name.
+function emailSender(from) {
+  const match = /^(.*?)\s*(<[^>]+>)$/.exec(from);
+  return match ? { name: match[1], address: match[2] } : { name: from, address: "" };
+}
+
+// What one part of an example email shows. "Subject: " and "From: " are read out by screen readers but hidden
+// on screen, as in a mail app. The avatar and "to me" line are decoration, so screen readers skip them.
+function emailPartContent(part) {
+  function span(text, className) {
+    const element = document.createElement("span");
+    element.className = className;
+    element.textContent = text;
+    return element;
+  }
+  if (part.name === "subject") {
+    return [span("Subject: ", "visually-hidden"), part.text];
+  }
+  if (part.name === "from") {
+    const sender = emailSender(part.text);
+    const first = sender.name.charAt(0).toUpperCase();
+    const avatar = span(/[A-Z]/.test(first) ? first : "?", "email-avatar");
+    avatar.setAttribute("aria-hidden", "true");
+    const who = span("", "email-who");
+    who.append(span("From: ", "visually-hidden"), span(sender.name, "email-name"));
+    if (sender.address) {
+      who.appendChild(span(" " + sender.address, "email-address")); // the space makes it read "Name <address>"
+    }
+    const to = span("to me · Today, 9:41", "email-to");
+    to.setAttribute("aria-hidden", "true");
+    who.appendChild(to);
+    return [avatar, who];
+  }
+  // The link only LOOKS like a button. It is a <span> with no web address behind it,
+  // so a student can never be sent to a website by clicking it.
+  if (part.name === "link") {
+    return [span(part.text, "fake-link")];
+  }
+  if (part.name === "attachment") {
+    return [span("📎 " + part.text, "attachment")];
+  }
+  return [part.text]; // a message line
+}
+
+// The made-up mail app around every example email: a title bar and a toolbar. They are decoration, so they
+// are hidden from screen readers and nothing in them can be clicked. Gives back the window's parts, pane last.
+function emailWindow(pane) {
+  const bar = document.createElement("div");
+  bar.className = "email-bar";
+  bar.setAttribute("aria-hidden", "true");
+  for (const colour of ["red", "amber", "green"]) {
+    const light = document.createElement("span");
+    light.className = "email-light email-light-" + colour;
+    bar.appendChild(light);
+  }
+  const title = document.createElement("span");
+  title.className = "email-title";
+  title.textContent = "Inbox – Pretend Mail";
+  bar.appendChild(title);
+
+  const tools = document.createElement("div");
+  tools.className = "email-tools";
+  tools.setAttribute("aria-hidden", "true");
+  for (const tool of ["↩ Reply", "↪ Forward", "🗑 Delete"]) {
+    const word = document.createElement("span");
+    word.textContent = tool;
+    tools.appendChild(word);
+  }
+  return [bar, tools, pane];
 }
 
 const QUESTION_TYPES = {
@@ -306,30 +379,27 @@ const QUESTION_TYPES = {
     drawsEmail: true,
     render: function (question, box, answer) {
       addHint(box, "Click the part of the email that gives it away.");
-      const email = document.createElement("article");
-      email.className = "email email-clickable";
+      // The same mail-app window as every example email, with each part a button.
+      const pane = document.createElement("div");
+      pane.className = "email-pane";
 
       for (const part of emailParts(question.email)) {
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "hotspot-part";
+        button.className = "hotspot-part " + part.className;
         button.dataset.part = part.name;
 
         const mark = document.createElement("span"); // filled with ✓ or ✗ after answering
         mark.className = "part-mark";
-        const label = document.createElement("span");
-        label.className = "part-label";
-        label.textContent = part.label;
-        const text = document.createElement("span");
-        text.className = "part-text" + (part.className ? " " + part.className : "");
-        text.textContent = part.text;
-
-        button.append(mark, label, text);
+        button.append(mark, ...emailPartContent(part));
         button.addEventListener("click", function () {
           answer(part.name);
         });
-        email.appendChild(button);
+        pane.appendChild(button);
       }
+      const email = document.createElement("article");
+      email.className = "email email-clickable";
+      email.append(...emailWindow(pane));
       box.appendChild(email);
     },
     isCorrect: function (question, response) {

@@ -26,9 +26,6 @@ const progressFill = document.getElementById("progress-fill");
 const scoreText = document.getElementById("score");
 const questionSource = document.getElementById("question-source");
 const emailCard = document.getElementById("email");
-const emailFrom = document.getElementById("email-from");
-const emailSubject = document.getElementById("email-subject");
-const emailBody = document.getElementById("email-body");
 const evidenceBox = document.getElementById("evidence");
 const evidenceLabel = document.getElementById("evidence-label");
 const evidenceText = document.getElementById("evidence-text");
@@ -87,35 +84,18 @@ function startQuiz() {
   renderQuestion();
 }
 
-// Draws the example email: sender, subject, message lines, and any link or attachment.
+// Draws the example email as a message in a made-up mail app: subject, sender, message lines, and any link
+// or attachment (see emailParts and emailWindow in question-types.js, which click-the-red-flag shares).
 function renderEmail(email) {
-  emailFrom.textContent = email.from;
-  emailSubject.textContent = email.subject;
-  emailBody.replaceChildren(); // remove the previous email's message
-
-  for (const line of email.body) {
-    const paragraph = document.createElement("p");
-    paragraph.textContent = line;
-    emailBody.appendChild(paragraph);
+  const pane = document.createElement("div");
+  pane.className = "email-pane";
+  for (const part of emailParts(email)) {
+    const block = document.createElement(part.name === "from" ? "div" : "p");
+    block.className = "email-part " + part.className;
+    block.append(...emailPartContent(part));
+    pane.appendChild(block);
   }
-
-  // The link only LOOKS like a link. It is a <span> with no web address behind it,
-  // so a student can never be sent to a website by clicking it.
-  if (email.linkText) {
-    const paragraph = document.createElement("p");
-    const fakeLink = document.createElement("span");
-    fakeLink.className = "fake-link";
-    fakeLink.textContent = email.linkText;
-    paragraph.appendChild(fakeLink);
-    emailBody.appendChild(paragraph);
-  }
-
-  if (email.attachment) {
-    const attachment = document.createElement("p");
-    attachment.className = "attachment";
-    attachment.textContent = "📎 " + email.attachment;
-    emailBody.appendChild(attachment);
-  }
+  emailCard.replaceChildren(...emailWindow(pane)); // also removes the previous email
 }
 
 // Shows the current question with its email (if it has one) and answer buttons.
