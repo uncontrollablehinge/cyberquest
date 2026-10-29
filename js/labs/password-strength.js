@@ -26,11 +26,19 @@ const PASSWORD_LEVELS = [
   { name: "Very strong", from: 1000000 * SECONDS_PER_YEAR }
 ];
 
-// What the lab says for each kind of password that attackers try early.
+// What the lab says for each kind of password that attackers try early: the headline (after the level's
+// name), then the warning that says why. The headline replaces the time to try every password, because a
+// huge number next to "Weak" is the part a beginner remembers; that time moves to the workings line.
+const PASSWORD_HEADLINES = {
+  common: "attackers would guess this almost instantly.",
+  swapped: "attackers would guess this almost instantly.",
+  pattern: "attackers try easy patterns like this early, so it wouldn't last long."
+};
+
 const PASSWORD_WARNINGS = {
-  common: "⚠️ This is one of the most common passwords. Attackers try lists of these first, so it would be guessed almost instantly.",
-  swapped: "⚠️ This is a common password with letters swapped for look-alike numbers or symbols (like @ for a). Attackers' computers try these swaps automatically, so it would be guessed almost instantly.",
-  pattern: "⚠️ This follows an easy pattern – a word, then numbers or a year. Attackers try patterns like this early, so the real time would be much shorter than this estimate."
+  common: "⚠️ This is one of the most common passwords. Attackers try lists of these first.",
+  swapped: "⚠️ This is a common password with letters swapped for look-alike numbers or symbols (like @ for a). Attackers' computers try these swaps automatically.",
+  pattern: "⚠️ This follows an easy pattern – a word, then numbers or a year. Attackers try patterns like this long before random guesses."
 };
 
 // Example practice passwords to try with one click: a common one, an easy pattern, look-alike swaps, a short
@@ -466,7 +474,8 @@ LABS.push({
 
       const name = document.createElement("strong");
       name.textContent = PASSWORD_LEVELS[level].name;
-      summary.replaceChildren(name, ": a computer could try every password like this in " + time + ".");
+      summary.replaceChildren(name, ": " +
+        (PASSWORD_HEADLINES[warningKind] || "a computer could try every password like this in " + time + "."));
 
       warning.textContent = PASSWORD_WARNINGS[warningKind] || "";
       warning.hidden = warning.textContent === "";
@@ -475,7 +484,9 @@ LABS.push({
         ? "🧮 This is made of " + words + " words, so an attacker can guess whole words instead of letters. From a list of " +
           WORD_LIST_SIZE.toLocaleString("en-GB") + " common words, that's " + describeCount(possible) + " possible passphrases."
         : "🧮 Possible passwords of this length and kind: " + describeCount(possible) + ".") +
-        " The time above is how long a computer would take to try them all. It's only an estimate: real attackers try common passwords and patterns first.";
+        (warningKind
+          ? " Trying them all would take " + time + ", but attackers would try this one among the first."
+          : " The time above is how long a computer would take to try them all. It's only an estimate: real attackers try common passwords and patterns first.");
       workings.hidden = false;
       vault.show(text, level, passwordSuggestions(text));
     }

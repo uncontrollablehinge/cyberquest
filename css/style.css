@@ -76,7 +76,8 @@
   --key: #221a14;           /* face of a dark key (answers, up and down, examples) */
   --key-hover: #2e2219;
   --key-border: #4a3424;
-  --key-edge: #9a3f00;      /* the orange side of every key */
+  --part-outline: #9a6440;  /* the dashed outline of a clickable email part or evidence line: 3:1 on the email pane and on --code-bg */
+  --key-edge: #9a3f00;     /* the orange side of every key */
   --key-shadow: rgba(0, 0, 0, 0.55);
   --key-highlight: rgba(255, 255, 255, 0.14);
   --key-shine: rgba(255, 255, 255, 0.55);   /* the shine that sweeps across the front-page Start buttons */
@@ -2540,7 +2541,7 @@ a:focus-visible {
   text-align: left;
   background: transparent;
   color: var(--text);
-  border: 2px dashed transparent;
+  border: 2px dashed var(--part-outline); /* shown at rest, so touch screens (with no hover) show what can be clicked */
   border-radius: 6px;
   font-weight: 400;
 }
@@ -2573,8 +2574,9 @@ a:focus-visible {
   padding: 6px 8px;
   text-align: left;
   background: transparent;
+  margin-block: 3px; /* a small gap, so neighbouring outlines don't merge into one thick line */
   color: var(--code-text);
-  border: 2px dashed transparent;
+  border: 2px dashed var(--part-outline);
   border-radius: 6px;
   font-weight: 400;
   white-space: pre-wrap;
@@ -2594,6 +2596,12 @@ a:focus-visible {
 
 .line-part:disabled {
   cursor: default;
+}
+
+/* After answering nothing can be clicked, so only the right and wrong parts keep an outline. */
+.hotspot-part:disabled:not(.correct, .wrong),
+.line-part:disabled:not(.correct, .wrong) {
+  border-color: transparent;
 }
 
 /* Check stays off until a line is picked. */
