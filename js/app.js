@@ -304,6 +304,7 @@ function setUpLevelFilter() {
     number.textContent = count;
     button.append(level + " ", number);
     button.addEventListener("click", function () {
+      stopCardEntrance();
       showLevel(level, count);
       buttons.forEach(function (other) {
         other.setAttribute("aria-pressed", String(other === button));
@@ -325,7 +326,8 @@ function openLab(lab) {
   labTitle.focus();
 }
 
-// The cards' entrance only plays on the first visit, so it stops once a challenge or lab opens.
+// The cards' entrance only plays on the first visit, so it stops once a challenge or lab opens, or a level filter
+// is used (cards shown again would otherwise replay it, one after another).
 function stopCardEntrance() {
   challengeList.classList.remove("cards-enter");
   labList.classList.remove("cards-enter");
