@@ -27,6 +27,7 @@ const headerStatusText = document.getElementById("header-status-text");
 const motionButton = document.getElementById("motion-button");
 const levelFilter = document.getElementById("level-filter");
 const levelStatus = document.getElementById("level-status");
+const opening = document.getElementById("opening");
 
 // Finds the challenge with this id, or gives back undefined if there isn't one.
 function findChallenge(id) {
@@ -244,6 +245,31 @@ function setUpHero() {
   addJump(tryLabButton, labsHeading);
 }
 
+// The opening scene (two vault doors that part, drawn by CSS) plays on every page load. When it ends it is removed,
+// so nothing is left on top of the page and the cards' entrance can start; a click, tap or key press removes it
+// straight away. The key still does its usual job (Tab still moves on).
+function setUpOpening() {
+  if (!opening) {
+    return;
+  }
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    opening.remove(); // no scene (CSS hides it), so don't keep it in the page
+    return;
+  }
+  function endOpening() {
+    opening.remove();
+    document.removeEventListener("pointerdown", endOpening);
+    document.removeEventListener("keydown", endOpening);
+  }
+  opening.addEventListener("animationend", function (event) {
+    if (event.animationName === "opening-gone") {
+      endOpening();
+    }
+  });
+  document.addEventListener("pointerdown", endOpening);
+  document.addEventListener("keydown", endOpening);
+}
+
 // The banner's Pause motion button stops everything that moves by itself and repeats (the card pictures, the keys'
 // shine, the logo, the banner's lights and the digital rain) and starts it again. It only adds the motion-paused
 // class to the page: CSS and the rain read it. Its name stays "Pause motion" and aria-pressed says whether it is on.
@@ -398,6 +424,7 @@ function route() {
 // An empty touch listener lets phones (Safari especially) show a button's pressed look while a finger is on it.
 document.addEventListener("touchstart", function () {}, { passive: true });
 
+setUpOpening();
 setUpMotionButton();
 setUpHero();
 renderHome();
