@@ -39,7 +39,8 @@
 /* Colours used across the site, kept in one place so they are easy to change.
    Rules below only ever use these var(--...) names.
    CyberQuest has one look, styled like a cyberpunk terminal: warm near-black with orange (actions),
-   amber (evidence), peach (links), white (focus) and hot pink (advanced) accents. */
+   amber (evidence), peach (links), white (focus) and hot pink (advanced) accents, plus a cyan used only for
+   the code terminal's Base64 app. */
 :root {
   color-scheme: dark; /* makes built-in parts like scrollbars dark too */
 
@@ -138,6 +139,18 @@
   --wifi-at-wifi: 1.1s;
   --wifi-at-third: 2.7s;
   --wifi-at-site: 4.3s;
+
+  /* Secret Code Playground's terminal: each app's colour (its tab, the window's edge and glow, its output text) */
+  --app-shift: var(--accent);
+  --app-shift-edge: var(--key-edge);
+  --app-shift-glow: rgba(255, 122, 26, 0.28);
+  --app-crack: var(--accent-2);
+  --app-crack-edge: #8c1f56;
+  --app-crack-glow: rgba(255, 79, 163, 0.28);
+  --app-base64: #3fe0d0;    /* cyan, the cyberpunk partner of orange */
+  --app-base64-edge: #0e6b63;
+  --app-base64-glow: rgba(63, 224, 208, 0.25);
+  --terminal-bar: #1b1b21;  /* the window's top bar */
 }
 
 * {
@@ -2722,10 +2735,6 @@ a:focus-visible {
   gap: 4px;
 }
 
-.lab-number {
-  width: 6em;
-}
-
 .lab-choice {
   display: flex;
   flex-wrap: wrap;
@@ -2847,6 +2856,362 @@ a:focus-visible {
   border-radius: 8px;
   font-family: var(--font-mono);
   overflow-wrap: anywhere;
+}
+
+/* Secret Code Playground: one terminal window with three apps (Shift, Crack, Base64), picked with tabs.
+   The open app's colour comes from the window's data-app: its tab, the window's border, edge and glow, the
+   slider, the output text and the letter row all read --app. The window is a slab like the welcome panel:
+   preserve-3d lets its tabs and screen float forward when it tilts, so nothing on the window itself may set
+   overflow, opacity, filter or a mask (each would flatten it). At rest it lies flat, so text stays crisp. */
+.code-terminal {
+  --app: var(--app-shift);
+  --app-edge: var(--app-shift-edge);
+  --app-glow: var(--app-shift-glow);
+  position: relative;
+  margin-bottom: 16px; /* room for the edge underneath */
+  background: var(--card);
+  border: 1px solid var(--app);
+  border-top-width: 3px;
+  border-radius: 12px;
+  box-shadow: 0 8px 0 var(--app-edge), 0 14px 28px var(--key-shadow), 0 0 28px var(--app-glow);
+  transform-style: preserve-3d;
+  transition: transform 0.4s ease-out, box-shadow 0.3s, border-color 0.3s;
+  animation: code-terminal-in 0.7s ease-out backwards;
+}
+
+.code-terminal[data-app="crack"] {
+  --app: var(--app-crack);
+  --app-edge: var(--app-crack-edge);
+  --app-glow: var(--app-crack-glow);
+}
+
+.code-terminal[data-app="base64"] {
+  --app: var(--app-base64);
+  --app-edge: var(--app-base64-edge);
+  --app-glow: var(--app-base64-glow);
+}
+
+/* The top bar: three lights and a made-up window title (decoration, hidden from screen readers). */
+.code-terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--terminal-bar);
+  border-bottom: 1px solid var(--border);
+  border-radius: 9px 9px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.code-light {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.code-light-red {
+  background: var(--wrong);
+}
+
+.code-light-amber {
+  background: var(--code-text);
+}
+
+.code-light-green {
+  background: var(--correct);
+}
+
+.code-terminal-title {
+  margin-left: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The app dock: one key per app. The open one is pressed in and filled with its colour
+   (see "Buttons that feel like keys"). */
+.code-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px 0;
+  transition: transform 0.4s ease-out;
+}
+
+.code-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 14px;
+  background: var(--key);
+  color: var(--text);
+  border-color: var(--key-border);
+}
+
+/* The screen the open app is drawn on, with a soft glow in the app's colour. */
+.code-screen {
+  margin: 12px 14px 16px;
+  padding: 16px;
+  background: var(--code-bg);
+  border: 1px solid var(--app-edge);
+  border-radius: 8px;
+  box-shadow: inset 0 0 24px var(--app-glow);
+  transition: transform 0.4s ease-out, border-color 0.3s, box-shadow 0.3s;
+}
+
+/* On phones the dock and screen are a little tighter, so the three tabs fit on one row and the letter row
+   has more room. */
+@media (max-width: 480px) {
+  .code-tabs {
+    gap: 6px;
+    padding: 10px 10px 0;
+  }
+
+  .code-tab {
+    padding: 6px 10px;
+  }
+
+  .code-screen {
+    margin: 10px 10px 12px;
+    padding: 12px;
+  }
+}
+
+/* An app fades up each time it is opened (going from hidden to shown starts the animation again).
+   The site has no global [hidden] rule, and this has its own display, so it needs its own. */
+.code-app {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: code-app-in 0.3s ease-out backwards;
+}
+
+.code-app[hidden] {
+  display: none;
+}
+
+.code-app h3,
+.code-app p {
+  margin: 0;
+}
+
+.code-screen .lab-input {
+  background: var(--card);
+}
+
+.code-screen .lab-input:focus-visible {
+  border-color: var(--app);
+}
+
+.code-screen .code-output {
+  background: var(--key);
+  color: var(--app);
+  border-left: 3px solid var(--app);
+  border-radius: 0 8px 8px 0;
+  transition: color 0.3s;
+}
+
+/* The shift dial: - and + keys either side of a slider, and the number shown large. */
+.code-dial {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Beside the Encode/Decode choice, the dial takes the spare width (in a column, flex would set its height). */
+.lab-row .code-dial {
+  flex: 1 1 220px;
+}
+
+.code-dial-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.code-step {
+  min-width: 44px;
+  padding: 0;
+  font-size: 1.25rem;
+}
+
+.code-dial-number {
+  min-width: 2ch;
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--app);
+  text-align: center;
+}
+
+.code-dial-slider {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.code-dial-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  background: var(--key-border);
+  border-radius: 3px;
+}
+
+.code-dial-slider::-moz-range-track {
+  height: 6px;
+  background: var(--key-border);
+  border-radius: 3px;
+}
+
+.code-dial-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border: none;
+  border-radius: 50%;
+  background: var(--app);
+  box-shadow: 0 3px 0 var(--app-edge);
+}
+
+.code-dial-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: var(--app);
+  box-shadow: 0 3px 0 var(--app-edge);
+}
+
+.code-dial-slider:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The letter row: the alphabet over the shifted alphabet, one column per letter, small enough to fit a phone. */
+.code-letters {
+  display: grid;
+  grid-template-columns: repeat(26, minmax(0, 1fr));
+  gap: 2px 1px;
+  padding: 6px;
+  background: var(--key);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.code-letter {
+  padding: 2px 0;
+  border-radius: 3px;
+  color: var(--muted);
+}
+
+.code-letter-coded {
+  color: var(--app);
+}
+
+.code-letter-used {
+  background: var(--app);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+/* "Try all 25": the mystery decoded with every shift. */
+.code-all {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  list-style: none;
+  background: var(--key);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.code-all li {
+  padding: 2px 0;
+  overflow-wrap: anywhere;
+}
+
+.code-all-shift {
+  color: var(--app);
+  font-weight: 700;
+}
+
+/* 3D: on devices that can point, the window lifts and tilts towards the pointer (at most 4 degrees, since the
+   pointer values run from -0.5 to 0.5), and its tabs and screen float forward. The lab writes the pointer values. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .code-terminal:hover {
+    transform: perspective(1200px) translateZ(6px)
+      rotateX(calc(var(--pointer-y, 0) * 8deg))
+      rotateY(calc(var(--pointer-x, 0) * -8deg));
+    box-shadow: 0 8px 0 var(--app-edge), 0 26px 36px var(--key-shadow), 0 0 40px var(--app-glow);
+    transition-duration: 0.12s, 0.3s, 0.3s;
+  }
+
+  .code-terminal:hover .code-tabs {
+    transform: translateZ(10px);
+  }
+
+  .code-terminal:hover .code-screen {
+    transform: translateZ(18px);
+  }
+}
+
+/* The window swings up into place once, when the lab opens. */
+@keyframes code-terminal-in {
+  from {
+    transform: perspective(1200px) rotateX(18deg) translateY(24px);
+  }
+}
+
+@keyframes code-app-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* High-contrast mode replaces the app colours, so the window, the open tab, the slider and the
+   highlighted letters get system colours that stay visible. */
+@media (forced-colors: active) {
+  .code-terminal,
+  .code-screen {
+    border: 1px solid CanvasText;
+  }
+
+  .code-tabs .code-tab[aria-selected="true"] {
+    border: 3px solid Highlight;
+  }
+
+  .code-letter-used {
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .code-dial-slider::-webkit-slider-runnable-track {
+    background: CanvasText;
+  }
+
+  .code-dial-slider::-moz-range-track {
+    background: CanvasText;
+  }
+
+  .code-dial-slider::-webkit-slider-thumb {
+    background: ButtonText;
+  }
+
+  .code-dial-slider::-moz-range-thumb {
+    background: ButtonText;
+  }
 }
 
 /* No display rule: this is shown and hidden with the hidden attribute. */
@@ -3504,6 +3869,7 @@ button,
   .option:hover:enabled,
   .move-button:hover:enabled,
   .example-button:hover:enabled,
+  .code-tab:hover:enabled,
   .button-link.secondary:hover,
   .option-check:has(input:enabled):hover,
   .lab-choice label:hover,
@@ -3527,6 +3893,17 @@ button,
 .sort-item .sort-choice:has(input:checked) {
   background: var(--selected-bg);
   border-color: var(--accent);
+}
+
+/* The code terminal's open app: pressed in and filled with the app's colour. Naming the tab list makes it
+   beat the general hover rule, so it keeps its colour under the pointer. */
+.code-tabs .code-tab[aria-selected="true"] {
+  transform: translateY(3px);
+  box-shadow: var(--key-selected);
+  background: var(--app);
+  border-color: var(--app);
+  color: var(--on-accent);
+  font-weight: 700;
 }
 
 /* Pressed: pushed all the way down while the mouse button, a finger or the Space key is held. */
