@@ -53,6 +53,7 @@
   /* Backdrop and surfaces */
   --bg: #0b0b0e;         /* warm near-black */
   --card: #141418;
+  --email-pane: #1b1b20; /* the reading pane of an example email, a little lighter than a card */
   --border: #3a2416;     /* orange-brown, like faint grid lines */
   --code-bg: #060607;    /* black "terminal" box behind code and logs */
   --rain: #ff8a2a;       /* the falling "digital rain" characters (js/background.js) */
@@ -1854,39 +1855,139 @@ main {
   font-weight: 600;
 }
 
-/* The example email, styled like a message in an inbox. */
+/* The example email, drawn as a message in a made-up dark-mode mail app ("Pretend Mail"). The title bar and
+   toolbar are decoration; the link and attachment only look clickable. */
 .email {
+  overflow: hidden;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 16px;
+  border-radius: 10px;
   overflow-wrap: anywhere; /* long addresses wrap instead of overflowing on phones */
 }
 
-.email-from,
-.email-subject {
-  margin: 0 0 4px;
+.email-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--terminal-bar);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.email-light {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.email-light-red {
+  background: var(--wrong);
+}
+
+.email-light-amber {
+  background: var(--code-text);
+}
+
+.email-light-green {
+  background: var(--correct);
+}
+
+.email-title {
+  margin-left: 4px;
+}
+
+.email-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.email-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--email-pane);
+}
+
+.email-part {
+  margin: 0;
 }
 
 .email-subject {
+  font-size: 1.125rem;
   font-weight: 700;
+}
+
+/* The sender: an avatar, then the name, the full address and who it was sent to, above a divider. */
+.email-sender {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border);
 }
 
-.email-body p {
-  margin: 12px 0 0;
+.email-avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  color: var(--on-accent);
+  font-weight: 700;
 }
 
-/* Looks like a link, but is only text - it goes nowhere. */
+.email-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.email-name {
+  font-weight: 700;
+}
+
+.email-address {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem; /* small enough that most addresses fit one line on a phone */
+  color: var(--muted);
+}
+
+.email-to {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* Looks like an email's button, but is only text - it goes nowhere. */
 .fake-link {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid var(--link);
+  border-radius: 6px;
   color: var(--link);
-  text-decoration: underline;
+  font-weight: 700;
   cursor: not-allowed;
 }
 
 .attachment {
+  display: inline-block;
+  padding: 6px 10px;
+  background: var(--key);
+  border: 1px solid var(--key-border);
+  border-radius: 6px;
   font-family: var(--font-mono);
+  font-size: 0.875rem;
 }
 
 /* Evidence for a question (a web address, code or a log), shown as plain text in a code-style box. */
@@ -2208,11 +2309,14 @@ a:focus-visible {
 
 /* Click the red flag: the email's parts are buttons that still look like the email.
    A dashed outline on hover and keyboard focus shows they can be clicked. */
-.email-clickable {
-  display: flex;
-  flex-direction: column;
+.email-clickable .email-pane {
   gap: 4px;
   padding: 10px;
+}
+
+/* The sender's button lays out its avatar beside the name and address, as in the normal email. */
+.hotspot-part.email-sender {
+  display: flex;
 }
 
 .hotspot-part {
@@ -2237,9 +2341,6 @@ a:focus-visible {
   cursor: default;
 }
 
-.part-subject {
-  font-weight: 700;
-}
 
 /* Spot the line: the evidence's lines are buttons that still look like evidence text.
    pre-wrap keeps the spaces that line up table columns, and still wraps long lines on phones. */
