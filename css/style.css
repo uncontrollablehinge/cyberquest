@@ -2860,9 +2860,8 @@ a:focus-visible {
 
 /* Secret Code Playground: one terminal window with three apps (Shift, Crack, Base64), picked with tabs.
    The open app's colour comes from the window's data-app: its tab, the window's border, edge and glow, the
-   slider, the output text and the letter row all read --app. The window is a slab like the welcome panel:
-   preserve-3d lets its tabs and screen float forward when it tilts, so nothing on the window itself may set
-   overflow, opacity, filter or a mask (each would flatten it). At rest it lies flat, so text stays crisp. */
+   slider, the output text and the letter row all read --app. The window is a raised slab with a coloured edge
+   underneath. It never tilts, so its text and controls stay crisp and still. */
 .code-terminal {
   --app: var(--app-shift);
   --app-edge: var(--app-shift-edge);
@@ -2874,8 +2873,7 @@ a:focus-visible {
   border-top-width: 3px;
   border-radius: 12px;
   box-shadow: 0 8px 0 var(--app-edge), 0 14px 28px var(--key-shadow), 0 0 28px var(--app-glow);
-  transform-style: preserve-3d;
-  transition: transform 0.4s ease-out, box-shadow 0.3s, border-color 0.3s;
+  transition: box-shadow 0.3s, border-color 0.3s;
   animation: code-terminal-in 0.7s ease-out backwards;
 }
 
@@ -2937,7 +2935,6 @@ a:focus-visible {
   flex-wrap: wrap;
   gap: 8px;
   padding: 12px 14px 0;
-  transition: transform 0.4s ease-out;
 }
 
 .code-tab {
@@ -2959,7 +2956,7 @@ a:focus-visible {
   border: 1px solid var(--app-edge);
   border-radius: 8px;
   box-shadow: inset 0 0 24px var(--app-glow);
-  transition: transform 0.4s ease-out, border-color 0.3s, box-shadow 0.3s;
+  transition: border-color 0.3s, box-shadow 0.3s;
 }
 
 /* On phones the dock and screen are a little tighter, so the three tabs fit on one row and the letter row
@@ -3146,23 +3143,10 @@ a:focus-visible {
   font-weight: 700;
 }
 
-/* 3D: on devices that can point, the window lifts and tilts towards the pointer (at most 4 degrees, since the
-   pointer values run from -0.5 to 0.5), and its tabs and screen float forward. The lab writes the pointer values. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+/* On devices that can point, the window's glow brightens under the pointer. Nothing moves. */
+@media (hover: hover) {
   .code-terminal:hover {
-    transform: perspective(1200px) translateZ(6px)
-      rotateX(calc(var(--pointer-y, 0) * 8deg))
-      rotateY(calc(var(--pointer-x, 0) * -8deg));
-    box-shadow: 0 8px 0 var(--app-edge), 0 26px 36px var(--key-shadow), 0 0 40px var(--app-glow);
-    transition-duration: 0.12s, 0.3s, 0.3s;
-  }
-
-  .code-terminal:hover .code-tabs {
-    transform: translateZ(10px);
-  }
-
-  .code-terminal:hover .code-screen {
-    transform: translateZ(18px);
+    box-shadow: 0 8px 0 var(--app-edge), 0 14px 28px var(--key-shadow), 0 0 40px var(--app-glow);
   }
 }
 
