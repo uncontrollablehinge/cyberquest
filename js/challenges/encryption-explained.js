@@ -6,6 +6,7 @@ CHALLENGES.push({
   id: "encryption-explained",
   icon: "🔏",
   scene: "encrypt",
+  labs: ["secret-code-playground"], // offered as "Try it hands-on" on the results screen
   title: "Encryption Explained",
   summary: "Locks, keys and scrambles – what really keeps secrets safe?",
   difficulty: "Intermediate",

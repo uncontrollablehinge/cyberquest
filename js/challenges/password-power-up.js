@@ -6,6 +6,7 @@ CHALLENGES.push({
   id: "password-power-up",
   icon: "🔐",
   scene: "password",
+  labs: ["password-strength"], // offered as "Try it hands-on" on the results screen
   title: "Password Power-Up",
   summary: "Can your password survive a brute-force attack?",
   difficulty: "Beginner",

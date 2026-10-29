@@ -43,6 +43,8 @@ const finalScore = document.getElementById("final-score");
 const resultMessage = document.getElementById("result-message");
 const recapTitle = document.getElementById("recap-title");
 const keyPointList = document.getElementById("key-point-list");
+const handsOn = document.getElementById("hands-on");
+const handsOnList = document.getElementById("hands-on-list");
 const tryAgainButton = document.getElementById("try-again-button");
 
 // Shows one screen and hides all the others (every screen has the class "screen").
@@ -331,6 +333,46 @@ function showFinalScore(score, total) {
 }
 
 // Shows the final score, a message, and a recap of the key points.
+// "Try it hands-on" on the results screen: the labs that go with this challenge (its optional labs list of lab
+// ids), each with its title, summary and a link to open it. A lab id that doesn't exist is skipped, and a
+// challenge with no labs (the Sentinel Gauntlet included) shows no box.
+function showHandsOn(challenge) {
+  const labs = (challenge.labs || []).map(function (id) {
+    return LABS.find(function (lab) { return lab.id === id; });
+  }).filter(Boolean);
+
+  handsOnList.replaceChildren();
+  for (const lab of labs) {
+    const item = document.createElement("li");
+    item.className = "hands-on-item";
+    const icon = document.createElement("span");
+    icon.className = "hands-on-icon";
+    icon.setAttribute("aria-hidden", "true"); // the emoji is decoration
+    icon.textContent = lab.icon;
+
+    const text = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = lab.title;
+    const summary = document.createElement("p");
+    summary.className = "small";
+    summary.textContent = lab.summary;
+    // "Open lab" on screen; screen readers hear which lab too ("Open lab: Password Strength Lab"), which keeps
+    // two of these links apart and still starts with the words on screen.
+    const open = document.createElement("a");
+    open.className = "button-link";
+    open.href = "#lab-" + lab.id;
+    const which = document.createElement("span");
+    which.className = "visually-hidden";
+    which.textContent = ": " + lab.title;
+    open.append("Open lab", which);
+
+    text.append(title, summary, open);
+    item.append(icon, text);
+    handsOnList.appendChild(item);
+  }
+  handsOn.hidden = labs.length === 0;
+}
+
 function showResults() {
   showScreen(resultsScreen);
   showFinalScore(state.score, state.questions.length);
@@ -361,6 +403,7 @@ function showResults() {
     keyPointList.appendChild(groupItem);
   }
 
+  showHandsOn(state.challenge);
   resultsHeading.focus();
 }
 
