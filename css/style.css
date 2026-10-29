@@ -2936,7 +2936,7 @@ a:focus-visible {
   stroke-width: 2;
 }
 
-/* Bolts: rounded bars with a highlight, so they look like steel rods. */
+/* Bolts: rounded bars with a highlight, so they look like steel rods. One per checklist idea, beside its lock. */
 .vault-bolt {
   transform: translateX(-26px); /* drawn back, hidden under the door */
   transition: transform 0.35s ease-out;
@@ -2951,8 +2951,9 @@ a:focus-visible {
   transition: fill 0.2s;
 }
 
+/* A shut bolt means its idea on the checklist is done, so it is green like its lock. */
 .vault-bolt.shut .vault-bolt-body {
-  fill: var(--strength-fill);
+  fill: var(--correct);
 }
 
 .vault-bolt-shine {
