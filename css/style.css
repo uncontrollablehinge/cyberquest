@@ -1792,14 +1792,35 @@ main {
 
 /* A card's key has slanted ends to match the HUD panel. Cutting the link itself would also cut off its focus
    outline and its orange edge, so the link stays an uncut, see-through box (it keeps the focus outline) and its
-   word sits in a cut face, .key-face (made by keyFace in app.js). The link's edge is a drop-shadow, which follows
-   the slant (its states are in "Buttons that feel like keys"). margin-top: auto pushes it to the bottom, so
-   keys line up across cards. */
+   word sits in a cut face, .key-face, inside a slab, .key-slab (both made by cardKey in app.js). The slab carries
+   the edge, a drop-shadow that follows the slant, and the lift and press (states in "Buttons that feel like keys").
+   The link itself stays plain - never positioned, filtered or moved - because any of those would trap its
+   card-wide layer (below) inside the key. margin-top: auto pushes it to the bottom, so keys line up across cards. */
 .card .button-link {
+  position: static; /* not relative like the card's other words: see below */
   margin-top: auto;
   padding: 0;
   border: 0;
   background: none;
+}
+
+/* The whole card is the link: this invisible layer covers the card's panel (not the cut corners) and sits above
+   everything in it. Because it is part of the link, a click, a Ctrl-click or a middle-click anywhere on the card
+   is a click on the link, and pointing at the card counts as pointing at the link, which lights up the key. */
+.card .button-link::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: 1;
+  clip-path: var(--hud-shape);
+}
+
+/* The key's slab: its orange edge, lift and press. Positioned, so it sits above the card's scene like the
+   card's other words. */
+.key-slab {
+  display: block;
+  width: 100%;
+  position: relative;
 }
 
 /* The orange face, cut to a slanted shape. A soft shine sweeps across it now and then (drawn below):
@@ -3614,8 +3635,11 @@ a:focus-visible {
   }
 
   .card .button-link {
-    filter: none !important;
     border: 2px solid LinkText;
+  }
+
+  .card .key-slab {
+    filter: none !important;
   }
 
   .key-face {
@@ -4850,9 +4874,15 @@ button.option.chosen:disabled {
 }
 
 /* Card keys (slanted, on the front page): the same lift and press as every key, but their edge is a drop-shadow
-   on the link and their face is the cut .key-face, so box-shadow and the link's own background stay off. */
+   and their face is the cut .key-face, so box-shadow and the link's own background stay off. The edge, lift and
+   press are on .key-slab, because the link itself must never move or take a filter: that would shrink its
+   card-wide layer back to the key. Pointing at or pressing anywhere on the card is hover or press on the link. */
 .card .button-link {
   box-shadow: none;
+  transform: none;
+}
+
+.card .key-slab {
   filter: var(--key-slab);
   transition: transform 0.08s ease-out, filter 0.08s ease-out;
 }
@@ -4861,6 +4891,11 @@ button.option.chosen:disabled {
   .card .button-link:hover {
     box-shadow: none;
     background: none;
+    transform: none;
+  }
+
+  .card .button-link:hover .key-slab {
+    transform: translateY(-2px);
     filter: var(--key-slab-lifted);
   }
 
@@ -4871,6 +4906,11 @@ button.option.chosen:disabled {
 
 .card .button-link:active {
   box-shadow: none;
+  transform: none;
+}
+
+.card .button-link:active .key-slab {
+  transform: translateY(5px);
   filter: var(--key-slab-pressed);
 }
 

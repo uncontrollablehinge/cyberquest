@@ -120,13 +120,17 @@ function addJump(button, heading) {
   });
 }
 
-// A card's key word sits in its own face, so CSS can give the face slanted ends
-// without cutting off the key's focus outline (see "Cards are HUD panels" in style.css).
-function keyFace(text) {
+// A card's key: the slab (its orange edge, lift and press) holds the cut face with the word. Both sit inside the
+// card's link, which stays plain so its invisible layer can stretch over the whole card (see "Cards are HUD
+// panels" in style.css).
+function cardKey(text) {
+  const slab = document.createElement("span");
+  slab.className = "key-slab";
   const face = document.createElement("span");
   face.className = "key-face";
   face.textContent = text;
-  return face;
+  slab.append(face);
+  return slab;
 }
 
 // Builds one front-page card for a challenge.
@@ -162,11 +166,12 @@ function createCard(challenge) {
     facts.appendChild(fact);
   });
 
-  // A normal link to the challenge's address, e.g. "#spot-the-phish".
+  // A normal link to the challenge's address, e.g. "#spot-the-phish". CSS stretches it over the whole card,
+  // so clicking anywhere on the card opens the challenge.
   const start = document.createElement("a");
   start.className = "button-link";
   start.href = "#" + challenge.id;
-  start.append(keyFace("Start"));
+  start.append(cardKey("Start"));
   start.setAttribute("aria-label", "Start " + challenge.title);
 
   card.append(icon, title, summary, facts, start);
@@ -199,7 +204,7 @@ function createLabCard(lab) {
   const open = document.createElement("a");
   open.className = "button-link";
   open.href = "#lab-" + lab.id;
-  open.append(keyFace("Open lab"));
+  open.append(cardKey("Open lab"));
   open.setAttribute("aria-label", "Open " + lab.title);
 
   card.append(icon, title, summary, open);
