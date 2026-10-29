@@ -351,6 +351,82 @@ header::after {
   70%, 100% { transform: scale(2.4); opacity: 0; }
 }
 
+/* The Pause motion button: a small dark key at the far right of the banner (its pressed look is in "Buttons that
+   feel like keys"). 36px tall: above the 24px minimum, while keeping the banner slim. */
+.motion-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 4px 12px;
+  margin-left: 4px;
+  background: var(--key);
+  border-color: var(--key-border);
+  color: var(--link);
+  font-size: 0.8125rem;
+}
+
+/* Inside a challenge or lab the status is hidden, so the button takes the far right itself. */
+.header-status[hidden] + .motion-button {
+  margin-left: auto;
+}
+
+/* Its icon, drawn with borders: two pause bars, or a play triangle while motion is paused. */
+.motion-icon {
+  box-sizing: border-box;
+  width: 10px;
+  height: 11px;
+  border-left: 3px solid currentColor;
+  border-right: 3px solid currentColor;
+}
+
+.motion-button[aria-pressed="true"] .motion-icon {
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 5.5px 0 5.5px 9px;
+  border-color: transparent transparent transparent currentColor;
+}
+
+/* Paused motion: everything that moves by itself and repeats freezes where it is, and carries on from there when
+   resumed. Only these looping animations are named, so one-off ones (the cards' entrance, answer effects, lab
+   runs) still finish. A new looping animation must be added here, unless it is inside a card scene. It needs
+   !important because each animation's own rule sets the play state too (the animation shorthand), and some of
+   those rules are as specific as these. */
+.motion-paused .card-scene *,
+.motion-paused .key-face::before,
+.motion-paused .logo-pupil,
+.motion-paused header::after,
+.motion-paused .status-light::after,
+.motion-paused .evidence-line::after {
+  animation-play-state: paused !important;
+}
+
+/* Phones: the logo, name, status and button don't fit side by side, so the status steps aside and the button
+   shows just "Pause" (screen readers still hear "Pause motion"). */
+@media (max-width: 599px) {
+  .header-status {
+    display: none;
+  }
+
+  .motion-button {
+    margin-left: auto;
+  }
+
+  .motion-more {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
 /* The front page is wide enough for a grid of cards; challenge screens stay narrower to read easily. */
 main {
   max-width: 960px;
@@ -4659,6 +4735,7 @@ button,
   .move-button:hover:enabled,
   .example-button:hover:enabled,
   .code-tab:hover:enabled,
+  .motion-button:hover:enabled,
   .button-link.secondary:hover,
   .option-check:has(input:enabled):hover,
   .lab-choice label:hover,
@@ -4693,6 +4770,15 @@ button,
   border-color: var(--app);
   color: var(--on-accent);
   font-weight: 700;
+}
+
+/* The Pause motion button while motion is paused: pushed in with an orange face, even under the pointer. */
+.header-inner .motion-button[aria-pressed="true"] {
+  transform: translateY(3px);
+  box-shadow: var(--key-selected);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
 /* Pressed: pushed all the way down while the mouse button, a finger or the Space key is held. */
@@ -4809,5 +4895,10 @@ button.option.chosen:disabled {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  /* Nothing moves, so there is nothing to pause. */
+  .motion-button {
+    display: none;
   }
 }

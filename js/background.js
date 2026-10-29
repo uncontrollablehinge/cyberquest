@@ -1,7 +1,8 @@
 // The "digital rain" behind the site: columns of 0s, 1s and hex characters falling down the screen,
 // like a hacker's terminal in the films. It is decoration only - hidden from screen readers, it ignores
 // clicks, and it is faint enough that all text stays easy to read. It stands still for students whose
-// device asks for less motion. Nothing here talks to the quiz or the labs.
+// device asks for less motion, and stops where it is while the banner's Pause motion button is on.
+// Nothing here talks to the quiz or the labs.
 
 const RAIN_CHARACTERS = "0101010123456789ABCDEF"; // 0s and 1s come up most often, with some hex digits mixed in
 const RAIN_CHARACTER_SIZE = 16; // px: the width of a column and the height of a row
@@ -88,6 +89,11 @@ function rainStep() {
   });
 }
 
+// The banner's Pause motion button adds motion-paused to the page; the rain then stops where it is.
+function rainPaused() {
+  return document.documentElement.classList.contains("motion-paused");
+}
+
 // For reduced motion: build a settled picture in one go and leave it still.
 function drawStillRain() {
   rainPen.clearRect(0, 0, rainWidth, rainHeight);
@@ -97,13 +103,13 @@ function drawStillRain() {
 }
 
 // Runs about 60 times a second while the tab is visible (the browser pauses it in hidden tabs),
-// but only draws a step every RAIN_STEP_TIME ms.
+// but only draws a step every RAIN_STEP_TIME ms, and none while motion is paused (so it carries on when resumed).
 function animateRain(time) {
   if (rainLessMotion.matches) {
     rainRunning = false;
     return;
   }
-  if (time - lastRainStepTime >= RAIN_STEP_TIME) {
+  if (time - lastRainStepTime >= RAIN_STEP_TIME && !rainPaused()) {
     lastRainStepTime = time;
     rainStep();
   }
@@ -125,8 +131,8 @@ function startRain() {
 fitRainToWindow();
 startRain();
 window.addEventListener("resize", function () {
-  fitRainToWindow();
-  if (rainLessMotion.matches) {
+  fitRainToWindow(); // this clears the canvas, so a still picture is drawn when the rain isn't moving
+  if (rainLessMotion.matches || rainPaused()) {
     drawStillRain();
   }
 });

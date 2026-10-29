@@ -22,6 +22,8 @@ const labsHeading = document.getElementById("labs-heading");
 const headerPlace = document.getElementById("header-place");
 const headerPlaceName = document.getElementById("header-place-name");
 const headerStatus = document.getElementById("header-status");
+const headerStatusText = document.getElementById("header-status-text");
+const motionButton = document.getElementById("motion-button");
 
 // Finds the challenge with this id, or gives back undefined if there isn't one.
 function findChallenge(id) {
@@ -221,6 +223,19 @@ function setUpHero() {
   addJump(tryLabButton, labsHeading);
 }
 
+// The banner's Pause motion button stops everything that moves by itself and repeats (the card pictures, the keys'
+// shine, the logo, the banner's lights and the digital rain) and starts it again. It only adds the motion-paused
+// class to the page: CSS and the rain read it. Its name stays "Pause motion" and aria-pressed says whether it is on.
+// Nothing is saved, so motion is back after a reload.
+function setUpMotionButton() {
+  motionButton.addEventListener("click", function () {
+    const paused = motionButton.getAttribute("aria-pressed") !== "true";
+    motionButton.setAttribute("aria-pressed", String(paused));
+    document.documentElement.classList.toggle("motion-paused", paused);
+    headerStatusText.textContent = paused ? "Motion paused" : "Sentinel on watch";
+  });
+}
+
 // Adds a card for every challenge. insertBefore keeps the "coming soon" card last.
 // Each card gets its position (--i) so CSS can slide them in one after another.
 function renderHome() {
@@ -302,6 +317,7 @@ function route() {
 // An empty touch listener lets phones (Safari especially) show a button's pressed look while a finger is on it.
 document.addEventListener("touchstart", function () {}, { passive: true });
 
+setUpMotionButton();
 setUpHero();
 renderHome();
 window.addEventListener("hashchange", route);
