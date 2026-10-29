@@ -66,6 +66,12 @@
       </div>
 
       <h2 id="challenges-heading" class="section-title" tabindex="-1">Challenges</h2>
+      <p class="small section-intro">Quick quizzes, with an explanation for every answer.</p>
+      <!-- Level filter: app.js adds "All" and a button per level, each with its count -->
+      <div id="level-filter" class="level-filter" role="group" aria-label="Show challenges by level">
+        <span class="level-filter-label" aria-hidden="true">Show:</span>
+      </div>
+      <p id="level-status" class="visually-hidden" aria-live="polite"></p>
       <ul id="challenge-list" class="challenge-grid cards-enter">
         <li id="coming-soon" class="card card-soon">
           <p class="card-icon" aria-hidden="true">🚀</p>

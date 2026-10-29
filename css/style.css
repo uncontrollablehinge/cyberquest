@@ -594,6 +594,42 @@ main {
   margin: -4px 0 12px;
 }
 
+/* The level filter: a row of toggle keys above the challenge cards (their pressed look is in "Buttons that feel
+   like keys"). It wraps on a phone. */
+.level-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.level-filter-label {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.level-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 12px;
+  background: var(--key);
+  border-color: var(--key-border);
+  color: var(--link);
+  font-size: 0.875rem;
+}
+
+/* The count: a small outlined pill in the button's own text colour, so it reads on the dark face and the orange
+   pressed face. */
+.level-count {
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  font-size: 0.75rem;
+}
+
 /* Cards sit in one column on a phone, two on a tablet and three on a laptop (each at least 260px wide).
    The column counts are fixed at each width, so the coming-soon card below can tell how much of its row is empty. */
 .challenge-grid {
@@ -605,14 +641,20 @@ main {
   margin: 0;
 }
 
-/* The coming-soon card is always last in its list, so its position tells how many cards share its row.
-   It stretches over the empty columns, keeping every row complete however many cards there are. */
+/* A card hidden by the level filter. .card sets display, and the site has no global [hidden] rule. */
+.card[hidden] {
+  display: none;
+}
+
+/* The coming-soon card is always last in its list, so its position among the shown cards tells how many cards
+   share its row ("of :not([hidden])" skips cards hidden by the level filter; a browser too old for it gives a
+   one-column card). It stretches over the empty columns, keeping every row complete however many cards there are. */
 @media (min-width: 600px) {
   .challenge-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .card-soon:nth-child(2n + 1) {
+  .card-soon:nth-child(2n + 1 of :not([hidden])) {
     grid-column: span 2; /* starts a row: fill it */
   }
 }
@@ -622,15 +664,15 @@ main {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .card-soon:nth-child(3n + 1) {
+  .card-soon:nth-child(3n + 1 of :not([hidden])) {
     grid-column: span 3; /* starts a row: fill it */
   }
 
-  .card-soon:nth-child(3n + 2) {
+  .card-soon:nth-child(3n + 2 of :not([hidden])) {
     grid-column: span 2; /* one card beside it */
   }
 
-  .card-soon:nth-child(3n) {
+  .card-soon:nth-child(3n of :not([hidden])) {
     grid-column: span 1; /* two cards beside it: one column left */
   }
 }
@@ -4760,6 +4802,7 @@ button,
   .example-button:hover:enabled,
   .code-tab:hover:enabled,
   .motion-button:hover:enabled,
+  .level-button:hover:enabled,
   .button-link.secondary:hover,
   .option-check:has(input:enabled):hover,
   .lab-choice label:hover,
@@ -4796,8 +4839,10 @@ button,
   font-weight: 700;
 }
 
-/* The Pause motion button while motion is paused: pushed in with an orange face, even under the pointer. */
-.header-inner .motion-button[aria-pressed="true"] {
+/* A pressed toggle (the Pause motion button while paused, the chosen level): pushed in with an orange face,
+   even under the pointer. */
+.header-inner .motion-button[aria-pressed="true"],
+.level-filter .level-button[aria-pressed="true"] {
   transform: translateY(3px);
   box-shadow: var(--key-selected);
   background: var(--accent);

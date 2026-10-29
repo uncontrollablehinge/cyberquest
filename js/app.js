@@ -24,6 +24,8 @@ const headerPlaceName = document.getElementById("header-place-name");
 const headerStatus = document.getElementById("header-status");
 const headerStatusText = document.getElementById("header-status-text");
 const motionButton = document.getElementById("motion-button");
+const levelFilter = document.getElementById("level-filter");
+const levelStatus = document.getElementById("level-status");
 
 // Finds the challenge with this id, or gives back undefined if there isn't one.
 function findChallenge(id) {
@@ -246,6 +248,7 @@ function setUpMotionButton() {
 function renderHome() {
   CHALLENGES.forEach(function (challenge, index) {
     const card = createCard(challenge);
+    card.dataset.level = challenge.difficulty; // for the level filter (the Gauntlet has none, so it always shows)
     card.style.setProperty("--i", index);
     challengeList.insertBefore(card, comingSoonCard);
   });
@@ -262,6 +265,53 @@ function renderHome() {
     labList.insertBefore(card, labsComingSoonCard);
   });
   labsComingSoonCard.style.setProperty("--i", CHALLENGES.length + 2 + LABS.length);
+}
+
+// Shows only the challenge cards at this level ("All" shows every one). The Sentinel Gauntlet and "coming soon"
+// have no level, so they always show. Then tells screen readers what is shown.
+function showLevel(level, count) {
+  for (const card of challengeList.querySelectorAll(".card[data-level]")) {
+    card.hidden = level !== "All" && card.dataset.level !== level;
+  }
+  if (level === "All") {
+    levelStatus.textContent = "Showing all " + count + " challenges";
+  } else {
+    levelStatus.textContent = "Showing " + count + " " + level.toLowerCase() + " challenges, plus the " + GAUNTLET.title;
+  }
+}
+
+// Builds the level filter above the challenge cards: "All", then one button per level the challenges use (in card
+// order), each with its count, all worked out from the challenges, so a new one is counted by itself. Exactly one
+// button is pressed. Nothing is saved, so every visit starts on "All".
+function setUpLevelFilter() {
+  const levels = [];
+  CHALLENGES.forEach(function (challenge) {
+    if (!levels.includes(challenge.difficulty)) {
+      levels.push(challenge.difficulty);
+    }
+  });
+  const choices = ["All"].concat(levels);
+  const buttons = choices.map(function (level) {
+    const count = level === "All" ? CHALLENGES.length : CHALLENGES.filter(function (challenge) {
+      return challenge.difficulty === level;
+    }).length;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "level-button";
+    button.setAttribute("aria-pressed", String(level === "All"));
+    const number = document.createElement("span");
+    number.className = "level-count";
+    number.textContent = count;
+    button.append(level + " ", number);
+    button.addEventListener("click", function () {
+      showLevel(level, count);
+      buttons.forEach(function (other) {
+        other.setAttribute("aria-pressed", String(other === button));
+      });
+    });
+    return button;
+  });
+  levelFilter.append(...buttons);
 }
 
 // Opens a lab on its own screen. The lab builds its own tool inside the lab body.
@@ -325,5 +375,6 @@ document.addEventListener("touchstart", function () {}, { passive: true });
 setUpMotionButton();
 setUpHero();
 renderHome();
+setUpLevelFilter();
 window.addEventListener("hashchange", route);
 route(); // also handles links that open a challenge directly
