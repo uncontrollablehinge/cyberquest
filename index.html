@@ -103,14 +103,24 @@
       </ul>
     </section>
 
-    <!-- Challenge start screen: introduction -->
+    <!-- Challenge start screen: the challenge in a panel like the question panel, so students know what they are
+         starting. app.js puts its moving picture (its card's scene) first in the panel; quiz.js fills the facts and
+         the "You'll learn" preview from its data. -->
     <section id="start-screen" class="screen screen-narrow" hidden>
       <a href="#" class="back-link">← All challenges</a>
-      <p id="quiz-icon" class="big-icon" aria-hidden="true"></p>
-      <h2 id="quiz-title" tabindex="-1"></h2>
-      <p id="quiz-intro"></p>
-      <p id="quiz-disclaimer" class="small"></p>
-      <button id="start-button">Start quiz</button>
+      <div id="start-panel" class="question-panel start-panel">
+        <p id="quiz-icon" class="big-icon" aria-hidden="true"></p>
+        <h2 id="quiz-title" tabindex="-1"></h2>
+        <p id="quiz-intro"></p>
+        <!-- The level and the number of questions (quiz.js fills it). role="list" keeps it a list for
+             screen readers that drop list-style: none lists. -->
+        <ul id="quiz-facts" class="card-facts start-facts" role="list" aria-label="About this challenge"></ul>
+        <!-- What the challenge teaches, or what a mixed round mixes (quiz.js fills both) -->
+        <h3 id="learn-title" class="learn-title"></h3>
+        <div id="learn-body"></div>
+        <p id="quiz-disclaimer" class="small"></p>
+        <button id="start-button">Start quiz</button>
+      </div>
     </section>
 
     <!-- Question screen: one question at a time -->

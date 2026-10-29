@@ -22,6 +22,12 @@ const quizTitle = document.getElementById("quiz-title");
 const quizIntro = document.getElementById("quiz-intro");
 const quizDisclaimer = document.getElementById("quiz-disclaimer");
 const startButton = document.getElementById("start-button");
+const quizFacts = document.getElementById("quiz-facts");
+const learnTitle = document.getElementById("learn-title");
+const learnBody = document.getElementById("learn-body");
+
+// How many key points the start screen's "You'll learn" preview names; the recap at the end lists them all.
+const LEARN_PREVIEW_SIZE = 3;
 
 const progressText = document.getElementById("progress");
 const progressPips = document.getElementById("progress-pips");
@@ -68,6 +74,68 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+// How many questions one play has: a mixed round (the Sentinel Gauntlet) draws its questions at Start, so it says
+// how many. The front-page cards use this too.
+function plannedQuestionCount(challenge) {
+  return challenge.questionCount || challenge.questions.length;
+}
+
+// The key points a challenge's questions teach, in written order: the same ones its recap lists at the end.
+function taughtKeyPoints(challenge) {
+  return Object.keys(challenge.keyPoints).filter(function (key) {
+    return challenge.questions.some(function (question) {
+      return question.keyPoints.includes(key);
+    });
+  });
+}
+
+// The start screen's facts, as on the challenge's card: the level (with its coloured badge) and the number of questions.
+function showFacts(challenge) {
+  const level = document.createElement("li");
+  level.className = "badge badge-" + challenge.difficulty.toLowerCase();
+  level.textContent = challenge.difficulty;
+  const count = document.createElement("li");
+  count.textContent = plannedQuestionCount(challenge) + " questions";
+  quizFacts.replaceChildren(level, count);
+}
+
+// "You'll learn": the first few key points the challenge teaches, and how many more the recap holds. A mixed round
+// has no key points of its own, so it says what it mixes instead.
+function showLearnPreview(challenge) {
+  if (challenge.drawQuestions) {
+    learnTitle.textContent = "You'll practise";
+    const total = CHALLENGES.length;
+    const from = Math.min(plannedQuestionCount(challenge), total);
+    const mix = document.createElement("p");
+    mix.className = "learn-mix";
+    mix.textContent = (from === total ? "Questions from all " + total : "Questions from " + from + " of the " + total) +
+      " challenges, a different mix each time.";
+    const reassurance = document.createElement("p");
+    reassurance.className = "small learn-more";
+    reassurance.textContent = "Haven't tried them all yet? That's fine – every answer comes with an explanation.";
+    learnBody.replaceChildren(mix, reassurance);
+    return;
+  }
+
+  learnTitle.textContent = "You'll learn";
+  const keys = taughtKeyPoints(challenge);
+  const list = document.createElement("ul");
+  list.className = "learn-list";
+  list.setAttribute("role", "list"); // keeps it a list for screen readers that drop list-style: none lists
+  for (const key of keys.slice(0, LEARN_PREVIEW_SIZE)) {
+    const item = document.createElement("li");
+    item.textContent = challenge.keyPoints[key].name;
+    list.appendChild(item);
+  }
+  learnBody.replaceChildren(list);
+  if (keys.length > LEARN_PREVIEW_SIZE) {
+    const more = document.createElement("p");
+    more.className = "small learn-more";
+    more.textContent = "and " + (keys.length - LEARN_PREVIEW_SIZE) + " more – you'll find them all in your recap at the end.";
+    learnBody.appendChild(more);
+  }
+}
+
 // Opens a challenge on its start screen (always starting fresh). next is the challenge to offer after it, if any.
 // We always use textContent (never innerHTML) to put text on the page.
 // textContent treats everything as plain text, so it can never run hidden code (this stops XSS attacks).
@@ -78,6 +146,9 @@ function openChallenge(challenge, next) {
   quizTitle.textContent = challenge.title;
   quizIntro.textContent = challenge.intro;
   quizDisclaimer.textContent = challenge.disclaimer || "";
+  quizDisclaimer.hidden = !challenge.disclaimer;
+  showFacts(challenge);
+  showLearnPreview(challenge);
   showScreen(startScreen);
   quizTitle.focus();
 }

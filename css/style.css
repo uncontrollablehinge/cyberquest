@@ -1987,6 +1987,64 @@ main {
   }
 }
 
+/* The start screen's panel: the question panel's look, holding the challenge's picture (its card's scene, at the
+   card's size and resting opacity, so the title keeps its checked 4.5:1). The panel's top line and outline are real
+   borders, so the picture sits right in the corner, unlike on a card. */
+.start-panel {
+  position: relative;
+}
+
+.start-panel .card-scene {
+  top: 0;
+  right: 0;
+}
+
+/* "You'll learn": a small peach heading like "Try it hands-on", then the key points as full-width rows in the
+   key-point chip colours, so long names wrap cleanly on phones. */
+.learn-title {
+  margin: 20px 0 8px;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--link);
+}
+
+.learn-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learn-list li {
+  padding: 6px 10px;
+  background: var(--selected-bg);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  color: var(--link);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.learn-mix {
+  margin: 0;
+}
+
+.learn-more {
+  margin: 8px 0 0;
+}
+
+/* The space above Start quiz belongs to the button, so it stays when a challenge has no small print (the
+   disclaimer is optional and hidden when empty). */
+.start-panel #quiz-disclaimer {
+  margin: 20px 0 0;
+}
+
+.start-panel #start-button {
+  margin-top: 16px;
+}
+
 /* The panel's header: the challenge (in the Sentinel Gauntlet, the one the question comes from), the kind of
    question, and its level, coloured like the card badges. */
 .question-header {
