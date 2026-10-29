@@ -83,6 +83,7 @@
   --key-shine: rgba(255, 255, 255, 0.55);   /* the shine that sweeps across the front-page Start buttons */
   --selected-bg: #3a1c06;   /* orange-tinted face of a selected key */
   --key-raised: inset 0 1px 0 var(--key-highlight), 0 5px 0 var(--key-edge), 0 8px 14px var(--key-shadow);
+  --key-quiet: inset 0 1px 0 var(--key-highlight), 0 5px 0 var(--key-border), 0 8px 14px var(--key-shadow); /* a dark key at rest: the same key with a dark edge */
   --key-lifted: inset 0 1px 0 var(--key-highlight), 0 7px 0 var(--key-edge), 0 12px 18px var(--key-shadow);
   --key-selected: 0 2px 0 var(--key-edge), inset 0 2px 8px var(--key-shadow);
   --key-pressed: inset 0 3px 8px var(--key-shadow);
@@ -4921,7 +4922,9 @@ summary:focus-visible {
 }
 
 /* ---- Buttons that feel like keys ----
-   Every button is a raised key: an orange edge underneath, a faint highlight on top and a soft shadow.
+   Every button is a raised key: an edge underneath, a faint highlight on top and a soft shadow. Orange keys (the
+   main actions) rest with an orange edge; dark keys rest with a dark one, so the main action stands out, and get
+   the orange edge when lifted or selected.
    It lifts a little when pointed at, pushes down while pressed, stays half pushed in while it is the
    selected choice, and lies flat once it can't be pressed. Shadows and movement never change the layout.
    The rules are in this order on purpose: each state wins over the ones above it. Card keys come last because
@@ -4933,6 +4936,21 @@ button,
 .sort-choice {
   box-shadow: var(--key-raised);
   transition: transform 0.08s ease-out, box-shadow 0.08s ease-out, background-color 0.15s, border-color 0.15s;
+}
+
+/* Quiet at rest: dark keys (answers, ticks, groups, examples, ↑ and ↓, tabs, filters, secondary links) have a dark
+   edge, so the orange main action is the key that stands out. They light up orange when lifted or selected. */
+button.option,
+.option-check,
+.move-button,
+.example-button,
+.code-tab,
+.motion-button,
+.level-button,
+.button-link.secondary,
+.lab-choice label,
+.sort-choice {
+  box-shadow: var(--key-quiet);
 }
 
 /* Lifted: only on devices that can point (a mouse or trackpad), so a tapped key doesn't stay lifted on a phone. */
