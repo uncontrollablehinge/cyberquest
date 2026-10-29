@@ -17,7 +17,7 @@ CHALLENGES.push({
   keyPoints: {
     goLong: {
       name: "Go long with a passphrase",
-      tip: "Every extra character multiplies the guesses needed: at a billion guesses a second, trying every 8-letter lowercase password takes about 3.5 minutes, but every 16-letter one takes over a million years. A passphrase of 4 or more random, unrelated words is long and easy to remember (just don't use the one from this quiz!)."
+      tip: "Every extra character multiplies the guesses needed: at a billion guesses a second, trying every 8-letter lowercase password takes about 3.5 minutes, but every 16-letter one takes over a million years. Attackers guess whole words too, so a passphrase needs six or more random, unrelated words: each one multiplies the guesses by thousands, and it's still easy to remember (just don't use one from this quiz!)."
     },
     skipPatterns: {
       name: "Skip predictable patterns",
@@ -70,12 +70,12 @@ CHALLENGES.push({
         { text: "P@55w0rd!", group: 0 },
         { text: "qwerty123", group: 0 },
         { text: "Tr0ub4dor", group: 0 },
-        { text: "purple-tiger-eats-42-tacos", group: 1 },
-        { text: "my-cat-hates-rainy-mondays", group: 1 },
-        { text: "Lighthouse-Pancake-Orbit-Velvet", group: 1 }
+        { text: "cactus-orbit-velvet-lantern-drum-fjord", group: 1 },
+        { text: "Pancake-Glacier-Banjo-Moss-Rocket-Tulip", group: 1 },
+        { text: "koala spoon meadow tuba pixel harbor", group: 1 }
       ],
       keyPoints: ["goLong", "skipPatterns"],
-      explanation: "Length wins: every extra character multiplies the number of guesses, so the three passphrases (passwords made of several words) would take ages. The short ones fall fast – swapping 'a' for '@' or 'o' for '0' doesn't help, because attackers' computers try those swaps on every dictionary word, and 'qwerty' is just a row of keys that's on every list of common passwords. Capitals and symbols matter far less than length."
+      explanation: "Length wins: every extra character multiplies the number of guesses. Attackers guess whole words too, but with six random words each passphrase (a password made of several words) has thousands of choices for every word, so trying them all would take a computer millions of years. The short ones fall fast – swapping 'a' for '@' or 'o' for '0' doesn't help, because attackers' computers try those swaps on every dictionary word, and 'qwerty' is just a row of keys that's on every list of common passwords. Capitals and symbols matter far less than length."
     },
     {
       prompt: "Mia's password is 'Summer2024!'. It has a capital letter, numbers and a symbol. Why is it still easy to guess?",
