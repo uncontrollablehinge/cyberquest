@@ -476,7 +476,7 @@ LABS.push({
     // One drop-down list for a rule: its hidden label names the rule, e.g. "Rule 2 action".
     function choiceList(ruleNumber, field, choices, rule) {
       const label = document.createElement("label");
-      label.className = "firewall-field";
+      label.className = "firewall-field firewall-field-" + field; // e.g. firewall-field-action, so wide screens can place each list
       const name = span("Rule " + ruleNumber + " " + field, "visually-hidden");
       const select = document.createElement("select");
       select.className = "lab-select";
@@ -861,7 +861,7 @@ LABS.push({
       lab.classList.add("firewall-skip");
       lab.classList.remove("firewall-running");
       skipBox.hidden = true;
-      testButton.focus(); // the pressed button has gone; Test is just under the map
+      testButton.focus(); // the pressed button has gone; Test is just above the map
     });
 
     resetButton.addEventListener("click", function () {
@@ -873,7 +873,9 @@ LABS.push({
       announcer.textContent = "Rules reset to the start.";
     });
 
-    lab.append(missionPart, runSlot, map, testRow, output);
+    // Test my rules comes before the map, so it is in view without scrolling; the run's card and Skip sit between
+    // it and the map.
+    lab.append(missionPart, testRow, runSlot, map, output);
     container.append(lab, announcer);
     drawRules();
   }
