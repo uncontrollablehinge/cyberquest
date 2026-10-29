@@ -1,6 +1,6 @@
 // The "Secret Code Playground" lab. It is one terminal window with three apps, picked with tabs in any order:
 // Shift (hide and reveal messages with a Caesar shift), Crack (crack a mystery message, or try every key at once)
-// and Base64 (why encoding isn't encryption). style.css draws the window in 3D and gives each app its own colour.
+// and Base64 (why encoding isn't encryption). style.css draws the window as a raised slab and gives each app its own colour.
 // The Caesar shift is a fun puzzle, not real security - the lab says so. Everything happens here in the browser;
 // nothing is sent or saved. See js/labs.js for what each field means and how to add a new lab.
 
@@ -415,17 +415,6 @@ LABS.push({
         event.preventDefault();
         openApp(next, true);
       }
-    });
-
-    // Tilts the window towards the pointer (style.css only does this on devices that can point, with motion
-    // on). It holds still while a button is held, so dragging a slider doesn't make the window sway under it.
-    terminal.addEventListener("pointermove", function (event) {
-      if (event.buttons) {
-        return;
-      }
-      const box = terminal.getBoundingClientRect();
-      terminal.style.setProperty("--pointer-x", ((event.clientX - box.left) / box.width - 0.5).toFixed(3));
-      terminal.style.setProperty("--pointer-y", ((event.clientY - box.top) / box.height - 0.5).toFixed(3));
     });
 
     const closingNote = paragraph("🔐 The Caesar shift is a fun puzzle, not real security. Real encryption – like the padlock in your browser – uses carefully tested methods and secret keys so long that no computer could try them all.", "small lab-tip");
