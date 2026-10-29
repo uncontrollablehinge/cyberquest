@@ -2879,6 +2879,7 @@ a:focus-visible {
 /* A rule: its number and buttons on top, its three lists underneath (stacked on phones, side by side from 600px:
    the action list as wide as "Allow"/"Block" needs, the other two sharing the rest). */
 .firewall-rule {
+  position: relative; /* its glows sit round it during a test */
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -2947,6 +2948,282 @@ a:focus-visible {
 
 .firewall-right .firewall-outcome {
   color: var(--correct);
+}
+
+/* The test run lights up the student's own rules, one connection at a time: a card above them names the
+   connection, each rule it reaches gets a glow and a mark, and the server under them gives the answer.
+   Passing moments (.firewall-moment) rest hidden and show only while their animation lasts; lasting results
+   (.firewall-reveal) rest shown and fade in when their moment comes. So Skip and reduced motion just switch the
+   animations off and leave the end. Glows and marks never take the pointer, so the rules stay usable. */
+.firewall-run-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.firewall-run-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.firewall-run-cards {
+  display: grid;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.firewall-run-card {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-weight: 700;
+}
+
+/* The network: where connections come from (3 rows), a lane with the firewall in its middle, and the server
+   level with the middle row. Packets ride on boxes as wide as the lane: moving a box by 50% of its own width
+   moves the packet half-way across, so it works at any width. */
+.firewall-net {
+  --net-row: 40px;
+  display: grid;
+  grid-template-columns: minmax(84px, 30%) minmax(0, 1fr) 56px;
+  padding: 26px 8px 8px; /* room for the firewall's name above the lane */
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden; /* the packets' boxes slide past the edge; only the packets show */
+  font-size: 0.8125rem;
+}
+
+.firewall-net-sources {
+  display: grid;
+  grid-template-rows: repeat(3, var(--net-row));
+}
+
+.firewall-net-source {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+}
+
+.firewall-net-lane {
+  position: relative;
+  height: calc(3 * var(--net-row));
+}
+
+.firewall-net-wall {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  margin-left: -3px;
+  background: var(--key-edge);
+  border-radius: 3px;
+}
+
+.firewall-net-name {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.firewall-net-flash {
+  position: absolute;
+  inset: 0 -2px;
+  border-radius: 4px;
+}
+
+.firewall-net-allow {
+  background: var(--correct);
+}
+
+.firewall-net-block {
+  background: var(--wrong);
+}
+
+.firewall-net-server {
+  position: relative;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--net-row);
+  margin-top: 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.firewall-packet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--row) * var(--net-row));
+  height: var(--net-row);
+}
+
+.firewall-packet-go,
+.firewall-packet-on,
+.firewall-packet-back {
+  position: absolute;
+  inset: 0;
+}
+
+.firewall-packet-go {
+  transform: translateX(50%);
+  animation: firewall-go var(--for) linear var(--at) both;
+}
+
+.firewall-packet-on {
+  transform: translate(50%, calc(var(--rows) * var(--net-row)));
+  animation: firewall-on var(--for) linear var(--at) both;
+}
+
+.firewall-packet-back {
+  transform: translateX(-12%);
+  animation: firewall-back var(--for) ease-out var(--at) both;
+}
+
+.firewall-packet-chip {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translate(-50%, -50%); /* centred on where the packet is */
+  padding: 1px 6px;
+  background: var(--key);
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.firewall-glow-source {
+  border-color: var(--accent);
+}
+
+/* What happened to the packet, under the picture: one line per turn in the same place. */
+.firewall-run-outcomes {
+  display: grid;
+  min-height: 1.5em;
+  margin-top: 6px;
+}
+
+@keyframes firewall-go {
+  from { transform: translateX(0); }
+  to { transform: translateX(50%); }
+}
+
+@keyframes firewall-on {
+  from { transform: translate(0, 0); }
+  to { transform: translate(50%, calc(var(--rows) * var(--net-row))); }
+}
+
+@keyframes firewall-back {
+  from { transform: translateX(0); }
+  to { transform: translateX(-12%); }
+}
+
+.firewall-run-marks {
+  display: inline-grid;
+  margin-left: 8px;
+  vertical-align: top;
+}
+
+.firewall-mark {
+  grid-area: 1 / 1;
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.firewall-mark-miss {
+  color: var(--muted);
+}
+
+.firewall-mark-allow {
+  color: var(--correct);
+}
+
+.firewall-mark-block {
+  color: var(--wrong);
+}
+
+.firewall-glow {
+  position: absolute;
+  inset: -3px;
+  border: 2px solid var(--muted);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.firewall-glow-allow {
+  border-color: var(--correct);
+}
+
+.firewall-glow-block {
+  border-color: var(--wrong);
+}
+
+.firewall-moment {
+  opacity: 0;
+  animation: firewall-moment var(--for) linear var(--at);
+}
+
+.firewall-reveal {
+  animation: firewall-appear 0.3s var(--at) backwards;
+}
+
+.firewall-skip .firewall-moment,
+.firewall-skip .firewall-reveal {
+  animation: none !important;
+}
+
+@keyframes firewall-moment {
+  from, to { opacity: 1; }
+}
+
+@keyframes firewall-appear {
+  from { opacity: 0; }
+}
+
+/* Everything a test shows under its buttons, and how each rule did. */
+.firewall-output {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.firewall-output h4 {
+  margin: 4px 0 0;
+}
+
+.firewall-report {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.firewall-report-item {
+  padding: 8px 12px;
+  background: var(--code-bg);
+  border-left: 4px solid var(--muted);
+  border-radius: 8px;
+}
+
+.firewall-report-worked {
+  border-left-color: var(--correct);
+}
+
+.firewall-report-failed {
+  border-left-color: var(--wrong);
 }
 
 /* What Can the Café Wi-Fi See?: the two login boxes share a row, and "What you sent" sits beside
