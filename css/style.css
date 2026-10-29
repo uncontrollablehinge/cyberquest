@@ -1939,6 +1939,129 @@ main {
   border-top-style: dashed;
 }
 
+/* Compact cards on phones (under 600px). One card per row would make the front page very tall, so each card
+   gets smaller:
+   - the emoji sits beside the title;
+   - the picture is drawn at half size;
+   - there is no Start / Open lab key (the whole card is already the link), only a small chevron that says so.
+   The level and question count stay together on one line. Wider screens never see these rules.
+   Contrast rule: the half-size picture ends at 3 + 96 x 0.5 = 51px. The title row is at least 32px, so the summary
+   starts at 14 + 32 + 6 = 52px or lower, and the picture only ever sits behind the white title, never the grey
+   summary. If the padding (14), the row (32), the summary margin (6) or the scale changes, keep that true. */
+@media (max-width: 599px) {
+  .challenge-grid {
+    gap: 12px; /* 6px of the card's slab edge, then 6px of air */
+  }
+
+  /* Plain .card (not .challenge-grid .card), so .card[hidden] { display: none } still wins and the level filter
+     keeps working. The parts are placed by name; the picture is never given a grid place, so it stays against the
+     card's top-right corner. */
+  .card {
+    display: grid;
+    grid-template:
+      "icon    title"   minmax(32px, auto)
+      "summary summary" auto
+      "facts   facts"   auto
+      / auto minmax(0, 1fr);
+    column-gap: 10px;
+    padding: 14px; /* 13px plus the 1px outline; still clear of the 18px cut corners */
+  }
+
+  .card .card-icon {
+    grid-area: icon;
+    align-self: center;
+    font-size: 1.75rem; /* line-height 1, so 28px */
+  }
+
+  .card .card-title {
+    grid-area: title;
+    align-self: center;
+    margin: 0;
+    line-height: 1.25;
+  }
+
+  .card .card-summary {
+    grid-area: summary;
+    margin: 6px 0 0;
+  }
+
+  /* A lab card's summary is its last row, so it leaves room on the right for the chevron. */
+  .card .card-summary:has(+ .button-link) {
+    padding-right: 24px;
+  }
+
+  .card .card-facts {
+    grid-area: facts;
+    margin: 8px 0 0;
+  }
+
+  /* The key isn't drawn. The link keeps its name ("Start Spot the Phish") and its place in the Tab order, and
+     spans the whole grid, so its box is the card's content area: its own focus ring goes round the whole card,
+     focusing it scrolls the whole card into view, and screen readers that explore by touch find a card-sized link.
+     It is still never positioned, filtered or moved, so its ::after layer still covers the card's panel.
+     margin-top: 0 matters: an auto margin in a grid would shrink the link to nothing. */
+  .card .key-slab {
+    display: none;
+  }
+
+  .card .button-link {
+    grid-area: 1 / 1 / -1 / -1;
+    align-self: stretch;
+    min-height: 0;
+    margin-top: 0;
+    border-radius: 0; /* keeps the focus ring a clean rectangle round the card */
+  }
+
+  .card .button-link:focus-visible {
+    outline-offset: 16px; /* the card's padding (14px) + 2px; change both together */
+  }
+
+  /* The chevron: a small peach ">" at the card's bottom right, so it is clear the card opens something. It is
+     drawn by the link (so it adds nothing to the link's name) and placed against the card, because the link itself
+     is never positioned. */
+  .card .button-link::before {
+    content: "";
+    position: absolute;
+    right: 18px;
+    bottom: 22px;
+    width: 9px;
+    height: 9px;
+    border: solid var(--link);
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+    transition: border-color 0.15s;
+  }
+
+  .card .button-link:focus-visible::before,
+  .card .button-link:active::before {
+    border-color: var(--accent);
+  }
+
+  /* The picture at half size. The band keeps its 220x96 box, so every scene (some are laid out in pixels), its
+     clip and both fades shrink together. Anchored top-right, it still starts 3px down and 1px in. Only cards: the
+     start screen and the welcome panel keep their full-size pictures. The transform is static, so motion rules,
+     Pause motion and the speed control are unchanged. */
+  .card .card-scene {
+    transform: scale(0.5);
+    transform-origin: top right;
+  }
+}
+
+/* Under the pointer, the chevron lights up like a card key. */
+@media (max-width: 599px) and (hover: hover) {
+  .card .button-link:hover::before {
+    border-color: var(--accent-hover);
+  }
+}
+
+/* On touch screens, a tap tints the whole card a little, in place of the key's press. That is 5% white, the same
+   as the pointer light, which never shows without hover, so the title keeps its 4.5:1. */
+@media (max-width: 599px) and (hover: none) {
+  .card .button-link:active::after {
+    background: var(--card-light);
+  }
+}
+
 .back-link {
   display: inline-block;
   margin-bottom: 12px;
@@ -3900,6 +4023,14 @@ summary:focus-visible {
 
   .key-face {
     clip-path: none;
+  }
+}
+
+/* High contrast on phones: the keyless link fills the card's content area, so its border would draw a box across
+   the card's words. The card's own border and the focus outline stay. */
+@media (forced-colors: active) and (max-width: 599px) {
+  .card .button-link {
+    border: 0;
   }
 }
 
