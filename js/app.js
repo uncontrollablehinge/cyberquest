@@ -12,6 +12,7 @@ const labIcon = document.getElementById("lab-icon");
 const labTitle = document.getElementById("lab-title");
 const labIntro = document.getElementById("lab-intro");
 const labBody = document.getElementById("lab-body");
+const startPanel = document.getElementById("start-panel");
 const welcome = document.getElementById("welcome");
 const challengeCount = document.getElementById("challenge-count");
 const labCount = document.getElementById("lab-count");
@@ -68,6 +69,19 @@ function addScene(card, sceneName) {
   scene.setAttribute("aria-hidden", "true");
   draw(scene);
   card.prepend(scene);
+}
+
+// The start screen's moving picture: the same scene as the challenge's card, at the card's size and resting
+// opacity, with no speed control (as in the welcome panel). The old picture always goes first, so nothing is
+// left from the challenge opened before.
+function showStartScene(challenge) {
+  const old = startPanel.querySelector(":scope > .card-scene");
+  if (old) {
+    old.remove();
+  }
+  if (challenge.scene) {
+    addScene(startPanel, challenge.scene);
+  }
 }
 
 // Plays a card's decorations at full speed while the pointer is over the card or its button has keyboard focus,
@@ -156,7 +170,7 @@ function createCard(challenge) {
   // The question count is worked out from the questions, so it is always right.
   const facts = document.createElement("ul");
   facts.className = "card-facts";
-  const questionCount = challenge.questionCount || challenge.questions.length; // the Gauntlet draws its questions each play, so it says how many
+  const questionCount = plannedQuestionCount(challenge); // one rule for the card and the start screen (quiz.js)
   const factTexts = [challenge.difficulty, questionCount + " questions"];
   factTexts.forEach(function (text, index) {
     const fact = document.createElement("li");
@@ -367,6 +381,7 @@ function route() {
   if (challenge) {
     stopCardEntrance();
     openChallenge(challenge, nextChallengeAfter(challenge));
+    showStartScene(challenge);
     document.title = challenge.title + " – CyberQuest";
     showPlace(challenge.title);
   } else if (lab) {
