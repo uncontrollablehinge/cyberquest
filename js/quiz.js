@@ -7,6 +7,7 @@ const state = {
   currentIndex: 0, // which question we are on (0 = first)
   score: 0,
   answered: false, // has the current question been answered yet?
+  results: [], // right (true) or wrong (false) for each question answered so far, for the progress pips
   countUpTimer: null // the running score count-up on the results screen, so it can be stopped
 };
 
@@ -22,15 +23,18 @@ const quizDisclaimer = document.getElementById("quiz-disclaimer");
 const startButton = document.getElementById("start-button");
 
 const progressText = document.getElementById("progress");
-const progressFill = document.getElementById("progress-fill");
+const progressPips = document.getElementById("progress-pips");
 const scoreText = document.getElementById("score");
 const questionSource = document.getElementById("question-source");
+const questionKind = document.getElementById("question-kind");
+const questionLevel = document.getElementById("question-level");
 const emailCard = document.getElementById("email");
 const evidenceBox = document.getElementById("evidence");
 const evidenceLabel = document.getElementById("evidence-label");
 const evidenceText = document.getElementById("evidence-text");
 const questionPrompt = document.getElementById("question-prompt");
 const optionsBox = document.getElementById("options");
+const feedbackCard = document.getElementById("feedback-card");
 const feedbackBox = document.getElementById("feedback");
 const nextButton = document.getElementById("next-button");
 
@@ -80,6 +84,7 @@ function startQuiz() {
   state.currentIndex = 0;
   state.score = 0;
   state.answered = false;
+  state.results = [];
   showScreen(questionScreen);
   renderQuestion();
 }
@@ -98,31 +103,57 @@ function renderEmail(email) {
   emailCard.replaceChildren(...emailWindow(pane)); // also removes the previous email
 }
 
+// Draws one pip per question: its number, or ✓ / ✗ once answered, with the current one outlined.
+// The pips are decoration: "Question 3 of 8" and the score say the same in words.
+function renderPips() {
+  const pips = state.questions.map(function (question, index) {
+    const pip = document.createElement("li");
+    const result = state.results[index];
+    pip.textContent = result === undefined ? index + 1 : (result ? "✓" : "✗");
+    if (result !== undefined) {
+      pip.className = result ? "right" : "wrong";
+    }
+    if (index === state.currentIndex) {
+      pip.classList.add("current");
+    }
+    return pip;
+  });
+  progressPips.replaceChildren(...pips);
+}
+
+// The challenge a question belongs to: its own challenge in a mixed round (the Sentinel Gauntlet).
+function questionOwner(question) {
+  return question.source || state.challenge;
+}
+
 // Shows the current question with its email (if it has one) and answer buttons.
 function renderQuestion() {
   const question = state.questions[state.currentIndex];
-  const total = state.questions.length;
+  const type = questionType(question);
+  const owner = questionOwner(question);
   state.answered = false;
 
-  progressText.textContent = "Question " + (state.currentIndex + 1) + " of " + total;
-  progressFill.style.width = ((state.currentIndex + 1) / total) * 100 + "%"; // the bar fills as you go
+  progressText.textContent = "Question " + (state.currentIndex + 1) + " of " + state.questions.length;
   scoreText.textContent = "Score: " + state.score;
+  renderPips();
 
-  // In a mixed round each question says which challenge it comes from (the email card already has a "From:" line).
-  questionSource.hidden = !question.source;
+  // The header: the question's challenge (in a mixed round, the one it comes from), its type and its level.
+  const icon = document.createElement("span");
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = owner.icon + " ";
+  questionSource.replaceChildren(icon, owner.title);
   if (question.source) {
     const intro = document.createElement("span");
     intro.className = "visually-hidden";
     intro.textContent = "From the challenge: ";
-    const icon = document.createElement("span");
-    icon.setAttribute("aria-hidden", "true");
-    icon.textContent = question.source.icon + " ";
-    questionSource.replaceChildren(intro, icon, question.source.title);
+    questionSource.prepend(intro);
   }
+  questionKind.textContent = type.label;
+  questionLevel.textContent = owner.difficulty;
+  questionLevel.className = "badge badge-" + owner.difficulty.toLowerCase(); // coloured like the front-page cards
 
   // Some challenges have no example emails, so the email box is only shown when there is one.
   // A type that draws its own clickable copy of the email (drawsEmail) gets no second copy here.
-  const type = questionType(question);
   emailCard.hidden = !question.email || Boolean(type.drawsEmail);
   if (!emailCard.hidden) {
     renderEmail(question.email);
@@ -152,7 +183,7 @@ function renderQuestion() {
   type.render(question, optionsBox, submitAnswer);
 
   feedbackBox.replaceChildren();
-  nextButton.hidden = true;
+  feedbackCard.hidden = true;
   questionPrompt.focus(); // keyboard users start at the new question
 }
 
@@ -173,21 +204,50 @@ function submitAnswer(response) {
 
   // Lock the controls and mark the right (and wrong) answers with ✓ and ✗ as well as colour.
   type.reveal(question, optionsBox, response);
+  state.results[state.currentIndex] = isCorrect;
+  renderPips();
 
+  // The feedback card: right or not, the right answer (only on screen when the question doesn't already
+  // show it, but always read out), why, and the key points this question teaches.
+  const parts = [];
   const title = document.createElement("p");
   title.className = "feedback-title";
-  if (isCorrect) {
-    title.textContent = "✅ Correct!";
-  } else {
-    title.textContent = "❌ Not quite. " + type.rightAnswer(question);
+  title.textContent = isCorrect ? "✅ Correct!" : "❌ Not quite";
+  parts.push(title);
+  if (!isCorrect && type.showsAnswer) {
+    const heard = document.createElement("span");
+    heard.className = "visually-hidden";
+    heard.textContent = ". " + type.rightAnswer(question);
+    title.appendChild(heard);
+  } else if (!isCorrect) {
+    const answerText = document.createElement("p");
+    answerText.className = "feedback-answer";
+    answerText.textContent = type.rightAnswer(question);
+    parts.push(answerText);
   }
   const explanation = document.createElement("p");
   explanation.textContent = question.explanation;
-  feedbackBox.replaceChildren(title, explanation);
+  parts.push(explanation);
+
+  const owner = questionOwner(question);
+  if (question.keyPoints.length > 0) {
+    const points = document.createElement("p");
+    points.className = "key-point-chips";
+    points.append(question.keyPoints.length === 1 ? "Key point: " : "Key points: ");
+    for (const key of question.keyPoints) {
+      const chip = document.createElement("span");
+      chip.className = "key-point-chip";
+      chip.textContent = owner.keyPoints[key].name;
+      points.append(chip, " "); // the space keeps names apart when read out
+    }
+    parts.push(points);
+  }
+  feedbackBox.replaceChildren(...parts);
+  feedbackCard.dataset.result = isCorrect ? "right" : "wrong";
+  feedbackCard.hidden = false;
 
   const isLastQuestion = state.currentIndex === state.questions.length - 1;
   nextButton.textContent = isLastQuestion ? "See my results" : "Next question";
-  nextButton.hidden = false;
   nextButton.focus();
 }
 

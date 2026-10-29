@@ -1684,27 +1684,31 @@ main {
   padding: 2px 10px;
 }
 
-.card-facts .badge {
+.card-facts .badge,
+.question-header .badge {
   background: var(--badge-bg);
   color: var(--badge-text);
   font-weight: 600;
 }
 
 /* Intermediate challenges get a yellow badge, between Beginner's orange and Advanced's hot pink. */
-.card-facts .badge-intermediate {
+.card-facts .badge-intermediate,
+.question-header .badge-intermediate {
   background: var(--badge-mid-bg);
   color: var(--badge-mid-text);
 }
 
 /* Advanced challenges get a filled badge so they stand out from Beginner ones.
    The word is always shown too, so the difference never relies on colour alone. */
-.card-facts .badge-advanced {
+.card-facts .badge-advanced,
+.question-header .badge-advanced {
   background: var(--accent-2);
   color: var(--on-accent);
 }
 
 /* The Sentinel Gauntlet's "Mixed" badge: an outlined key, so it doesn't look like one of the three levels. */
-.card-facts .badge-mixed {
+.card-facts .badge-mixed,
+.question-header .badge-mixed {
   background: transparent;
   color: var(--link);
   box-shadow: inset 0 0 0 1px var(--accent);
@@ -1819,7 +1823,94 @@ main {
   border: 0;
 }
 
-/* Progress and score shown side by side above the email. */
+/* Each question sits in a panel like the front-page cards: an orange top line and two cut corners. It doesn't
+   tilt, so a clip-path is enough; its padding is at least the cut, so focus rings never reach a corner. */
+.question-panel {
+  padding: 18px 20px 22px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  clip-path: polygon(var(--hud-cut) 0, 100% 0, 100% calc(100% - var(--hud-cut)), calc(100% - var(--hud-cut)) 100%, 0 100%, 0 var(--hud-cut));
+}
+
+@media (max-width: 480px) {
+  .question-panel {
+    padding: 18px 16px 22px;
+  }
+}
+
+/* The panel's header: the challenge (in the Sentinel Gauntlet, the one the question comes from), the kind of
+   question, and its level, coloured like the card badges. */
+.question-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 12px;
+}
+
+.question-source {
+  margin: 0;
+  font-weight: 700;
+}
+
+.question-kind {
+  padding: 2px 10px;
+  border: 1px solid var(--key-border);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  color: var(--link);
+}
+
+.question-header .badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+}
+
+/* One pip per question: its number, then ✓ or ✗ once answered; the current one is outlined in orange.
+   Decoration only - "Question 3 of 8" and the score say the same in words. */
+.progress-pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px; /* 24px pips and 5px gaps fit the Gauntlet's 10 on one row on a phone */
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.progress-pips li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--key-border);
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.progress-pips li.current {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.progress-pips li.right {
+  background: var(--correct-bg);
+  border-color: var(--correct);
+  color: var(--correct);
+}
+
+.progress-pips li.wrong {
+  background: var(--wrong-bg);
+  border-color: var(--wrong);
+  color: var(--wrong);
+}
+
+/* Progress and score in words, side by side under the pips. */
 .status-bar {
   display: flex;
   justify-content: space-between;
@@ -1828,31 +1919,7 @@ main {
 }
 
 .status-bar p {
-  margin: 0 0 12px;
-}
-
-/* A thin bar under "Question 3 of 8" that fills as you go. */
-.progress-track {
-  height: 4px;
-  margin: 0 0 16px;
-  background: var(--border);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.progress-fill {
-  width: 0;
-  height: 100%;
-  background: var(--accent);
-  transition: width 0.3s ease-out;
-}
-
-/* In the Sentinel Gauntlet, the challenge each question comes from. (No display rule: it is shown and hidden with the hidden attribute.) */
-.question-source {
-  margin: 0 0 12px;
-  color: var(--link);
-  font-size: 0.9rem;
-  font-weight: 600;
+  margin: 0 0 14px;
 }
 
 /* The example email, drawn as a message in a made-up dark-mode mail app ("Pretend Mail"). The title bar and
@@ -2500,9 +2567,82 @@ a:focus-visible {
   margin: 0 0 8px;
 }
 
+/* After answering: a card with a green or red edge, the feedback and the Next button.
+   (It has its own display rule, so it needs its own [hidden] rule.) */
+.feedback-card {
+  margin-top: 4px;
+  padding: 14px 16px;
+  background: var(--email-pane);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: 10px;
+}
+
+.feedback-card[hidden] {
+  display: none;
+}
+
+.feedback-card[data-result="right"] {
+  border-left-color: var(--correct);
+}
+
+.feedback-card[data-result="wrong"] {
+  border-left-color: var(--wrong);
+}
+
+.feedback-card #next-button {
+  margin-top: 6px;
+}
+
 .feedback-title {
+  font-size: 1.125rem;
   font-weight: 700;
   white-space: pre-line; /* a spot-the-line answer puts each line of code or log on its own row */
+}
+
+.feedback-answer {
+  font-weight: 700;
+  white-space: pre-line;
+}
+
+/* The key points this question teaches, named as in the results recap. */
+.key-point-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.key-point-chip {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--selected-bg);
+  color: var(--link);
+  font-weight: 700;
+}
+
+/* A, B, C... in front of pick-one and select-all answers. */
+.option-lettered {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.option-letter {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: var(--bg);
+  border: 1px solid var(--key-border);
+  border-radius: 6px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-weight: 700;
 }
 
 .final-score {
