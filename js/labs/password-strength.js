@@ -1,16 +1,20 @@
-// The "Password Strength Lab". A student types a made-up practice password and sees how long a
-// computer would take to try every password like it, a strength bar from "Very weak" to "Very strong",
+// The "Password Strength Lab". A student types a made-up practice password as the combination of a vault and
+// sees how long a computer would take to try every password like it, a strength bar from "Very weak" to
+// "Very strong", a picture of a vault door that gets thicker and more locked as the password gets stronger,
 // and a checklist of ways to make it stronger. Everything is worked out right here in the
 // browser - the password is never sent anywhere or saved.
 // See js/labs.js for what each field means and how to add a new lab.
 
 const GUESSES_PER_SECOND = 1000000000; // a billion, as in Password Power-Up
 const SECONDS_PER_YEAR = 31557600; // 365.25 days
+const WORD_LIST_SIZE = 7776; // words in a typical passphrase word list: one for every roll of five dice (6 × 6 × 6 × 6 × 6)
 
 // A few of the passwords people use most - attackers try lists like this first.
 const COMMON_PASSWORDS = ["123456", "password", "123456789", "12345678", "12345", "qwerty", "abc123",
   "111111", "iloveyou", "letmein", "admin", "welcome", "monkey", "dragon", "football", "password1",
-  "qwerty123", "000000", "1234567890", "sunshine"];
+  "qwerty123", "000000", "1234567890", "sunshine",
+  // Famous examples from a well-known web comic about passwords, so they're on attackers' lists too.
+  "correct horse battery staple", "correcthorsebatterystaple", "troubador"];
 
 // The strength bar's levels, weakest first. The bar fills one step per level. Each level starts at
 // the shortest estimated time (in seconds) to try every password like it that reaches that level.
@@ -29,6 +33,11 @@ const PASSWORD_WARNINGS = {
   pattern: "⚠️ This follows an easy pattern – a word, then numbers or a year. Attackers try patterns like this early, so the real time would be much shorter than this estimate."
 };
 
+// Example practice passwords to try with one click: a common one, an easy pattern, look-alike swaps, a short
+// passphrase and a long one of random words. They're for comparing, not for using.
+const PASSWORD_EXAMPLES = ["qwerty123", "Summer2024!", "P@ssw0rd!", "purple tiger eats tacos",
+  "orbit velvet pancake lantern mossy tuba"];
+
 // Which kinds of characters a password uses, and how many characters each kind adds to the
 // "pool" an attacker's computer has to try for every position.
 function passwordKinds(text) {
@@ -46,6 +55,17 @@ function passwordKinds(text) {
     kinds.push({ name: "symbols or spaces", size: 33 }); // anything else, including spaces
   }
   return kinds;
+}
+
+// How many words a passphrase is made of, when it is only words split by spaces, hyphens, underscores or dots
+// (like "purple tiger eats tacos" or "Orbit-Velvet-Pancake"), or 0 when it isn't. Attackers guess whole words
+// from word lists, so a passphrase is only as strong as its number of words. (Capitals barely help: they try those.)
+function passwordWordCount(text) {
+  const parts = text.trim().split(/[\s._-]+/);
+  const allWords = parts.every(function (part) {
+    return /^[a-z]+$/i.test(part);
+  });
+  return parts.length >= 2 && allWords ? parts.length : 0;
 }
 
 // Writes a big number in plain words, e.g. "17,576", "about 2 billion" or "about a 1 followed by 40 zeros".
@@ -147,13 +167,151 @@ function passwordSuggestions(text) {
   ];
 }
 
+// The vault: a picture of a round steel door that shows the strength. The rim gets thicker, one bolt slides shut
+// per level, a lock lights for each idea on the checklist, and the handle turns as you type. Screen readers skip
+// it, because the summary and checklist say the same in words. CSS does the colours, the shading and the movement.
+function vaultPicture() {
+  const NS = "http://www.w3.org/2000/svg";
+  function svgPart(tag, attributes, className) {
+    const part = document.createElementNS(NS, tag);
+    for (const name in attributes) {
+      part.setAttribute(name, attributes[name]);
+    }
+    if (className) {
+      part.setAttribute("class", className);
+    }
+    return part;
+  }
+  // A circle around the middle of the door, or at (x, y).
+  function circle(radius, className, x, y) {
+    return svgPart("circle", { cx: x === undefined ? 130 : x, cy: y === undefined ? 130 : y, r: radius }, className);
+  }
+  // Where the point `radius` away from the middle, at `degrees` round from the right, is.
+  function around(radius, degrees) {
+    const angle = degrees * Math.PI / 180;
+    return {
+      x: Math.round((130 + radius * Math.cos(angle)) * 10) / 10,
+      y: Math.round((130 + radius * Math.sin(angle)) * 10) / 10
+    };
+  }
+
+  const box = document.createElement("div");
+  box.className = "vault";
+  box.setAttribute("aria-hidden", "true");
+  const svg = svgPart("svg", { viewBox: "0 0 260 260" });
+
+  // Shading: gradients (light from the top left), a shadow and the door's outline. Their colours come from CSS.
+  const defs = svgPart("defs", {});
+  function gradient(tag, id, attributes, stops) {
+    const shade = svgPart(tag, Object.assign({ id: id }, attributes));
+    for (const [offset, className] of stops) {
+      shade.appendChild(svgPart("stop", { offset: offset }, className));
+    }
+    defs.appendChild(shade);
+  }
+  gradient("linearGradient", "vault-steel-shade", { x1: 0, y1: 0, x2: 1, y2: 1 },
+    [[0, "vault-stop-light"], [0.5, "vault-stop-mid"], [1, "vault-stop-dark"]]);
+  gradient("radialGradient", "vault-door-shade", { cx: 0.4, cy: 0.35, r: 0.75 },
+    [[0, "vault-stop-door-light"], [1, "vault-stop-door-dark"]]);
+  gradient("linearGradient", "vault-rim-shine", { x1: 0, y1: 0, x2: 1, y2: 1 },
+    [[0, "vault-stop-shine"], [0.5, "vault-stop-clear"], [1, "vault-stop-shade"]]);
+  gradient("linearGradient", "vault-bar-shine", { x1: 0, y1: 0, x2: 0, y2: 1 },
+    [[0, "vault-stop-clear"], [0.35, "vault-stop-shine"], [1, "vault-stop-shade"]]);
+  gradient("radialGradient", "vault-knob-shade", { cx: 0.35, cy: 0.3, r: 0.8 },
+    [[0, "vault-stop-light"], [1, "vault-stop-dark"]]);
+  const shadow = svgPart("filter", { id: "vault-shadow", x: "-20%", y: "-20%", width: "140%", height: "140%" });
+  shadow.appendChild(svgPart("feDropShadow", { dx: 0, dy: 4, stdDeviation: 4 }, "vault-shadow-drop"));
+  const doorEdge = svgPart("clipPath", { id: "vault-door-clip" });
+  doorEdge.appendChild(circle(100));
+  defs.append(shadow, doorEdge);
+  svg.appendChild(defs);
+
+  // The frame: two hinges, brushed steel, a dark recess the bolts slide into, and rivets (placed between the bolts).
+  for (const y of [70, 168]) {
+    svg.appendChild(svgPart("rect", { x: 0, y: y, width: 18, height: 22, rx: 3 }, "vault-hinge"));
+  }
+  svg.append(circle(124, "vault-frame"), circle(108, "vault-recess"));
+  for (let i = 0; i < 16; i++) {
+    const spot = around(116, 11.25 + i * 22.5);
+    svg.appendChild(circle(2.5, "vault-rivet", spot.x, spot.y));
+  }
+
+  // 5 bolts around the door, each in a group turned to its place, so sliding it along x moves it outwards.
+  // They are drawn before the door: drawn back they hide under it, and shut they stick out into the recess.
+  const bolts = [];
+  for (let i = 0; i < PASSWORD_LEVELS.length; i++) {
+    const turned = svgPart("g", { transform: "rotate(" + (-90 + i * 72) + " 130 130)" });
+    const bolt = svgPart("g", {}, "vault-bolt");
+    bolt.append(
+      svgPart("rect", { x: 228, y: 124, width: 22, height: 12, rx: 4 }, "vault-bolt-body"),
+      svgPart("rect", { x: 228, y: 124, width: 22, height: 12, rx: 4 }, "vault-bolt-shine")
+    );
+    turned.appendChild(bolt);
+    svg.appendChild(turned);
+    bolts.push(bolt);
+  }
+
+  // The door, which casts a shadow: a domed face, the coloured rim (kept inside the door's edge) with a shine
+  // over it, and a round plate in the middle.
+  const door = svgPart("g", {}, "vault-door-group");
+  door.append(circle(100, "vault-door"), circle(100, "vault-rim"), circle(100, "vault-rim-shine"), circle(46, "vault-plate"));
+  svg.appendChild(door);
+
+  // One lock per idea on the checklist, in the same order: 12 or more characters, then the four kinds.
+  const locks = ["12+", "a", "A", "1", "#"].map(function (sign, index) {
+    const spot = around(68, -90 + index * 72);
+    const lock = svgPart("g", {}, "vault-lock" + (sign.length > 1 ? " vault-lock-small" : ""));
+    const label = svgPart("text", { x: spot.x, y: spot.y + (sign.length > 1 ? 3 : 4) });
+    label.textContent = sign;
+    lock.append(circle(12, "vault-lock-bezel", spot.x, spot.y), circle(9, "vault-lock-light", spot.x, spot.y), label);
+    svg.appendChild(lock);
+    return lock;
+  });
+
+  // The handle: 3 spokes through the middle with a knob at each end, and a hub. It turns inside a group that
+  // isn't turned, so its shadow always falls the same way.
+  const handleShadow = svgPart("g", {}, "vault-handle-shadow");
+  const handle = svgPart("g", {}, "vault-handle");
+  for (const degrees of [-90, -30, 30]) {
+    const start = around(32, degrees);
+    const end = around(32, degrees + 180);
+    handle.append(
+      svgPart("line", { x1: start.x, y1: start.y, x2: end.x, y2: end.y }, "vault-spoke"),
+      circle(5.5, "vault-knob", start.x, start.y),
+      circle(5.5, "vault-knob", end.x, end.y)
+    );
+  }
+  handle.appendChild(circle(12, "vault-knob"));
+  handleShadow.appendChild(handle);
+  svg.appendChild(handleShadow);
+  box.appendChild(svg);
+
+  // Shows a password's strength: level is its place in PASSWORD_LEVELS and ideas comes from passwordSuggestions.
+  function show(text, level, ideas) {
+    if (text === "") {
+      delete box.dataset.level; // an open vault: grey rim, nothing shut or lit
+    } else {
+      box.dataset.level = level + 1; // CSS colours the rim and bolts and sets the rim's thickness by this
+    }
+    bolts.forEach(function (bolt, index) {
+      bolt.classList.toggle("shut", text !== "" && index <= level);
+    });
+    locks.forEach(function (lock, index) {
+      lock.classList.toggle("on", ideas[index].met);
+    });
+    box.style.setProperty("--turn", text.length * 24 + "deg");
+  }
+
+  return { box: box, show: show };
+}
+
 LABS.push({
   id: "password-strength",
   icon: "🔐",
   scene: "meter",
   title: "Password Strength Lab",
   summary: "Type a practice password and see how long a computer would take to guess it.",
-  intro: "Attackers use computers that can try about a billion passwords every second. Type a made-up practice password to see how long it would take to try every password like it – and what makes that time jump from seconds to centuries.",
+  intro: "Attackers use computers that can try about a billion passwords every second. Type a made-up practice password as the combination of a vault, and see how long it would take to try every password like it – and what makes that time jump from seconds to centuries.",
 
   setup: function (container) {
     const note = document.createElement("p");
@@ -190,8 +348,9 @@ LABS.push({
     strength.appendChild(bar);
 
     // Screen readers hear just this one line as the student types, not the whole panel.
+    // It is drawn as the vault's plaque.
     const summary = document.createElement("p");
-    summary.className = "lab-summary";
+    summary.className = "lab-summary vault-plaque";
     summary.setAttribute("aria-live", "polite");
 
     const warning = document.createElement("p");
@@ -230,11 +389,40 @@ LABS.push({
 
     const tip = document.createElement("p");
     tip.className = "small lab-tip";
-    tip.textContent = "💡 Length matters most: every extra character multiplies the guesses. Four or more random, unrelated words make a strong passphrase that's easy to remember.";
+    tip.textContent = "💡 Length matters most: every extra character multiplies the guesses. Attackers also guess whole words, so a strong passphrase needs six or more random, unrelated words – and it's still easy to remember.";
 
     // How the time is worked out: the one number not already shown above.
     const workings = document.createElement("p");
     workings.className = "small lab-tip";
+
+    // The vault picture, and example passwords that fill the box (as in the Web Address Inspector).
+    const vault = vaultPicture();
+    const examples = document.createElement("div");
+    examples.className = "lab-examples";
+    const examplesIntro = document.createElement("p");
+    examplesIntro.className = "small";
+    examplesIntro.textContent = "Or try an example:";
+    examples.appendChild(examplesIntro);
+    for (const example of PASSWORD_EXAMPLES) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "example-button";
+      button.textContent = example;
+      button.addEventListener("click", function () {
+        input.value = example;
+        update();
+        input.focus();
+      });
+      examples.appendChild(button);
+    }
+
+    // The vault on one side, the box and what it says on the other (one under the other on phones).
+    const controls = document.createElement("div");
+    controls.className = "vault-controls";
+    controls.append(label, input, strength, summary, warning, examples);
+    const panel = document.createElement("div");
+    panel.className = "vault-panel";
+    panel.append(vault.box, controls);
 
     // Works everything out again each time the student types.
     function update() {
@@ -245,6 +433,7 @@ LABS.push({
         strength.hidden = true;
         workings.hidden = true;
         warning.hidden = true;
+        vault.show("", 0, passwordSuggestions(""));
         return;
       }
 
@@ -254,7 +443,12 @@ LABS.push({
       }, 0);
       // Every position can be any character in the pool, so the number of possible passwords
       // is pool × pool × ... once for each character: pool to the power of the length.
-      const possible = Math.pow(pool, text.length);
+      const byLetters = Math.pow(pool, text.length);
+      // A passphrase can also be guessed word by word: the word list's size, once for each word.
+      // An attacker would use whichever way needs fewer guesses, so the lab does too.
+      const words = passwordWordCount(text);
+      const byWords = words ? Math.pow(WORD_LIST_SIZE, words) : Infinity;
+      const possible = Math.min(byLetters, byWords);
       const seconds = possible / GUESSES_PER_SECOND;
       const time = describeTime(seconds);
       const warningKind = passwordWarningKind(text);
@@ -275,13 +469,17 @@ LABS.push({
       warning.textContent = PASSWORD_WARNINGS[warningKind] || "";
       warning.hidden = warning.textContent === "";
 
-      workings.textContent = "🧮 Possible passwords of this length and kind: " + describeCount(possible) +
-        ". The time above is how long a computer would take to try them all. It's only an estimate: real attackers try common passwords and patterns first.";
+      workings.textContent = (byWords < byLetters
+        ? "🧮 This is made of " + words + " words, so an attacker can guess whole words instead of letters. From a list of " +
+          WORD_LIST_SIZE.toLocaleString("en-GB") + " common words, that's " + describeCount(possible) + " possible passphrases."
+        : "🧮 Possible passwords of this length and kind: " + describeCount(possible) + ".") +
+        " The time above is how long a computer would take to try them all. It's only an estimate: real attackers try common passwords and patterns first.";
       workings.hidden = false;
+      vault.show(text, level, passwordSuggestions(text));
     }
 
     input.addEventListener("input", update);
-    container.append(note, label, input, strength, summary, warning, ideasTitle, ideas, tip, workings);
+    container.append(note, panel, ideasTitle, ideas, tip, workings);
     update();
   }
 });
