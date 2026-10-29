@@ -76,11 +76,16 @@ function switchWord(isOn) {
 }
 
 // The written position of every option (0, 1, 2...), shuffled unless the question says keepOrder.
+// Two options (like "Phishing" and "Safe") are never shuffled: swapping them between questions only
+// catches out students who click by habit, which teaches nothing.
 function optionOrder(question) {
   const writtenIndexes = question.options.map(function (optionText, index) {
     return index;
   });
-  return question.keepOrder ? writtenIndexes : shuffle(writtenIndexes);
+  if (question.keepOrder || question.options.length === 2) {
+    return writtenIndexes;
+  }
+  return shuffle(writtenIndexes);
 }
 
 // The parts of an example email, in the order they are drawn: the subject, the sender, each message line,
@@ -402,7 +407,7 @@ const QUESTION_TYPES = {
     showsAnswer: true,
     drawsEmail: true,
     render: function (question, box, answer) {
-      addHint(box, "Click the part of the email that gives it away.");
+      addHint(box, "The dashed boxes are the parts you can click.");
       // The same mail-app window as every example email, with each part a button.
       const pane = document.createElement("div");
       pane.className = "email-pane";
@@ -474,8 +479,8 @@ const QUESTION_TYPES = {
     render: function (question, box, answer) {
       const severalLines = question.correctLines.length > 1;
       addHint(box, severalLines ?
-        "Click every line that gives it away, then press Check." :
-        "Click the line in the evidence that gives it away.");
+        "The dashed rows are the lines you can click. Pick every one that gives it away, then press Check." :
+        "The dashed rows are the lines you can click.");
 
       const figure = document.createElement("figure");
       figure.className = "evidence evidence-clickable";
