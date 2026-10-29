@@ -6,6 +6,7 @@ CHALLENGES.push({
   id: "spot-the-phish",
   icon: "🎣",
   scene: "phish",
+  labs: ["web-address-inspector"], // offered as "Try it hands-on" on the results screen
   title: "Spot the Phish",
   summary: "Can you tell a real email from a fake one?",
   difficulty: "Beginner",

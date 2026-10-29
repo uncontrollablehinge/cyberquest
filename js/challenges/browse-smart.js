@@ -6,6 +6,7 @@ CHALLENGES.push({
   id: "browse-smart",
   icon: "🧭",
   scene: "browse",
+  labs: ["web-address-inspector"], // offered as "Try it hands-on" on the results screen
   title: "Browse Smart",
   summary: "Can you tell a safe site from a sneaky one?",
   difficulty: "Beginner",

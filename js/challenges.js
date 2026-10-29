@@ -22,6 +22,8 @@
 //   recapTitle     heading for the list of key points on the results screen
 //   keyPoints      the lessons this challenge teaches: { key: { name: "...", tip: "..." } }
 //                  The results recap lists them in this order (only the ones a question teaches).
+//   labs           (optional) ids of labs (js/labs/) that go with this challenge, e.g. ["password-strength"].
+//                  The results screen offers them under "Try it hands-on", in this order.
 //   questions      a list of questions, each with:
 //                    email         (optional) an example email: { from, subject, body: [lines], linkText?, attachment? }
 //                    evidence      (optional) a clue shown as plain text between the question and the answers: { label, lines: [lines] }

@@ -6,6 +6,7 @@ CHALLENGES.push({
   id: "guard-the-network",
   icon: "🧱",
   scene: "network",
+  labs: ["firewall-rule-builder", "cafe-wifi"], // offered as "Try it hands-on" on the results screen
   title: "Guard the Network",
   summary: "Firewalls, VPNs and Wi-Fi – can you keep the bad traffic out?",
   difficulty: "Intermediate",
