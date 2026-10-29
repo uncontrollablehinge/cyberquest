@@ -1,5 +1,6 @@
-// The "Web Address Inspector" lab. A student types or pastes a web address and sees it taken apart,
-// with the tricks scammers use pointed out. The address is only read as text, using the browser's
+// The "Web Address Inspector" lab, drawn as a Pretend Browser. A student types or pastes a web address into
+// its address bar and sees it taken apart: the address is drawn once with each part labelled, a lens shows
+// where the real site name is, and a verdict says where the link really goes, with the tricks pointed out. The address is only read as text, using the browser's
 // built-in address reader (URL) - it is never opened, visited or fetched, and never shown as a link.
 // See js/labs.js for what each field means and how to add a new lab.
 
@@ -61,6 +62,13 @@ function lookalikeLetters(name) {
   return letters;
 }
 
+// What was typed before an @, with the @ (browsers ignore it), e.g. "shop.example@" in
+// "http://shop.example@login-check.example/pay".
+function typedIgnoredPart(text) {
+  const start = text.trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").split(/[/?#]/)[0];
+  return start.slice(0, start.lastIndexOf("@") + 1);
+}
+
 // What a name with look-alike letters pretends to be, e.g. "shopsmаrt.example" -> "shopsmart.example",
 // or "" if one of its letters has no known English twin.
 function englishLookalike(name) {
@@ -114,6 +122,14 @@ function realSiteName(hostname) {
   };
 }
 
+// Does a name you already know sit in front of the real site, like "gamezone.example" in
+// "gamezone.example.account-help.example"? Then those extra names are only there to trick you.
+function pretendingNames(site) {
+  return site.extra.some(function (part) {
+    return COMMON_ENDINGS.includes(part);
+  });
+}
+
 // The warning signs in an address, as a list of plain-language sentences.
 function addressWarnings(url, site, typedName) {
   const warnings = [];
@@ -154,10 +170,7 @@ function addressWarnings(url, site, typedName) {
     warnings.push("⚠️ This is a free site on " + site.freeHost + ", where anyone can make a site in minutes. It belongs to whoever made '" +
       maker + "' – not to " + site.freeHost + ", and not necessarily to the company its name suggests. Honest people use free sites too (this quiz is one), so check who made it before you trust it.");
   }
-  const endingInFront = site.extra.some(function (part) {
-    return COMMON_ENDINGS.includes(part);
-  });
-  if (endingInFront) {
+  if (pretendingNames(site)) {
     warnings.push("⚠️ '" + site.extra.join(".") + "' only appears in front to trick you – the real site is " + site.real + ".");
   } else if (site.extra.length >= 3) {
     warnings.push("⚠️ It has lots of extra names in front of the real one. Long chains like this are often used to hide the real site.");
@@ -174,8 +187,9 @@ LABS.push({
   intro: "Scammers make fake addresses that look almost right. Type or paste a web address to see its parts, find the real site name and spot the warning signs. This lab only reads the text – it never opens the address.",
 
   setup: function (container) {
+    // ---- The Pretend Browser's address bar: the real box, with a lock sign and back/forward arrows ----
     const label = document.createElement("label");
-    label.className = "lab-label";
+    label.className = "visually-hidden"; // real address bars have no label on screen
     label.htmlFor = "address-to-inspect";
     label.textContent = "Web address";
 
@@ -188,9 +202,36 @@ LABS.push({
     input.inputMode = "url";
     input.setAttribute("autocapitalize", "off");
 
+    const lock = document.createElement("span");
+    lock.className = "browser-lock";
+    lock.setAttribute("aria-hidden", "true");
+    const address = document.createElement("div");
+    address.className = "browser-address";
+    address.append(lock, label, input);
+    const nav = document.createElement("span");
+    nav.className = "browser-nav";
+    nav.setAttribute("aria-hidden", "true");
+    nav.textContent = "← →";
+    const bar = document.createElement("div");
+    bar.className = "browser-bar";
+    bar.append(nav, address);
+
+    // The tab bar is decoration: three lights and a tab named after the real site.
+    const tabs = document.createElement("div");
+    tabs.className = "browser-tabs";
+    tabs.setAttribute("aria-hidden", "true");
+    for (const colour of ["red", "amber", "green"]) {
+      const light = document.createElement("span");
+      light.className = "browser-light browser-light-" + colour;
+      tabs.appendChild(light);
+    }
+    const tab = document.createElement("span");
+    tab.className = "browser-tab";
+    tabs.appendChild(tab);
+
     // Example addresses from the quizzes, so students can explore without inventing tricky ones.
     const examples = document.createElement("div");
-    examples.className = "lab-examples";
+    examples.className = "lab-examples browser-examples";
     const examplesIntro = document.createElement("p");
     examplesIntro.className = "small";
     examplesIntro.textContent = "Or try an example:";
@@ -203,32 +244,46 @@ LABS.push({
       // а is a Cyrillic letter that looks exactly like a Latin "a".
       ["Look-alike letters", "https://shopsmаrt.example/login"]
     ];
-    for (const [name, address] of exampleAddresses) {
+    for (const [name, example] of exampleAddresses) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "example-button";
       button.textContent = name;
       button.addEventListener("click", function () {
-        input.value = address;
+        input.value = example;
         update();
         input.focus();
       });
       examples.appendChild(button);
     }
 
-    // Screen readers hear just this one line as the student types.
-    const summary = document.createElement("p");
-    summary.className = "lab-summary";
-    summary.setAttribute("aria-live", "polite");
+    // ---- The page: the address taken apart, the verdict, and the look-alike explanation ----
+    // The map draws the address once, with each part labelled. It is a picture of what the verdict says,
+    // so screen readers skip it.
+    const map = document.createElement("div");
+    map.className = "address-map";
+    map.setAttribute("aria-hidden", "true");
 
-    // The full site name, with the extra names dimmed and the real one bright.
-    const host = document.createElement("p");
-    host.className = "address-host";
-    const hostExtra = document.createElement("span");
-    hostExtra.className = "host-extra";
-    const hostReal = document.createElement("span");
-    hostReal.className = "host-real";
-    host.append(hostExtra, hostReal);
+    const rule = document.createElement("p");
+    rule.className = "small lab-tip address-rule";
+    rule.textContent = "🔍 Read the site name from the right, starting at the first single /: the last two parts are the real site – or the last three for shared endings like .co.uk or github.io (this lab knows some of them, but not all).";
+
+    // The verdict. Its headline is the one line screen readers hear as the student types.
+    const summary = document.createElement("p");
+    summary.className = "lab-summary verdict-headline";
+    summary.setAttribute("aria-live", "polite");
+    const verdictLight = document.createElement("span");
+    verdictLight.className = "verdict-light";
+    verdictLight.setAttribute("aria-hidden", "true");
+    const warningList = document.createElement("ul");
+    warningList.className = "lab-warnings";
+    const clueNote = document.createElement("p");
+    clueNote.className = "small lab-tip";
+    clueNote.textContent = "🔎 Warning signs are clues, not proof – and the 🔒 only means the connection is private, not that the site is the real one. If in doubt, type the site's address yourself instead of clicking.";
+    const verdict = document.createElement("div");
+    verdict.className = "verdict";
+    verdict.append(verdictLight, summary, warningList, clueNote);
+
     // For names with look-alike letters: the address the student sees next to the one the browser reads.
     const compare = document.createElement("div");
     const compareList = document.createElement("dl");
@@ -266,6 +321,14 @@ LABS.push({
     whyText.scam.textContent = "Real sites in other languages use them too. The danger is a letter chosen to imitate a name you already trust. A password manager won't fill in your password on a look-alike site, because to it the name is different – and typing important addresses yourself avoids the trick completely.";
     compare.append(compareList, compareNote, why);
 
+    const page = document.createElement("div");
+    page.className = "browser-page";
+    page.append(map, rule, verdict, compare);
+
+    const browser = document.createElement("div");
+    browser.className = "browser";
+    browser.append(tabs, bar, examples, page);
+
     // Fills in the parts of the explanation that use the student's own address.
     function explainLookalike(typedName, hostname) {
       const letter = lookalikeLetters(typedName)[0];
@@ -277,15 +340,15 @@ LABS.push({
         : "To a computer, the '" + letter + "' here is number " + letter.codePointAt(0) + " – a different number from any plain English letter.";
 
       // The xn-- part of the name, e.g. "xn--shopsmrt-66g": plain letters, then a code after the last "-".
-      const label = hostname.split(".").find(function (part) {
+      const encodedLabel = hostname.split(".").find(function (part) {
         return part.startsWith("xn--");
       });
-      const encoded = label.slice(4);
+      const encoded = encodedLabel.slice(4);
       const split = encoded.lastIndexOf("-");
       const intro = "The address book only understands plain letters (a to z), numbers and hyphens. So names with letters from other alphabets are rewritten in a code called Punycode, marked with 'xn--' at the front. ";
       whyText.code.textContent = split > 0
-        ? intro + "In '" + label + "', '" + encoded.slice(0, split) + "' is the plain letters kept in order and '" + encoded.slice(split + 1) + "' is a code saying which special letter goes where."
-        : intro + "In '" + label + "', the part after xn-- is a code for the special letters.";
+        ? intro + "In '" + encodedLabel + "', '" + encoded.slice(0, split) + "' is the plain letters kept in order and '" + encoded.slice(split + 1) + "' is a code saying which special letter goes where."
+        : intro + "In '" + encodedLabel + "', the part after xn-- is a code for the special letters.";
     }
 
     // Writes text into an element, picking out each letter that isn't plain English in red.
@@ -303,35 +366,50 @@ LABS.push({
       }
     }
 
-    const facts = document.createElement("dl");
-    facts.className = "lab-facts";
-    const values = {};
-    for (const [key, text] of [["start", "Start"], ["site", "Full site name"], ["real", "Real site name"], ["rest", "The rest"]]) {
-      const term = document.createElement("dt");
-      term.textContent = text;
-      const value = document.createElement("dd");
-      values[key] = value;
-      facts.append(term, value);
+    // One part of the address map: its text, a bracket under it, and what the part is.
+    // kind picks its colour in style.css (start, ignored, pretend, extra, real or page).
+    function mapPart(text, kind, name) {
+      const part = document.createElement("span");
+      part.className = "address-part part-" + kind;
+      const words = document.createElement("span");
+      words.className = "address-text";
+      writeHighlighted(words, text);
+      const bracket = document.createElement("span");
+      bracket.className = "address-bracket";
+      const label = document.createElement("span");
+      label.className = "address-name";
+      label.textContent = name;
+      part.append(words, bracket, label);
+      return { part: part, text: words };
     }
 
-    const warningList = document.createElement("ul");
-    warningList.className = "lab-warnings";
+    // The lens: a frame that rests on the real site name. When the real site has changed, it slides there
+    // from the page part, reading the address from the right. Only its starting point is measured, and it
+    // rests in place, so it stays on the real site name even if the window is resized.
+    function placeLens(realText, pageText, moved) {
+      const lens = document.createElement("span");
+      lens.className = "address-lens" + (moved ? "" : " address-lens-still");
+      if (moved) {
+        const from = pageText.getBoundingClientRect();
+        const to = realText.getBoundingClientRect();
+        lens.style.setProperty("--lens-dx", Math.round(from.left + from.width / 2 - (to.left + to.width / 2)) + "px");
+        lens.style.setProperty("--lens-dy", Math.round(from.top - to.top) + "px");
+      }
+      realText.appendChild(lens);
+    }
 
-    const clueNote = document.createElement("p");
-    clueNote.className = "small lab-tip";
-    clueNote.textContent = "🔎 Warning signs are clues, not proof. No warnings doesn't mean a site is safe – if in doubt, type the site's address yourself instead of clicking.";
-
-    const endingNote = document.createElement("p");
-    endingNote.className = "small lab-tip";
-    endingNote.textContent = "Most real site names are the last two parts. Some endings are shared by many sites, like .co.uk or github.io – there the real name is the last three. This lab knows some shared endings, but not all of them.";
+    let lastReal = ""; // the real site the lens last moved to
 
     // Hides the results when there is no address to show.
     function showNothing(message) {
       summary.textContent = message;
-      host.hidden = true;
+      map.hidden = true;
       compare.hidden = true;
-      facts.hidden = true;
       warningList.hidden = true;
+      delete verdict.dataset.status;
+      tab.textContent = "New tab";
+      lock.textContent = "🌐";
+      lastReal = "";
     }
 
     // Takes the address apart again each time the student types.
@@ -340,35 +418,46 @@ LABS.push({
         showNothing("Type or paste a web address to take it apart.");
         return;
       }
-      const address = readAddress(input.value);
-      if (!address) {
+      const result = readAddress(input.value);
+      if (!result) {
         showNothing("That doesn't look like a web address. One looks like this: https://shop.example/sale");
         return;
       }
 
-      const url = address.url;
+      const url = result.url;
       const site = realSiteName(url.hostname);
       const typedName = typedSiteName(input.value);
       const hasLookalikes = url.hostname.includes("xn--") && lookalikeLetters(typedName).length > 0;
 
-      // Show the name as typed when it has look-alike letters (the xn-- form looks nothing like it).
+      // Draw the name as typed when it has look-alike letters (the xn-- form looks nothing like it).
       const shownSite = hasLookalikes ? realSiteName(typedName) : site;
-      writeHighlighted(hostExtra, shownSite.extra.length > 0 ? shownSite.extra.join(".") + "." : "");
-      writeHighlighted(hostReal, shownSite.real);
-      host.hidden = false;
+      const parts = [mapPart(url.protocol + "//", "start", result.addedStart ? "start, added for you" : "start")];
+      if (url.username || url.password) {
+        parts.push(mapPart(typedIgnoredPart(input.value), "ignored", "ignored"));
+      }
+      if (shownSite.extra.length > 0) {
+        const tricks = pretendingNames(site);
+        parts.push(mapPart(shownSite.extra.join(".") + ".", tricks ? "pretend" : "extra", tricks ? "pretending" : "extra names"));
+      }
+      const realPart = mapPart(shownSite.real, "real", "real site name");
+      const pagePart = mapPart((url.port ? ":" + url.port : "") + url.pathname + url.search + url.hash, "page", "page");
+      parts.push(realPart, pagePart);
+      map.replaceChildren(...parts.map(function (each) {
+        return each.part;
+      }));
+      map.hidden = false;
+      placeLens(realPart.text, pagePart.text, site.real !== lastReal);
+      lastReal = site.real;
+
+      tab.textContent = site.real;
+      lock.textContent = url.protocol === "https:" ? "🔒" : "🔓";
+
       writeHighlighted(youSee, input.value.trim());
       browserReads.textContent = url.href;
       compare.hidden = !hasLookalikes;
       if (hasLookalikes) {
         explainLookalike(typedName, url.hostname);
       }
-
-      values.start.textContent = url.protocol.replace(":", "") + (address.addedStart ? " (not typed – browsers usually add https)" : "");
-      values.site.textContent = url.hostname + (url.port ? ":" + url.port : "") + (hasLookalikes ? " (typed as " + typedName + ")" : "");
-      values.real.textContent = site.real;
-      const rest = url.pathname + url.search + url.hash;
-      values.rest.textContent = rest === "/" ? "(nothing)" : rest;
-      facts.hidden = false;
 
       const warnings = addressWarnings(url, site, typedName);
       warningList.replaceChildren();
@@ -379,15 +468,29 @@ LABS.push({
         warningList.appendChild(item);
       }
       warningList.hidden = warnings.length === 0;
+      verdict.dataset.status = warnings.length === 0 ? "clear" : "warn"; // colours the light
 
       const pretendsToBe = hasLookalikes ? englishLookalike(typedName) : "";
-      summary.textContent = "Real site: " + site.real + (pretendsToBe ? " – not " + realSiteName(pretendsToBe).real : "") + ". " + (warnings.length === 0
+      const lead = document.createElement("span");
+      lead.className = "verdict-label";
+      lead.textContent = "This link really goes to ";
+      const realName = document.createElement("strong");
+      realName.className = "verdict-site";
+      realName.textContent = site.real;
+      // The site name sits on its own line, so the full stop after it is only read out, not shown.
+      const stop = document.createElement("span");
+      stop.className = "visually-hidden";
+      stop.textContent = ". ";
+      const rest = document.createElement("span");
+      rest.className = "verdict-count";
+      rest.textContent = (pretendsToBe ? "Not " + realSiteName(pretendsToBe).real + ". " : "") + (warnings.length === 0
         ? "No warning signs found."
         : warnings.length + (warnings.length === 1 ? " warning sign" : " warning signs") + " found.");
+      summary.replaceChildren(lead, realName, stop, rest);
     }
 
     input.addEventListener("input", update);
-    container.append(label, input, examples, compare, summary, host, facts, warningList, clueNote, endingNote);
+    container.append(browser);
     update();
   }
 });
