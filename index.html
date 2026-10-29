@@ -21,7 +21,8 @@
   <canvas id="digital-rain" class="digital-rain" aria-hidden="true"></canvas>
 
   <!-- The banner: the Sentinel logo and name (a link to the front page), then where the student is -
-       a challenge or lab's name, or "Sentinel on watch" on the front page (app.js switches them). -->
+       a challenge or lab's name, or "Sentinel on watch" on the front page (app.js switches them) - then a
+       Pause motion button that stops the moving decorations. -->
   <header>
     <div class="header-inner">
       <a href="#" class="site-name">
@@ -31,7 +32,8 @@
           <circle class="logo-pupil" cx="11" cy="12" r="1.6"/>
         </svg>CyberQuest</a>
       <p id="header-place" class="header-place" hidden><span aria-hidden="true">/ </span><span class="visually-hidden">Now in: </span><span id="header-place-name" class="header-place-name"></span></p>
-      <p id="header-status" class="header-status"><span class="status-light" aria-hidden="true"></span>Sentinel on watch</p>
+      <p id="header-status" class="header-status"><span class="status-light" aria-hidden="true"></span><span id="header-status-text">Sentinel on watch</span></p>
+      <button type="button" id="motion-button" class="motion-button" aria-pressed="false"><span class="motion-icon" aria-hidden="true"></span>Pause<span class="motion-more"> motion</span></button>
     </div>
   </header>
 
