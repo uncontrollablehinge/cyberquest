@@ -3,6 +3,7 @@
 // The only data that changes while a quiz runs.
 const state = {
   challenge: null, // the challenge being played
+  next: null, // the challenge offered as "Next" on the results screen (app.js picks it), or null
   questions: [], // the questions in this play: the challenge's own, or a fresh draw (see startQuiz)
   currentIndex: 0, // which question we are on (0 = first)
   score: 0,
@@ -43,9 +44,11 @@ const finalScore = document.getElementById("final-score");
 const resultMessage = document.getElementById("result-message");
 const recapTitle = document.getElementById("recap-title");
 const keyPointList = document.getElementById("key-point-list");
+const answerList = document.getElementById("answer-list");
 const handsOn = document.getElementById("hands-on");
 const handsOnList = document.getElementById("hands-on-list");
 const tryAgainButton = document.getElementById("try-again-button");
+const nextLink = document.getElementById("next-link");
 
 // Shows one screen and hides all the others (every screen has the class "screen").
 function showScreen(screen) {
@@ -65,11 +68,12 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-// Opens a challenge on its start screen (always starting fresh).
+// Opens a challenge on its start screen (always starting fresh). next is the challenge to offer after it, if any.
 // We always use textContent (never innerHTML) to put text on the page.
 // textContent treats everything as plain text, so it can never run hidden code (this stops XSS attacks).
-function openChallenge(challenge) {
+function openChallenge(challenge, next) {
   state.challenge = challenge;
+  state.next = next || null;
   quizIcon.textContent = challenge.icon;
   quizTitle.textContent = challenge.title;
   quizIntro.textContent = challenge.intro;
@@ -293,13 +297,124 @@ function collectKeyPoints() {
   });
 }
 
-// Builds one recap line: the key point's name in bold, then its tip.
-function keyPointItem(keyPoint) {
+// Builds one recap line: the key point's name in bold, then its tip. A point to review starts with a
+// "Review this" tag.
+function keyPointItem(keyPoint, needsReview) {
   const item = document.createElement("li");
+  if (needsReview) {
+    const tag = document.createElement("span");
+    tag.className = "review-tag";
+    tag.textContent = "Review this";
+    const pause = document.createElement("span");
+    pause.className = "visually-hidden";
+    pause.textContent = ": ";
+    item.append(tag, pause);
+  }
   const name = document.createElement("strong");
   name.textContent = keyPoint.name;
   item.append(name, " – " + keyPoint.tip);
   return item;
+}
+
+// One row of "Your answers": right or missed (as a word for screen readers, not only ✓ or ✗), the question,
+// the email subject (two emails can share a prompt), its key points and its explanation behind "Why?".
+function answerRow(question, index) {
+  const isRight = state.results[index];
+  const owner = questionOwner(question);
+  const number = index + 1;
+
+  const row = document.createElement("li");
+  row.className = "answer-row";
+  row.dataset.result = isRight ? "right" : "wrong";
+
+  const mark = document.createElement("span");
+  mark.className = "answer-mark";
+  mark.setAttribute("aria-hidden", "true");
+  mark.textContent = isRight ? "✓" : "✗";
+
+  const body = document.createElement("div");
+  body.className = "answer-body";
+
+  const meta = document.createElement("p");
+  meta.className = "answer-meta";
+  const result = document.createElement("span");
+  result.className = "visually-hidden";
+  result.textContent = isRight ? "Right. " : "Missed. ";
+  meta.append(result, "Question " + number);
+  if (question.source) {
+    // In a mixed round, which challenge the question came from (as in the question header).
+    const dot = document.createElement("span");
+    dot.setAttribute("aria-hidden", "true");
+    dot.textContent = " · ";
+    const from = document.createElement("span");
+    from.className = "visually-hidden";
+    from.textContent = ", from the challenge ";
+    const icon = document.createElement("span");
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = owner.icon + " ";
+    meta.append(dot, from, icon, owner.title);
+  }
+  body.appendChild(meta);
+
+  const prompt = document.createElement("p");
+  prompt.className = "answer-prompt";
+  prompt.textContent = question.prompt;
+  body.appendChild(prompt);
+
+  if (question.email) {
+    const subject = document.createElement("p");
+    subject.className = "answer-email small";
+    subject.textContent = "Email subject: " + question.email.subject;
+    body.appendChild(subject);
+  }
+
+  if (question.keyPoints.length > 0) {
+    const points = document.createElement("p");
+    points.className = "key-point-chips";
+    points.append(question.keyPoints.length === 1 ? "Key point: " : "Key points: ");
+    for (const key of question.keyPoints) {
+      const chip = document.createElement("span");
+      chip.className = "key-point-chip";
+      chip.textContent = owner.keyPoints[key].name;
+      points.append(chip, " "); // the space keeps names apart when read out
+    }
+    body.appendChild(points);
+  }
+
+  // A native show/hide: it works with the keyboard and tells screen readers whether it is open, with no script.
+  const why = document.createElement("details");
+  why.className = "answer-why";
+  const summary = document.createElement("summary");
+  const which = document.createElement("span");
+  which.className = "visually-hidden";
+  which.textContent = " (question " + number + ")";
+  summary.append("Why?", which);
+  const explanation = document.createElement("p");
+  explanation.textContent = question.explanation;
+  why.append(summary, explanation);
+  body.appendChild(why);
+
+  row.append(mark, body);
+  return row;
+}
+
+// "Your answers": one row per question, in the order played.
+function showAnswers() {
+  answerList.replaceChildren(...state.questions.map(answerRow));
+}
+
+// The key points of every missed question, as "challenge id/key", so the recap can mark them "Review this"
+// (in a mixed round, two challenges could use the same key).
+function missedKeyPoints() {
+  const missed = new Set();
+  state.questions.forEach(function (question, index) {
+    if (state.results[index] === false) {
+      for (const key of question.keyPoints) {
+        missed.add(questionOwner(question).id + "/" + key);
+      }
+    }
+  });
+  return missed;
 }
 
 // Shows "You scored 6 out of 8". On screen the number counts up from 0; screen readers get the
@@ -332,7 +447,6 @@ function showFinalScore(score, total) {
   }, step);
 }
 
-// Shows the final score, a message, and a recap of the key points.
 // "Try it hands-on" on the results screen: the labs that go with this challenge (its optional labs list of lab
 // ids), each with its title, summary and a link to open it. A lab id that doesn't exist is skipped, and a
 // challenge with no labs (the Sentinel Gauntlet included) shows no box.
@@ -373,17 +487,34 @@ function showHandsOn(challenge) {
   handsOn.hidden = labs.length === 0;
 }
 
+// "Next: <title> →": the next challenge card (app.js decides which); none after the Sentinel Gauntlet.
+function showNext() {
+  if (state.next) {
+    nextLink.href = "#" + state.next.id;
+    const arrow = document.createElement("span");
+    arrow.className = "next-arrow"; // CSS spaces it: the link is a flex box, which drops a typed space
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "→";
+    nextLink.replaceChildren("Next: " + state.next.title, arrow);
+  }
+  nextLink.hidden = !state.next;
+}
+
+// Shows the final score, a message, every answer, a recap of the key points (marking the ones to review),
+// any labs and the next challenge.
 function showResults() {
   showScreen(resultsScreen);
   showFinalScore(state.score, state.questions.length);
   resultMessage.textContent = getResultMessage(state.score);
+  showAnswers();
+  const missed = missedKeyPoints();
   recapTitle.textContent = state.challenge.recapTitle;
 
   keyPointList.replaceChildren();
   const mixed = state.questions.some(function (question) { return question.source; });
   for (const group of collectKeyPoints()) {
     const items = group.keys.map(function (key) {
-      return keyPointItem(group.challenge.keyPoints[key]);
+      return keyPointItem(group.challenge.keyPoints[key], missed.has(group.challenge.id + "/" + key));
     });
     if (!mixed) {
       keyPointList.append(...items); // one challenge: a simple list, as always
@@ -404,6 +535,7 @@ function showResults() {
   }
 
   showHandsOn(state.challenge);
+  showNext();
   resultsHeading.focus();
 }
 

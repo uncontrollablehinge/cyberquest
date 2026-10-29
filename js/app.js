@@ -351,13 +351,22 @@ function showPlace(title) {
 // Shows the screen that matches the address, e.g. #spot-the-phish.
 // Changing only the part after "#" never reloads the page, but it does create a history entry -
 // that is why the browser's Back button brings students back to the front page.
+// The challenge offered as "Next" on the results screen: the next card in order. The last challenge leads to the
+// Sentinel Gauntlet, and the Gauntlet to nothing.
+function nextChallengeAfter(challenge) {
+  if (challenge === GAUNTLET) {
+    return null;
+  }
+  return CHALLENGES[CHALLENGES.indexOf(challenge) + 1] || GAUNTLET;
+}
+
 function route() {
   const id = location.hash.slice(1); // "#spot-the-phish" -> "spot-the-phish"
   const challenge = id === GAUNTLET.id ? GAUNTLET : findChallenge(id); // the Gauntlet plays like a challenge
   const lab = findLab(id);
   if (challenge) {
     stopCardEntrance();
-    openChallenge(challenge);
+    openChallenge(challenge, nextChallengeAfter(challenge));
     document.title = challenge.title + " – CyberQuest";
     showPlace(challenge.title);
   } else if (lab) {

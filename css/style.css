@@ -2298,8 +2298,19 @@ button,
   gap: 8px;
 }
 
+/* The Next link: .button-link sets display, and the site has no global [hidden] rule. */
+.button-row .button-link[hidden] {
+  display: none;
+}
+
+/* Its arrow: a flex box drops the space before it, so the gap is a margin. */
+.next-arrow {
+  margin-left: 0.4em;
+}
+
 button:focus-visible,
-a:focus-visible {
+a:focus-visible,
+summary:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -2821,6 +2832,94 @@ a:focus-visible {
 
 .key-point-group li {
   margin-bottom: 4px;
+}
+
+/* "Your answers" on the results screen: one compact row per question, with a coloured edge and ✓ or ✗ (and a hidden
+   "Right."/"Missed."), so colour is never the only clue. min-width: 0 lets long prompts wrap on phones. */
+.answer-review {
+  margin: 24px 0;
+}
+
+.answer-review h3 {
+  margin: 0 0 12px;
+}
+
+.answer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.answer-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--correct);
+  border-radius: 6px;
+}
+
+.answer-row[data-result="wrong"] {
+  border-left-color: var(--wrong);
+}
+
+.answer-mark {
+  font-weight: 700;
+  color: var(--correct);
+}
+
+.answer-row[data-result="wrong"] .answer-mark {
+  color: var(--wrong);
+}
+
+.answer-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.answer-body p {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.answer-meta {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.answer-email {
+  color: var(--muted);
+}
+
+.answer-why summary {
+  width: fit-content;
+  padding: 2px 0;
+  color: var(--link);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.answer-why p {
+  margin: 6px 0 0;
+}
+
+/* "Review this" on a recap key point that a missed question teaches: an amber pill, noticeable without alarm. */
+.review-tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 8px;
+  border: 1px solid var(--code-text);
+  border-radius: 999px;
+  color: var(--code-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 /* "Try it hands-on" on the results screen: the labs that go with the challenge just finished, in a dashed orange
