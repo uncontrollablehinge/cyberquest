@@ -132,6 +132,12 @@
   --strength-fair: var(--code-text);
   --strength-strong: var(--correct);
   --strength-empty: var(--key-border); /* an unfilled step: dim, but clearly there */
+
+  /* Café Wi-Fi lab's packet trip: how long it takes, and when the packet reaches each stop (the fades use the same times) */
+  --wifi-trip: 4.5s;
+  --wifi-at-wifi: 1.1s;
+  --wifi-at-third: 2.7s;
+  --wifi-at-site: 4.3s;
 }
 
 * {
@@ -3014,6 +3020,176 @@ a:focus-visible {
   background: var(--card);
   border-left: 4px solid var(--accent);
   border-radius: 8px;
+}
+
+/* The packet's journey: 4 stops in 4 equal columns, a lane underneath from the middle of the first column to the
+   middle of the last (so the stops sit at 0, 1/3, 2/3 and the end of it), and the stranger under the Wi-Fi.
+   The packet rides on a runner as wide as the lane: moving the runner by its own width carries the packet from
+   the laptop to the site at any screen width. Every animated part rests at its end state, and its keyframes start
+   from the beginning, so with motion switched off a sent packet simply shows at the site with everything visible. */
+.wifi-journey {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px 4px;
+  padding: 12px 8px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden; /* the runner slides its own width to the right, past the edge; only the packet on it shows */
+}
+
+.wifi-stop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+.wifi-stop-icon {
+  font-size: 1.5rem;
+}
+
+.wifi-stop-site {
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.wifi-lane {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 40px;
+  margin: 0 12.5%;
+}
+
+.wifi-lane::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 2px dashed var(--key-edge);
+}
+
+/* The VPN tunnel, shown only for a VPN (by the journey's data-way). */
+.wifi-tunnel {
+  display: none;
+  position: absolute;
+  left: 0;
+  width: 66.667%;
+  top: 6px;
+  bottom: 6px;
+  background: var(--selected-bg);
+  border-radius: 999px;
+}
+
+.wifi-journey[data-way="vpn"] .wifi-tunnel {
+  display: block;
+}
+
+.wifi-runner {
+  position: absolute;
+  inset: 0;
+}
+
+.wifi-runner.wifi-moving {
+  transform: translateX(100%);
+  animation: wifi-trip var(--wifi-trip) linear backwards;
+}
+
+.wifi-packet {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translate(-50%, -50%); /* centred on the runner's left edge */
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  background: var(--key);
+  border: 2px solid;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.wifi-packet-open {
+  border-color: var(--wrong);
+}
+
+.wifi-packet-locked {
+  border-color: var(--correct);
+}
+
+/* A VPN packet's outer lock: the VPN server takes it off. */
+.wifi-moving .wifi-packet-wrap {
+  opacity: 0;
+  animation: wifi-unwrap 0.3s var(--wifi-at-third) backwards;
+}
+
+.wifi-stranger {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* What the stranger read from the packet, shown as it passes the Wi-Fi. */
+.wifi-bubble {
+  margin: 0;
+  padding: 4px 8px;
+  background: var(--wrong-bg);
+  color: var(--text);
+  border: 1px solid var(--wrong);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+  animation: wifi-appear 0.3s var(--wifi-at-wifi) backwards;
+}
+
+.wifi-arrived {
+  color: var(--correct);
+  font-size: 0.75rem;
+  animation: wifi-appear 0.3s var(--wifi-at-site) backwards;
+}
+
+/* The stranger's panel fills in as the packet passes the Wi-Fi. */
+.wifi-catch > * {
+  animation: wifi-appear 0.3s var(--wifi-at-wifi) backwards;
+}
+
+.wifi-catch-empty {
+  margin: 0;
+}
+
+.wifi-catch-label {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+/* The trip waits a moment at the Wi-Fi (while the stranger looks) and at the third stop. */
+@keyframes wifi-trip {
+  0% { transform: translateX(0); }
+  25%, 35% { transform: translateX(33.333%); }
+  60%, 70% { transform: translateX(66.667%); }
+  95%, 100% { transform: translateX(100%); }
+}
+
+@keyframes wifi-appear {
+  from { opacity: 0; }
+}
+
+@keyframes wifi-unwrap {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 /* ---- Buttons that feel like keys ----
