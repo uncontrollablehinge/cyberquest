@@ -126,6 +126,12 @@
   --badge-text: #ffb05a;
   --badge-mid-bg: #2b2306;  /* Intermediate badge (yellow) */
   --badge-mid-text: #ffd75e;
+
+  /* Password Strength Lab's bar: red for weak, amber for fair, green for strong, as on its card */
+  --strength-weak: var(--wrong);
+  --strength-fair: var(--code-text);
+  --strength-strong: var(--correct);
+  --strength-empty: var(--key-border); /* an unfilled step: dim, but clearly there */
 }
 
 * {
@@ -2495,6 +2501,77 @@ a:focus-visible {
   overflow-wrap: anywhere; /* a warning can quote a long site name */
 }
 
+/* The Password Strength Lab's bar: 5 steps, filled from the left, coloured by the level. The level's name starts
+   the summary line under it, in the same colour, so colour is never the only clue. No display rule on .strength:
+   it is shown and hidden with the hidden attribute. */
+.strength-bar {
+  display: flex;
+  gap: 4px;
+}
+
+.strength-step {
+  flex: 1;
+  height: 10px;
+  background: var(--strength-empty);
+  border-radius: 3px;
+  transition: background-color 0.2s;
+}
+
+:is(.strength, .lab-summary)[data-level="1"],
+:is(.strength, .lab-summary)[data-level="2"] {
+  --strength-fill: var(--strength-weak);
+}
+
+:is(.strength, .lab-summary)[data-level="3"] {
+  --strength-fill: var(--strength-fair);
+}
+
+:is(.strength, .lab-summary)[data-level="4"],
+:is(.strength, .lab-summary)[data-level="5"] {
+  --strength-fill: var(--strength-strong);
+}
+
+.strength-step.filled {
+  background: var(--strength-fill);
+}
+
+.lab-summary[data-level] strong {
+  color: var(--strength-fill);
+}
+
+/* Ways to make it stronger: a tick for each idea the password already has, an empty circle for the rest. */
+.lab-checklist-title {
+  margin: 4px 0 0;
+  font-size: 1rem;
+}
+
+.lab-checklist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lab-check {
+  display: flex;
+  gap: 8px;
+}
+
+.lab-check + .lab-check {
+  margin-top: 4px;
+}
+
+.lab-check-mark {
+  width: 1.25em;
+  flex: none;
+  text-align: center;
+  color: var(--muted);
+}
+
+.lab-check.met .lab-check-mark {
+  color: var(--correct);
+  font-weight: 700;
+}
+
 /* Example buttons that fill a lab's box. */
 .lab-examples {
   display: flex;
@@ -2715,6 +2792,18 @@ a:focus-visible {
 
   .switch-row input::before {
     content: none;
+  }
+
+  /* The strength bar's steps are coloured backgrounds, which this mode would wipe, so filled steps are solid
+     and empty ones outlined in the system's text colour. */
+  .strength-step {
+    forced-color-adjust: none;
+    background: Canvas;
+    border: 1px solid CanvasText;
+  }
+
+  .strength-step.filled {
+    background: CanvasText;
   }
 
   /* HUD cards and their slanted keys are drawn with painted corners, cut layers and drop-shadows, which this mode
