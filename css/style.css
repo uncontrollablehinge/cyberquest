@@ -2530,7 +2530,7 @@ a:focus-visible {
 }
 
 /* Labs: hands-on tools on their own screen.
-   (No display rule on .lab-facts or .lab-warning: they are shown and hidden with the hidden attribute.) */
+   (No display rule on .lab-warning: it is shown and hidden with the hidden attribute.) */
 .lab-body {
   display: flex;
   flex-direction: column;
@@ -2595,29 +2595,6 @@ a:focus-visible {
   font-size: 1.125rem;
   font-weight: 700;
   overflow-wrap: anywhere; /* it can quote a long site name */
-}
-
-.lab-facts {
-  margin: 0;
-  padding: 12px 16px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-.lab-facts dt {
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.lab-facts dd {
-  margin: 0 0 8px;
-  font-weight: 600;
-  overflow-wrap: anywhere; /* long site names wrap on phones */
-}
-
-.lab-facts dd:last-child {
-  margin-bottom: 0;
 }
 
 .lab-warning {
@@ -2954,24 +2931,264 @@ a:focus-visible {
   font-size: 0.875rem;
 }
 
-/* The full site name, with the extra names dimmed and the real one bright. */
-.address-host {
-  margin: 0;
-  padding: 10px 12px;
-  background: var(--code-bg);
-  border-radius: 8px;
-  font-family: var(--font-mono);
-  overflow-wrap: anywhere;
+/* Web Address Inspector: a Pretend Browser. The tab bar, arrows and lock are decoration around the real
+   address box. The map draws the address once with each part labelled; it's a picture of what the verdict
+   says, so screen readers skip it. The lens rests on the real site name and only slides in, so with reduced
+   motion it is simply there. */
+.browser {
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
 }
 
-.host-extra {
+.browser-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 12px 0;
+  background: var(--terminal-bar);
+}
+
+.browser-light {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-bottom: 11px;
+  border-radius: 50%;
+}
+
+.browser-light-red {
+  background: var(--wrong);
+}
+
+.browser-light-amber {
+  background: var(--code-text);
+}
+
+.browser-light-green {
+  background: var(--correct);
+}
+
+.browser-tab {
+  min-width: 0;
+  max-width: 60%;
+  margin-left: 6px;
+  padding: 6px 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
-.host-real {
-  color: var(--accent);
+.browser-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+}
+
+.browser-nav {
+  flex: none;
+  color: var(--muted);
+  letter-spacing: 4px;
+}
+
+.browser-address {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  background: var(--code-bg);
+  border: 2px solid var(--border);
+  border-radius: 999px;
+}
+
+/* The whole bar shows the focus ring, instead of the box inside it. */
+.browser-address:focus-within {
+  border-color: var(--accent);
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.browser-address .lab-input {
+  min-height: 40px;
+  padding: 8px 0;
+  background: transparent;
+  border: none;
+}
+
+.browser-address .lab-input:focus-visible {
+  outline: none;
+}
+
+.browser-examples {
+  padding: 10px 12px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.browser-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  background: var(--email-pane);
+  border-top: 1px solid var(--border);
+}
+
+/* The address map: each part is its text, a bracket under it, and what the part is. */
+.address-map {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  row-gap: 14px;
+  padding-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+}
+
+.address-part {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.address-text {
+  position: relative; /* the lens sits on this */
+  padding: 2px 1px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.address-bracket {
+  height: 7px;
+  margin: 2px 2px 0;
+  border: 2px solid currentColor;
+  border-top: none;
+  border-radius: 0 0 5px 5px;
+}
+
+.address-name {
+  padding: 0 4px;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.part-start,
+.part-extra,
+.part-page {
+  color: var(--muted);
+}
+
+.part-ignored,
+.part-pretend {
+  color: var(--wrong);
+}
+
+.part-ignored .address-text,
+.part-pretend .address-text {
+  text-decoration: line-through;
+}
+
+.part-real {
+  color: var(--correct);
   font-weight: 700;
-  text-decoration: underline;
+}
+
+/* The lens: a frame with a handle, resting on the real site name. */
+.address-lens {
+  position: absolute;
+  inset: -5px -7px;
+  border: 2px solid var(--code-text);
+  border-radius: 10px;
+  pointer-events: none;
+  animation: lens-read 1.2s ease-in-out backwards;
+}
+
+.address-lens::after {
+  content: "";
+  position: absolute;
+  right: -10px;
+  bottom: -6px;
+  width: 12px;
+  height: 3px;
+  background: var(--code-text);
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.address-lens-still {
+  animation: none;
+}
+
+@keyframes lens-read {
+  from {
+    transform: translate(var(--lens-dx, 0px), var(--lens-dy, 0px));
+  }
+}
+
+/* The verdict: a light, where the link really goes (the line screen readers hear), the warnings and a footnote. */
+.verdict {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 12px;
+  align-items: start;
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.verdict-light {
+  width: 14px;
+  height: 14px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--key-border);
+}
+
+.verdict[data-status="clear"] .verdict-light {
+  background: var(--correct);
+}
+
+.verdict[data-status="warn"] .verdict-light {
+  background: var(--wrong);
+}
+
+.verdict-headline {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.verdict-label {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.verdict-site {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.verdict-count {
+  display: block;
+}
+
+.verdict .lab-warnings,
+.verdict .lab-tip {
+  grid-column: 1 / -1;
 }
 
 /* A look-alike letter from another alphabet, boxed in red so it can't be missed. */
