@@ -430,7 +430,8 @@ header::after {
   }
 }
 
-/* The front page is wide enough for a grid of cards; challenge screens stay narrower to read easily. */
+/* The front page is wide enough for a grid of cards, and the lab screen uses the full width too; challenge screens
+   stay narrower (.screen-narrow) to read easily. */
 main {
   max-width: 960px;
   margin: 0 auto;
@@ -3159,6 +3160,20 @@ summary:focus-visible {
   margin: 0;
 }
 
+/* The lab screen is wide on desktops, so reading text keeps a comfortable length (about 70 characters). Only
+   plain text is capped: boxes (results, notes, outputs, pictures, the map) keep the full width so their edges line
+   up. 672px is where the old 640px column began, so narrower screens are unchanged. */
+@media (min-width: 672px) {
+  #lab-intro,
+  .lab-body :is(.lab-note, .lab-tip, .lab-why p),
+  .lab-body .lab-part > p:not(.lab-success, .wifi-note, .lab-summary, .lab-warning),
+  .lab-body > .lab-summary,
+  .code-app p:not(.code-output, .lab-success),
+  .firewall-table .small {
+    max-width: 36em;
+  }
+}
+
 .lab-label {
   font-weight: 700;
 }
@@ -3270,6 +3285,14 @@ summary:focus-visible {
   grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
   gap: 20px;
   align-items: center;
+}
+
+/* A wide screen gives the vault a bit more room. */
+@media (min-width: 880px) {
+  .vault-panel {
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    gap: 28px;
+  }
 }
 
 .vault-controls {
@@ -4292,6 +4315,13 @@ summary:focus-visible {
   text-align: center;
 }
 
+/* Bigger letters when the terminal is wide. */
+@media (min-width: 880px) {
+  .code-letters {
+    font-size: 1rem;
+  }
+}
+
 .code-letter {
   padding: 2px 0;
   border-radius: 3px;
@@ -4624,6 +4654,31 @@ summary:focus-visible {
   display: flex;
   gap: 6px;
   justify-self: end;
+}
+
+/* A wide screen: the map's sources, lanes and doors get more room, and each rule is three short rows: its number
+   with the buttons, the action beside the service, then the place. (The classes come from the rule's lists.) The
+   action column never shrinks below its longest word. */
+@media (min-width: 880px) {
+  .firewall-map {
+    grid-template-columns: minmax(0, 128px) 64px minmax(0, 1fr) 64px minmax(0, 140px);
+  }
+
+  .firewall-rule {
+    grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr) auto;
+  }
+
+  .firewall-number {
+    grid-column: 1 / 3;
+  }
+
+  .firewall-field-action {
+    grid-column: 1;
+  }
+
+  .firewall-field-service {
+    grid-column: 2 / -1;
+  }
 }
 
 /* How a rule did (or what happened when no rule matched): ✓ worked, ✗ failed, – never used. */
@@ -4968,6 +5023,13 @@ summary:focus-visible {
 
 .wifi-stop-icon {
   font-size: 1.5rem;
+}
+
+/* Bigger stops when the journey is wide. */
+@media (min-width: 880px) {
+  .wifi-stop-icon {
+    font-size: 2rem;
+  }
 }
 
 .wifi-stop-site {
