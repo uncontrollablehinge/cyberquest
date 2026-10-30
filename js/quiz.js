@@ -40,6 +40,7 @@ const evidenceBox = document.getElementById("evidence");
 const evidenceLabel = document.getElementById("evidence-label");
 const evidenceText = document.getElementById("evidence-text");
 const questionPrompt = document.getElementById("question-prompt");
+const questionBody = document.getElementById("question-body");
 const optionsBox = document.getElementById("options");
 const feedbackCard = document.getElementById("feedback-card");
 const feedbackBox = document.getElementById("feedback");
@@ -181,7 +182,7 @@ function renderEmail(email) {
 }
 
 // Draws one pip per question: its number, or ✓ / ✗ once answered, with the current one outlined.
-// The pips are decoration: "Question 3 of 8" and the score say the same in words.
+// The pips are decoration: "Question 3 of 8" (read out) and the score chip say the same in words.
 function renderPips() {
   const pips = state.questions.map(function (question, index) {
     const pip = document.createElement("li");
@@ -196,6 +197,20 @@ function renderPips() {
     return pip;
   });
   progressPips.replaceChildren(...pips);
+  // How far the track is lit: 0 at the first question, 1 at the last.
+  const steps = state.questions.length - 1;
+  progressPips.style.setProperty("--progress", steps > 0 ? state.currentIndex / steps : 0);
+}
+
+// The score chip: "✓ 3" on screen, read out as "Score: 3".
+function showScore() {
+  const label = document.createElement("span");
+  label.className = "visually-hidden";
+  label.textContent = "Score: ";
+  const tick = document.createElement("span");
+  tick.setAttribute("aria-hidden", "true");
+  tick.textContent = "✓ ";
+  scoreText.replaceChildren(label, tick, String(state.score));
 }
 
 // The challenge a question belongs to: its own challenge in a mixed round (the Sentinel Gauntlet).
@@ -211,7 +226,7 @@ function renderQuestion() {
   state.answered = false;
 
   progressText.textContent = "Question " + (state.currentIndex + 1) + " of " + state.questions.length;
-  scoreText.textContent = "Score: " + state.score;
+  showScore();
   renderPips();
 
   // The header: the question's challenge (in a mixed round, the one it comes from), its type and its level.
@@ -253,7 +268,18 @@ function renderQuestion() {
       evidenceText.appendChild(row);
     });
   }
-  questionPrompt.textContent = question.prompt;
+  // The heading: the story (if the question has one) in normal text, then the question itself in bold.
+  // Both are in the one heading, so screen readers read them together when it gets focus.
+  const ask = document.createElement("span");
+  ask.className = "question-ask";
+  ask.textContent = question.prompt;
+  questionPrompt.replaceChildren(ask);
+  if (question.scenario) {
+    const scenario = document.createElement("span");
+    scenario.className = "question-scenario";
+    scenario.textContent = question.scenario;
+    questionPrompt.prepend(scenario, " "); // the space keeps the two apart when read out
+  }
 
   // The question's type draws its own answer controls (buttons, tick boxes, steps to order, a clickable email or clickable evidence).
   optionsBox.replaceChildren();
@@ -261,6 +287,12 @@ function renderQuestion() {
 
   feedbackBox.replaceChildren();
   feedbackCard.hidden = true;
+
+  // The new question slides in (a CSS animation, off under reduced motion). Taking the class off and reading
+  // the body's width before putting it back makes the animation start again.
+  questionBody.classList.remove("question-enter");
+  void questionBody.offsetWidth;
+  questionBody.classList.add("question-enter");
   questionPrompt.focus(); // keyboard users start at the new question
 }
 
@@ -276,20 +308,21 @@ function submitAnswer(response) {
   const isCorrect = type.isCorrect(question, response);
   if (isCorrect) {
     state.score += 1;
-    scoreText.textContent = "Score: " + state.score;
+    showScore();
   }
 
   // Lock the controls and mark the right (and wrong) answers with ✓ and ✗ as well as colour.
   type.reveal(question, optionsBox, response);
   state.results[state.currentIndex] = isCorrect;
   renderPips();
+  progressPips.children[state.currentIndex].classList.add("just-answered"); // its pip flashes once
 
   // The feedback card: right or not, the right answer (only on screen when the question doesn't already
   // show it, but always read out), why, and the key points this question teaches.
   const parts = [];
   const title = document.createElement("p");
   title.className = "feedback-title";
-  title.textContent = isCorrect ? "✅ Correct!" : "❌ Not quite";
+  title.textContent = isCorrect ? "✓ Correct!" : "✗ Not quite";
   parts.push(title);
   if (!isCorrect && type.showsAnswer) {
     const heard = document.createElement("span");

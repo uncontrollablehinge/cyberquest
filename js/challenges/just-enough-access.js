@@ -47,7 +47,8 @@ CHALLENGES.push({
 
   questions: [
     {
-      prompt: "A new student helper joins the school library to check books in and out and put them back on the shelves. Which access should they get on the library system?",
+      scenario: "A new student helper joins the school library to check books in and out and put them back on the shelves.",
+      prompt: "Which access should they get on the library system?",
       options: [
         "Full administrator access, in case they ever need it",
         "Access to check books in and out – nothing else",
@@ -71,7 +72,8 @@ CHALLENGES.push({
       },
       // A "multi" question: the student ticks every permission to allow, then presses Check.
       type: "multi",
-      prompt: "You've just installed BrightBeam Torch, a free app that turns your phone's light on. Which permissions should you allow?",
+      scenario: "You've just installed BrightBeam Torch, a free app that turns your phone's light on.",
+      prompt: "Which permissions should you allow?",
       options: [
         "Use the camera flash",
         "Read your contacts",
@@ -92,7 +94,8 @@ CHALLENGES.push({
           "            homework"
         ]
       },
-      prompt: "Jamie uses an administrator (admin) account – one that can install software and change any setting – for everything on the family laptop. Why is that risky?",
+      scenario: "Jamie uses an administrator (admin) account – one that can install software and change any setting – for everything on the family laptop.",
+      prompt: "Why is that risky?",
       options: [
         "Anything that runs while Jamie is logged in, including malware, gets admin powers too",
         "It's fine as long as you have antivirus",
@@ -118,7 +121,8 @@ CHALLENGES.push({
       },
       headerLines: 1,
       correctLines: [1],
-      prompt: "A role is a set of permissions given to everyone with the same job. Click the role in this school portal that has more access than it needs.",
+      scenario: "A role is a set of permissions given to everyone with the same job.",
+      prompt: "Click the role in this school portal that has more access than it needs.",
       keyPoints: ["accessByRole"],
       explanation: "Students only need to see their own grades, so 'Edits grades' should be taken away from the Student role. Just hiding an Edit button on the page isn't enough – the server itself must refuse the change, or it's Broken Access Control, the #1 risk in the OWASP Top 10. Teachers need to edit their own classes' grades, and the office sees everyone's grades for reports but can't change them."
     },
@@ -130,7 +134,8 @@ CHALLENGES.push({
           "Company B:  Leo's account can open  →  only the Design team folder"
         ]
       },
-      prompt: "At both companies, an attacker tricks Leo with a phishing email, steals his password and logs in as him. Why is Company B much better off?",
+      scenario: "At both companies, an attacker tricks Leo with a phishing email, steals his password and logs in as him.",
+      prompt: "Why is Company B much better off?",
       options: [
         "Company B's attacker can't log in at all",
         "The attacker can reach far less, so the damage stays small",
@@ -151,7 +156,8 @@ CHALLENGES.push({
         { name: "Change any table", startsOn: true, safeOn: false },
         { name: "Delete from any table", startsOn: true, safeOn: false }
       ],
-      prompt: "A database account is the login a website uses to fetch its data. The GreenValley News website only ever shows articles to readers, but its account, news_site, can do anything. Which way should each permission be?",
+      scenario: "A database account is the login a website uses to fetch its data. The GreenValley News website only ever shows articles to readers, but its account, news_site, can do anything.",
+      prompt: "Which way should each permission be?",
       keyPoints: ["justEnough", "smallBlastRadius"],
       explanation: "The website's only job is showing articles, so 'Read the articles table' stays On, and reading every other table, changing and deleting should all be Off. Then, if the website were ever hacked, an attacker could read articles but couldn't change or delete anything – the blast radius stays small. A longer password and backups are good habits, but they don't limit what a hacked website can do."
     },
@@ -165,7 +171,8 @@ CHALLENGES.push({
           "Ben (left last year)     Can edit"
         ]
       },
-      prompt: "Ben left the Robotics Club last year. What's the problem, and what should Ms Tan do?",
+      scenario: "Ben left the Robotics Club last year.",
+      prompt: "What's the problem, and what should Ms Tan do?",
       options: [
         "Nothing – Ben might come back one day",
         "Make Ben the owner so he takes responsibility",
@@ -186,7 +193,8 @@ CHALLENGES.push({
           "pass: Welcome1"
         ]
       },
-      prompt: "Every worker at Corner Café, from new weekend staff to the manager, uses this one login. It can change prices, give refunds and see all the takings. What's the best fix?",
+      scenario: "Every worker at Corner Café, from new weekend staff to the manager, uses this one login. It can change prices, give refunds and see all the takings.",
+      prompt: "What's the best fix?",
       options: [
         "Give each worker their own login with only the access their job needs",
         "Change the shared password every month",

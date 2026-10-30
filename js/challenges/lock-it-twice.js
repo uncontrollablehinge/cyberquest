@@ -51,7 +51,8 @@ CHALLENGES.push({
 
   questions: [
     {
-      prompt: "Multi-factor authentication (MFA) is a setting on many accounts. What does it mean?",
+      scenario: "Multi-factor authentication (MFA) is a setting on many accounts.",
+      prompt: "What does it mean?",
       options: [
         "Using a password at least two words long",
         "Logging in on two devices at once",
@@ -65,7 +66,8 @@ CHALLENGES.push({
     {
       // A "sort" question: the student puts each item in its group, then presses Check.
       type: "sort",
-      prompt: "Every way of proving it's you is one of three kinds of factor. Which kind is each of these?",
+      scenario: "Every way of proving it's you is one of three kinds of factor.",
+      prompt: "Which kind is each of these?",
       groups: ["Something you know", "Something you have", "Something you are"],
       items: [
         { text: "A second, different password", group: 0 },
@@ -89,7 +91,8 @@ CHALLENGES.push({
           "Result:   blocked"
         ]
       },
-      prompt: "You get this alert, but you weren't trying to log in. What does it tell you?",
+      scenario: "You get this alert, but you weren't trying to log in.",
+      prompt: "What does it tell you?",
       options: [
         "Someone has your password, but MFA stopped them – change your password now",
         "Nothing – the login was blocked, so you can ignore it",
@@ -111,7 +114,8 @@ CHALLENGES.push({
           "Pixel Quest: Approve sign-in?"
         ]
       },
-      prompt: "These prompts wake you up, but you didn't try to log in. What should you do?",
+      scenario: "These prompts wake you up, but you didn't try to log in.",
+      prompt: "What should you do?",
       options: [
         "Tap Approve so the messages stop",
         "Deny them all, change your password and tell an adult or the site",
@@ -135,7 +139,8 @@ CHALLENGES.push({
         ]
       },
       correctPart: "body-1",
-      prompt: "This message looks like it's from Pixel Quest. One part shows you must not trust it. Click that part.",
+      scenario: "This message looks like it's from Pixel Quest. One part shows you must not trust it.",
+      prompt: "Click that part.",
       keyPoints: ["neverShare"],
       explanation: "A one-time code – a code that works only once, for a few minutes – is the second lock on your account, so whoever has it can log in as you. Scammers who already know your password make the site text you a code, then ask you to read it back, and the sender's name and address can be faked. Never share a code with anyone, even someone who says they're from the company."
     },
@@ -153,7 +158,8 @@ CHALLENGES.push({
       explanation: "Any second factor is far better than a password alone. Text codes can be redirected if a scammer tricks your phone company into moving your number to their phone, so an authenticator app is safer – and passkeys are strongest because there's nothing to type into a fake site. Use the strongest option each account offers."
     },
     {
-      prompt: "More and more sites let you log in with a passkey. What is a passkey?",
+      scenario: "More and more sites let you log in with a passkey.",
+      prompt: "What is a passkey?",
       options: [
         "A password that's at least 20 characters long",
         "A secret key saved on your device and unlocked with your fingerprint, face or PIN",
@@ -165,7 +171,8 @@ CHALLENGES.push({
       explanation: "A passkey is a pair of keys: the site keeps a public one, and the private one stays with you – on your device or in your password manager – and is never sent to the site. You unlock it with your fingerprint, face or PIN, and your fingerprint itself never leaves your phone. There's no password to steal or reuse, and a passkey only works on the real site it was made for, so a fake site gets nothing. When a site offers a passkey, it's a great choice."
     },
     {
-      prompt: "Jay's phone, with the authenticator app on it, falls into a lake. How can Jay get back into their accounts?",
+      scenario: "Jay's phone, with the authenticator app on it, falls into a lake.",
+      prompt: "How can Jay get back into their accounts?",
       options: [
         "With the backup codes Jay saved somewhere safe when turning on MFA",
         "Jay can never log in again",

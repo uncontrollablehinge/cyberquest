@@ -87,7 +87,8 @@ CHALLENGES.push({
         ]
       },
       correctPart: "body-1",
-      prompt: "This email is phishing. Click the part that gives it away most clearly.",
+      scenario: "This email is phishing.",
+      prompt: "Click the part that gives it away most clearly.",
       keyPoints: ["asksForSecrets"],
       explanation: "No real company will ever ask for your password by email, because they don't need it – so the line asking you to reply with your username and password gives it away. The emoji and 'Congratulations!' aren't proof on their own, because real emails use friendly words and emojis too. The too-good-to-be-true prize is just bait to get your login."
     },
@@ -101,7 +102,8 @@ CHALLENGES.push({
         ],
         linkText: "http://westfie1d-school.example/reset"
       },
-      prompt: "Look closely at the link. Is this email phishing or safe?",
+      scenario: "Look closely at the link.",
+      prompt: "Is this email phishing or safe?",
       options: ["Phishing", "Safe"],
       correctIndex: 0,
       keyPoints:["suspiciousLink", "urgency"],
@@ -117,7 +119,8 @@ CHALLENGES.push({
         ],
         attachment: "Invoice_0923.pdf.exe"
       },
-      prompt: "You weren't expecting this email. What is the safest thing to do?",
+      scenario: "You weren't expecting this email.",
+      prompt: "What is the safest thing to do?",
       options: [
         "Open the attachment to see what the invoice is for",
         "Reply and ask who sent it",
@@ -137,7 +140,8 @@ CHALLENGES.push({
         ],
         linkText: "Update payment details"
       },
-      prompt: "The sender address looks real, and companies really do send emails like this. What's the safest thing to do?",
+      scenario: "The sender address looks real, and companies really do send emails like this.",
+      prompt: "What's the safest thing to do?",
       options: [
         "Open the StreamFlix app, or type its address yourself, and check your account there",
         "Click 'Update payment details' – the sender address is real",
@@ -161,7 +165,8 @@ CHALLENGES.push({
         linkText: "https://gamezone.example.account-help.example/login"
       },
       correctPart: "link",
-      prompt: "This email looks calm and friendly, but one part shows it's phishing. Click that part.",
+      scenario: "This email looks calm and friendly, but one part shows it's phishing.",
+      prompt: "Click that part.",
       keyPoints: ["suspiciousLink"],
       explanation: "The link only starts with 'gamezone.example' – a website's real name is the last part before the first single '/', and here that's 'account-help.example', not GameZone. The sender, greeting and calm tone all look normal, which is exactly why links are worth checking every time. If you're unsure, type the site's address yourself instead of clicking."
     },
@@ -176,7 +181,8 @@ CHALLENGES.push({
           "Your online banking will be locked at midnight. Reply to this email with your username and password to keep access."
         ]
       },
-      prompt: "This email has more than one red flag. Which ones can you find?",
+      scenario: "This email has more than one red flag.",
+      prompt: "Which ones can you find?",
       options: [
         "The sender's address adds extra words to the bank's name",
         "It gives you until midnight to act",

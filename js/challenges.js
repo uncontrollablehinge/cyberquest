@@ -27,7 +27,8 @@
 //   questions      a list of questions, each with:
 //                    email         (optional) an example email: { from, subject, body: [lines], linkText?, attachment? }
 //                    evidence      (optional) a clue shown as plain text between the question and the answers: { label, lines: [lines] }
-//                    prompt        the question
+//                    scenario      (optional) the story before the question, shown in normal text above it
+//                    prompt        the question itself: when there is a scenario, just the last sentence
 //                    options       2-4 answers to choose from
 //                    correctIndex  which option is right, counting from 0
 //                    keepOrder     (optional) true keeps the options in the written order. Otherwise they are
@@ -61,7 +62,7 @@
 //                                              means On, shown in the written order. At least one should start
 //                                              safe and at least one unsafe. Right only if every setting ends in
 //                                              its safe state, so name every safe state in the explanation.
-//                                  prompt, email, evidence, keyPoints and explanation work the same for every type.
+//                                  scenario, prompt, email, evidence, keyPoints and explanation work the same for every type.
 //   resultMessages encouraging messages by score, highest minScore first.
 //                  The last one must have minScore: 0 so every score gets a message.
 //

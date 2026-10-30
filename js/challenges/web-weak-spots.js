@@ -64,7 +64,8 @@ CHALLENGES.push({
         label: "Web address",
         lines: ["https://shop.example/orders/1042"]
       },
-      prompt: "You're logged in to ShopZone and viewing your order at the address below. You change 1042 to 1043 and see another customer's name, address and order. Which risk is this?",
+      scenario: "You're logged in to ShopZone and viewing your order at the address below. You change 1042 to 1043 and see another customer's name, address and order.",
+      prompt: "Which risk is this?",
       options: ["Authentication Failures", "Broken Access Control", "Injection", "Security Misconfiguration"],
       correctIndex: 1,
       keyPoints: ["a01"],
@@ -80,7 +81,8 @@ CHALLENGES.push({
           "database.run(query)"
         ]
       },
-      prompt: "A student searches the school portal for the surname O'Neill and gets a database error. The database is where the portal stores its records, and the code below builds the search. What is the best fix?",
+      scenario: "A student searches the school portal for the surname O'Neill and gets a database error. The database is where the portal stores its records, and the code below builds the search.",
+      prompt: "What is the best fix?",
       options: [
         "Block anyone with an apostrophe in their name from searching",
         "Remove apostrophes from whatever is typed before searching",
@@ -101,7 +103,8 @@ CHALLENGES.push({
           "no.one.here  →  No account with that username."
         ]
       },
-      prompt: "A games site's login page gives these messages. Which problems would help an attacker? Tick all that apply.",
+      scenario: "A games site's login page gives these messages.",
+      prompt: "Which problems would help an attacker? Tick all that apply.",
       options: [
         "It never limits or slows down guesses",
         "Its messages show which usernames exist",
@@ -124,7 +127,8 @@ CHALLENGES.push({
         { name: "Require a new admin password (not the factory default)", startsOn: false, safeOn: true },
         { name: "HTTPS on every page", startsOn: true, safeOn: true }
       ],
-      prompt: "A school website goes live tomorrow. Its code has no bugs, but its settings were never checked. Make it safe: which way should each switch be?",
+      scenario: "A school website goes live tomorrow. Its code has no bugs, but its settings were never checked.",
+      prompt: "Make it safe: which way should each switch be?",
       keyPoints: ["a02"],
       explanation: "This is A02:2025 – Security Misconfiguration: the software is fine, but it's set up unsafely. Debug mode, sample pages and letting anyone list every file should all be Off, because they show attackers things they should never see, and requiring a new admin password should be On, because factory-default passwords like 'admin' are on every attacker's list. HTTPS was already On and should stay On – before going live, switch off what you don't need, change every default password, and check settings automatically on each update so old mistakes don't sneak back."
     },
@@ -137,7 +141,8 @@ CHALLENGES.push({
           "jo.p        PixelKing!9"
         ]
       },
-      prompt: "A website stores its users' passwords like this. If the table is ever stolen, every password can be read straight away. What is the best fix?",
+      scenario: "A website stores its users' passwords like this. If the table is ever stolen, every password can be read straight away.",
+      prompt: "What is the best fix?",
       options: [
         "Store each password as a password hash (a one-way scrambled fingerprint) instead",
         "Ask users to choose longer passwords",
@@ -159,7 +164,8 @@ CHALLENGES.push({
           "Alerts sent: 0"
         ]
       },
-      prompt: "A log is a diary the server keeps of what happens. Nobody looked at this one until Monday, two days after the attacker got in. Which risk does it show most clearly?",
+      scenario: "A log is a diary the server keeps of what happens. Nobody looked at this one until Monday, two days after the attacker got in.",
+      prompt: "Which risk does it show most clearly?",
       options: ["Authentication Failures", "Broken Access Control", "Security Logging & Alerting Failures", "Mishandling of Exceptional Conditions"],
       correctIndex: 2,
       keyPoints: ["a09"],
@@ -174,7 +180,8 @@ CHALLENGES.push({
           "image-resizer   v3.2.0   ✓ up to date"
         ]
       },
-      prompt: "Like most apps, this one is built on code written by other people, called dependencies. A security warning has been published for one of them. What should the team do?",
+      scenario: "Like most apps, this one is built on code written by other people, called dependencies. A security warning has been published for one of them.",
+      prompt: "What should the team do?",
       options: [
         "Nothing – the flaw is in someone else's code, not theirs",
         "Copy date-helper's code into the app so it's no longer a dependency",
@@ -194,7 +201,8 @@ CHALLENGES.push({
           "What is your favourite colour?  [__________]"
         ]
       },
-      prompt: "This password reset page works exactly as its designers planned, with no bugs. So what's the problem?",
+      scenario: "This password reset page works exactly as its designers planned, with no bugs.",
+      prompt: "So what's the problem?",
       options: [
         "Insecure Design – the plan itself is weak, because a favourite colour is easy to guess or find online",
         "Injection – the answer box lets people type commands",
@@ -215,7 +223,8 @@ CHALLENGES.push({
           "Installing update..."
         ]
       },
-      prompt: "A popular note-taking app updates itself like this. Which risk is this?",
+      scenario: "A popular note-taking app updates itself like this.",
+      prompt: "Which risk is this?",
       options: ["Broken Access Control", "Cryptographic Failures", "Software or Data Integrity Failures", "Security Logging & Alerting Failures"],
       correctIndex: 2,
       keyPoints: ["a08"],
@@ -234,7 +243,8 @@ CHALLENGES.push({
         ]
       },
       correctLines: [2],
-      prompt: "The payment service goes down for an hour, and hundreds of orders are sent out without being paid for. Click the line that let the unpaid orders go out.",
+      scenario: "The payment service goes down for an hour, and hundreds of orders are sent out without being paid for.",
+      prompt: "Click the line that let the unpaid orders go out.",
       keyPoints: ["a10"],
       explanation: "This is A10:2025 – Mishandling of Exceptional Conditions: when the payment service doesn't answer, this line marks the order as paid anyway, so the code 'fails open' and lets unpaid orders through – the comment shows it was meant kindly, to avoid keeping customers waiting. Safe code 'fails closed': when a check can't finish, it stops the order and shows a short, friendly message asking the customer to try again later. Planning for timeouts, crashes and odd inputs is part of security."
     }

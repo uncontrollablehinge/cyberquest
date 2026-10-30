@@ -52,7 +52,8 @@ CHALLENGES.push({
 
   questions: [
     {
-      prompt: "Encryption is used everywhere online. What does encrypting a message actually do?",
+      scenario: "Encryption is used everywhere online.",
+      prompt: "What does encrypting a message actually do?",
       options: [
         "Deletes it after it has been read",
         "Makes the file smaller so it sends faster",
@@ -72,7 +73,8 @@ CHALLENGES.push({
           "password = c3VubnlEYXk3IQ=="
         ]
       },
-      prompt: "A game's settings file says its admin password is 'hidden'. Is it?",
+      scenario: "A game's settings file says its admin password is 'hidden'.",
+      prompt: "Is it?",
       options: [
         "It's safe – it's been encrypted",
         "No – it's only encoded (Base64), and anyone can turn it back without a key",
@@ -84,7 +86,8 @@ CHALLENGES.push({
       explanation: "The '==' on the end is a giveaway for Base64 encoding: a way of writing data with letters and numbers that anyone can turn back with a free tool – this says 'sunnyDay7!'. Encoding has no key, so it hides nothing, while encryption needs a secret key. Real passwords shouldn't sit in files like this at all (try Base64 in the Secret Code Playground)."
     },
     {
-      prompt: "A well-built website doesn't store your password. It stores a hash – a kind of fingerprint of it. How does it check your password when you log in?",
+      scenario: "A well-built website doesn't store your password. It stores a hash – a kind of fingerprint of it.",
+      prompt: "How does it check your password when you log in?",
       options: [
         "It decrypts the hash back into your password and compares them",
         "It emails your password to itself",
@@ -109,14 +112,16 @@ CHALLENGES.push({
       },
       headerLines: 1,
       correctLines: [1, 3],
-      prompt: "Attackers stole this list of hashed passwords. They can't read the passwords, but they can still learn something straight away. Click the users who must have the same password.",
+      scenario: "Attackers stole this list of hashed passwords. They can't read the passwords, but they can still learn something straight away.",
+      prompt: "Click the users who must have the same password.",
       keyPoints: ["salting"],
       explanation: "mia.r and lin.w have the same hash, and the same password always makes the same hash – so they must share a password, and cracking one cracks both. A salt fixes this: the site adds a random extra value to each password before hashing it, so even identical passwords get different hashes. Good sites salt every password and use special slow hashing too."
     },
     {
       // A "sort" question: the student puts each item in its group, then presses Check.
       type: "sort",
-      prompt: "HTTPS – the padlock in your address bar – encrypts everything travelling between your browser and a website. Which of these does it protect you against?",
+      scenario: "HTTPS – the padlock in your address bar – encrypts everything travelling between your browser and a website.",
+      prompt: "Which of these does it protect you against?",
       groups: ["HTTPS protects against this", "HTTPS doesn't help"],
       items: [
         { text: "Someone on the same café Wi-Fi reading your password as you log in", group: 0 },
@@ -131,7 +136,8 @@ CHALLENGES.push({
     {
       // An "order" question: the steps are written in the right order, and shuffled for the student.
       type: "order",
-      prompt: "Ava wants to send Sam a secret using public-key encryption. Everyone has a pair of keys: a public key they share with anyone, and a private key they keep to themselves. Put Ava's steps in order.",
+      scenario: "Ava wants to send Sam a secret using public-key encryption. Everyone has a pair of keys: a public key they share with anyone, and a private key they keep to themselves.",
+      prompt: "Put Ava's steps in order.",
       steps: [
         "Ava gets Sam's public key – Sam shares it openly",
         "Ava locks the message with Sam's public key",
@@ -159,7 +165,8 @@ CHALLENGES.push({
     {
       // A "sort" question: the student puts each item in its group, then presses Check.
       type: "sort",
-      prompt: "A chat app says its messages are end-to-end encrypted. Priya sends Tom a message from a café. Who can read it, and who sees only scrambled data?",
+      scenario: "A chat app says its messages are end-to-end encrypted. Priya sends Tom a message from a café.",
+      prompt: "Who can read it, and who sees only scrambled data?",
       groups: ["Can read the message", "Sees only scrambled data"],
       items: [
         { text: "Priya", group: 0 },
