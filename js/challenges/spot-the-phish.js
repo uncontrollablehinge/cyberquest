@@ -7,6 +7,75 @@ CHALLENGES.push({
   icon: "🎣",
   scene: "phish",
   labs: ["web-address-inspector"], // offered as "Try it hands-on" on the results screen
+  // A short reading page about the topic (see js/challenges.js): one section per key point below.
+  primer: {
+    heading: "How phishing works",
+    opening: {
+      heading: "What is phishing?",
+      paragraphs: [
+        "The name comes from 'fishing': a scammer sends out lots of messages as bait and waits for someone to bite. The bait is made to look like it comes from someone you trust, such as a shop, a bank, a game or even your school.",
+        "Phishing works by rushing you, not by breaking into anything. Slow down and check a few things, and most phishing emails give themselves away. Each section below is one thing to check."
+      ]
+    },
+    points: {
+      fakeSender: {
+        paragraphs: [
+          "The name in the From line can say anything: anyone can set it to 'Your Bank' or 'School IT'. The address after the @ tells you more, because scammers usually have to send from an address of their own, and it rarely matches the real one exactly.",
+          "Look-alikes add extra words to the real name, swap a letter for a number, or change the ending, as in the example below. But a real-looking address isn't proof on its own: the whole From line can be faked, so check the other clues too."
+        ],
+        example: {
+          label: "One real shop, two look-alikes",
+          lines: [
+            "Real:  orders@brightmart.example",
+            "Fake:  orders@br1ghtmart.example",
+            "Fake:  orders@brightmart-help.example"
+          ]
+        }
+      },
+      urgency: {
+        paragraphs: [
+          "'Reply within 1 hour or lose your account!' 'Last chance!' Messages like these are written to make you panic, because people who panic click before they think.",
+          "Real companies rarely give you minutes to act, and they don't threaten you by email. When a message makes you feel rushed or scared, treat that feeling as your cue to stop and check another way: open the app or website yourself, or ask someone you trust."
+        ]
+      },
+      asksForSecrets: {
+        paragraphs: [
+          "Your password is meant to be known only by you. A real company already has what it needs to run your account, so it has no reason to ask for your password in an email, a message or a form it sends you.",
+          "Phishing goes after other details too: your full date of birth, your home address, a bank card number or the code sent to your phone. Each one helps someone pretend to be you.",
+          "If you're asked for any of these, don't reply. Go to the company's website or app yourself and check whether anything is really wrong."
+        ]
+      },
+      suspiciousLink: {
+        paragraphs: [
+          "The words you click can say anything, just like the From name. What matters is the web address the link really opens. On a computer, point at the link without clicking to see it; on a phone, press and hold it.",
+          "To find the real site, look at the name between // and the next /, and read it from the right. The last two parts (like brightmart.example) are usually the real site, or the last three when the name ends in a shared country ending like .co.uk or .com.sg. Anything in front of them was chosen by whoever owns that site, so it can say anything."
+        ],
+        example: {
+          label: "Where do these really go?",
+          lines: [
+            "https://brightmart.example/orders",
+            "  → brightmart.example",
+            "https://brightmart.example.deals-4u.example/login",
+            "  → deals-4u.example"
+          ]
+        }
+      },
+      unexpectedAttachment: {
+        paragraphs: [
+          "An attachment can carry malware: a program that harms your device or steals from it. Opening the file can be all it takes to let it run.",
+          "Look at the very end of a file's name: that's the kind of file it really is. 'class-photos.jpg.exe' ends in .exe, so it's a program, not a photo, whatever the start of the name says.",
+          "If someone you know sends a file you didn't expect, check with them another way (a message or in person) before opening it. Their account may have been taken over."
+        ]
+      },
+      genericGreeting: {
+        paragraphs: [
+          "Phishing emails are usually sent to thousands of people at once, so the sender often doesn't know your name. That's why so many start with 'Dear Customer', 'Hello user' or just your email address.",
+          "A greeting on its own proves nothing: some real emails are generic too, and some phishing uses your real name. Treat it as one clue, and look for others."
+        ]
+      }
+    }
+  },
+
   title: "Spot the Phish",
   summary: "Can you tell a real email from a fake one?",
   difficulty: "Beginner",

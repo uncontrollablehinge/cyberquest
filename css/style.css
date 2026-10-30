@@ -624,6 +624,7 @@ main {
   transform-origin: left;
 }
 
+.primers-title,
 .labs-title {
   margin-top: 32px;
 }
@@ -668,6 +669,88 @@ main {
   font-size: 0.75rem;
 }
 
+/* The Primers list: slim reading tiles in the cards' grid (.challenge-grid), with the orange left bar that marks
+   reading elsewhere (the start screen's "You'll learn", the primer's contents). They aren't cards, so they have no
+   picture, tilt or key: the whole tile is the link, tinted under the pointer and while pressed. */
+.primer-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  text-decoration: none;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.primer-tile:active {
+  background: var(--selected-bg);
+}
+
+.primer-tile-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.primer-tile-text {
+  min-width: 0;
+}
+
+.primer-tile-title {
+  display: block;
+  color: var(--link);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.primer-tile-for {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.primer-tile-arrow {
+  color: var(--link);
+  transition: transform 0.15s;
+}
+
+@media (hover: hover) {
+  .primer-tile:hover {
+    background: var(--selected-bg);
+    border-color: var(--accent);
+  }
+
+  .primer-tile:hover .primer-tile-arrow {
+    transform: translateX(3px);
+  }
+}
+
+/* "More primers are on the way": dashed and quiet, like the cards' "coming soon", last in the list. It sets
+   display, so it needs its own [hidden] rule (it hides once every challenge has a primer). */
+.primer-soon {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.primer-soon[hidden] {
+  display: none;
+}
+
 /* Cards sit in one column on a phone, two on a tablet and three on a laptop (each at least 260px wide).
    The column counts are fixed at each width, so the coming-soon card below can tell how much of its row is empty. */
 .challenge-grid {
@@ -684,7 +767,7 @@ main {
   display: none;
 }
 
-/* The coming-soon card is always last in its list, so its position among the shown cards tells how many cards
+/* The coming-soon card (and the primers' "more on the way" tile) is always last in its list, so its position among the shown cards tells how many cards
    share its row ("of :not([hidden])" skips cards hidden by the level filter; a browser too old for it gives a
    one-column card). It stretches over the empty columns, keeping every row complete however many cards there are. */
 @media (min-width: 600px) {
@@ -692,7 +775,8 @@ main {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .card-soon:nth-child(2n + 1 of :not([hidden])) {
+  .card-soon:nth-child(2n + 1 of :not([hidden])),
+  .primer-soon:nth-child(2n + 1 of :not([hidden])) {
     grid-column: span 2; /* starts a row: fill it */
   }
 }
@@ -702,15 +786,18 @@ main {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .card-soon:nth-child(3n + 1 of :not([hidden])) {
+  .card-soon:nth-child(3n + 1 of :not([hidden])),
+  .primer-soon:nth-child(3n + 1 of :not([hidden])) {
     grid-column: span 3; /* starts a row: fill it */
   }
 
-  .card-soon:nth-child(3n + 2 of :not([hidden])) {
+  .card-soon:nth-child(3n + 2 of :not([hidden])),
+  .primer-soon:nth-child(3n + 2 of :not([hidden])) {
     grid-column: span 2; /* one card beside it */
   }
 
-  .card-soon:nth-child(3n of :not([hidden])) {
+  .card-soon:nth-child(3n of :not([hidden])),
+  .primer-soon:nth-child(3n of :not([hidden])) {
     grid-column: span 1; /* two cards beside it: one column left */
   }
 }
@@ -2054,6 +2141,16 @@ main {
   animation-delay: calc(0.8s + var(--first-lab, 0) * 50ms);
 }
 
+/* "Primers" and its intro rise in just before the first primer tile (--first-primer, set by app.js). */
+.sections-enter .primers-title {
+  animation-delay: calc(0.75s + var(--first-primer, 0) * 50ms);
+}
+
+.sections-enter .primers-title::after,
+.sections-enter .primers-title + .section-intro {
+  animation-delay: calc(0.8s + var(--first-primer, 0) * 50ms);
+}
+
 @keyframes section-line-in {
   from {
     transform: scaleX(0);
@@ -2642,8 +2739,14 @@ body:has(#opening) .hero-enter .hero-content > * {
   margin: 20px 0 0;
 }
 
-.start-panel #start-button {
+/* Start quiz, then the primer key when there is one: a quiet dark key, so Start stays the main action. */
+.start-actions {
   margin-top: 16px;
+}
+
+/* The book: a flex box drops a typed space, so the gap is a margin. */
+.primer-link-icon {
+  margin-right: 0.4em;
 }
 
 /* The panel's header: the challenge (in the Sentinel Gauntlet, the one the question comes from), the kind of
@@ -3103,7 +3206,8 @@ button,
   gap: 8px;
 }
 
-/* The Next link: .button-link sets display, and the site has no global [hidden] rule. */
+/* Keys in a button row that can be hidden (the Next link, the welcome panel's "Read a primer", the start screen's
+   primer link): .button-link sets display, and the site has no global [hidden] rule. */
 .button-row .button-link[hidden] {
   display: none;
 }
@@ -3839,6 +3943,104 @@ summary:focus-visible {
 
 .hands-on-item p {
   margin: 4px 0 12px;
+}
+
+/* The primer: a challenge's reading page. "Primer" in small peach capitals over its heading, then the "On this
+   page" list and the sections, each in a panel like the questions'. From 880px the list sits beside the text and
+   stays in view while reading; below that it comes first. The screen uses main's full width (no screen-narrow), so
+   its text keeps the labs' line length. */
+.primer-kicker {
+  margin: 8px 0 0;
+  color: var(--link);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.primer-kicker + h2 {
+  margin-top: 4px;
+}
+
+.primer-layout {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 880px) {
+  .primer-layout {
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .primer-contents {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+.primer-contents .learn-title {
+  margin-top: 0;
+}
+
+.primer-contents-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Every link has a see-through bar on its left; the section open gets the orange one, so nothing shifts. */
+.primer-contents-list a {
+  display: block;
+  padding: 4px 8px;
+  border-left: 3px solid transparent;
+  color: var(--link);
+  font-size: 0.875rem;
+}
+
+.primer-contents-list a[aria-current] {
+  border-left-color: var(--accent);
+  background: var(--selected-bg);
+  font-weight: 700;
+}
+
+/* A heading scrolled to the top of the window (see primerFocus) keeps a little space above it. */
+.primer-section h3 {
+  margin: 0 0 8px;
+  scroll-margin-top: 16px;
+}
+
+.primer-section + .primer-section {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.primer-section p {
+  max-width: 36em;
+  margin: 0 0 10px;
+}
+
+.primer-example {
+  margin: 4px 0 12px;
+}
+
+.primer-end {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+/* "Read about it in the primer" under a recap point to review. */
+.review-link {
+  display: block;
+  width: fit-content;
+  margin-top: 4px;
+  color: var(--link);
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
 /* Labs: hands-on tools on their own screen.
@@ -4725,6 +4927,21 @@ summary:focus-visible {
 
   .strength-step.filled {
     background: CanvasText;
+  }
+
+  /* This mode paints the contents links' see-through bars, so they go back to the page colour, and the open
+     section's bar is the system's highlight. */
+  .primer-contents-list a {
+    border-left-color: Canvas;
+  }
+
+  .primer-contents-list a[aria-current] {
+    border-left-color: Highlight;
+  }
+
+  /* Tiles lose their background here, so their border shows they are links. */
+  .primer-tile {
+    border-color: LinkText;
   }
 
   /* HUD cards and their slanted keys are drawn with painted corners, cut layers and drop-shadows, which this mode

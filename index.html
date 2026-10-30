@@ -108,10 +108,10 @@
   </header>
 
   <main>
-    <!-- Front page: every challenge as a card (cards are added by app.js) -->
+    <!-- Front page: every challenge as a card, then the primers and the labs (all added by app.js) -->
     <section id="home-screen" class="screen">
       <!-- The welcome panel. app.js fills in the two counts, adds its moving picture (the "defender" scene)
-           and makes the two buttons jump to the lists below. -->
+           and makes the three buttons jump to the sections below. -->
       <div id="welcome" class="hero">
         <div class="hero-content">
           <p class="hero-eyebrow">Sentinel training ground</p>
@@ -124,6 +124,7 @@
           </ul>
           <div class="button-row">
             <button type="button" id="pick-challenge">Pick a challenge</button>
+            <button type="button" id="read-primer" class="button-link secondary">Read a primer</button>
             <button type="button" id="try-lab" class="button-link secondary">Try a lab</button>
           </div>
           <p id="starter-label" class="hero-start">Not sure where to start?</p>
@@ -149,6 +150,19 @@
           <p class="card-summary">New topics are on the way – check back soon!</p>
         </li>
       </ul>
+
+      <!-- Primers: a reading tile for each challenge with a primer (app.js adds them before "more on the way" and
+           shows this block when there is at least one) -->
+      <div id="primers" hidden>
+        <h2 id="primers-heading" class="section-title primers-title" tabindex="-1">Primers</h2>
+        <p class="small section-intro">Short reads that explain a challenge's topic. Read one before you play, or after.</p>
+        <ul id="primer-list" class="challenge-grid primer-list cards-enter">
+          <li id="primers-coming-soon" class="primer-soon">
+            <span class="primer-tile-icon" aria-hidden="true">📚</span>
+            <span>More primers are on the way – every challenge will get one.</span>
+          </li>
+        </ul>
+      </div>
 
       <h2 id="labs-heading" class="section-title labs-title" tabindex="-1">Labs</h2>
       <p class="small section-intro">Hands-on tools to try security ideas yourself. Nothing you type leaves this page.</p>
@@ -177,7 +191,11 @@
         <h3 id="learn-title" class="learn-title"></h3>
         <div id="learn-body"></div>
         <p id="quiz-disclaimer" class="small"></p>
-        <button id="start-button">Start quiz</button>
+        <!-- Start quiz, then the challenge's primer when it has one (quiz.js sets the link, or hides it) -->
+        <div class="button-row start-actions">
+          <button id="start-button">Start quiz</button>
+          <a id="primer-link" class="button-link secondary" href="#" hidden><span class="primer-link-icon" aria-hidden="true">📖</span>Read the primer first</a>
+        </div>
       </div>
     </section>
 
@@ -251,6 +269,21 @@
       </div>
     </section>
 
+    <!-- Primer screen: a challenge's reading page (primer.js fills it from the challenge's primer) -->
+    <section id="primer-screen" class="screen" hidden>
+      <a id="primer-back" class="back-link" href="#"></a>
+      <p id="primer-icon" class="big-icon" aria-hidden="true"></p>
+      <p class="primer-kicker">Primer</p>
+      <h2 id="primer-title" tabindex="-1"></h2>
+      <div class="primer-layout">
+        <nav class="primer-contents question-panel" aria-labelledby="primer-contents-title">
+          <h3 id="primer-contents-title" class="learn-title">On this page</h3>
+          <ol id="primer-contents-list" class="primer-contents-list" role="list"></ol>
+        </nav>
+        <article id="primer-article" class="primer-article question-panel"></article>
+      </div>
+    </section>
+
     <!-- Lab screen: one hands-on lab (app.js fills it; each lab builds its own tool) -->
     <section id="lab-screen" class="screen" hidden>
       <a href="#" class="back-link">← All challenges and labs</a>
@@ -262,7 +295,7 @@
   </main>
 
   <!-- The order matters: the list of challenges first, then each challenge (in card order),
-       then the Sentinel Gauntlet that mixes them, then the labs list and each lab (in card order), then the question types, then the quiz player,
+       then the Sentinel Gauntlet that mixes them, then the labs list and each lab (in card order), then the question types, then the quiz player, then the primer reader,
        then the card scenes, and the app last because it uses all of them. The background is separate and uses none of them. -->
   <script src="js/challenges.js" defer></script>
   <script src="js/challenges/spot-the-phish.js" defer></script>
@@ -287,6 +320,7 @@
   <script src="js/labs/firewall-rule-builder.js" defer></script>
   <script src="js/question-types.js" defer></script>
   <script src="js/quiz.js" defer></script>
+  <script src="js/primer.js" defer></script>
   <script src="js/card-scenes.js" defer></script>
   <script src="js/app.js" defer></script>
   <script src="js/background.js" defer></script>

@@ -22,6 +22,7 @@ const quizTitle = document.getElementById("quiz-title");
 const quizIntro = document.getElementById("quiz-intro");
 const quizDisclaimer = document.getElementById("quiz-disclaimer");
 const startButton = document.getElementById("start-button");
+const primerLink = document.getElementById("primer-link");
 const quizFacts = document.getElementById("quiz-facts");
 const learnTitle = document.getElementById("learn-title");
 const learnBody = document.getElementById("learn-body");
@@ -148,6 +149,9 @@ function openChallenge(challenge, next) {
   quizIntro.textContent = challenge.intro;
   quizDisclaimer.textContent = challenge.disclaimer || "";
   quizDisclaimer.hidden = !challenge.disclaimer;
+  // "Read the primer first" shows only when the challenge has a primer (primer.js draws it).
+  primerLink.href = "#read-" + challenge.id;
+  primerLink.hidden = !challenge.primer;
   showFacts(challenge);
   showLearnPreview(challenge);
   showScreen(startScreen);
@@ -402,8 +406,8 @@ function collectKeyPoints() {
 }
 
 // Builds one recap line: the key point's name in bold, then its tip. A point to review starts with a
-// "Review this" tag.
-function keyPointItem(keyPoint, needsReview) {
+// "Review this" tag and, when its challenge's primer has a section for it, ends with a link there.
+function keyPointItem(keyPoint, needsReview, primerHref) {
   const item = document.createElement("li");
   if (needsReview) {
     const tag = document.createElement("span");
@@ -417,6 +421,20 @@ function keyPointItem(keyPoint, needsReview) {
   const name = document.createElement("strong");
   name.textContent = keyPoint.name;
   item.append(name, " – " + keyPoint.tip);
+  if (needsReview && primerHref) {
+    // "Read about it in the primer"; screen readers also hear which point, which keeps several links apart.
+    const link = document.createElement("a");
+    link.className = "review-link";
+    link.href = primerHref;
+    const which = document.createElement("span");
+    which.className = "visually-hidden";
+    which.textContent = ": " + keyPoint.name;
+    const arrow = document.createElement("span");
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = " →";
+    link.append("Read about it in the primer", which, arrow);
+    item.appendChild(link);
+  }
   return item;
 }
 
@@ -626,7 +644,10 @@ function showResults() {
   const mixed = state.questions.some(function (question) { return question.source; });
   for (const group of collectKeyPoints()) {
     const items = group.keys.map(function (key) {
-      return keyPointItem(group.challenge.keyPoints[key], missed.has(group.challenge.id + "/" + key));
+      const owner = group.challenge;
+      const hasSection = owner.primer && owner.primer.points[key];
+      return keyPointItem(owner.keyPoints[key], missed.has(owner.id + "/" + key),
+        hasSection ? "#read-" + owner.id + "/" + key : "");
     });
     if (!mixed) {
       keyPointList.append(...items); // one challenge: a simple list, as always

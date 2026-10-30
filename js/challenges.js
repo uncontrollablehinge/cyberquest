@@ -24,6 +24,16 @@
 //                  The results recap lists them in this order (only the ones a question teaches).
 //   labs           (optional) ids of labs (js/labs/) that go with this challenge, e.g. ["password-strength"].
 //                  The results screen offers them under "Try it hands-on", in this order.
+//   primer         (optional) a short reading page about the topic, opened from the start screen ("Read the primer
+//                  first") at index.html#read-<id>, and gets a tile in the front page's Primers list by itself.
+//                  Leave it out and the challenge simply has no primer.
+//                    heading    the page's heading, e.g. "How phishing works"
+//                    opening    the first section: { heading, paragraphs: [...] }
+//                    points     one section per key point: { <key>: { paragraphs: [...], example? } }. Its heading is
+//                               the key point's name, and sections follow the recap's order. example (optional) is
+//                               { label, lines: [...] }, drawn like a question's evidence.
+//                  Keep it plain and short (1-3 paragraphs a section), and add to each key point's tip rather than
+//                  repeating it. The results screen links a missed point to its section.
 //   questions      a list of questions, each with:
 //                    email         (optional) an example email: { from, subject, body: [lines], linkText?, attachment? }
 //                    evidence      (optional) a clue shown as plain text between the question and the answers: { label, lines: [lines] }
