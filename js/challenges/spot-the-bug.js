@@ -6,6 +6,85 @@ CHALLENGES.push({
   id: "spot-the-bug",
   icon: "🐞",
   scene: "code",
+  // A short reading page about the topic (see js/challenges.js): one section per key point below.
+  primer: {
+    heading: "How security bugs sneak into code",
+    opening: {
+      heading: "What makes code insecure?",
+      paragraphs: [
+        "Every app runs on code: instructions people write for computers. People make mistakes, and some of those leave a gap an attacker could use, called a vulnerability. Most aren't clever tricks, just small slips, like trusting the wrong thing or forgetting one check.",
+        "The good news: the same slips turn up again and again. Once you know them, you can read code like a defender, asking 'what could someone do with this?' Below are the slips, how careful code avoids them and a habit that catches them."
+      ]
+    },
+    points: {
+      secrets: {
+        paragraphs: [
+          "A secret is anything that unlocks something: a password, or an API key (a long code that lets one program use another service). Code gets copied a lot – to teammates, backups, even public websites – and every copy carries the secret.",
+          "Deleting the line later isn't enough: projects usually keep every old version, and bots constantly search public code for keys, so treat any secret that was ever in code as leaked and change it. Safer code only names the secret; the value lives in protected settings or a secrets manager (a locked store for keys and passwords)."
+        ],
+        example: {
+          label: "The code names the secret, not the value",
+          lines: [
+            "// risky: the value is in the code",
+            "mapKey = 'abc123-made-up'",
+            "// safer: the code asks for it",
+            "mapKey = settings.get('MAP_KEY')"
+          ]
+        }
+      },
+      permissions: {
+        paragraphs: [
+          "Apps check two different things. Authentication asks 'who are you?' – that's logging in. Authorisation asks 'what are you allowed to do?' Many security bugs happen when an app checks the first and forgets the second.",
+          "A button is just a handy way for your browser to send a request to the server (the computer that runs the app); the same request can be sent without it. And if a report card opens at a web address ending in its number, a different number could be asked for just as easily. So on every request, the server must check that whoever is asking is allowed."
+        ]
+      },
+      trustInput: {
+        paragraphs: [
+          "Everything a server gets from a browser – typed text, hidden form fields, the web address, cookies (small notes a website keeps in your browser) – comes from a device the user controls, so any of it can be changed before it's sent.",
+          "Checks in the browser still help honest users, but they can be skipped, so the server checks again. HTTPS (the padlock in the address bar) doesn't help here: it stops strangers reading or changing data on the way, not the sender. The browser says what you want; the server decides the facts."
+        ]
+      },
+      randomness: {
+        paragraphs: [
+          "Everyday random functions, fine for games, follow a formula, so someone who sees enough of their numbers can sometimes predict the next. A cryptographically secure random generator (cryptography is the science of keeping secrets with maths) starts from hard-to-predict noise and is designed so earlier numbers don't help guess later ones. Most languages include one.",
+          "Each extra digit means ten times as many codes to try. A code you type, like one sent by email, is usually at least six digits, and safe only if it expires within minutes and stops working after a few wrong tries. Codes in links can be much longer, and should expire too."
+        ]
+      },
+      logging: {
+        paragraphs: [
+          "A log is a system's diary: a list of what happened and when. Defenders use logs to work out what an attacker tried, so logging is a great habit. But logs get copied into backups and monitoring tools, read by people fixing problems and often kept for months.",
+          "A secret in a log is only as safe as its least protected copy. Leave out even wrong passwords: they're often a typo of the right one, or a password for another site. If a secret slips in, treat it as leaked and change it."
+        ],
+        example: {
+          label: "Useful log lines, no secrets",
+          lines: [
+            "09:14 login failed  user=amir.t",
+            "09:15 login ok      user=amir.t",
+            "09:20 photo deleted user=amir.t"
+          ]
+        }
+      },
+      uploads: {
+        paragraphs: [
+          "An upload is a file someone else chose, landing on your server. Its name, and even the file type the browser reports, are picked by the sender, so malware (software made to harm) could arrive called 'holiday.png'.",
+          "Looking at what's really inside helps catch a program wearing a picture's name, and storing it where the server won't run it means a disguised program can't start. A new random name stops the sender choosing where it lands or overwriting someone else's file. A size limit stops one huge file filling the server. Many sites also re-save pictures, dropping hidden extras like where a photo was taken."
+        ]
+      },
+      sessions: {
+        paragraphs: [
+          "A session is how a site remembers that you're logged in. When you log in, the server gives your browser a session token: a long random ticket, usually kept in a cookie, that your browser shows with every request.",
+          "Logging out has to tell the server to cross that ticket off; if only the screen changes, the ticket keeps working for anyone who gets hold of it. Sessions should also expire after a while without use, and after a maximum time even if you're active. Banking apps usually pick short limits, which is why they log you out so quickly."
+        ]
+      },
+      review: {
+        paragraphs: [
+          "When you read your own code, you tend to see what you meant to write. A second reader sees what's really there and can ask this page's questions: is there a secret in it? Who is allowed to do this? What if the browser sends something odd?",
+          "Automatic tools scan every change for passwords, keys and risky patterns without getting tired, but often miss bugs about meaning, like a forgotten permission check, so people and tools work best together. Good reviewers are kind, too: comments are about the code, never the person."
+        ]
+      }
+    }
+  },
+
   title: "Spot the Bug: Secure Code Review",
   summary: "Can you find the security flaw before attackers do?",
   difficulty: "Advanced",

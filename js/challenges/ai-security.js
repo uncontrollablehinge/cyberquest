@@ -6,6 +6,83 @@ CHALLENGES.push({
   id: "ai-security",
   icon: "🤖",
   scene: "neural",
+  // A short reading page about the topic (see js/challenges.js): one section per key point below.
+  primer: {
+    heading: "How AI can be tricked and misused",
+    opening: {
+      heading: "What makes AI risky?",
+      paragraphs: [
+        "AI chatbots are trained on huge amounts of text, and they write by predicting which words are likely to come next. That makes them great at explaining and writing, but they don't truly know what's true, and they can't always tell a real request from a trick.",
+        "Some risks come from people tricking an AI; others come from people using AI to trick you. Each section below is one habit that helps, whether you use AI tools or build them."
+      ]
+    },
+    points: {
+      promptInjection: {
+        paragraphs: [
+          "A prompt is the text you give an AI. An AI app usually gets hidden rules from whoever built it, then your message, and reads them all as one stream of words, so a cleverly worded message can talk it out of its rules. That's prompt injection. It's direct when someone types the trick themselves, and indirect when it hides inside something the AI reads for you, like a web page, email or document, sometimes in text you can't see.",
+          "Nobody has found a perfect fix yet, so anything that matters, like money or accounts, should be decided by a real system with its own checks, or by a person."
+        ]
+      },
+      privateData: {
+        paragraphs: [
+          "Many free chatbots keep what you type. Depending on the service, chats may be read by staff checking quality or used to train (teach) future AI, and a data leak or a shared chat link could expose them. Once you've pasted something in, you can't be sure where it ends up.",
+          "Most tasks don't need the private parts: leave them out or swap in made-up ones, then add the real details back yourself afterwards. Take extra care with other people's details, because they never agreed to share them."
+        ],
+        example: {
+          label: "Same request, private details removed",
+          lines: [
+            "Before:",
+            "  Write a thank-you note to Mr",
+            "  Okafor at 5 Mill Road for",
+            "  coaching our chess team.",
+            "After:",
+            "  Write a thank-you note to a",
+            "  coach for helping our team."
+          ]
+        }
+      },
+      verifyOutput: {
+        paragraphs: [
+          "Because an AI predicts likely-sounding words, it can produce something that sounds right but isn't, like a made-up fact or a book that doesn't exist. This is called a hallucination, and the AI sounds just as confident when it happens. Check important facts with a trusted source, and open any source the AI names to see that it says what was claimed.",
+          "An AI may also name a package (a ready-made bundle of code) that doesn't exist. Attackers have published harmful packages under names AIs tend to invent, so one that appears later isn't automatically safe. Check the exact spelling (attackers copy popular names too), who maintains it and how widely it's used."
+        ]
+      },
+      leastAgency: {
+        paragraphs: [
+          "An AI agent is an AI that can take actions for you, like booking, sending or deleting things, not just chatting. Each thing it's allowed to do is called a permission.",
+          "Least privilege means giving any person or program only the permissions its job needs. Then if the agent makes a mistake, or a prompt injection tricks it, the damage stays small: it can't do what it was never allowed to do. For anything risky or hard to undo, like spending money, it should also wait for a person to say yes."
+        ]
+      },
+      safeOutput: {
+        paragraphs: [
+          "This one is for builders. When a website shows an AI's answer, it has to decide how. Shown as plain text, the answer can only ever be words. Added to the page as live code, anything in it that looks like code could run in the browser of whoever views it.",
+          "Since anyone can try to steer an AI with prompt injection, treat its answers like text typed by a stranger: limit what they can affect, and never pass them straight to anything that runs commands or changes data."
+        ],
+        example: {
+          label: "Two ways to show an AI answer",
+          lines: [
+            "Safe: shown as plain text",
+            "  box.textContent = answer;",
+            "Risky: added as live page code",
+            "  box.innerHTML = answer;"
+          ]
+        }
+      },
+      deepfakes: {
+        paragraphs: [
+          "A deepfake is a fake video, picture or voice recording made with AI to look or sound like a real person. AI can copy a voice from a short clip posted online, and some fakes even work live, during a call.",
+          "So a familiar voice or face is no longer proof, and even the number a call seems to come from can be faked. These scams usually add pressure: an emergency, a secret, money needed right now. Check the story through a route the scammer doesn't control. A code word only helps if it was agreed face to face and never sent in a message or posted online."
+        ]
+      },
+      aiPhishing: {
+        paragraphs: [
+          "Spelling mistakes used to be a handy clue. Now AI can write a polished message in seconds, in many languages, and personalise it with your name, school or hobbies taken from public posts.",
+          "What a scammer can't change is the goal: the message still has to get you to hand something over, pay, or click before you think. Its sender and links still lead back to the scammer, too, often through a near-copy of a real name. So judge a message by what it wants from you, not by how well it's written, and check anything private or valuable through a channel you already trust."
+        ]
+      }
+    }
+  },
+
   title: "AI Security: Trust, but Verify",
   summary: "Can you outsmart the tricks that fool AI?",
   difficulty: "Advanced",

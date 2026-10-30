@@ -6,6 +6,104 @@ CHALLENGES.push({
   id: "web-weak-spots",
   icon: "🕸️",
   scene: "web",
+  // A short reading page about the topic (see js/challenges.js): one section per key point below.
+  primer: {
+    heading: "Why web apps have weak spots",
+    opening: {
+      heading: "What is the OWASP Top 10?",
+      paragraphs: [
+        "OWASP (the Open Worldwide Application Security Project) is a non-profit community of people who want software to be safer. Every few years it publishes the Top 10, built from data about weak spots found in real apps and a survey of security experts.",
+        "A web app has two sides: your browser, which the person using it controls, and the server, the faraway computer that stores the data and makes the decisions. Many weak spots come from the server trusting the wrong side. Each section below is one risk, in the list's order."
+      ]
+    },
+    points: {
+      a01: {
+        paragraphs: [
+          "Logging in answers one question: who are you? Access control answers the next one: what are you allowed to see and do? A student and a teacher might use the same homework app, but only the teacher should be able to change marks.",
+          "Anything in your browser can be changed by the person using it: the web address, the buttons, even the requests the page sends. So the server, which users can't change, decides on every request (hiding a button isn't enough), and the answer is no unless permission was given."
+        ]
+      },
+      a02: {
+        paragraphs: [
+          "Lots of software arrives set up to be easy to try rather than safe, and settings meant for building and testing are easy to forget when a site goes live. A factory-set password is the same on every copy and often printed in the manual – like moving into a new home without changing the locks the builders had keys to.",
+          "Teams write down their safe settings and check them automatically after every update, so a mistake fixed once stays fixed."
+        ]
+      },
+      a03: {
+        paragraphs: [
+          "Most apps are built on libraries (also called dependencies): ready-made code that other people write and share, which often uses libraries of its own. Together with the tools that build and deliver the app, these make up its supply chain.",
+          "A flaw in a library is a flaw in every app that uses it, and it may be found years after release. An attacker may even publish a fake library named one letter away from a popular one, hoping someone mistypes it.",
+          "Teams keep a list of everything their app is built from (a software bill of materials), so when a warning comes out they know straight away whether it affects them."
+        ]
+      },
+      a04: {
+        paragraphs: [
+          "Cryptography is the maths of keeping data secret and unchanged. Web apps need it while data travels (the job of HTTPS, the secure way browsers talk to websites) and while it's stored, so a stolen copy is hard to use.",
+          "Encryption scrambles data with a key, and anyone with the key can unscramble it. A hash works one way only: it turns a password into a fingerprint that can't be turned back.",
+          "Password hashes are slow on purpose and mixed with a random extra value for each user (a salt), so anyone with a stolen copy can only guess slowly, one account at a time."
+        ],
+        example: {
+          label: "What the website keeps",
+          lines: [
+            "Password chosen:",
+            "  copper-fox-tide-moss-reef-ink",
+            "Kept by the site:",
+            "  9f2c41e8b07d…a5e3",
+            "At login: hash what's typed,",
+            "  same hash? Let them in."
+          ]
+        }
+      },
+      a05: {
+        paragraphs: [
+          "Picture a supply teacher who reads out notes by filling the blank in 'Please excuse ___ from class.' If someone writes 'Kai, and the test is cancelled' in the blank, the class hears far more than a name. Injection is that mix-up in software: typed text is treated as part of an instruction.",
+          "It can happen wherever an app builds an instruction from pieces of text, such as a database search. When typed text runs as code in other visitors' browsers, it's called cross-site scripting.",
+          "The lasting fix keeps the two apart, so typed text can only ever fill the blank."
+        ]
+      },
+      a06: {
+        paragraphs: [
+          "A bug is a mistake in building something. A design flaw is a mistake in the plan itself, so even perfect code carries it out faithfully.",
+          "Picture a book-swap app that lets anyone reserve as many books as they like, for as long as they like. Every line of code works, yet one person could empty the whole shelf. Thinking about misuse while planning, called threat modelling, catches this when it's cheapest to change: on paper."
+        ],
+        example: {
+          label: "Four questions many teams ask",
+          lines: [
+            "What are we working on?",
+            "What can go wrong?",
+            "What are we going to do about it?",
+            "Did we do a good job?"
+          ]
+        }
+      },
+      a07: {
+        paragraphs: [
+          "Authentication is how a site checks you are who you say you are, usually with a password and sometimes a second proof, like a code from your phone (multi-factor authentication). Attackers rarely guess by hand: a computer can try thousands of passwords, or reuse emails and passwords leaked from other sites.",
+          "After you log in, the site gives your browser a session, like a festival wristband that proves you already showed your ticket. Good sites make that wristband hard to copy, and cancel it when you log out."
+        ]
+      },
+      a08: {
+        paragraphs: [
+          "Integrity means something is exactly as its maker left it. Before an app installs an update or a plugin (an add-on), or trusts downloaded data, it needs proof nobody changed it on the way.",
+          "A digital signature is that proof: a seal the developer makes with a private key only they hold, which anyone can check with a matching public key. Change one letter and the check fails.",
+          "HTTPS only guards the trip from a server to you: if that server was handed a swapped file, HTTPS delivers the swap safely. A signature proves who made the file, wherever it was copied from, so careful apps use both."
+        ]
+      },
+      a09: {
+        paragraphs: [
+          "A log is the record a server keeps of what happens: who logged in, what failed, what changed. Logs help defenders work out what happened after an attack. Alerts, automatic messages that call a person to look, help them act during one.",
+          "Good alerts fire on unusual patterns, such as one account suddenly downloading far more than usual, not on every small event, so people don't learn to ignore them. Logs should never record passwords, and should be kept where an intruder can't quietly erase them."
+        ]
+      },
+      a10: {
+        paragraphs: [
+          "Exceptional conditions are the moments when something unusual happens: another service stops answering, a file is missing, or someone types a negative number into a quantity box. Code written only for the happy path, where everything works, can behave unsafely when it meets one.",
+          "Think of a locked door whose card reader breaks. If it's a fire exit, it must swing open, because people's safety comes first. But an app's security check guards data or money, so when it can't finish, the safe choice is to stay locked: failing closed."
+        ]
+      }
+    }
+  },
+
   title: "Web Weak Spots: OWASP Top 10",
   summary: "Can you spot the ten biggest risks hiding in web apps?",
   difficulty: "Advanced",

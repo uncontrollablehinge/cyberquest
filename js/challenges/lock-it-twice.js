@@ -6,6 +6,88 @@ CHALLENGES.push({
   id: "lock-it-twice",
   icon: "📲",
   scene: "mfa",
+  // A short reading page about the topic (see js/challenges.js): one section per key point below.
+  primer: {
+    heading: "How a second lock keeps you safe",
+    opening: {
+      heading: "Why isn't a password enough?",
+      paragraphs: [
+        "Proving to a website that you're really you is called authentication. For years a password was the only proof, but passwords get out: websites get hacked, fake login pages collect them, and one reused password can open many accounts.",
+        "A second lock means a thief with your password is still stuck at the door. Scammers know that too, so many of their tricks now try to get you to open the second lock for them."
+      ]
+    },
+    points: {
+      mfa: {
+        paragraphs: [
+          "Think of a cash machine: you need your bank card (something you have) and your PIN (something you know). Multi-factor authentication (MFA) brings that idea to your accounts. Each kind of proof is called a factor, and you need two different kinds.",
+          "It works because most attackers are far away: they might get your password from a leak, but not your phone or your face. Look for it in an account's security settings, often called '2-step verification', and start with your email, since it can reset your other accounts."
+        ]
+      },
+      factors: {
+        paragraphs: [
+          "A factor only counts as a second lock if it can't be stolen the same way as the first. Anything you know can be typed into a fake page, spotted over your shoulder or leaked in the same hack as your password.",
+          "Secret questions are weaker than they look: answers like your old school or your birthday can often be guessed or found on social media. If a site makes you set one, give a made-up answer and keep it safe like a password."
+        ]
+      },
+      alerts: {
+        paragraphs: [
+          "Your password can leak without you noticing, for example when a site where you reused it is hacked. Then your second lock is all that's still holding, so an alert is your chance to act before the attacker tries a trick to get past it.",
+          "Act from the real app or website, opened yourself, not from a link in the alert, which could be fake. Change to a password you've never used, change it anywhere you reused it, and sign out any device you don't recognise."
+        ]
+      },
+      fatigue: {
+        paragraphs: [
+          "Some accounts use push approvals: your phone asks 'Was this you?' and you tap Approve or Deny. An attacker with your password can ask again and again, hoping you'll approve by mistake or just to make it stop. This is called MFA fatigue. A prompt you didn't start usually means your password is out: a reason to change it, never to approve.",
+          "Some apps show a number on the login screen that you must type into the prompt. If a prompt asks for a number you can't see, or someone sends you one to type, deny it."
+        ]
+      },
+      neverShare: {
+        paragraphs: [
+          "A one-time code (a code that works once, for a few minutes) is like a key cut for a single login. Scammers who already have your password type it on the real site, so the site sends you a code. Then they ask you for it, pretending to be support, a prize giveaway or a friend whose account was hacked.",
+          "A code is only ever for you to type, into the real app or site you opened yourself, and many code messages say so."
+        ],
+        example: {
+          label: "A real code message says it too",
+          lines: [
+            "Starlane: your code is 418207.",
+            "It expires in 10 minutes.",
+            "Starlane will never ask you for",
+            "this code. Don't share it."
+          ]
+        }
+      },
+      strongest: {
+        paragraphs: [
+          "Any second factor beats a password alone, but some are easier to get around. A scammer can sometimes trick a phone company into moving your number to their SIM (the card or chip that links a phone to a number), so your text codes go to them. This is called SIM swapping. An authenticator app makes its codes on your phone, so there's nothing to redirect.",
+          "But a code you type can be typed into a fake site, which passes it on to the real one. A passkey has nothing to type and only works on the real site; most security keys (small devices you plug in or tap) refuse fake sites too."
+        ]
+      },
+      passkeys: {
+        paragraphs: [
+          "A passkey is really two matching keys. The site keeps the public half, which can only check a login, not make one. The private half stays with you and is never sent to the site: your device uses it to answer a fresh puzzle from the site, proving it has the key without giving it away.",
+          "Your fingerprint, face or PIN only unlocks the passkey on your own device; it never goes to the site. Each passkey is tied to the real site's address, so a look-alike site gets nothing. Many password managers can copy your passkeys safely to your other devices, so losing one phone needn't lock you out."
+        ],
+        example: {
+          label: "If a site's login list leaks",
+          lines: [
+            "Password login:",
+            "  site keeps a scrambled copy",
+            "  weak ones can be cracked",
+            "Passkey login:",
+            "  site keeps only the public half",
+            "  nothing there to log in with"
+          ]
+        }
+      },
+      backup: {
+        paragraphs: [
+          "Phones get lost or broken, and your second lock can go with them. Backup codes (also called recovery codes) are one-time codes that most sites offer when you turn on MFA. Each one can stand in for your phone once.",
+          "Keep them where you can reach them without your phone, such as printed or written down at home with other important papers, and treat them like passwords. Skipped this step? Without them, getting back in can be slow or sometimes impossible, but many sites let you make a new list in the security settings, which usually cancels the old one."
+        ]
+      }
+    }
+  },
+
   title: "Lock It Twice: MFA and Passkeys",
   summary: "A stolen password shouldn't be enough – add a second lock!",
   difficulty: "Beginner",

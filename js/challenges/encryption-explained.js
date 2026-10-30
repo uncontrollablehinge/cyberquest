@@ -7,6 +7,96 @@ CHALLENGES.push({
   icon: "🔏",
   scene: "encrypt",
   labs: ["secret-code-playground"], // offered as "Try it hands-on" on the results screen
+  // A short reading page about the topic (see js/challenges.js): one section per key point below.
+  primer: {
+    heading: "How encryption keeps secrets",
+    opening: {
+      heading: "What is encryption?",
+      paragraphs: [
+        "Everything you send online passes through places you don't control: Wi-Fi routers, phone masts and other people's computers. Cryptography, the science of secret codes, keeps your data private on that journey, shows whether anyone has changed it, and protects the passwords websites store.",
+        "Several tools can make data look like nonsense, but they do very different jobs: some keep secrets, some only change the format, and some make a fingerprint that can't be turned back. The sections below take each in turn."
+      ]
+    },
+    points: {
+      encryption: {
+        paragraphs: [
+          "Encryption scrambles readable data, called plaintext, into ciphertext: data that looks like random nonsense. It uses a method (the recipe for scrambling) and a key (a secret value that decides exactly how the scramble comes out). Turning it back is called decryption.",
+          "A Caesar shift moves each letter along the alphabet by a secret number, but with only 25 keys to try, anyone can crack it in minutes. Modern keys have so many possibilities that trying them all would take far longer than the age of the universe."
+        ]
+      },
+      encoding: {
+        paragraphs: [
+          "Encoding writes the same information in a different form so a system can handle it, like Morse code's dots and dashes for radio. Base64 turns any data, even a photo, into letters, numbers and a few symbols, so it can pass through systems built only for text, like email.",
+          "There's no key, so anyone can turn it back in a second with a free tool. Base64 often (but not always) ends in = or ==, a quick clue to recognise it."
+        ],
+        example: {
+          label: "Base64: no key needed to undo",
+          lines: [
+            "Hi   → SGk=",
+            "Hi!  → SGkh",
+            "Hey  → SGV5"
+          ]
+        }
+      },
+      hashing: {
+        paragraphs: [
+          "A hash function turns any input, from one word to a whole film, into a short string of fixed length called a hash. The same input always gives the same hash, but even a tiny change gives a completely different one.",
+          "It's one-way: you can't un-bake a cake to get the eggs back, and no key reverses a hash. So a stolen list of hashes doesn't hand attackers the passwords, but they can still hash common passwords and look for a match. That's why a long, unusual password still matters."
+        ],
+        example: {
+          label: "SHA-256 hashes, shortened",
+          lines: [
+            "pancake   → a9c1…7da0",
+            "Pancake   → 9071…e1cf",
+            "pancakes  → d040…4f99"
+          ]
+        }
+      },
+      salting: {
+        paragraphs: [
+          "A salt is a random value the site makes up for each account and adds to the password before hashing. It isn't secret: it's usually stored right next to the hash, because the site needs it at every login.",
+          "Without salt, attackers could hash millions of common passwords once and look up stolen hashes in that ready-made table. A different salt on every account makes the table useless, so each account must be guessed on its own.",
+          "Good sites also use deliberately slow hash functions: you won't notice when you log in, but an attacker making billions of guesses will."
+        ],
+        example: {
+          label: "Same password, different salts",
+          lines: [
+            "salt 7Qx2 + pancake → f116…0f5f",
+            "salt Lm9F + pancake → bff3…6a06"
+          ]
+        }
+      },
+      padlock: {
+        paragraphs: [
+          "HTTPS (the S stands for secure) encrypts everything sent between your browser and a website, and spots any change made on the way. Others on the same public Wi-Fi can usually still tell which site you're on, but not what you do there.",
+          "The site also shows your browser a certificate: a digital ID card from a trusted organisation, proving you're connected to the name in the address bar. It doesn't prove that name is honest, and certificates are free and quick to get, so many scam sites have the padlock too.",
+          "And the website unscrambles everything you send, so it can read it all. The padlock means a private journey, not a trustworthy site."
+        ]
+      },
+      keyPair: {
+        paragraphs: [
+          "With shared-key (or symmetric) encryption, one key both locks and unlocks, so you must first get it to the other person, and anyone listening could copy it. Public-key encryption solves this with a matching pair of keys.",
+          "Think of a post box: anyone can drop a letter through the slot (your public key, shared openly), but only your key opens the door (your private key).",
+          "The private key can also make a digital signature, a stamp anyone can check with the public key, proving who sent a message and that nobody changed it. HTTPS uses these ideas to agree a fresh shared key with a site your browser has never met."
+        ]
+      },
+      secretKeys: {
+        paragraphs: [
+          "A secret method can leak or be worked out, so a good one must stay safe even when everyone knows how it works. A leaked key can be swapped for a new one; a leaked method can't.",
+          "AES (the Advanced Encryption Standard), used by browsers, phones and banks, was chosen in an open contest where experts spent years trying to break the entries.",
+          "Your part is guarding what unlocks things: private keys, passwords and recovery codes (backup codes for when you lose your phone). Share them with nobody: real support staff never need them."
+        ]
+      },
+      endToEnd: {
+        paragraphs: [
+          "Ordinary encryption, like HTTPS, protects your message only on its way to the company's computers. There it's unlocked, so the company, or anyone who broke into those computers, could read it.",
+          "End-to-end encryption locks a message on the sender's device and unlocks it only on the receiver's. The private keys are made on those devices and stay there.",
+          "It protects what you say, not everything: the app may still know who you talk to and when, the person you send it to can still share it, and some apps' cloud backups aren't end-to-end encrypted unless you switch that on."
+        ]
+      }
+    }
+  },
+
   title: "Encryption Explained",
   summary: "Locks, keys and scrambles – what really keeps secrets safe?",
   difficulty: "Intermediate",

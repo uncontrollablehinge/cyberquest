@@ -7,6 +7,88 @@ CHALLENGES.push({
   icon: "🧱",
   scene: "network",
   labs: ["firewall-rule-builder", "cafe-wifi"], // offered as "Try it hands-on" on the results screen
+  // A short reading page about the topic (see js/challenges.js): one section per key point below.
+  primer: {
+    heading: "How networks are defended",
+    opening: {
+      heading: "What is network security?",
+      paragraphs: [
+        "Whenever your phone loads a video or sends a message, it swaps small pieces of data, called packets, with other computers. Network security is about deciding which packets can come in, go out or move around inside a network, and noticing when something odd gets through.",
+        "Defenders do this with a mix of tools and habits, each covering gaps the others leave. The sections below take them one at a time: how each one works, and where its job ends."
+      ]
+    },
+    points: {
+      firewall: {
+        paragraphs: [
+          "Packets carry labels saying where they came from, where they're going and which port they want (a port is a numbered door to one service on a computer, such as its website). A firewall checks those labels against its list of rules. Many firewalls read the list from the top down, and the first rule that matches decides: allow or block.",
+          "Like a ticket checker at a concert, a simple firewall checks that you have a ticket, not what's in your bag. If web browsing is allowed, a fake login page arrives as web browsing too, and walks straight in."
+        ]
+      },
+      closePorts: {
+        paragraphs: [
+          "Each service on a computer, such as a website or remote access (controlling it from somewhere else), listens on its own port. Every open port is a door an attacker can knock on, and a bug or a weak password behind it turns that door into a way in.",
+          "So ask two questions about every open door: does it need to be open at all, and who really needs it? A home printer's settings page, for example, only needs to answer devices in the house, not anyone online."
+        ]
+      },
+      denyDefault: {
+        paragraphs: [
+          "There are two ways to plan a firewall's rules: list the bad things to block and let everything else through, or list the few things you need and block everything else. The second way is called deny by default.",
+          "A list of bad things is never finished: new tricks keep appearing, and a service someone switches on by mistake won't be on it. Some firewalls block anything no rule matches, but others let it through, so a last 'block everything' rule makes sure either way."
+        ],
+        example: {
+          label: "Two ways to run a party door",
+          lines: [
+            "Banned list (allow by default):",
+            "  anyone not on it gets in",
+            "Guest list (deny by default):",
+            "  only people on it get in"
+          ]
+        }
+      },
+      vpn: {
+        paragraphs: [
+          "A VPN (virtual private network) usually wraps everything your device sends in an extra layer of encryption (scrambling that only the right key can undo) and passes it to the VPN company's server, which removes that layer and sends your traffic on.",
+          "On hotel Wi-Fi, others then see little more than that you're using a VPN, but the VPN company can see what the hotel could have, such as which sites you visit. Some free VPN apps make money from your data, so ask a parent or carer before installing one.",
+          "A VPN protects the trip, not the destination: a fake site or malware (software made to harm) still reaches you."
+        ]
+      },
+      wifi: {
+        paragraphs: [
+          "Wi-Fi carries your data through the air, where any nearby device can pick it up. Wi-Fi security scrambles it between your device and the router (the box that links a home to the internet), and only devices with the password can join. Your settings usually show which standard a network uses. WPA3 also makes guessing the password far slower; on WPA2, a long, hard-to-guess password does that job.",
+          "Wi-Fi security only protects the trip through the air. On a shared network like a café's, where everyone knows the password, or an open one (no password, usually no scrambling), HTTPS (addresses starting https://) or a VPN keeps what you type and read private."
+        ],
+        example: {
+          label: "Wi-Fi standards, oldest first",
+          lines: [
+            "WEP   easily broken: avoid",
+            "WPA   outdated: avoid",
+            "WPA2  OK with a strong password",
+            "WPA3  newest and strongest"
+          ]
+        }
+      },
+      segment: {
+        paragraphs: [
+          "Smart gadgets like speakers and doorbells are small computers too, and many get few security updates. Visitors' phones might carry malware without anyone knowing. On one shared network, any of these can usually reach your laptop.",
+          "Network segmentation means splitting one network into separate parts, such as the guest network many home routers can run: devices on it usually reach the internet but not the main network. It's like giving visitors a room with its own door to the street, but no key to the rest of the house."
+        ]
+      },
+      monitor: {
+        paragraphs: [
+          "Nobody can watch every packet by eye, so defenders use an intrusion detection system (IDS): software that studies traffic and logs (records of what happened) for known signs of attack or behaviour that's unusual for that network, and alerts a person.",
+          "Hundreds of failed logins on one account stand out, and so does a port scan: one computer trying port after port on another to find the open ones. Attackers often explore before they act, so spotting this early buys time.",
+          "An alert isn't proof: a broken device can look odd too, so sorting real trouble from false alarms is a big part of a security analyst's job."
+        ]
+      },
+      layers: {
+        paragraphs: [
+          "Every defence has gaps: a firewall lets in whatever its rules allow, people can be tricked into handing over a password, and new software bugs turn up all the time. Defence in depth means stacking different defences, so whatever slips past one still has to get past the next.",
+          "Different matters, because copies of one defence share its gaps. Think of a bike: a lock keeps thieves off, a tracker helps you find it, and insurance pays out if both fail. Network defences do the same three jobs: keep attackers out, notice when they get in, and help you recover."
+        ]
+      }
+    }
+  },
+
   title: "Guard the Network",
   summary: "Firewalls, VPNs and Wi-Fi – can you keep the bad traffic out?",
   difficulty: "Intermediate",
