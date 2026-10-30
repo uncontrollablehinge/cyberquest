@@ -108,6 +108,19 @@ function wifiReadSentence(stop, secure, vpn) {
 // Characters for the pretend scrambling: letters, numbers and symbols that look like gibberish.
 const WIFI_JUMBLE = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789#$%&*+=?@!";
 
+// The address with a <wbr> after every "." and "/", so on the narrowest phones it breaks there ("homework-hub." /
+// "example/" / "login") instead of in the middle of a word.
+function wifiBreakable(text) {
+  const pieces = [];
+  for (const piece of text.split(/(?<=[./])/)) {
+    if (pieces.length > 0) {
+      pieces.push(document.createElement("wbr"));
+    }
+    pieces.push(piece);
+  }
+  return pieces;
+}
+
 // Makes text look scrambled, the way encrypted data does. This is only a picture: real encryption
 // uses a secret key and carefully tested maths. Each character is mixed with a running number to pick
 // a jumbled one, so the same text always gives the same picture (it doesn't flicker as you type), and
@@ -203,7 +216,9 @@ LABS.push({
     schemeButton.append(schemeText, schemeHint);
     const address = document.createElement("div");
     address.className = "browser-address";
-    address.append(lock, schemeButton, span(WIFI_SITE + WIFI_PAGE, "wifi-address-rest"));
+    const rest = span("", "wifi-address-rest");
+    rest.append(...wifiBreakable(WIFI_SITE + WIFI_PAGE));
+    address.append(lock, schemeButton, rest);
     const nav = span("← →", "browser-nav");
     nav.setAttribute("aria-hidden", "true");
     const bar = document.createElement("div");

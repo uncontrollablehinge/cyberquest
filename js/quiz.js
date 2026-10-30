@@ -420,8 +420,8 @@ function keyPointItem(keyPoint, needsReview) {
   return item;
 }
 
-// One row of "Your answers": right or missed (as a word for screen readers, not only ✓ or ✗), the question,
-// the email subject (two emails can share a prompt), its key points and its explanation behind "Why?".
+// One row of "Your answers": right or missed (as a word for screen readers, not only ✓ or ✗), the question (after
+// its story, if it has one), the email subject (two emails can share a prompt), its key points and its explanation behind "Why?".
 function answerRow(question, index) {
   const isRight = state.results[index];
   const owner = questionOwner(question);
@@ -459,6 +459,14 @@ function answerRow(question, index) {
     meta.append(dot, from, icon, owner.title);
   }
   body.appendChild(meta);
+
+  if (question.scenario) {
+    // The story, small and grey, so a short question like "Is it?" still makes sense here.
+    const scenario = document.createElement("p");
+    scenario.className = "answer-scenario";
+    scenario.textContent = question.scenario;
+    body.appendChild(scenario);
+  }
 
   const prompt = document.createElement("p");
   prompt.className = "answer-prompt";
