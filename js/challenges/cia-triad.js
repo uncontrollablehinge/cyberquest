@@ -6,6 +6,54 @@ CHALLENGES.push({
   id: "cia-triad",
   icon: "🔺",
   scene: "triad",
+  // A short reading page about the topic (see js/challenges.js): one section per key point below.
+  primer: {
+    heading: "What security protects",
+    opening: {
+      heading: "What is the CIA Triad?",
+      paragraphs: [
+        "Think of the photos on your phone. You want nobody else nosing through them, you want them to stay as you took them, and you want them there when you open the app. Those three wishes are the CIA Triad (a triad is a group of three).",
+        "Security experts use the three as a checklist: can the wrong people see it, has it been changed without permission, or can the right people no longer use it? One problem can hit more than one part, so check all three."
+      ]
+    },
+    points: {
+      confidentiality: {
+        paragraphs: [
+          "Confidentiality means only the people who are meant to see information can see it. Leaks aren't always attacks: a message forwarded to the wrong group chat, or a password on a sticky note others can see, lets the wrong people in too.",
+          "Access control is the set of rules about who can open what, and a strong password helps prove it's really you. Encryption scrambles data so it can only be read with the right key (a secret value, a bit like a password), so even a stolen copy stays unreadable without it."
+        ],
+        example: {
+          label: "Encryption hides what a message says",
+          lines: [
+            "Message:   meet at the gate",
+            "Scrambled: Xq7#vL2!pZ9@kW4m",
+            "With key:  meet at the gate"
+          ]
+        }
+      },
+      integrity: {
+        paragraphs: [
+          "Integrity means you can trust that data is right: nobody changed it without permission, and nothing damaged it by accident, such as a download that broke halfway. A bus timetable isn't secret, but it still has to be right.",
+          "Edit permissions let many people view something but only a few change it, and a change history shows who changed what and when, so a surprise edit can be spotted and fixed. A checksum is a short 'fingerprint' worked out from a whole file: change even one letter and it comes out different, so a copy that doesn't match the maker's published fingerprint isn't exactly what they made."
+        ],
+        example: {
+          label: "One letter changed, new fingerprint",
+          lines: [
+            "notes.pdf  →  a41f…9c07",
+            "One letter changed:",
+            "notes.pdf  →  e8b2…13d5"
+          ]
+        }
+      },
+      availability: {
+        paragraphs: [
+          "Availability means systems and data work when the right people need them. It can fail by accident, like a broken hard drive, or on purpose: a denial-of-service attack usually floods a website or game server (the computer that runs it) with so much fake traffic that real users can't get through.",
+          "Backups (spare copies kept somewhere separate, out of reach of whatever hit the first copy) help you recover. But security is also a balance: lock things so tightly that the right people can't get in, and you've broken availability yourself."
+        ]
+      }
+    }
+  },
+
   title: "CIA Triad: The Big Three",
   summary: "Secret, correct, ready – which one is under attack?",
   difficulty: "Beginner",

@@ -6,6 +6,98 @@ CHALLENGES.push({
   id: "log-detective",
   icon: "📜",
   scene: "logs",
+  // A short reading page about the topic (see js/challenges.js): one section per key point below.
+  primer: {
+    heading: "How analysts read logs",
+    opening: {
+      heading: "What can a log tell you?",
+      paragraphs: [
+        "Each line in a log usually records when something happened, which account did it, what it was and where it came from. 'Where' is often an IP address: a number that identifies a device's connection to the internet, like the return address on a letter.",
+        "Most of what an attacker does leaves lines too, but one line rarely means much. The clue is the pattern: what repeats, or is too fast, too big or at an odd hour. Each section below is one pattern or habit."
+      ]
+    },
+    points: {
+      bruteForce: {
+        paragraphs: [
+          "Brute force means trying password after password until one works. Someone who forgot their password makes a few slow tries; a program can make many a second, all night.",
+          "So look at speed and count: dozens or hundreds of failures on one account within minutes, often while most people sleep. A success after a long run of failures is the worst sign: it usually means a guess worked.",
+          "A lockout (an account refusing tries for a while after a few wrong ones) leaves a program only a handful of goes, and MFA (multi-factor authentication: a second check, like a code from a phone app) means a guessed password alone isn't enough."
+        ]
+      },
+      respond: {
+        paragraphs: [
+          "Handling an attack is called incident response, and the order matters. Think of water dripping through a ceiling: first check it really is a leak and not a spilled drink upstairs, then turn off the water, then repair the pipe, then work out how to stop it happening again.",
+          "Containing comes before fixing because, while the attacker still has a way in, they can keep doing harm or simply undo your repair. Checking first matters too: locking out a real person over a false alarm causes its own trouble."
+        ]
+      },
+      spraying: {
+        paragraphs: [
+          "Lockouts stop brute force, so some attackers turn the idea on its side: they try one or two very common passwords on lots of different accounts. Each account sees only a wrong try or two, well below a lockout limit, and in a big school someone has often chosen one of those passwords.",
+          "So the clue shows only when you look across accounts, not at any one. Careful attackers also spread their tries over several addresses and many hours, so refusing common passwords when people choose them, and MFA, matter as much as any alert."
+        ],
+        example: {
+          label: "Same failures, different shapes",
+          lines: [
+            "Brute force:",
+            "  1 address → 1 account",
+            "  hundreds of tries",
+            "Spraying:",
+            "  1 address → many accounts",
+            "  1 or 2 tries each"
+          ]
+        }
+      },
+      travel: {
+        paragraphs: [
+          "Services can roughly work out where a login came from using its IP address. When two logins on one account are too far apart for anyone to make the trip in the time between them, analysts call it impossible travel.",
+          "Do the maths: how far apart are the places, and how long would the fastest flight take? Then rule out innocent causes: a VPN (virtual private network: a service that sends your traffic through a server somewhere else) can make you appear to be in another country, and location lookups are sometimes wrong."
+        ],
+        example: {
+          label: "Could anyone make this trip?",
+          lines: [
+            "10:00  OK  London, UK",
+            "10:45  OK  Singapore",
+            "Distance: about 10,900 km",
+            "Fastest flight: about 13 hours",
+            "Gap: 45 minutes → impossible"
+          ]
+        }
+      },
+      exfiltration: {
+        paragraphs: [
+          "Exfiltration means data being taken out of an organisation without permission – like smuggling files out of a building.",
+          "Look at how much data left, when, and where it went. Each alone can be innocent, like a teacher uploading a long video or a nightly backup; the more of them are unusual at once, the stronger the clue.",
+          "Sizes help: 1 GB (gigabyte) is about 1,000 MB (megabytes), roughly a few hundred phone photos. Compare with what that account usually sends, not with what just sounds big."
+        ]
+      },
+      backdoor: {
+        paragraphs: [
+          "Getting in takes effort, so attackers often leave a back door: a hidden way back in. A common one is a new account they make for themselves, often an admin (administrator) account, which can change settings and other accounts. Changing the stolen password doesn't remove it.",
+          "These accounts often get dull, official-sounding names, like 'print-service' or 'it-support3', to blend in. That's why matching new admins to approved requests works: each real one has a reason, and one without stands out. When it was made, and by which account, are clues too."
+        ]
+      },
+      baseline: {
+        paragraphs: [
+          "A baseline is what normal looks like: how many logins, uploads or errors a system usually has at each hour of each day. A number alone tells you little: a rush can be alarming at 3 am and expected just before a deadline.",
+          "So compare with the same hour on a similar day, and ask what's different today. An attack usually leaves other traces too, such as more failures than usual, while a busy day just means more people. An alert for something harmless is called a false positive."
+        ]
+      },
+      triage: {
+        paragraphs: [
+          "Triage comes from hospitals, where the most urgent patients are seen first, not whoever arrived first. Security teams often get more alerts than they can check at once, so they sort them the same way.",
+          "For each alert, ask: could harm be happening right now, and how bad could it get? An account being taken over, data leaving or a new way in can get worse by the minute; a nearly full disk can usually wait. Several warning signs on one account may be one attack, so together they move up the queue."
+        ]
+      },
+      rules: {
+        paragraphs: [
+          "An alert rule tells a computer to watch the logs and warn an analyst when something happens. The best rules watch for things real people hardly ever do but attacks do all the time.",
+          "A rule that fires all the time is noise: analysts start clicking past alerts (alert fatigue) and the real one slips by. One that checks too rarely may only fire once the damage is done.",
+          "So tune rules in a loop: see how often one fires on normal days and adjust the numbers, without setting them so high that a real attack slips underneath. A rule only warns, so pair it with a defence like a lockout."
+        ]
+      }
+    }
+  },
+
   title: "Log Detective",
   summary: "Read the logs, catch the attacker.",
   difficulty: "Advanced",

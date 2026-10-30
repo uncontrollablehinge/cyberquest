@@ -6,6 +6,82 @@ CHALLENGES.push({
   id: "just-enough-access",
   icon: "🗝️",
   scene: "access",
+  // A short reading page about the topic (see js/challenges.js): one section per key point below.
+  primer: {
+    heading: "How least privilege works",
+    opening: {
+      heading: "Why not give everyone every key?",
+      paragraphs: [
+        "Think of a hotel key card. It opens your room, and maybe the gym, but not other guests' rooms or the staff office. If you drop it, whoever picks it up can't get into much.",
+        "Computers work the same way. Every account and app has permissions: the things it's allowed to see and do. Keeping them as small as the job allows is called least privilege, and it means mistakes and attackers can do less harm."
+      ]
+    },
+    points: {
+      justEnough: {
+        paragraphs: [
+          "It's tempting to hand out extra access 'just in case'. But each extra permission is one more thing that could go wrong, through a simple mistake or an attacker who takes over the account. And extras rarely get taken back later.",
+          "Too little access causes trouble too: people who can't do their job often find workarounds, like borrowing someone else's login. And the rule isn't only for people: a program that only needs to read some information shouldn't be allowed to change or delete it."
+        ]
+      },
+      standardAccount: {
+        paragraphs: [
+          "An administrator (admin) account can install software and change any setting. A standard account can do everyday things, like browsing, chatting and homework, but needs an admin's permission for big changes.",
+          "Programs you run usually get your account's powers. So on a standard account, a harmful program you open by mistake usually can't install itself deep in the system or switch off your protection. On an admin account, it often can.",
+          "On a standard account, a big change usually asks for an admin's password first: a useful pause to ask 'did I mean to do this?'"
+        ]
+      },
+      checkAppPermissions: {
+        paragraphs: [
+          "A permission lets an app use part of your phone or your data, such as the camera, microphone, location, photos or contacts. A good test before you tap Allow: could the app still do its main job without it?",
+          "If an app turns out to be harmful, or is ever hacked, every permission is more it could misuse. Many phones let you choose 'only while using the app', or a rough location instead of an exact one, and you can turn a permission off later in Settings. Most apps still work when you say no to something they don't need."
+        ],
+        example: {
+          label: "A bus timetable app: what to allow",
+          lines: [
+            "Location      only while in use",
+            "Notifications yes, bus alerts",
+            "Contacts      no, not needed",
+            "Microphone    no, not needed"
+          ]
+        }
+      },
+      accessByRole: {
+        paragraphs: [
+          "A role is a set of permissions for everyone who does the same job. You set permissions once per role, then give each person their role. When someone changes job, you change their role, and their access follows.",
+          "The check must happen on the server (the computer that runs the website), not just on the page you see. Anyone can change what their own browser shows, so hiding a button isn't enough: the server should check everything the page asks it to do against the person's role. Skipping that is called Broken Access Control, one of the most common website weaknesses."
+        ],
+        example: {
+          label: "Roles in a made-up sports club app",
+          lines: [
+            "Member:  book own sessions",
+            "Coach:   see own teams' bookings",
+            "Desk:    see all, cancel any",
+            "Manager: change prices, add staff"
+          ]
+        }
+      },
+      smallBlastRadius: {
+        paragraphs: [
+          "The blast radius is how far the damage spreads when something goes wrong. Defenders assume that some account will be compromised (taken over by an attacker) one day, because even careful people get tricked, and passwords leak when websites are hacked.",
+          "A ship is split into watertight sections, so a leak floods one section, not the whole ship. If your account can reach only what your job needs, an attacker who takes it over can reach only that too. That's why least privilege matters even for trusted people and apps: it isn't about them, but about whoever might take them over."
+        ]
+      },
+      removeOldAccess: {
+        paragraphs: [
+          "Privilege creep is access that builds up over time. Someone moves from project to project and keeps the access from each one. Nobody gave them too much at once; it just never got taken away.",
+          "Old access is easy to forget, so nobody is watching it. If that person's account is ever hacked, an attacker could use the forgotten access for a long time without anyone noticing. Good teams take access away on someone's last day or when they change job.",
+          "You can tidy your own accounts too: remove apps you've connected, people you no longer need to share files with, and old devices still logged in."
+        ]
+      },
+      ownLogins: {
+        paragraphs: [
+          "When a group shares one login, everyone gets everything that login can do, even people who need only a little of it. And when something goes wrong, the logs (records of who did what) only show which account did it, not which person.",
+          "A shared password also spreads further than anyone means it to, and when one person leaves, everyone needs a new one. With their own logins, each person gets just the access their role needs, and removing one person affects nobody else. Your own login is yours alone: don't share it, even with a good friend."
+        ]
+      }
+    }
+  },
+
   title: "Just Enough Access",
   summary: "Who needs the keys? Give everyone just enough access – and no more.",
   difficulty: "Intermediate",

@@ -7,6 +7,73 @@ CHALLENGES.push({
   icon: "🧭",
   scene: "browse",
   labs: ["web-address-inspector"], // offered as "Try it hands-on" on the results screen
+  // A short reading page about the topic (see js/challenges.js): one section per key point below.
+  primer: {
+    heading: "How to browse safely",
+    opening: {
+      heading: "What does browsing smart mean?",
+      paragraphs: [
+        "Most websites are honest, but a few are built to fool you: to look like a site you trust, to slip you a harmful download, or to scare you into paying for help you don't need. Tricks like these work best on someone in a hurry.",
+        "Most tricks leave clues, and your browser has safety features built in. Each section below is one habit: reading a clue, using a feature well, or knowing what a feature can't do."
+      ]
+    },
+    points: {
+      padlock: {
+        paragraphs: [
+          "A padlock beside the address, or https:// at its start, means the site uses HTTPS: your browser and the site scramble (encrypt) what they send, so others on the same Wi-Fi or along the way can't read or change it, though they can usually still tell which site you're on. Some browsers now show a different icon instead of a padlock.",
+          "HTTPS can't tell you who is on the other end. The certificate (the site's digital ID) can be free and usually only proves that its owner controls that web address, not that they're honest, so copycat sites can have one too. Before typing a password, also read the address."
+        ]
+      },
+      realDomain: {
+        paragraphs: [
+          "A domain is a name registered for a site, like tidepool.example, and only its owner can make addresses that end in it. Anything in front of it (subdomains) or after it is picked by that owner, so it can say anything, even another company's name.",
+          "Take the part between // and the next single /, and read it from the right: the last two parts (split by dots) are usually the domain, or the last three for shared endings like .co.uk. If there's an @ in that part, browsers ignore everything before it. Then check the spelling: copycats use vv for w, cl for d, or look-alike letters from other alphabets."
+        ],
+        example: {
+          label: "Whose site is each one?",
+          lines: [
+            "help.tidepool.example/faq",
+            "  → tidepool.example",
+            "tidepool.example.prizes.example",
+            "  → prizes.example"
+          ]
+        }
+      },
+      realDownload: {
+        paragraphs: [
+          "Download sites often earn money from adverts, and some adverts look just like the page's own download button: big, bright and shouting 'Download now'. Click one and you may get adware (software that floods you with adverts) or even malware (software made to harm).",
+          "Adverts usually sit in boxes of their own, often marked 'Ad' or 'Sponsored'. Safer still, use the maker's own website (check its domain first) or your device's official app store. Check that a download's name and ending (like .pdf) match what you wanted, and ask a parent, carer or teacher before installing anything new."
+        ]
+      },
+      scareware: {
+        paragraphs: [
+          "Scareware is a fake warning made to frighten you. A web page can't look through your computer's files by itself, so one that says it 'found viruses' is just showing a picture. It aims to get you to phone a fake helpline, where scammers ask for money or to control your computer from afar, or to install a 'cleaner' that is really malware.",
+          "If a pop-up fills the screen or keeps reopening, don't click anything in it, not even its own 'close' button, which can be part of the trick. On a computer, Esc often leaves full screen, and if the browser later offers to restore the page, say no."
+        ]
+      },
+      warnings: {
+        paragraphs: [
+          "Browsers check sites against constantly updated lists of pages known to spread malware or steal passwords and, if that protection is on (it usually is), warn you before a listed page loads. Be wary of any site that tells you to ignore a warning or switch protection off. And no warning isn't proof of safety: a brand-new scam site may not be listed yet.",
+          "A warning like 'Your connection is not private' is different: your browser couldn't confirm the site's identity. It might be a mistake on the site or someone listening in, so don't type anything there: going back is the safe choice."
+        ]
+      },
+      extensions: {
+        paragraphs: [
+          "An extension is a small add-on that gives your browser a new trick, and some can see every page you open, including what you type. Before one installs, your browser lists its permissions: what it will be allowed to do.",
+          "A dictionary that explains words you highlight may need to read the page, but a study timer has no reason to see the sites you visit. That's called least privilege: only the access the job needs.",
+          "Use your browser's official store, which checks extensions (though not perfectly), and remove ones you no longer use: one can update itself or be sold to a new owner and turn bad."
+        ]
+      },
+      privateMode: {
+        paragraphs: [
+          "Private mode (sometimes called incognito) opens a window that forgets: it doesn't save that window's history, and when you close it, the browser deletes its cookies (small files websites save) and anything typed into forms. Files you download and bookmarks you make do stay.",
+          "Only your browser forgets, though: websites still see your visit (and know it's you if you log in), and your school or home network and internet provider can usually still see which sites you visit.",
+          "It's handy on a shared computer: close every private window and the next person won't find you still signed in."
+        ]
+      }
+    }
+  },
+
   title: "Browse Smart",
   summary: "Can you tell a safe site from a sneaky one?",
   difficulty: "Beginner",
