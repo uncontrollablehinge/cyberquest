@@ -476,6 +476,19 @@ main {
   transition: opacity 0.4s;
 }
 
+/* The panel's orange top edge, like the cards' top line, along the straight part of its rounded top. On the first
+   visit it grows out from the middle, like the opening's seam between the doors (see .hero-enter). */
+.hero::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
 /* The picture fills the right of the panel and fades out towards the words. It stays at 0.25 (it doesn't
    brighten on hover like a card's), which keeps the peach label (4.9:1) and links (5.6:1) readable over its
    brightest part with the pointer light on; grey --muted text would not pass over it, so the panel uses none. */
@@ -1915,17 +1928,46 @@ main {
   35%, 100% { transform: translateX(100%); }
 }
 
-/* On the first visit the cards slide in one after another (app.js gives each its position --i).
-   "backwards" only applies before the animation, so the hover lift still works. */
+/* On the first visit the cards slide in one after another (app.js gives each its position --i), starting once the
+   welcome panel has mostly entered. "backwards" only applies before the animation, so the hover lift still works. */
 .cards-enter > li {
   animation: card-in 0.4s ease-out backwards;
-  animation-delay: calc(var(--i, 0) * 50ms);
+  animation-delay: calc(0.75s + var(--i, 0) * 50ms);
 }
 
 @keyframes card-in {
   from {
     opacity: 0;
     transform: translateY(12px);
+  }
+}
+
+/* On the first visit (app.js adds hero-enter) the welcome panel enters before the cards, as the doors part: its top
+   edge grows out from the middle, its picture fades up, and its lines rise in one after another (app.js gives each
+   its position --line). Only these move: the panel itself never fades, because that would flatten its 3D. */
+.hero-enter::after {
+  animation: hero-edge-in 0.4s ease-out backwards;
+}
+
+.hero-enter .card-scene {
+  animation: hero-scene-in 0.6s ease-out 0.2s backwards;
+}
+
+.hero-enter .hero-content > * {
+  animation: card-in 0.3s ease-out backwards;
+  animation-delay: calc(0.25s + var(--line, 0) * 60ms);
+}
+
+@keyframes hero-edge-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* From nothing up to the picture's own resting opacity. */
+@keyframes hero-scene-in {
+  from {
+    opacity: 0;
   }
 }
 
@@ -2252,9 +2294,12 @@ main {
   }
 }
 
-/* The cards' entrance waits while the opening is in the page (paused in its delay, so they stay hidden), and plays
-   once app.js removes it. */
-body:has(#opening) .cards-enter > li {
+/* The front page's entrance (the welcome panel's, then the cards') waits while the opening is in the page (paused in
+   its delay, so nothing has appeared yet), and plays once app.js removes it. */
+body:has(#opening) .cards-enter > li,
+body:has(#opening) .hero-enter::after,
+body:has(#opening) .hero-enter .card-scene,
+body:has(#opening) .hero-enter .hero-content > * {
   animation-play-state: paused;
 }
 

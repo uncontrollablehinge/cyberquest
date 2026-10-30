@@ -243,6 +243,13 @@ function setUpHero() {
   addTilt(welcome);
   addJump(pickChallengeButton, challengesHeading);
   addJump(tryLabButton, labsHeading);
+  // On the first visit the panel enters before the cards (see .hero-enter in style.css): each of its lines gets its
+  // position, so they appear one after another. The class is added here rather than in the HTML, so that without
+  // JavaScript nothing waits to appear.
+  Array.from(welcome.querySelector(".hero-content").children).forEach(function (line, index) {
+    line.style.setProperty("--line", index);
+  });
+  welcome.classList.add("hero-enter");
 }
 
 // The opening scene (two vault doors that part, drawn by CSS) plays on every page load. When it ends it is removed,
@@ -366,9 +373,10 @@ function openLab(lab) {
   labTitle.focus();
 }
 
-// The cards' entrance only plays on the first visit, so it stops once a challenge or lab opens, or a level filter
-// is used (cards shown again would otherwise replay it, one after another).
+// The front page's entrance (the welcome panel, then the cards) only plays on the first visit, so it stops once a
+// challenge or lab opens, or a level filter is used (cards shown again would otherwise replay it, one after another).
 function stopCardEntrance() {
+  welcome.classList.remove("hero-enter");
   challengeList.classList.remove("cards-enter");
   labList.classList.remove("cards-enter");
 }
