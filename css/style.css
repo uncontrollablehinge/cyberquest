@@ -612,6 +612,18 @@ main {
   margin: 0 0 12px;
 }
 
+/* A short orange line under each section heading, like the orange edges of the cards and the welcome panel. On the
+   first visit it grows from the left (see .sections-enter). */
+.section-title::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin-top: 6px;
+  background: var(--accent);
+  transform-origin: left;
+}
+
 .labs-title {
   margin-top: 32px;
 }
@@ -1947,11 +1959,12 @@ main {
   35%, 100% { transform: translateX(100%); }
 }
 
-/* On the first visit the cards slide in one after another (app.js gives each its position --i), starting once the
-   welcome panel has mostly entered. "backwards" only applies before the animation, so the hover lift still works. */
+/* On the first visit the cards slide in one after another (app.js gives each its position --i), starting after the
+   welcome panel, the Challenges heading and the level filter. "backwards" only applies before the animation, so the
+   hover lift still works. */
 .cards-enter > li {
   animation: card-in 0.4s ease-out backwards;
-  animation-delay: calc(0.75s + var(--i, 0) * 50ms);
+  animation-delay: calc(0.85s + var(--i, 0) * 50ms);
 }
 
 @keyframes card-in {
@@ -1961,9 +1974,14 @@ main {
   }
 }
 
-/* On the first visit (app.js adds hero-enter) the welcome panel enters before the cards, as the doors part: its top
-   edge grows out from the middle, its picture fades up, and its lines rise in one after another (app.js gives each
-   its position --line). Only these move: the panel itself never fades, because that would flatten its 3D. */
+/* On the first visit (app.js adds hero-enter) the welcome panel enters before the cards, as the doors part: its border
+   fades in as its top edge grows out from the middle, its picture fades up, and its lines rise in one after another
+   (app.js gives each its position --line). Only these move: the panel itself never fades, because that would flatten
+   its 3D. Its border is a box-shadow, which can fade without that. */
+.hero-enter {
+  animation: hero-border-in 0.5s ease-out backwards;
+}
+
 .hero-enter::after {
   animation: hero-edge-in 0.4s ease-out backwards;
 }
@@ -1983,10 +2001,70 @@ main {
   }
 }
 
+/* From a see-through outline, edge and shadow to the panel's own: the same four shadows as its resting box-shadow
+   (the orange outline, then --card-raised), so they blend. */
+@keyframes hero-border-in {
+  from {
+    box-shadow: inset 0 0 0 1px transparent, inset 0 1px 0 transparent, 0 6px 0 transparent, 0 10px 18px transparent;
+  }
+}
+
 /* From nothing up to the picture's own resting opacity. */
 @keyframes hero-scene-in {
   from {
     opacity: 0;
+  }
+}
+
+/* On the first visit (app.js adds sections-enter to the front page) the section headings and the level filter join
+   the entrance between the welcome panel and the cards: "Challenges" rises in, its underline grows from the left,
+   its intro line and the filter row follow, and the level keys pop in one after another (app.js gives each its
+   position --order). "Labs" and its intro rise in just before the first lab card (--first-lab is that card's
+   position, set by app.js). */
+.sections-enter .section-title,
+.sections-enter .section-intro,
+.sections-enter .level-filter {
+  animation: card-in 0.3s ease-out backwards;
+}
+
+.sections-enter .section-title {
+  animation-delay: 0.55s;
+}
+
+.sections-enter .section-title::after {
+  animation: section-line-in 0.4s ease-out 0.6s backwards;
+}
+
+.sections-enter .section-intro,
+.sections-enter .level-filter {
+  animation-delay: 0.6s;
+}
+
+.sections-enter .level-button {
+  animation: level-key-in 0.25s ease-out backwards;
+  animation-delay: calc(0.65s + var(--order, 0) * 50ms);
+}
+
+.sections-enter .labs-title {
+  animation-delay: calc(0.75s + var(--first-lab, 0) * 50ms);
+}
+
+.sections-enter .labs-title::after,
+.sections-enter .labs-title + .section-intro {
+  animation-delay: calc(0.8s + var(--first-lab, 0) * 50ms);
+}
+
+@keyframes section-line-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* From smaller and see-through to the key's own resting look, so the pressed "All" key ends pushed in. */
+@keyframes level-key-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
   }
 }
 
@@ -2313,9 +2391,15 @@ main {
   }
 }
 
-/* The front page's entrance (the welcome panel's, then the cards') waits while the opening is in the page (paused in
-   its delay, so nothing has appeared yet), and plays once app.js removes it. */
+/* The front page's entrance (the welcome panel's, the section headings' and filter's, then the cards') waits while
+   the opening is in the page (paused in its delay, so nothing has appeared yet), and plays once app.js removes it. */
 body:has(#opening) .cards-enter > li,
+body:has(#opening) .sections-enter .section-title,
+body:has(#opening) .sections-enter .section-title::after,
+body:has(#opening) .sections-enter .section-intro,
+body:has(#opening) .sections-enter .level-filter,
+body:has(#opening) .sections-enter .level-button,
+body:has(#opening) .hero-enter,
 body:has(#opening) .hero-enter::after,
 body:has(#opening) .hero-enter .card-scene,
 body:has(#opening) .hero-enter .hero-content > * {

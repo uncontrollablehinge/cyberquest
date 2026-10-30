@@ -243,13 +243,14 @@ function setUpHero() {
   addTilt(welcome);
   addJump(pickChallengeButton, challengesHeading);
   addJump(tryLabButton, labsHeading);
-  // On the first visit the panel enters before the cards (see .hero-enter in style.css): each of its lines gets its
-  // position, so they appear one after another. The class is added here rather than in the HTML, so that without
-  // JavaScript nothing waits to appear.
+  // On the first visit the panel, then the section headings and the level filter (.sections-enter), enter before
+  // the cards (see .hero-enter in style.css): each of the panel's lines gets its position, so they appear one after
+  // another. The classes are added here rather than in the HTML, so that without JavaScript nothing waits to appear.
   Array.from(welcome.querySelector(".hero-content").children).forEach(function (line, index) {
     line.style.setProperty("--line", index);
   });
   welcome.classList.add("hero-enter");
+  homeScreen.classList.add("sections-enter");
 }
 
 // The opening scene (two vault doors that part, drawn by CSS) plays on every page load. When it ends it is removed,
@@ -305,6 +306,9 @@ function renderHome() {
   challengeList.insertBefore(gauntletCard, comingSoonCard);
   comingSoonCard.style.setProperty("--i", CHALLENGES.length + 1);
 
+  // The Labs heading and intro enter just before the first lab card, whatever its position.
+  homeScreen.style.setProperty("--first-lab", CHALLENGES.length + 2);
+
   // The lab cards slide in after the challenge cards. insertBefore keeps the labs' "coming soon" card last.
   LABS.forEach(function (lab, index) {
     const card = createLabCard(lab);
@@ -338,13 +342,14 @@ function setUpLevelFilter() {
     }
   });
   const choices = ["All"].concat(levels);
-  const buttons = choices.map(function (level) {
+  const buttons = choices.map(function (level, index) {
     const count = level === "All" ? CHALLENGES.length : CHALLENGES.filter(function (challenge) {
       return challenge.difficulty === level;
     }).length;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "level-button";
+    button.style.setProperty("--order", index); // on the first visit the keys light up one after another
     button.setAttribute("aria-pressed", String(level === "All"));
     const number = document.createElement("span");
     number.className = "level-count";
@@ -373,10 +378,12 @@ function openLab(lab) {
   labTitle.focus();
 }
 
-// The front page's entrance (the welcome panel, then the cards) only plays on the first visit, so it stops once a
-// challenge or lab opens, or a level filter is used (cards shown again would otherwise replay it, one after another).
+// The front page's entrance (the welcome panel, the section headings and filter, then the cards) only plays on the
+// first visit, so it stops once a challenge or lab opens, or a level filter is used (cards shown again would
+// otherwise replay it, one after another).
 function stopCardEntrance() {
   welcome.classList.remove("hero-enter");
+  homeScreen.classList.remove("sections-enter");
   challengeList.classList.remove("cards-enter");
   labList.classList.remove("cards-enter");
 }
