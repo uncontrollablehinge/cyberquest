@@ -32,17 +32,60 @@
   <!-- Decoration only: the "digital rain" behind the site (drawn by js/background.js) -->
   <canvas id="digital-rain" class="digital-rain" aria-hidden="true"></canvas>
 
-  <!-- Decoration only: the opening scene. On every page load two vault doors part to show the site (css/style.css
-       plays it; app.js removes it when it ends, or straight away on a click, tap or key press). -->
+  <!-- Decoration only: the opening scene. On every page load the Sentinel shield turns in on the seam between two
+       vault doors, scans, unlocks, and the doors swing open to show the site (css/style.css plays it; app.js removes
+       it when it ends, or straight away on a click, tap or key press). -->
   <div id="opening" class="opening" aria-hidden="true">
     <div class="opening-door opening-door-left"></div>
     <div class="opening-door opening-door-right"></div>
+    <div class="opening-seam"></div>
+    <div class="opening-pulse opening-pulse-up"></div>
+    <div class="opening-pulse opening-pulse-down"></div>
     <div class="opening-seal">
-      <svg class="opening-logo" viewBox="0 0 22 24" focusable="false">
-        <path class="opening-shield" d="M11 1.5 l8.5 3.3 v6.7 c0 5.6 -3.8 9.4 -8.5 11.3 c-4.7 -1.9 -8.5 -5.7 -8.5 -11.3 v-6.7 z"/>
-        <ellipse class="opening-eye" cx="11" cy="12" rx="5.2" ry="3.2"/>
-        <circle class="opening-pupil" cx="11" cy="12" r="1.6"/>
-      </svg>
+      <div class="opening-badge-box">
+        <svg class="opening-ring" viewBox="0 0 100 100" focusable="false">
+          <circle class="opening-ring-track" cx="50" cy="50" r="46"/>
+          <circle class="opening-ring-trail" cx="50" cy="50" r="46"/>
+          <circle class="opening-ring-sweep" cx="50" cy="50" r="46"/>
+        </svg>
+        <!-- The shield: ten copies of its shape stacked behind its face give it thickness. -->
+        <div class="opening-badge">
+          <svg class="opening-layer" viewBox="0 0 22 24" focusable="false"><use href="#opening-shape"/></svg>
+          <svg class="opening-layer" viewBox="0 0 22 24" focusable="false"><use href="#opening-shape"/></svg>
+          <svg class="opening-layer" viewBox="0 0 22 24" focusable="false"><use href="#opening-shape"/></svg>
+          <svg class="opening-layer" viewBox="0 0 22 24" focusable="false"><use href="#opening-shape"/></svg>
+          <svg class="opening-layer" viewBox="0 0 22 24" focusable="false"><use href="#opening-shape"/></svg>
+          <svg class="opening-layer" viewBox="0 0 22 24" focusable="false"><use href="#opening-shape"/></svg>
+          <svg class="opening-layer" viewBox="0 0 22 24" focusable="false"><use href="#opening-shape"/></svg>
+          <svg class="opening-layer" viewBox="0 0 22 24" focusable="false"><use href="#opening-shape"/></svg>
+          <svg class="opening-layer" viewBox="0 0 22 24" focusable="false"><use href="#opening-shape"/></svg>
+          <svg class="opening-layer" viewBox="0 0 22 24" focusable="false"><use href="#opening-shape"/></svg>
+          <svg class="opening-logo" viewBox="0 0 22 24" focusable="false">
+            <defs>
+              <path id="opening-shape" d="M11 1.5 l8.5 3.3 v6.7 c0 5.6 -3.8 9.4 -8.5 11.3 c-4.7 -1.9 -8.5 -5.7 -8.5 -11.3 v-6.7 z"/>
+              <clipPath id="opening-clip"><use href="#opening-shape"/></clipPath>
+              <!-- The bevel: a rim lit from the top left around an inset face lit from the bottom right
+                   (the colours are in css/style.css). -->
+              <linearGradient id="opening-rim" x1="0" y1="0" x2="1" y2="1">
+                <stop class="opening-light-stop" offset="0"/>
+                <stop class="opening-mid-stop" offset="0.45"/>
+                <stop class="opening-dark-stop" offset="1"/>
+              </linearGradient>
+              <linearGradient id="opening-face" x1="0" y1="0" x2="1" y2="1">
+                <stop class="opening-shade-stop" offset="0"/>
+                <stop class="opening-mid-stop" offset="0.55"/>
+                <stop class="opening-glow-stop" offset="1"/>
+              </linearGradient>
+            </defs>
+            <use class="opening-shield" href="#opening-shape" fill="url(#opening-rim)"/>
+            <use class="opening-shield-face" href="#opening-shape" fill="url(#opening-face)" transform="translate(11 12.2) scale(0.8) translate(-11 -12.2)"/>
+            <ellipse class="opening-eye" cx="11" cy="12" rx="4.6" ry="2.8"/>
+            <circle class="opening-pupil" cx="11" cy="12" r="1.4"/>
+            <!-- The glint: a slanted strip of light, clipped to the shield, that crosses it once. -->
+            <g clip-path="url(#opening-clip)"><g transform="skewX(-20)"><rect class="opening-glint" x="-6" y="0" width="5" height="26"/></g></g>
+          </svg>
+        </div>
+      </div>
       <span class="opening-light"></span>
     </div>
   </div>
