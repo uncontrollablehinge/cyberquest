@@ -64,7 +64,8 @@ CHALLENGES.push({
         ]
       },
       correctLines: [2],
-      prompt: "This code is in a project the whole team shares. Click the line that puts the school database at risk.",
+      scenario: "This code is in a project the whole team shares.",
+      prompt: "Click the line that puts the school database at risk.",
       keyPoints: ["secrets"],
       explanation: "This line writes the database password straight into the code – a hard-coded secret – so anyone who can see the code (teammates, contractors, or the whole internet if it's ever shared publicly) now has it, and old copies of code are hard to clean up. Real projects keep secrets outside the code, in protected settings or a secrets manager. A password that leaks this way should be changed straight away, however long it is."
     },
@@ -79,7 +80,8 @@ CHALLENGES.push({
           "}"
         ]
       },
-      prompt: "The server is the computer that runs the school website. Any logged-in student's browser can ask it to run this code. What's the best fix?",
+      scenario: "The server is the computer that runs the school website. Any logged-in student's browser can ask it to run this code.",
+      prompt: "What's the best fix?",
       options: [
         "Rename the function to something secret",
         "Hide the delete button from students",
@@ -104,7 +106,8 @@ CHALLENGES.push({
         ]
       },
       correctLines: [2],
-      prompt: "A shopper buys a hoodie. Their browser sends a request saying what they're buying, and this code on the server charges for it. Click the line that lets a shopper choose their own price.",
+      scenario: "A shopper buys a hoodie. Their browser sends a request saying what they're buying, and this code on the server charges for it.",
+      prompt: "Click the line that lets a shopper choose their own price.",
       keyPoints: ["trustInput"],
       explanation: "This line takes the price from the browser's request, and anything a browser sends can be changed by the person using it – so a shopper could pay 1 cent for the hoodie. Taking the item from the request is fine, because shoppers do choose what they buy, and charge() just uses whatever price it's handed – the problem is where that price came from. HTTPS only stops other people tampering on the way, and checks in the browser can be skipped, so the server should look up the real price itself."
     },
@@ -117,7 +120,8 @@ CHALLENGES.push({
           "  Math.random() * 10000)"
         ]
       },
-      prompt: "This code makes the 4-digit code that's emailed when someone forgets their password. What's the weakness?",
+      scenario: "This code makes the 4-digit code that's emailed when someone forgets their password.",
+      prompt: "What's the weakness?",
       options: [
         "Codes should never start with a 0",
         "Nothing – nobody can guess a random number",
@@ -143,7 +147,8 @@ CHALLENGES.push({
         ]
       },
       correctLines: [3],
-      prompt: "A log is a record a system keeps of what happens. This code records every login attempt in the log. Click the line that leaks a secret.",
+      scenario: "A log is a record a system keeps of what happens. This code records every login attempt in the log.",
+      prompt: "Click the line that leaks a secret.",
       keyPoints: ["logging"],
       explanation: "This line writes the password into the log, which copies a secret to every place logs go, like backups, monitoring tools and support staff. Checking the password is exactly what a login should do, and logging login attempts is good – it's how Log Detective's analysts caught attacks – so log who tried and whether it worked, never the password itself. Automatic secret-scanning in code review can catch slips like this."
     },
@@ -157,7 +162,8 @@ CHALLENGES.push({
           "}"
         ]
       },
-      prompt: "This code saves a student's profile photo if the file's name ends in '.jpg', using the name the student chose. What's the main weakness?",
+      scenario: "This code saves a student's profile photo if the file's name ends in '.jpg', using the name the student chose.",
+      prompt: "What's the main weakness?",
       options: [
         "It trusts the file's name – the contents could be anything, saved where visitors can reach it",
         "Photos should be uploaded as .png only",
@@ -179,7 +185,8 @@ CHALLENGES.push({
           "}"
         ]
       },
-      prompt: "On a shared library computer, a student clicks Log out, which runs this code in the browser. What's the problem?",
+      scenario: "On a shared library computer, a student clicks Log out, which runs this code in the browser.",
+      prompt: "What's the problem?",
       options: [
         "The function should be called logout, not logOut",
         "The login page should appear before the menu is hidden",

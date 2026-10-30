@@ -73,7 +73,8 @@ CHALLENGES.push({
           "3306  Database      Everyone"
         ]
       },
-      prompt: "A port is like a numbered door on a computer, with one service behind each door. Which open door on this school server is the biggest problem?",
+      scenario: "A port is like a numbered door on a computer, with one service behind each door.",
+      prompt: "Which open door on this school server is the biggest problem?",
       options: [
         "Port 443 – the website shouldn't be open to everyone",
         "Port 22 – remote admin should be open to everyone too",
@@ -97,12 +98,14 @@ CHALLENGES.push({
         ]
       },
       correctLines: [3],
-      prompt: "A firewall checks its rules from top to bottom and uses the first one that matches. Click the rule that leaves the café open to things nobody meant to allow.",
+      scenario: "A firewall checks its rules from top to bottom and uses the first one that matches.",
+      prompt: "Click the rule that leaves the café open to things nobody meant to allow.",
       keyPoints: ["denyDefault"],
       explanation: "Rule 4, 'Anything else: ALLOW', lets through every service nobody thought to block – including ones switched on later by mistake. 'Deny by default' fixes it: change rule 4 to block everything else, so only what's allowed above gets through and a forgotten service stays closed. You can never list every bad thing, but you can list the few good ones."
     },
     {
-      prompt: "On café Wi-Fi, Sam turns on a VPN – an app that sends all internet traffic through an encrypted tunnel to the VPN company's server. What does the VPN actually do?",
+      scenario: "On café Wi-Fi, Sam turns on a VPN – an app that sends all internet traffic through an encrypted tunnel to the VPN company's server.",
+      prompt: "What does the VPN actually do?",
       options: [
         "Stops others on the café Wi-Fi seeing Sam's traffic, but doesn't stop phishing or malware",
         "Makes Sam completely anonymous and safe from scams",
@@ -144,7 +147,8 @@ CHALLENGES.push({
         { name: "Separate network for smart gadgets and guests", startsOn: false, safeOn: true },
         { name: "Firewall", startsOn: true, safeOn: true }
       ],
-      prompt: "A cheap smart camera was hacked, and the attacker used it to reach the Westfield family's laptop. A router is the box that connects a home to the internet. Set up the Westfields' router safely: which way should each switch be?",
+      scenario: "A cheap smart camera was hacked, and the attacker used it to reach the Westfield family's laptop. A router is the box that connects a home to the internet.",
+      prompt: "Set up the Westfields' router safely: which way should each switch be?",
       keyPoints: ["segment", "closePorts"],
       explanation: "Remote management from the internet lets anyone online try to log in to the router, and WPS push-button pairing lets new devices join without the Wi-Fi password, and on many routers WPS has known weaknesses, so both should be Off – close the doors you don't use. Automatic updates should be On so security holes get fixed as soon as the maker releases a fix, and so should the separate network: putting the camera, other smart gadgets and visitors' phones on their own network (network segmentation) means one hacked device can't reach the family laptops. The firewall, which blocks unwanted traffic from the internet, was already On and should stay On – setting up safely means checking every switch, not flipping them all."
     },
@@ -159,7 +163,8 @@ CHALLENGES.push({
           "10:02:04 203.0.113.45 → port 8080"
         ]
       },
-      prompt: "In three seconds, one outside address tried hundreds of different ports on the school's network. What is most likely happening?",
+      scenario: "In three seconds, one outside address tried hundreds of different ports on the school's network.",
+      prompt: "What is most likely happening?",
       options: [
         "A denial-of-service attack flooding the website",
         "Normal traffic from a student's laptop",
@@ -173,7 +178,8 @@ CHALLENGES.push({
     {
       // A "multi" question: the student ticks everything the school still needs, then presses Check.
       type: "multi",
-      prompt: "A school's IT manager says: 'We have a firewall, so we don't need anything else.' Which of these should the school still have?",
+      scenario: "A school's IT manager says: 'We have a firewall, so we don't need anything else.'",
+      prompt: "Which of these should the school still have?",
       options: [
         "Software updates",
         "Multi-factor authentication on accounts",

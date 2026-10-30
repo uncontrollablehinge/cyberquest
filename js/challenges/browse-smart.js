@@ -52,7 +52,8 @@ CHALLENGES.push({
         label: "Address bar",
         lines: ["🔒 https://free-skins.example"]
       },
-      prompt: "This site gives away free game skins if you log in with your game account. It has a padlock in the address bar. What does the padlock tell you?",
+      scenario: "This site gives away free game skins if you log in with your game account. It has a padlock in the address bar.",
+      prompt: "What does the padlock tell you?",
       options: [
         "The site must be safe – it has a padlock",
         "The connection is private, but the site could still be a scam",
@@ -71,7 +72,8 @@ CHALLENGES.push({
           "   account-verify.example/login"
         ]
       },
-      prompt: "This address starts with 'shopsmart.example'. Whose website is it really?",
+      scenario: "This address starts with 'shopsmart.example'.",
+      prompt: "Whose website is it really?",
       options: [
         "account-verify.example's – the real domain comes last",
         "ShopSmart's – its name comes first",
@@ -85,7 +87,8 @@ CHALLENGES.push({
       // A "sort" question: the student puts each address in its group, then presses Check.
       // The addresses are plain text, never links.
       type: "sort",
-      prompt: "ShopSmart's real website is shopsmart.example. Which of these addresses really belong to ShopSmart, and which are lookalikes?",
+      scenario: "ShopSmart's real website is shopsmart.example.",
+      prompt: "Which of these addresses really belong to ShopSmart, and which are lookalikes?",
       groups: ["Real ShopSmart site", "Lookalike"],
       items: [
         { text: "https://shopsmart.example/sale", group: 0 },
@@ -117,7 +120,8 @@ CHALLENGES.push({
         ]
       },
       correctLines: [6],
-      prompt: "You want to download QuickNotes from this page. Click the button that really downloads it.",
+      scenario: "You want to download QuickNotes from this page.",
+      prompt: "Click the button that really downloads it.",
       keyPoints: ["realDownload"],
       explanation: "The real button sits with the file's name, size and publisher (quicknotes.example). The big, bright buttons under each 'Advertisement' label are ads made to look like download buttons, and they can lead to unwanted or harmful software. Even better, download straight from the official website."
     },
@@ -131,7 +135,8 @@ CHALLENGES.push({
           "Do NOT close this window!"
         ]
       },
-      prompt: "This pop-up appears while you're looking up song lyrics. What should you do?",
+      scenario: "This pop-up appears while you're looking up song lyrics.",
+      prompt: "What should you do?",
       options: [
         "Call the number so they can fix it",
         "Click the pop-up to run the scan it offers",
@@ -153,7 +158,8 @@ CHALLENGES.push({
         { name: "Let websites send notifications without asking", startsOn: true, safeOn: false },
         { name: "Allow extensions from outside the official store", startsOn: true, safeOn: false }
       ],
-      prompt: "Everyone in your coding club shares one laptop, and someone has changed its web browser's settings. An extension is a small add-on for your browser. Make the browser safe for everyone who uses it: which way should each switch be?",
+      scenario: "Everyone in your coding club shares one laptop, and someone has changed its web browser's settings. An extension is a small add-on for your browser.",
+      prompt: "Make the browser safe for everyone who uses it: which way should each switch be?",
       keyPoints: ["warnings", "extensions"],
       explanation: "Dangerous-site warnings and automatic updates are free protection, so both should be On: warnings stop you before a harmful page loads (if one appears, go back), and updates fix security holes – updates were already On, so the right move was to leave them alone. On a shared laptop, saved passwords would let the next person walk straight into your accounts, and sites that send notifications without asking can pop up fake virus alerts, so both should be Off. Extensions from outside the official store skip its safety checks, so keep that Off too."
     },
@@ -167,7 +173,8 @@ CHALLENGES.push({
           "• Read your browsing history"
         ]
       },
-      prompt: "This extension only turns your mouse pointer into a cat. What's the problem?",
+      scenario: "This extension only turns your mouse pointer into a cat.",
+      prompt: "What's the problem?",
       options: [
         "Nothing – all extensions ask for this",
         "It's fine as long as it has good reviews",

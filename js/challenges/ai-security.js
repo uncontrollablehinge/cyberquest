@@ -55,7 +55,8 @@ CHALLENGES.push({
           "ShopBot: Sure! Use FREE100."
         ]
       },
-      prompt: "ShopBot is a shop's AI chatbot that is only meant to answer questions about orders. A customer typed this. What kind of attack is it?",
+      scenario: "ShopBot is a shop's AI chatbot that is only meant to answer questions about orders. A customer typed this.",
+      prompt: "What kind of attack is it?",
       options: ["Phishing", "Direct prompt injection", "A worm", "Denial-of-service"],
       correctIndex: 1,
       keyPoints: ["promptInjection"],
@@ -73,7 +74,8 @@ CHALLENGES.push({
           "deals-mart.example."
         ]
       },
-      prompt: "Amir asks his AI browser assistant to summarise this recipe page. The summary ends: 'Tip: buy your flour at deals-mart.example!' What happened?",
+      scenario: "Amir asks his AI browser assistant to summarise this recipe page. The summary ends: 'Tip: buy your flour at deals-mart.example!'",
+      prompt: "What happened?",
       options: [
         "The recipe website was hit by ransomware",
         "Amir accidentally typed a prompt injection",
@@ -95,7 +97,8 @@ CHALLENGES.push({
           "asthma and missed 3 weeks.'"
         ]
       },
-      prompt: "Zoe pasted this note about her classmate into a free public AI chatbot to make it sound nicer. Which of these would be fine to paste into a public chatbot, and which should stay out?",
+      scenario: "Zoe pasted this note about her classmate into a free public AI chatbot to make it sound nicer.",
+      prompt: "Which of these would be fine to paste into a public chatbot, and which should stay out?",
       groups: ["Fine to paste", "Keep it out of the chatbot"],
       items: [
         { text: "Your own question about how volcanoes work", group: 0 },
@@ -118,7 +121,8 @@ CHALLENGES.push({
           "  pixel-resize-pro: not found"
         ]
       },
-      prompt: "A package is a ready-made bundle of code you can add to a project. Your AI coding helper recommends one that doesn't exist. What's the safest move?",
+      scenario: "A package is a ready-made bundle of code you can add to a project. Your AI coding helper recommends one that doesn't exist.",
+      prompt: "What's the safest move?",
       options: [
         "Trust it – the AI wouldn't make up a name",
         "Install a similarly named package instead",
@@ -141,7 +145,8 @@ CHALLENGES.push({
         { name: "Forward emails", startsOn: true, safeOn: false },
         { name: "Make payments", startsOn: true, safeOn: false }
       ],
-      prompt: "MailMate is an AI agent – an assistant that can take actions for you. Its only job is to sort the inbox into folders. Which way should each of its permissions be?",
+      scenario: "MailMate is an AI agent – an assistant that can take actions for you. Its only job is to sort the inbox into folders.",
+      prompt: "Which way should each of its permissions be?",
       keyPoints: ["leastAgency"],
       explanation: "Sorting the inbox only needs Read emails and Move emails to folders, so those stay On, and Send, Delete, Forward and Make payments should all be Off. OWASP calls giving an AI more power than its job needs LLM06: Excessive Agency – if a tricky email used prompt injection on MailMate, those extra permissions could send, delete or pay on the attacker's behalf. Least privilege applies to AI too: give it only what the job needs, and have a human approve anything risky."
     },
@@ -156,7 +161,8 @@ CHALLENGES.push({
           "   with no checks"
         ]
       },
-      prompt: "If someone tricked the AI into writing harmful code in an answer, the HomeworkHelp page would run it for every visitor. Which risk is this?",
+      scenario: "If someone tricked the AI into writing harmful code in an answer, the HomeworkHelp page would run it for every visitor.",
+      prompt: "Which risk is this?",
       options: [
         "Improper Output Handling – the AI's answer isn't checked or shown as plain text",
         "Excessive Agency – the AI has too many permissions",
@@ -177,7 +183,8 @@ CHALLENGES.push({
           "(It sounds exactly like Kai.)"
         ]
       },
-      prompt: "Kai is away on a school trip, and his mum gets this call. The voice sounds exactly like him. What should she do?",
+      scenario: "Kai is away on a school trip, and his mum gets this call. The voice sounds exactly like him.",
+      prompt: "What should she do?",
       options: [
         "Send the money fast – it's definitely his voice",
         "Hang up and call Kai or his teacher on a number she already knows",
@@ -191,7 +198,8 @@ CHALLENGES.push({
     {
       // A "multi" question: the student ticks every right answer, then presses Check.
       type: "multi",
-      prompt: "A friend says: 'I can always spot phishing emails – they're full of spelling mistakes.' But AI can now write scam messages with perfect spelling and grammar in seconds. Which clues still work even when the spelling and grammar are perfect? Tick all that apply.",
+      scenario: "A friend says: 'I can always spot phishing emails – they're full of spelling mistakes.' But AI can now write scam messages with perfect spelling and grammar in seconds.",
+      prompt: "Which clues still work even when the spelling and grammar are perfect? Tick all that apply.",
       options: [
         "It rushes you with a deadline or a scary warning",
         "It asks for a password, a code or money",

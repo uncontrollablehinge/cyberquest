@@ -191,29 +191,37 @@
           <span id="question-kind" class="question-kind"></span>
           <span id="question-level" class="badge"></span>
         </div>
-        <!-- Decorative: "Question 3 of 8" and the score below say the same in words -->
-        <ol id="progress-pips" class="progress-pips" aria-hidden="true"></ol>
+        <!-- Progress: the pips are decoration; "Question 3 of 8" (read out, not shown) and the score chip say it in words -->
         <div class="status-bar">
-          <p id="progress"></p>
-          <p id="score"></p>
+          <ol id="progress-pips" class="progress-pips" aria-hidden="true"></ol>
+          <p id="progress" class="visually-hidden"></p>
+          <p id="score" class="score-chip"></p>
         </div>
 
-        <!-- The example email, drawn as a message in a made-up mail app by quiz.js -->
-        <article id="email" class="email" hidden></article>
+        <!-- The question. On wide screens the case (story, question and clue) is on the left and the answers on the right.
+             The question comes before its clue, so screen readers hear it first. -->
+        <div id="question-body" class="question-body">
+          <div class="question-case">
+            <h2 id="question-prompt" tabindex="-1"></h2>
 
-        <h2 id="question-prompt" tabindex="-1"></h2>
+            <!-- The example email, drawn as a message in a made-up mail app by quiz.js -->
+            <article id="email" class="email" hidden></article>
 
-        <!-- Evidence: a web address, code or log, for questions that have one (filled by quiz.js) -->
-        <figure id="evidence" class="evidence" hidden>
-          <figcaption id="evidence-label" class="evidence-label"></figcaption>
-          <pre id="evidence-text" class="evidence-text"></pre>
-        </figure>
+            <!-- Evidence: a web address, code or log, for questions that have one (filled by quiz.js) -->
+            <figure id="evidence" class="evidence" hidden>
+              <figcaption id="evidence-label" class="evidence-label"></figcaption>
+              <pre id="evidence-text" class="evidence-text"></pre>
+            </figure>
+          </div>
 
-        <div id="options" class="options"></div>
-        <!-- Shown after answering: whether it was right, why, and the button to go on -->
-        <div id="feedback-card" class="feedback-card" hidden>
-          <div id="feedback" class="feedback" aria-live="polite"></div>
-          <button id="next-button">Next question</button>
+          <div class="question-answer">
+            <div id="options" class="options"></div>
+            <!-- Shown after answering: whether it was right, why, and the button to go on -->
+            <div id="feedback-card" class="feedback-card" hidden>
+              <div id="feedback" class="feedback" aria-live="polite"></div>
+              <button id="next-button">Next question</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>

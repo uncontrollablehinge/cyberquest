@@ -66,7 +66,8 @@ CHALLENGES.push({
           "02:31:47  OK    jo.tan"
         ]
       },
-      prompt: "This is the school portal's login log for one night. What most likely happened to jo.tan's account?",
+      scenario: "This is the school portal's login log for one night.",
+      prompt: "What most likely happened to jo.tan's account?",
       options: [
         "Jo forgot the password and kept trying",
         "A brute-force attack guessed the password",
@@ -80,7 +81,8 @@ CHALLENGES.push({
     {
       // An "order" question: the steps are written in the right order, and shuffled for the student.
       type: "order",
-      prompt: "jo.tan's account has been broken into. Put the analyst's response steps in the right order.",
+      scenario: "jo.tan's account has been broken into.",
+      prompt: "Put the analyst's response steps in the right order.",
       steps: [
         "Confirm it: check the log shows a real break-in, not a mistake",
         "Contain it: lock the account and end its logged-in sessions",
@@ -102,7 +104,8 @@ CHALLENGES.push({
           "...    (380 more, 1 try each)"
         ]
       },
-      prompt: "One address tried to log in exactly once to each of hundreds of different accounts. What is this pattern?",
+      scenario: "One address tried to log in exactly once to each of hundreds of different accounts.",
+      prompt: "What is this pattern?",
       options: [
         "Brute force – every password tried on one account",
         "A denial-of-service attack",
@@ -123,7 +126,8 @@ CHALLENGES.push({
           "No VPN in use"
         ]
       },
-      prompt: "Ms Rivera's account logged in from two cities 9 minutes apart. What's the most likely explanation?",
+      scenario: "Ms Rivera's account logged in from two cities 9 minutes apart.",
+      prompt: "What's the most likely explanation?",
       options: [
         "Ms Rivera took a very fast plane",
         "The log's clock is wrong",
@@ -171,7 +175,8 @@ CHALLENGES.push({
         ]
       },
       correctLines: [2, 3, 4],
-      prompt: "The it.helpdesk account belongs to an IT worker who works 8 am to 5 pm. Click every line in this admin log that should worry an analyst.",
+      scenario: "The it.helpdesk account belongs to an IT worker who works 8 am to 5 pm.",
+      prompt: "Click every line in this admin log that should worry an analyst.",
       keyPoints: ["backdoor"],
       explanation: "A login hours after it.helpdesk's working day, then a brand-new account made an admin within three minutes, is a classic back door: attackers create their own admin account – often with an innocent-sounding name like 'sys-backup2' – so they can get back in even after the original password is changed. The afternoon antivirus update and the automatic nightly backup are routine. Defenders check every new admin against an approved request and remove any that have none."
     },
@@ -187,7 +192,8 @@ CHALLENGES.push({
           "     the school holidays"
         ]
       },
-      prompt: "An alert fires: logins have jumped to about 70 times the normal rate. What's the most likely explanation?",
+      scenario: "An alert fires: logins have jumped to about 70 times the normal rate.",
+      prompt: "What's the most likely explanation?",
       options: [
         "Every student logging in on the first morning back – a false alarm",
         "A huge brute-force attack",
@@ -209,7 +215,8 @@ CHALLENGES.push({
           "D  Website slow for 2 minutes"
         ]
       },
-      prompt: "Four alerts arrive at once. Which should the analyst look at first?",
+      scenario: "Four alerts arrive at once.",
+      prompt: "Which should the analyst look at first?",
       options: [
         "Alert A – one failed login",
         "Alert B – printer low on toner",
@@ -223,7 +230,8 @@ CHALLENGES.push({
     {
       // A "sort" question: the student puts each item in its group, then presses Check.
       type: "sort",
-      prompt: "You're writing alert rules for the school. Which of these would catch real attacks, and which would just be noise or come too late?",
+      scenario: "You're writing alert rules for the school.",
+      prompt: "Which of these would catch real attacks, and which would just be noise or come too late?",
       groups: ["Useful alert", "Noise, or too late"],
       items: [
         { text: "Alert when one account has more than 10 failed logins in 5 minutes", group: 0 },

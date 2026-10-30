@@ -115,6 +115,19 @@ function emailSender(from) {
   return match ? { name: match[1], address: match[2] } : { name: from, address: "" };
 }
 
+// An email address with a <wbr> after every "@" and ".", so a long one breaks there on a phone
+// (e.g. "<rewards@" then "gamezone.example>") instead of leaving a lone ">".
+function breakableAddress(address) {
+  const pieces = [];
+  for (const piece of address.split(/(?<=[@.])/)) {
+    if (pieces.length > 0) {
+      pieces.push(document.createElement("wbr"));
+    }
+    pieces.push(piece);
+  }
+  return pieces;
+}
+
 // What one part of an example email shows. "Subject: " and "From: " are read out by screen readers but hidden
 // on screen, as in a mail app. The avatar and "to me" line are decoration, so screen readers skip them.
 function emailPartContent(part) {
@@ -135,7 +148,9 @@ function emailPartContent(part) {
     const who = span("", "email-who");
     who.append(span("From: ", "visually-hidden"), span(sender.name, "email-name"));
     if (sender.address) {
-      who.appendChild(span(" " + sender.address, "email-address")); // the space makes it read "Name <address>"
+      const address = span(" ", "email-address"); // the space makes it read "Name <address>"
+      address.append(...breakableAddress(sender.address));
+      who.appendChild(address);
     }
     const to = span("to me · Today, 9:41", "email-to");
     to.setAttribute("aria-hidden", "true");
@@ -594,6 +609,20 @@ const QUESTION_TYPES = {
     render: function (question, box, answer) {
       addHint(box, "Choose a group for every item, then press Check.");
 
+      // From 600px the items are a table: the group names once as column headings (decoration - each key still
+      // has its group name for screen readers), then one row per item. --groups gives both the same columns.
+      const heads = document.createElement("div");
+      heads.className = "sort-heads";
+      heads.setAttribute("aria-hidden", "true");
+      heads.style.setProperty("--groups", question.groups.length);
+      heads.appendChild(document.createElement("span")); // the items' column has no heading
+      for (const groupName of question.groups) {
+        const head = document.createElement("span");
+        head.textContent = groupName;
+        heads.appendChild(head);
+      }
+      box.appendChild(heads);
+
       // Told to the student (and read out by screen readers) if they press Check too early.
       const warning = document.createElement("p");
       warning.className = "sort-warning";
@@ -608,6 +637,7 @@ const QUESTION_TYPES = {
         const fieldset = document.createElement("fieldset");
         fieldset.className = "sort-item";
         fieldset.dataset.index = itemIndex;
+        fieldset.style.setProperty("--groups", question.groups.length);
         const legend = document.createElement("legend");
         legend.textContent = question.items[itemIndex].text;
         const choices = document.createElement("div");
@@ -621,6 +651,7 @@ const QUESTION_TYPES = {
           radio.name = "sort-item-" + itemIndex; // one name per item, so it can only be in one group
           radio.value = groupIndex;
           const text = document.createElement("span");
+          text.className = "sort-choice-name"; // hidden on screen in the table, where the headings name the groups
           text.textContent = groupName;
           choice.append(radio, text);
           choices.appendChild(choice);

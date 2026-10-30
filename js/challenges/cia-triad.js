@@ -34,7 +34,8 @@ CHALLENGES.push({
     {
       // A "sort" question: the student puts each item in its group, then presses Check.
       type: "sort",
-      prompt: "Something has gone wrong in each case below. Which part of the triad does each one break?",
+      scenario: "Something has gone wrong in each case below.",
+      prompt: "Which part of the triad does each one break?",
       groups: ["Confidentiality", "Integrity", "Availability"],
       items: [
         { text: "A hacker reads a classmate's private messages", group: 0 },
@@ -57,7 +58,8 @@ CHALLENGES.push({
           "The site is too busy. Try later."
         ]
       },
-      prompt: "The night before a big deadline, the school's homework website is flooded with fake traffic and shows this page to everyone. Which part of the triad is under attack?",
+      scenario: "The night before a big deadline, the school's homework website is flooded with fake traffic and shows this page to everyone.",
+      prompt: "Which part of the triad is under attack?",
       options: ["Confidentiality", "Integrity", "Availability"],
       correctIndex: 2,
       keyPoints: ["availability"],
@@ -72,7 +74,8 @@ CHALLENGES.push({
           "Moon Miners     49.99      49.99"
         ]
       },
-      prompt: "Overnight, someone without permission changed a price on the PixelPlaza online shop. Which change would best protect PixelPlaza's prices?",
+      scenario: "Overnight, someone without permission changed a price on the PixelPlaza online shop.",
+      prompt: "Which change would best protect PixelPlaza's prices?",
       options: [
         "Only let a few staff edit prices, and record every change",
         "Encrypt the price list",
@@ -86,7 +89,8 @@ CHALLENGES.push({
     {
       // A "sort" question: the student puts each item in its group, then presses Check.
       type: "sort",
-      prompt: "Every defence below mainly protects one part of the triad. Which part does each one protect?",
+      scenario: "Every defence below mainly protects one part of the triad.",
+      prompt: "Which part does each one protect?",
       groups: ["Confidentiality", "Integrity", "Availability"],
       items: [
         { text: "An encrypted laptop drive", group: 0 },
@@ -111,14 +115,16 @@ CHALLENGES.push({
       },
       // A "multi" question: the student ticks every part that is hit, then presses Check.
       type: "multi",
-      prompt: "Ransomware has locked Harbor Logistics' files so staff can't open them, and the criminals have also stolen copies. Which parts of the triad are mainly hit?",
+      scenario: "Ransomware has locked Harbor Logistics' files so staff can't open them, and the criminals have also stolen copies.",
+      prompt: "Which parts of the triad are mainly hit?",
       options: ["Confidentiality", "Integrity", "Availability"],
       correctIndexes: [0, 2],
       keyPoints: ["availability", "confidentiality"],
       explanation: "Two parts are mainly hit: locked files are an availability problem, and stolen copies that could be posted online are a confidentiality problem. Ransomware does scramble the files, but not to trick anyone with false information – it locks them so nobody can use them, so integrity isn't the main harm. One incident can hit more than one part, which is why it's worth checking all three every time."
     },
     {
-      prompt: "A hospital locks its patient records so tightly that, during a night-time emergency, the doctor treating a patient can't open their records. Which part of the triad has been forgotten?",
+      scenario: "A hospital locks its patient records so tightly that, during a night-time emergency, the doctor treating a patient can't open their records.",
+      prompt: "Which part of the triad has been forgotten?",
       options: ["Confidentiality", "Integrity", "Availability"],
       correctIndex: 2,
       keyPoints: ["availability"],

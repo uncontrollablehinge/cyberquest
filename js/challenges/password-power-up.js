@@ -56,7 +56,8 @@ CHALLENGES.push({
       explanation: "A brute-force attack is guessing done by a computer at huge speed: it keeps trying passwords until one works. Tricking someone into giving you their password is a different attack, called phishing. Brute force needs no tricks, just lots of guesses, so the more possible passwords there are, the safer you are."
     },
     {
-      prompt: "A phone PIN has 4 digits, each from 0 to 9. How many different PINs are possible?",
+      scenario: "A phone PIN has 4 digits, each from 0 to 9.",
+      prompt: "How many different PINs are possible?",
       options: ["100", "1,000", "10,000", "1,000,000"],
       correctIndex: 2,
       keyPoints: ["goLong"],
@@ -79,7 +80,8 @@ CHALLENGES.push({
       explanation: "Length wins: every extra character multiplies the number of guesses. Attackers guess whole words too, but with six random words each passphrase (a password made of several words) has thousands of choices for every word, so trying them all would take a computer millions of years. The short ones fall fast – swapping 'a' for '@' or 'o' for '0' doesn't help, because attackers' computers try those swaps on every dictionary word, and 'qwerty' is just a row of keys that's on every list of common passwords. Capitals and symbols matter far less than length."
     },
     {
-      prompt: "Mia's password is 'Summer2024!'. It has a capital letter, numbers and a symbol. Why is it still easy to guess?",
+      scenario: "Mia's password is 'Summer2024!'. It has a capital letter, numbers and a symbol.",
+      prompt: "Why is it still easy to guess?",
       options: [
         "It needs more symbols, like 'Summer2024!!!'",
         "It follows a common pattern: a word, a year, then '!'",
@@ -90,7 +92,8 @@ CHALLENGES.push({
       explanation: "In a dictionary attack, the computer tries real words, names, dates and popular patterns first, before random letters. 'Word + year + !' is one of the most common patterns there is, so the capital, numbers and symbol barely help. Adding more '!'s is a pattern attackers expect too."
     },
     {
-      prompt: "Your game account locks for 15 minutes after 5 wrong passwords. How does this protect you?",
+      scenario: "Your game account locks for 15 minutes after 5 wrong passwords.",
+      prompt: "How does this protect you?",
       options: [
         "It makes your password longer",
         "It doesn't – it's just annoying",
@@ -103,7 +106,8 @@ CHALLENGES.push({
     {
       // An "order" question: the steps are written in the right order, and shuffled for the student.
       type: "order",
-      prompt: "PixelQuest, a game site, was hacked and its passwords were leaked. You used the same password for your email. Put what happens next in order.",
+      scenario: "PixelQuest, a game site, was hacked and its passwords were leaked. You used the same password for your email.",
+      prompt: "Put what happens next in order.",
       steps: [
         "PixelQuest is hacked and its list of passwords leaks",
         "Attackers find your email address and password in the leaked list",
@@ -114,7 +118,8 @@ CHALLENGES.push({
       explanation: "Attackers know people reuse passwords, so they try leaked logins on lots of other sites – this is called credential stuffing. The last step only works because the same password was used twice, so a different password for every account breaks the chain. A password manager (an app that safely remembers your passwords for you) makes that easy."
     },
     {
-      prompt: "An attacker guessed Sam's password, but Sam has multi-factor authentication turned on. What happens when the attacker tries to log in?",
+      scenario: "An attacker guessed Sam's password, but Sam has multi-factor authentication turned on.",
+      prompt: "What happens when the attacker tries to log in?",
       options: [
         "They get straight in – the password was right",
         "They're stuck, because they also need the code sent to Sam's phone",
