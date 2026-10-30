@@ -6,6 +6,9 @@ const homeHeading = document.getElementById("home-heading");
 const challengeList = document.getElementById("challenge-list");
 const comingSoonCard = document.getElementById("coming-soon");
 const labsComingSoonCard = document.getElementById("labs-coming-soon");
+const primersBlock = document.getElementById("primers");
+const primerList = document.getElementById("primer-list");
+const primersComingSoon = document.getElementById("primers-coming-soon");
 const labList = document.getElementById("lab-list");
 const labScreen = document.getElementById("lab-screen");
 const labIcon = document.getElementById("lab-icon");
@@ -18,8 +21,10 @@ const challengeCount = document.getElementById("challenge-count");
 const labCount = document.getElementById("lab-count");
 const pickChallengeButton = document.getElementById("pick-challenge");
 const tryLabButton = document.getElementById("try-lab");
+const readPrimerButton = document.getElementById("read-primer");
 const challengesHeading = document.getElementById("challenges-heading");
 const labsHeading = document.getElementById("labs-heading");
+const primersHeading = document.getElementById("primers-heading");
 const headerPlace = document.getElementById("header-place");
 const headerPlaceName = document.getElementById("header-place-name");
 const headerStatus = document.getElementById("header-status");
@@ -41,6 +46,20 @@ function findLab(id) {
   return LABS.find(function (lab) {
     return "lab-" + lab.id === id;
   });
+}
+
+// Finds the primer an address asks for, e.g. "read-spot-the-phish/urgency": the challenge (only one with a primer)
+// and the key point to open it at ("" for the top). Gives back undefined if there is no such primer.
+function findReading(id) {
+  if (!id.startsWith("read-")) {
+    return undefined;
+  }
+  const parts = id.slice("read-".length).split("/");
+  const challenge = findChallenge(parts[0]);
+  if (challenge && challenge.primer) {
+    return { challenge: challenge, key: parts[1] || "" };
+  }
+  return undefined;
 }
 
 // A card's decorations - its scene and the shine on its Start button - drift slowly until the card is pointed at
@@ -233,8 +252,44 @@ function createLabCard(lab) {
   return card;
 }
 
+// Builds one front-page reading tile for a challenge's primer: its icon, the primer's heading, which challenge it
+// is for, and an arrow. Tiles aren't cards, so they have no picture: each picture belongs to its challenge's card.
+function createPrimerTile(challenge) {
+  const item = document.createElement("li");
+  const link = document.createElement("a");
+  link.className = "primer-tile";
+  link.href = "#read-" + challenge.id;
+
+  const icon = document.createElement("span");
+  icon.className = "primer-tile-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = challenge.icon;
+
+  const text = document.createElement("span");
+  text.className = "primer-tile-text";
+  const title = document.createElement("span");
+  title.className = "primer-tile-title";
+  title.textContent = challenge.primer.heading;
+  const pause = document.createElement("span");
+  pause.className = "visually-hidden";
+  pause.textContent = ". "; // screen readers hear "How phishing works. For the Spot the Phish challenge"
+  const forLine = document.createElement("span");
+  forLine.className = "primer-tile-for";
+  forLine.textContent = "For the " + challenge.title + " challenge";
+  text.append(title, pause, forLine);
+
+  const arrow = document.createElement("span");
+  arrow.className = "primer-tile-arrow";
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.textContent = "→";
+
+  link.append(icon, text, arrow);
+  item.appendChild(link);
+  return item;
+}
+
 // Sets up the welcome panel: counts worked out from the lists (so they are always right), its moving picture,
-// its tilt and its two jump buttons. Its picture plays at one steady speed: the panel holds the heading that
+// its tilt and its three jump buttons. Its picture plays at one steady speed: the panel holds the heading that
 // gets focus on every visit, so the cards' "faster when focused" rule wouldn't mean anything here.
 function setUpHero() {
   challengeCount.textContent = CHALLENGES.length + " quick challenges";
@@ -243,6 +298,11 @@ function setUpHero() {
   addTilt(welcome);
   addJump(pickChallengeButton, challengesHeading);
   addJump(tryLabButton, labsHeading);
+  // "Read a primer" jumps to the Primers list; with no primers yet there is nothing to jump to.
+  addJump(readPrimerButton, primersHeading);
+  readPrimerButton.hidden = !CHALLENGES.some(function (challenge) {
+    return challenge.primer;
+  });
   // On the first visit the panel, then the section headings and the level filter (.sections-enter), enter before
   // the cards (see .hero-enter in style.css): each of the panel's lines gets its position, so they appear one after
   // another. The classes are added here rather than in the HTML, so that without JavaScript nothing waits to appear.
@@ -291,8 +351,8 @@ function setUpMotionButton() {
   });
 }
 
-// Adds a card for every challenge. insertBefore keeps the "coming soon" card last.
-// Each card gets its position (--i) so CSS can slide them in one after another.
+// Adds a card for every challenge, a tile for every primer and a card for every lab. insertBefore keeps each
+// "coming soon" last. Each gets its position (--i) so CSS can slide them in one after another.
 function renderHome() {
   CHALLENGES.forEach(function (challenge, index) {
     const card = createCard(challenge);
@@ -306,16 +366,37 @@ function renderHome() {
   challengeList.insertBefore(gauntletCard, comingSoonCard);
   comingSoonCard.style.setProperty("--i", CHALLENGES.length + 1);
 
-  // The Labs heading and intro enter just before the first lab card, whatever its position.
-  homeScreen.style.setProperty("--first-lab", CHALLENGES.length + 2);
+  // Primers come next: a tile for each challenge that has one, in card order, before "more on the way" (hidden once
+  // every challenge has a primer). One running position keeps the entrance in page order.
+  let position = CHALLENGES.length + 2;
+  homeScreen.style.setProperty("--first-primer", position); // the Primers heading enters just before its first tile
+  const withPrimers = CHALLENGES.filter(function (challenge) {
+    return challenge.primer;
+  });
+  withPrimers.forEach(function (challenge) {
+    const tile = createPrimerTile(challenge);
+    tile.style.setProperty("--i", position);
+    position += 1;
+    primerList.insertBefore(tile, primersComingSoon);
+  });
+  primersBlock.hidden = withPrimers.length === 0;
+  primersComingSoon.hidden = withPrimers.length === CHALLENGES.length;
+  if (!primersBlock.hidden && !primersComingSoon.hidden) {
+    primersComingSoon.style.setProperty("--i", position);
+    position += 1;
+  }
 
-  // The lab cards slide in after the challenge cards. insertBefore keeps the labs' "coming soon" card last.
-  LABS.forEach(function (lab, index) {
+  // The Labs heading and intro enter just before the first lab card, whatever its position.
+  homeScreen.style.setProperty("--first-lab", position);
+
+  // The lab cards slide in after the primers. insertBefore keeps the labs' "coming soon" card last.
+  LABS.forEach(function (lab) {
     const card = createLabCard(lab);
-    card.style.setProperty("--i", CHALLENGES.length + 2 + index);
+    card.style.setProperty("--i", position);
+    position += 1;
     labList.insertBefore(card, labsComingSoonCard);
   });
-  labsComingSoonCard.style.setProperty("--i", CHALLENGES.length + 2 + LABS.length);
+  labsComingSoonCard.style.setProperty("--i", position);
 }
 
 // Shows only the challenge cards at this level ("All" shows every one). The Sentinel Gauntlet and "coming soon"
@@ -378,13 +459,14 @@ function openLab(lab) {
   labTitle.focus();
 }
 
-// The front page's entrance (the welcome panel, the section headings and filter, then the cards) only plays on the
-// first visit, so it stops once a challenge or lab opens, or a level filter is used (cards shown again would
-// otherwise replay it, one after another).
+// The front page's entrance (the welcome panel, the section headings and filter, then the cards and tiles) only
+// plays on the first visit, so it stops once a challenge, primer or lab opens, or a level filter is used (cards
+// shown again would otherwise replay it, one after another).
 function stopCardEntrance() {
   welcome.classList.remove("hero-enter");
   homeScreen.classList.remove("sections-enter");
   challengeList.classList.remove("cards-enter");
+  primerList.classList.remove("cards-enter");
   labList.classList.remove("cards-enter");
 }
 
@@ -419,6 +501,7 @@ function route() {
   const id = location.hash.slice(1); // "#spot-the-phish" -> "spot-the-phish"
   const challenge = id === GAUNTLET.id ? GAUNTLET : findChallenge(id); // the Gauntlet plays like a challenge
   const lab = findLab(id);
+  const reading = findReading(id);
   if (challenge) {
     stopCardEntrance();
     openChallenge(challenge, nextChallengeAfter(challenge));
@@ -430,6 +513,11 @@ function route() {
     openLab(lab);
     document.title = lab.title + " – CyberQuest";
     showPlace(lab.title);
+  } else if (reading) {
+    stopCardEntrance();
+    openPrimer(reading.challenge, reading.key);
+    document.title = reading.challenge.title + " primer – CyberQuest";
+    showPlace(reading.challenge.title + " primer");
   } else {
     showHome(); // no id, or one we don't know: go to the front page
     showPlace("");

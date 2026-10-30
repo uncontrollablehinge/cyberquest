@@ -7,6 +7,77 @@ CHALLENGES.push({
   icon: "🔐",
   scene: "password",
   labs: ["password-strength"], // offered as "Try it hands-on" on the results screen
+  // A short reading page about the topic (see js/challenges.js): one section per key point below.
+  primer: {
+    heading: "How passwords get guessed",
+    opening: {
+      heading: "How do attackers get passwords?",
+      paragraphs: [
+        "A password keeps an account safe only as long as nobody can guess it. Attackers don't guess by hand: a computer can try billions of passwords a second, especially against a stolen copy of a hacked website's scrambled passwords.",
+        "So a good password isn't one that looks clever. It's one that would take a computer far too long to reach, and that isn't used anywhere else. The sections below show how."
+      ]
+    },
+    points: {
+      goLong: {
+        paragraphs: [
+          "Each character you add multiplies the number of passwords a computer has to try, so making a password longer helps far more than swapping in a symbol.",
+          "The easiest way to get length is a passphrase: six or more words picked at random, like a strange little sentence. Let dice, a word list or a password manager pick them rather than choosing a phrase that means something to you, because attackers guess whole words and well-known phrases too."
+        ],
+        example: {
+          label: "Lowercase letters, a billion guesses a second",
+          lines: [
+            " 6 letters: under a second",
+            "10 letters: about a day and a half",
+            "12 letters: about 3 years",
+            "14 letters: about 2,000 years"
+          ]
+        }
+      },
+      skipPatterns: {
+        paragraphs: [
+          "Attackers don't start with random guesses. They start with what people really choose: lists of the most common passwords, dictionary words, names, sports teams, years, dates and keyboard runs like qwerty.",
+          "They also try the usual ways of dressing up a word: a capital at the start, a year or ! at the end, and letters swapped for look-alike numbers or symbols. A computer tries all of those automatically, so they add almost nothing."
+        ],
+        example: {
+          label: "Guessed early: each follows a pattern",
+          lines: [
+            "Password1",
+            "dragon2025!",
+            "L1verpool#",
+            "qwertyuiop"
+          ]
+        }
+      },
+      actOnAlerts: {
+        paragraphs: [
+          "Getting locked out, or an email about a login from a device or place you don't recognise, can mean someone is trying your password right now.",
+          "Don't ignore it, and don't use a link in the alert to sort it out (it could be phishing). Open the app or website yourself, change the password, and check the account's list of recent logins or devices if it has one.",
+          "If you were the one who mistyped your password, that's fine: it shows the lock is working."
+        ]
+      },
+      uniquePasswords: {
+        paragraphs: [
+          "Websites get hacked, and lists of their users' emails and passwords get shared among attackers. They then try each email and password on lots of other sites, hoping people used the same one. This is called credential stuffing.",
+          "If every account has its own password, a leak from one site stays a problem for that site only. Start with the accounts that matter most: your email (it can reset the others), then anything with money or your photos."
+        ]
+      },
+      passwordManager: {
+        paragraphs: [
+          "Nobody can remember a long, different password for every account. A password manager is an app that does it for you: it creates strong random passwords, keeps them locked behind one main password, and fills them in when you log in.",
+          "It helps against phishing too: most fill a password in only on the site it was saved for, so on a look-alike site the box stays empty, which is a useful warning.",
+          "Your browser or phone may already have one built in. Make its main password a long passphrase, and ask a parent or carer before installing a new app."
+        ]
+      },
+      turnOnMfa: {
+        paragraphs: [
+          "Multi-factor authentication (MFA) means logging in takes two different kinds of proof: something you know (your password) plus something you have, like a code from your phone or an authenticator app, or something you are, like your fingerprint.",
+          "It's usually in an account's security settings, under a name like '2-step verification' or 'two-factor'.",
+          "Never share an MFA code with anyone, even someone who says they're from the company. A code is a one-time key, and asking for it is a classic phishing trick."
+        ]
+      }
+    }
+  },
+
   title: "Password Power-Up",
   summary: "Can your password survive a brute-force attack?",
   difficulty: "Beginner",

@@ -1,0 +1,127 @@
+// The primer reader: a challenge's reading page, for students who want to read up on its topic before (or after)
+// playing it. It is built from the challenge's optional primer (see js/challenges.js) and, like the quiz player, never
+// names a challenge. app.js opens it for addresses like #read-spot-the-phish or #read-spot-the-phish/urgency.
+
+const primerScreen = document.getElementById("primer-screen");
+const primerBack = document.getElementById("primer-back");
+const primerIcon = document.getElementById("primer-icon");
+const primerTitle = document.getElementById("primer-title");
+const primerContentsList = document.getElementById("primer-contents-list");
+const primerArticle = document.getElementById("primer-article");
+
+// Splits an example line after every "." and "/" with <wbr>, so a long web address breaks between its parts on a
+// phone instead of in the middle of a word (as the café Wi-Fi lab's address does).
+function primerBreakable(text) {
+  const pieces = [];
+  for (const piece of text.split(/(?<=[./])/)) {
+    if (pieces.length > 0) {
+      pieces.push(document.createElement("wbr"));
+    }
+    pieces.push(piece);
+  }
+  return pieces;
+}
+
+// Moves the focus to a heading. A section's heading is first scrolled to the top of the window, so the text under
+// it is in view too; the primer's own heading only needs to take focus.
+function primerFocus(heading) {
+  if (heading !== primerTitle) {
+    heading.scrollIntoView({ block: "start" });
+  }
+  heading.focus({ preventScroll: heading !== primerTitle });
+}
+
+// One section: its heading (focusable, so a link can move to it), its paragraphs and, if it has one, an example drawn
+// like a question's evidence box (all at once: nothing types itself out here).
+function primerSection(id, heading, part) {
+  const section = document.createElement("section");
+  section.className = "primer-section";
+  section.setAttribute("aria-labelledby", id);
+  const title = document.createElement("h3");
+  title.id = id;
+  title.tabIndex = -1;
+  title.textContent = heading;
+  section.appendChild(title);
+  for (const text of part.paragraphs) {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = text;
+    section.appendChild(paragraph);
+  }
+  if (part.example) {
+    const example = document.createElement("figure");
+    example.className = "evidence primer-example";
+    const label = document.createElement("figcaption");
+    label.className = "evidence-label";
+    label.textContent = part.example.label;
+    const lines = document.createElement("pre");
+    lines.className = "evidence-text";
+    part.example.lines.forEach(function (line, index) {
+      lines.append(index === 0 ? "" : "\n", ...primerBreakable(line));
+    });
+    example.append(label, lines);
+    section.appendChild(example);
+  }
+  return section;
+}
+
+// One "On this page" link. It goes through the address like every other link, so Back and shared links work.
+function primerContentsLink(href, text, isCurrent, headingId) {
+  const item = document.createElement("li");
+  const link = document.createElement("a");
+  link.href = href;
+  link.textContent = text;
+  if (isCurrent) {
+    link.setAttribute("aria-current", "location"); // screen readers hear "current location"; CSS marks it
+  }
+  // A link to the address already shown changes nothing, so no hashchange would move the focus: do it here.
+  link.addEventListener("click", function (event) {
+    if (link.getAttribute("href") === location.hash) {
+      event.preventDefault();
+      primerFocus(document.getElementById(headingId));
+    }
+  });
+  item.appendChild(link);
+  return item;
+}
+
+// Opens a challenge's primer at the section for key point `key`, or at the top when it has no such section.
+// We always use textContent (never innerHTML) to put text on the page.
+function openPrimer(challenge, key) {
+  const primer = challenge.primer;
+  const address = "#read-" + challenge.id;
+  // The recap's order: the key points the quiz teaches, here only those with a section.
+  const keys = taughtKeyPoints(challenge).filter(function (each) {
+    return primer.points[each];
+  });
+  const current = keys.includes(key) ? key : "";
+
+  primerBack.textContent = "← " + challenge.title;
+  primerBack.href = "#" + challenge.id;
+  primerIcon.textContent = challenge.icon;
+  primerTitle.textContent = primer.heading;
+
+  primerContentsList.replaceChildren(primerContentsLink(address, primer.opening.heading, !current, "primer-title"));
+  const sections = [primerSection("primer-opening", primer.opening.heading, primer.opening)];
+  for (const each of keys) {
+    const name = challenge.keyPoints[each].name;
+    primerContentsList.appendChild(primerContentsLink(address + "/" + each, name, each === current, "primer-point-" + each));
+    sections.push(primerSection("primer-point-" + each, name, primer.points[each]));
+  }
+
+  // The way on: the challenge's start screen, one press from the quiz.
+  const end = document.createElement("p");
+  end.className = "primer-end";
+  const quizLink = document.createElement("a");
+  quizLink.className = "button-link";
+  quizLink.href = "#" + challenge.id;
+  const arrow = document.createElement("span");
+  arrow.className = "next-arrow";
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.textContent = "→";
+  quizLink.append("Go to the quiz", arrow);
+  end.appendChild(quizLink);
+  primerArticle.replaceChildren(...sections, end);
+
+  showScreen(primerScreen);
+  primerFocus(current ? document.getElementById("primer-point-" + current) : primerTitle);
+}
