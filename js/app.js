@@ -253,12 +253,14 @@ function createLabCard(lab) {
 }
 
 // Builds one front-page reading tile for a challenge's primer: its icon, the primer's heading, which challenge it
-// is for, and an arrow. Tiles aren't cards, so they have no picture: each picture belongs to its challenge's card.
+// is for with how many sections it has, and an arrow key. Tiles aren't cards, so they have no picture: each picture
+// belongs to its challenge's card.
 function createPrimerTile(challenge) {
   const item = document.createElement("li");
   const link = document.createElement("a");
   link.className = "primer-tile";
   link.href = "#read-" + challenge.id;
+  link.dataset.level = challenge.difficulty; // CSS colours the tile's bar like its level badge
 
   const icon = document.createElement("span");
   icon.className = "primer-tile-icon";
@@ -275,7 +277,14 @@ function createPrimerTile(challenge) {
   pause.textContent = ". "; // screen readers hear "How phishing works. For the Spot the Phish challenge"
   const forLine = document.createElement("span");
   forLine.className = "primer-tile-for";
-  forLine.textContent = "For the " + challenge.title + " challenge";
+  // How much there is to read: the sections on the primer's page (its opening and one per key point).
+  const comma = document.createElement("span");
+  comma.className = "visually-hidden";
+  comma.textContent = ", "; // "… For the Spot the Phish challenge, 7 sections"
+  const count = document.createElement("span");
+  count.className = "primer-tile-count";
+  count.textContent = primerPointKeys(challenge).length + 1 + " sections";
+  forLine.append("For the " + challenge.title + " challenge", comma, count);
   text.append(title, pause, forLine);
 
   const arrow = document.createElement("span");
