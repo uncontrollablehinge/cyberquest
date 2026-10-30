@@ -669,27 +669,90 @@ main {
   font-size: 0.75rem;
 }
 
-/* The Primers list: slim reading tiles in the cards' grid (.challenge-grid), with the orange left bar that marks
-   reading elsewhere (the start screen's "You'll learn", the primer's contents). They aren't cards, so they have no
-   picture, tilt or key: the whole tile is the link, tinted under the pointer and while pressed. */
+/* The Primers list: reading tiles in the cards' grid (.challenge-grid). Each is a slim HUD panel like the cards: it
+   paints the same outline (see .card) and its ::after is the panel, with an orange top line and a left bar in the
+   challenge's level colour, and the cards' slab edge sits underneath. The link is never clipped, so its focus
+   outline stays whole. Tiles aren't cards, so they have no picture or tilt: the whole tile is the link. Under the
+   pointer it lifts, glows and tints, focus makes it glow, and pressing tints it; its arrow is a small key (see
+   "Buttons that feel like keys"). */
 .primer-tile {
+  --primer-bar: var(--badge-text); /* Beginner's badge colour; the other levels below */
+  position: relative;
+  z-index: 0; /* its own layer, so the panel (z-index: -1) stays behind the words but inside the tile */
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 12px;
   box-sizing: border-box;
   height: 100%;
-  padding: 12px 14px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  border-radius: 4px;
+  padding: 13px 15px 13px 17px; /* the 1px outline, the 2px top line and the 3px bar, plus 12px */
+  background:
+    linear-gradient(135deg, transparent calc(var(--hud-cut) * 0.7071), var(--border) 0) top / 100% 51% no-repeat,
+    linear-gradient(-45deg, transparent calc(var(--hud-cut) * 0.7071), var(--border) 0) bottom / 100% 51% no-repeat;
+  filter: var(--card-slab);
   text-decoration: none;
-  transition: background-color 0.15s, border-color 0.15s;
+  transition: transform 0.15s ease-out, filter 0.15s ease-out;
 }
 
-.primer-tile:active {
-  background: var(--selected-bg);
+.primer-tile[data-level="Intermediate"] {
+  --primer-bar: var(--badge-mid-text);
+}
+
+.primer-tile[data-level="Advanced"] {
+  --primer-bar: var(--accent-2);
+}
+
+.primer-tile::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background-color: var(--card);
+  background-image: linear-gradient(var(--primer-bar), var(--primer-bar));
+  background-size: 3px 100%;
+  background-repeat: no-repeat;
+  border-top: 2px solid var(--accent);
+  clip-path: var(--hud-shape);
+  pointer-events: none;
+  transition: background-color 0.15s;
+}
+
+.primer-tile:active::after {
+  background-color: var(--selected-bg);
+}
+
+.primer-tile:focus-visible {
+  filter: var(--card-slab-glow);
+}
+
+@media (hover: hover) {
+  .primer-tile:hover {
+    filter: var(--card-slab-lifted);
+  }
+
+  .primer-tile:hover::after {
+    background-color: var(--selected-bg);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .primer-tile:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* The icon in a small framed square with a faint orange glow, like an app's icon. */
+.primer-tile .primer-tile-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  box-shadow: 0 0 10px var(--card-glow);
+  font-size: 1.25rem;
 }
 
 .primer-tile-icon {
@@ -717,20 +780,15 @@ main {
   font-size: 0.875rem;
 }
 
-.primer-tile-arrow {
-  color: var(--link);
-  transition: transform 0.15s;
-}
-
-@media (hover: hover) {
-  .primer-tile:hover {
-    background: var(--selected-bg);
-    border-color: var(--accent);
-  }
-
-  .primer-tile:hover .primer-tile-arrow {
-    transform: translateX(3px);
-  }
+/* "N sections": an outlined chip in the line's own colour, like the level filter's counts. */
+.primer-tile-count {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  white-space: nowrap;
 }
 
 /* "More primers are on the way": dashed and quiet, like the cards' "coming soon", last in the list. It sets
@@ -4939,9 +4997,17 @@ summary:focus-visible {
     border-left-color: Highlight;
   }
 
-  /* Tiles lose their background here, so their border shows they are links. */
+  /* Tiles are painted panels with a slab, which this mode can't recolour, so here they are plain boxes with a
+     link-coloured border, like the cards. */
   .primer-tile {
-    border-color: LinkText;
+    background: none;
+    border: 1px solid LinkText;
+    filter: none !important; /* !important: in every state, hover and focus included, like the cards */
+    transform: none !important;
+  }
+
+  .primer-tile::after {
+    content: none;
   }
 
   /* HUD cards and their slanted keys are drawn with painted corners, cut layers and drop-shadows, which this mode
@@ -6430,6 +6496,35 @@ button.option.chosen:disabled {
   background: var(--accent);
   color: var(--on-accent);
   box-shadow: var(--key-pressed);
+}
+
+/* The primer tiles' arrow: a small dark key that lights orange while its tile is pointed at, focused or pressed. */
+.primer-tile-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 28px;
+  background: var(--key);
+  border-radius: 6px;
+  box-shadow: 0 3px 0 var(--key-border);
+  color: var(--link);
+  transition: background-color 0.15s, box-shadow 0.15s, color 0.15s;
+}
+
+.primer-tile:focus-visible .primer-tile-arrow,
+.primer-tile:active .primer-tile-arrow {
+  background: var(--accent);
+  box-shadow: 0 3px 0 var(--key-edge);
+  color: var(--on-accent);
+}
+
+@media (hover: hover) {
+  .primer-tile:hover .primer-tile-arrow {
+    background: var(--accent);
+    box-shadow: 0 3px 0 var(--key-edge);
+    color: var(--on-accent);
+  }
 }
 
 /* Settings rows lie flat, like a real settings screen. They are never raised, selected or pushed in, because

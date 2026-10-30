@@ -84,15 +84,20 @@ function primerContentsLink(href, text, isCurrent, headingId) {
   return item;
 }
 
+// The key points a primer has a section for, in the recap's order (only those its quiz teaches). The front page's
+// tile counts them too, so its "N sections" always matches the page.
+function primerPointKeys(challenge) {
+  return taughtKeyPoints(challenge).filter(function (key) {
+    return challenge.primer.points[key];
+  });
+}
+
 // Opens a challenge's primer at the section for key point `key`, or at the top when it has no such section.
 // We always use textContent (never innerHTML) to put text on the page.
 function openPrimer(challenge, key) {
   const primer = challenge.primer;
   const address = "#read-" + challenge.id;
-  // The recap's order: the key points the quiz teaches, here only those with a section.
-  const keys = taughtKeyPoints(challenge).filter(function (each) {
-    return primer.points[each];
-  });
+  const keys = primerPointKeys(challenge);
   const current = keys.includes(key) ? key : "";
 
   primerBack.textContent = "← " + challenge.title;
