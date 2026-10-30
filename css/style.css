@@ -4761,7 +4761,9 @@ summary:focus-visible {
   gap: 14px;
 }
 
-.firewall-goals {
+/* (The café Wi-Fi lab's mission uses the same look.) */
+.firewall-goals,
+.wifi-goals {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -4770,41 +4772,48 @@ summary:focus-visible {
   list-style: none;
 }
 
-.firewall-goals li {
+.firewall-goals li,
+.wifi-goals li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 8px;
 }
 
-.firewall-goal-box {
+.firewall-goal-box,
+.wifi-goal-box {
   color: var(--muted);
 }
 
-.firewall-goal-result {
+.firewall-goal-result,
+.wifi-mark {
   padding: 1px 8px;
   border-radius: 999px;
   font-size: 0.8125rem;
   font-weight: 700;
 }
 
-.firewall-goal-done {
+.firewall-goal-done,
+.wifi-mark-good {
   background: var(--correct-bg);
   color: var(--correct);
 }
 
-.firewall-goal-not {
+.firewall-goal-not,
+.wifi-mark-bad {
   background: var(--wrong-bg);
   color: var(--wrong);
 }
 
-.firewall-mission-result {
+.firewall-mission-result,
+.wifi-mission-result {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.firewall-mission-result:empty {
+.firewall-mission-result:empty,
+.wifi-mission-result:empty {
   display: none;
 }
 
@@ -5251,21 +5260,86 @@ summary:focus-visible {
   color: var(--correct);
 }
 
-/* What Can the Café Wi-Fi See?: the two login boxes share a row, and "What you sent" sits beside
-   "What someone else on the café Wi-Fi sees", stacking on phones. */
+/* What Can the Café Wi-Fi See?: the mission (its goals look like the firewall lab's), then "Get ready" - the Pretend
+   Browser and the laptop's VPN switch beside the prediction, stacking under 880px - then the packet's journey, whose
+   stops open the packet. */
+.wifi-setup {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 880px) {
+  .wifi-setup {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+
+.wifi-device {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* The start of the address is a button that switches between http:// and https://. It looks like the address
+   text with a dashed underline (the keys section keeps it from looking like a key), and the whole bar shows the
+   focus ring, as in the Web Address Inspector. */
+.wifi-scheme {
+  flex: none;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 400;
+  text-decoration: underline dashed var(--part-outline);
+  text-underline-offset: 5px;
+}
+
+.browser-address .wifi-scheme:focus-visible {
+  outline: none;
+}
+
+.wifi-address-rest {
+  min-width: 0;
+  padding: 8px 0;
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+/* On a phone the address bar has little room: the decorative arrows go and the address is a little smaller, so it
+   breaks once (after "homework-") instead of every few letters. */
+@media (max-width: 599px) {
+  .wifi-device .browser-nav {
+    display: none;
+  }
+
+  .wifi-scheme,
+  .wifi-address-rest {
+    font-size: 0.875rem;
+  }
+}
+
+.wifi-page-title {
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
 .wifi-login > div {
   flex: 1 1 200px;
 }
 
-.wifi-views {
-  display: flex;
+/* After a send each prediction row says whether its tick was right; on a phone the mark wraps under the words. */
+.wifi-predict .option-check {
   flex-wrap: wrap;
-  gap: 12px;
 }
 
-.wifi-view {
-  flex: 1 1 260px;
-  min-width: 0; /* lets long values wrap instead of widening the view */
+.wifi-predict .wifi-mark {
+  margin-left: auto;
 }
 
 .wifi-rows {
@@ -5328,7 +5402,8 @@ summary:focus-visible {
    middle of the last (so the stops sit at 0, 1/3, 2/3 and the end of it), and the stranger under the Wi-Fi.
    The packet rides on a runner as wide as the lane: moving the runner by its own width carries the packet from
    the laptop to the site at any screen width. Every animated part rests at its end state, and its keyframes start
-   from the beginning, so with motion switched off a sent packet simply shows at the site with everything visible. */
+   from the beginning, so with motion switched off a sent packet simply shows at the site with everything visible. The three stops
+   after the laptop are buttons that open the packet. */
 .wifi-journey {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -5348,6 +5423,16 @@ summary:focus-visible {
   min-width: 0;
   text-align: center;
   font-size: 0.875rem;
+}
+
+/* The three stops after the laptop are dark keys: press one to open the packet there. The open one is orange
+   (see the keys section). */
+button.wifi-stop {
+  justify-content: center;
+  padding: 8px 4px;
+  background: var(--key);
+  border-color: var(--key-border);
+  color: var(--text);
 }
 
 .wifi-stop-icon {
@@ -5384,7 +5469,7 @@ summary:focus-visible {
   border-top: 2px dashed var(--key-edge);
 }
 
-/* The VPN tunnel, shown only for a VPN (by the journey's data-way). */
+/* The VPN tunnel, shown only with the VPN on (by the journey's data-vpn). */
 .wifi-tunnel {
   display: none;
   position: absolute;
@@ -5396,7 +5481,7 @@ summary:focus-visible {
   border-radius: 999px;
 }
 
-.wifi-journey[data-way="vpn"] .wifi-tunnel {
+.wifi-journey[data-vpn="on"] .wifi-tunnel {
   display: block;
 }
 
@@ -5441,47 +5526,26 @@ summary:focus-visible {
 
 .wifi-stranger {
   grid-column: 2 / -1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
   min-width: 0;
   color: var(--muted);
   font-size: 0.875rem;
 }
 
-/* What the stranger read from the packet, shown as it passes the Wi-Fi. */
-.wifi-bubble {
-  margin: 0;
-  padding: 4px 8px;
-  background: var(--wrong-bg);
-  color: var(--text);
-  border: 1px solid var(--wrong);
-  border-radius: 8px;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  overflow-wrap: anywhere;
-  animation: wifi-appear 0.3s var(--wifi-at-wifi) backwards;
-}
-
-.wifi-arrived {
-  color: var(--correct);
-  font-size: 0.75rem;
-  animation: wifi-appear 0.3s var(--wifi-at-site) backwards;
-}
-
-/* The stranger's panel fills in as the packet passes the Wi-Fi. */
-.wifi-catch > * {
-  animation: wifi-appear 0.3s var(--wifi-at-wifi) backwards;
-}
-
-.wifi-catch-empty {
-  margin: 0;
+/* The opened stop: what can be read there, and one sentence saying why. */
+.wifi-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .wifi-catch-label {
-  margin: 0 0 8px;
+  margin: 0;
   font-weight: 700;
+}
+
+/* A packet's results (the marks, the score and the café's view) fade in as the packet passes the café. */
+.wifi-after {
+  animation: wifi-appear 0.3s var(--wifi-at-wifi) backwards;
 }
 
 /* The trip waits a moment at the Wi-Fi (while the stranger looks) and at the third stop. */
@@ -5527,6 +5591,7 @@ button.option,
 .code-tab,
 .motion-button,
 .level-button,
+button.wifi-stop,
 .button-link.secondary,
 .lab-choice label,
 .sort-choice {
@@ -5556,6 +5621,7 @@ button.option,
   .code-tab:hover:enabled,
   .motion-button:hover:enabled,
   .level-button:hover:enabled,
+  .wifi-stop:hover:enabled,
   .button-link.secondary:hover,
   .option-check:has(input:enabled):hover,
   .lab-choice label:hover,
@@ -5592,15 +5658,21 @@ button.option,
   font-weight: 700;
 }
 
-/* A pressed toggle (the Pause motion button while paused, the chosen level): pushed in with an orange face,
-   even under the pointer. */
+/* A pressed toggle (the Pause motion button while paused, the chosen level, the café lab's opened stop): pushed in
+   with an orange face, even under the pointer. */
 .header-inner .motion-button[aria-pressed="true"],
-.level-filter .level-button[aria-pressed="true"] {
+.level-filter .level-button[aria-pressed="true"],
+.wifi-journey .wifi-stop[aria-pressed="true"] {
   transform: translateY(3px);
   box-shadow: var(--key-selected);
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
+}
+
+/* The café lab's site stop is amber text; on the orange face it takes the face's dark text. */
+.wifi-journey .wifi-stop[aria-pressed="true"] .wifi-stop-site {
+  color: inherit;
 }
 
 /* Pressed: pushed all the way down while the mouse button, a finger or the Space key is held. */
@@ -5656,6 +5728,23 @@ button.option.chosen:disabled {
   background: var(--selected-bg);
   border-style: solid;
   border-color: var(--accent);
+}
+
+/* The café lab's address start is text in the address bar, not a key: no edge, lift or push, only a colour change
+   under the pointer. */
+.browser-address .wifi-scheme,
+.browser-address .wifi-scheme:hover:enabled,
+.browser-address .wifi-scheme:active:enabled {
+  transform: none;
+  box-shadow: none;
+  background: transparent;
+  border-color: transparent;
+}
+
+@media (hover: hover) {
+  .browser-address .wifi-scheme:hover:enabled {
+    color: var(--link);
+  }
 }
 
 .hotspot-part:active:enabled,
