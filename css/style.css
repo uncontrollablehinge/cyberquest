@@ -304,7 +304,8 @@ header::after {
 }
 
 /* Where the student is: "/ Spot the Phish" inside a challenge or lab. A long name is shortened with "…"
-   (the full name stays in the page for screen readers). It never sets display, so hidden always works. */
+   (the full name stays in the page for screen readers). It never sets display (except to hide it on the
+   narrowest phones), so hidden always works. */
 .header-place {
   margin: 0;
   min-width: 0;
@@ -316,6 +317,14 @@ header::after {
 
 .header-place-name {
   color: var(--link);
+}
+
+/* On the narrowest phones there is no room for the place beside the logo and the Pause button (it would show two
+   letters and "…"), so it steps aside; the page title and the focused heading still say where you are. */
+@media (max-width: 359px) {
+  .header-place {
+    display: none;
+  }
 }
 
 /* On the front page: a green light and "Sentinel on watch" at the far right. The light's ring grows and
@@ -1819,6 +1828,16 @@ main {
   padding: 2px 10px;
 }
 
+/* On a card the facts sit at the bottom, just above the key (the free space goes above them), so a row of cards
+   lines its facts up even when a title or summary wraps to an extra line. */
+.card .card-facts {
+  margin-top: auto;
+}
+
+.card .card-facts + .button-link {
+  margin-top: 0;
+}
+
 .card-facts .badge,
 .question-header .badge {
   background: var(--badge-bg);
@@ -2692,8 +2711,8 @@ body:has(#opening) .hero-enter .hero-content > * {
 }
 
 /* The question: the case (story, question and clue) stacked with even gaps, then the answers. From 1024px the
-   screen uses the page's full width and they sit side by side, except for a sort question: its table needs the
-   whole width, so its case stays above it, as on narrower screens. */
+   screen (like the start screen and the results) uses the page's full width and they sit side by side, except for
+   a sort question: its table needs the whole width, so its case stays above it, as on narrower screens. */
 .question-case {
   display: flex;
   flex-direction: column;
@@ -2706,8 +2725,22 @@ body:has(#opening) .hero-enter .hero-content > * {
 }
 
 @media (min-width: 1024px) {
-  #question-screen {
+  /* The start screen and the results are as wide as the questions, so the page doesn't change width between them;
+     their text keeps the labs' line length. */
+  #start-screen,
+  #question-screen,
+  #results-screen {
     max-width: none;
+  }
+
+  #quiz-intro,
+  #learn-body,
+  #quiz-disclaimer,
+  #result-message,
+  .answer-body,
+  .key-point-list,
+  .hands-on-list {
+    max-width: 36em;
   }
 
   .question-body {
@@ -3646,6 +3679,12 @@ summary:focus-visible {
   color: var(--muted);
 }
 
+/* A question's story, small and grey above it, so a short question still makes sense in the list. */
+.answer-scenario {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
 .answer-email {
   color: var(--muted);
 }
@@ -4196,6 +4235,19 @@ summary:focus-visible {
   border-radius: 8px 8px 0 0;
   font-size: 0.8125rem;
   color: var(--muted);
+}
+
+/* On the narrowest phones the decorative lights step aside and the tab may use the whole bar, so a title like
+   "Homework Hub – Log in" isn't cut short. */
+@media (max-width: 359px) {
+  .browser-light {
+    display: none;
+  }
+
+  .browser-tab {
+    max-width: none;
+    margin-left: 0;
+  }
 }
 
 .browser-bar {
