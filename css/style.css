@@ -782,22 +782,37 @@ main {
   white-space: nowrap;
 }
 
-/* "More primers are on the way": dashed and quiet, like the cards' "coming soon", last in the list. It sets
-   display, so it needs its own [hidden] rule (it hides once every challenge has a primer). */
-.primer-soon {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  background: var(--bg);
-  border: 1px dashed var(--border);
-  border-radius: 4px;
-  color: var(--muted);
-  font-size: 0.875rem;
+/* The Primers list's "coming soon" is the cards' empty slot (.card-soon), laid out like a tile: its icon beside its
+   title and summary, so it is never taller than the tiles around it. This beats the phone cards' grid too. */
+.primer-list .card-soon {
+  display: grid;
+  grid-template:
+    "icon title"   auto
+    "icon summary" auto
+    / auto minmax(0, 1fr);
+  column-gap: 12px;
+  align-content: center;
+  padding: 13px 15px; /* the tiles' padding, so the text still fits beside a tile on two columns */
 }
 
-.primer-soon[hidden] {
-  display: none;
+.primer-list .card-soon .card-icon {
+  --socket-size: 40px; /* the tiles' socket */
+  --glyph-size: 24px;
+  --glyph-weight: 1.8;
+  grid-area: icon;
+  align-self: center;
+}
+
+.primer-list .card-soon .card-title {
+  grid-area: title;
+  align-self: end;
+  margin: 0;
+}
+
+.primer-list .card-soon .card-summary {
+  grid-area: summary;
+  align-self: start;
+  margin: 4px 0 0;
 }
 
 /* Cards sit in one column on a phone, two on a tablet and three on a laptop (each at least 260px wide).
@@ -816,7 +831,7 @@ main {
   display: none;
 }
 
-/* The coming-soon card (and the primers' "more on the way" tile) is always last in its list, so its position among the shown cards tells how many cards
+/* The coming-soon card is always last in its list, so its position among the shown cards tells how many cards
    share its row ("of :not([hidden])" skips cards hidden by the level filter; a browser too old for it gives a
    one-column card). It stretches over the empty columns, keeping every row complete however many cards there are. */
 @media (min-width: 600px) {
@@ -824,8 +839,7 @@ main {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .card-soon:nth-child(2n + 1 of :not([hidden])),
-  .primer-soon:nth-child(2n + 1 of :not([hidden])) {
+  .card-soon:nth-child(2n + 1 of :not([hidden])) {
     grid-column: span 2; /* starts a row: fill it */
   }
 }
@@ -835,18 +849,15 @@ main {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .card-soon:nth-child(3n + 1 of :not([hidden])),
-  .primer-soon:nth-child(3n + 1 of :not([hidden])) {
+  .card-soon:nth-child(3n + 1 of :not([hidden])) {
     grid-column: span 3; /* starts a row: fill it */
   }
 
-  .card-soon:nth-child(3n + 2 of :not([hidden])),
-  .primer-soon:nth-child(3n + 2 of :not([hidden])) {
+  .card-soon:nth-child(3n + 2 of :not([hidden])) {
     grid-column: span 2; /* one card beside it */
   }
 
-  .card-soon:nth-child(3n of :not([hidden])),
-  .primer-soon:nth-child(3n of :not([hidden])) {
+  .card-soon:nth-child(3n of :not([hidden])) {
     grid-column: span 1; /* two cards beside it: one column left */
   }
 }

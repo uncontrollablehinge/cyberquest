@@ -152,15 +152,16 @@
         </li>
       </ul>
 
-      <!-- Primers: a reading tile for each challenge with a primer (app.js adds them before "more on the way" and
+      <!-- Primers: a reading tile for each challenge with a primer (app.js adds them before "coming soon" and
            shows this block when there is at least one) -->
       <div id="primers" hidden>
         <h2 id="primers-heading" class="section-title primers-title" tabindex="-1">Primers</h2>
         <p class="small section-intro">Short reads that explain a challenge's topic. Read one before you play, or after.</p>
         <ul id="primer-list" class="challenge-grid primer-list cards-enter">
-          <li id="primers-coming-soon" class="primer-soon">
-            <span class="primer-tile-icon glyph-socket glyph-soon" data-glyph="bookshelf" aria-hidden="true"></span>
-            <span>More primers are on the way – every challenge will get one.</span>
+          <li id="primers-coming-soon" class="card card-soon primer-soon">
+            <p class="card-icon glyph-socket glyph-soon" data-glyph="bookshelf" aria-hidden="true"></p>
+            <h3 class="card-title">More primers coming soon</h3>
+            <p class="card-summary">New reads are on the way – check back soon!</p>
           </li>
         </ul>
       </div>
