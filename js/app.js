@@ -375,8 +375,8 @@ function renderHome() {
   challengeList.insertBefore(gauntletCard, comingSoonCard);
   comingSoonCard.style.setProperty("--i", CHALLENGES.length + 1);
 
-  // Primers come next: a tile for each challenge that has one, in card order, before "more on the way" (hidden once
-  // every challenge has a primer). One running position keeps the entrance in page order.
+  // Primers come next: a tile for each challenge that has one, in card order, before its "coming soon" card. One
+  // running position keeps the entrance in page order.
   let position = CHALLENGES.length + 2;
   homeScreen.style.setProperty("--first-primer", position); // the Primers heading enters just before its first tile
   const withPrimers = CHALLENGES.filter(function (challenge) {
@@ -389,8 +389,7 @@ function renderHome() {
     primerList.insertBefore(tile, primersComingSoon);
   });
   primersBlock.hidden = withPrimers.length === 0;
-  primersComingSoon.hidden = withPrimers.length === CHALLENGES.length;
-  if (!primersBlock.hidden && !primersComingSoon.hidden) {
+  if (!primersBlock.hidden) {
     primersComingSoon.style.setProperty("--i", position);
     position += 1;
   }
