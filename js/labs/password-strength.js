@@ -317,7 +317,7 @@ function vaultPicture() {
 
 LABS.push({
   id: "password-strength",
-  icon: "🔐",
+  icon: "vault-dial",
   scene: "meter",
   title: "Password Strength Lab",
   summary: "Type a practice password and see how long a computer would take to guess it.",

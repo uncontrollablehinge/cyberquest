@@ -175,9 +175,9 @@ function createCard(challenge) {
   card.className = "card";
 
   const icon = document.createElement("p");
-  icon.className = "card-icon";
-  icon.setAttribute("aria-hidden", "true"); // the emoji is decoration, so screen readers skip it
-  icon.textContent = challenge.icon;
+  icon.className = "card-icon glyph-socket";
+  icon.setAttribute("aria-hidden", "true"); // the icon is decoration, so screen readers skip it
+  icon.appendChild(glyphIcon(challenge.icon)); // its line drawing, from js/glyphs.js
 
   const title = document.createElement("h3");
   title.className = "card-title";
@@ -225,9 +225,9 @@ function createLabCard(lab) {
   card.className = "card";
 
   const icon = document.createElement("p");
-  icon.className = "card-icon";
+  icon.className = "card-icon glyph-socket glyph-round"; // labs have round sockets, challenges square ones
   icon.setAttribute("aria-hidden", "true");
-  icon.textContent = lab.icon;
+  icon.appendChild(glyphIcon(lab.icon));
 
   const title = document.createElement("h3");
   title.className = "card-title";
@@ -263,9 +263,9 @@ function createPrimerTile(challenge) {
   link.dataset.level = challenge.difficulty; // CSS colours the tile's bar like its level badge
 
   const icon = document.createElement("span");
-  icon.className = "primer-tile-icon";
+  icon.className = "primer-tile-icon glyph-socket";
   icon.setAttribute("aria-hidden", "true");
-  icon.textContent = challenge.icon;
+  icon.appendChild(glyphIcon(challenge.icon));
 
   const text = document.createElement("span");
   text.className = "primer-tile-text";
@@ -459,7 +459,7 @@ function setUpLevelFilter() {
 
 // Opens a lab on its own screen. The lab builds its own tool inside the lab body.
 function openLab(lab) {
-  labIcon.textContent = lab.icon;
+  labIcon.replaceChildren(glyphIcon(lab.icon));
   labTitle.textContent = lab.title;
   labIntro.textContent = lab.intro;
   labBody.replaceChildren();
@@ -538,6 +538,7 @@ document.addEventListener("touchstart", function () {}, { passive: true });
 
 setUpOpening();
 setUpMotionButton();
+glyphFillSlots(); // the icons written into index.html ("coming soon", "Read the primer first")
 setUpHero();
 renderHome();
 setUpLevelFilter();

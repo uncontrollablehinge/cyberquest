@@ -102,6 +102,9 @@
   --hud-inner-cut: calc(var(--hud-cut) - 0.6px); /* the panel sits 1px inside the outline; a cut 0.6px shorter keeps the outline 1px wide along the corners too */
   --hud-shape: polygon(var(--hud-inner-cut) 0, 100% 0, 100% calc(100% - var(--hud-inner-cut)), calc(100% - var(--hud-inner-cut)) 100%, 0 100%, 0 var(--hud-inner-cut));
   --card-glow: rgba(255, 122, 26, 0.3);
+  --glyph-line: var(--link);          /* an icon's lines (js/glyphs.js) */
+  --glyph-mark: var(--accent);        /* the one detail that tells an icon's story */
+  --glyph-mark-lit: var(--accent-hover);
   --card-slab: drop-shadow(0 6px 0 var(--card-edge)) drop-shadow(0 10px 9px var(--key-shadow)) drop-shadow(0 0 0 transparent);
   --card-slab-glow: drop-shadow(0 6px 0 var(--card-edge)) drop-shadow(0 10px 9px var(--key-shadow)) drop-shadow(0 0 9px var(--card-glow));
   --card-slab-lifted: drop-shadow(0 6px 0 var(--card-edge)) drop-shadow(0 22px 16px var(--key-shadow)) drop-shadow(0 0 9px var(--card-glow));
@@ -741,23 +744,11 @@ main {
   }
 }
 
-/* The icon in a small framed square with a faint orange glow, like an app's icon. */
-.primer-tile .primer-tile-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  background: var(--bg);
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-  box-shadow: 0 0 10px var(--card-glow);
-  font-size: 1.25rem;
-}
-
+/* The icon in its socket (see "Icons"), like an app's icon. */
 .primer-tile-icon {
-  font-size: 1.5rem;
-  line-height: 1;
+  --socket-size: 40px;
+  --glyph-size: 24px;
+  --glyph-weight: 1.8;
 }
 
 .primer-tile-text {
@@ -1954,9 +1945,106 @@ main {
 }
 
 .card-icon {
+  --socket-size: 48px;
+  --glyph-size: 30px;
+  --glyph-weight: 1.6;
+}
+
+/* Icons: every challenge and lab has its own line drawing (js/glyphs.js) in the banner logo's style - peach lines
+   with one orange detail, round ends and no fills. Each place sets the drawing's size and line width (--glyph-size,
+   --glyph-weight), so the lines look about 2px thick at every size. */
+.glyph {
+  display: block;
+  width: var(--glyph-size, 1.15em);
+  height: var(--glyph-size, 1.15em);
+  fill: none;
+  stroke-width: var(--glyph-weight, 2);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+.glyph-line,
+.glyph-line-dot {
+  stroke: var(--glyph-line);
+}
+
+.glyph-mark,
+.glyph-mark-dot {
+  stroke: var(--glyph-mark);
+  transition: stroke 0.2s ease;
+}
+
+/* A dot is a line of no length: its round ends draw it, a little thicker than the lines. */
+.glyph-line-dot,
+.glyph-mark-dot {
+  stroke-width: calc(var(--glyph-weight, 2) * 1.8);
+}
+
+/* The socket: a dark square with an orange outline and a faint glow, like an app's icon (--socket-size is set where
+   it is used). Labs get a round one, so a challenge and a lab look different without relying on colour. */
+.glyph-socket {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--socket-size, 48px);
+  height: var(--socket-size, 48px);
   margin: 0;
-  font-size: 2.5rem;
-  line-height: 1;
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  box-shadow: 0 0 10px var(--card-glow);
+  transition: box-shadow 0.2s ease;
+}
+
+.glyph-round {
+  border-radius: 50%;
+}
+
+/* "Coming soon": a dashed grey socket and drawing that never light up. */
+.glyph-soon {
+  border-style: dashed;
+  border-color: var(--key-border);
+  box-shadow: none;
+}
+
+.glyph-soon :is(.glyph-line, .glyph-mark, .glyph-line-dot, .glyph-mark-dot) {
+  stroke: var(--muted);
+}
+
+/* Beside a name (the question header, the recap, "Read the primer first"): no socket, about the size of the text,
+   sitting on the line with a small gap after it (a margin, because a flex box drops a typed space). */
+.glyph-inline {
+  display: inline-block;
+  margin-right: 0.35em;
+  vertical-align: -0.2em;
+}
+
+/* Lit: with keyboard focus inside a card, on a focused or pressed primer tile, and under the pointer, the orange
+   detail brightens and the glow grows. Only colours change, never the card link, so nothing moves. */
+.card:not(.card-soon):focus-within .glyph-socket,
+.primer-tile:focus-visible .glyph-socket,
+.primer-tile:active .glyph-socket {
+  box-shadow: 0 0 14px 2px var(--card-glow);
+}
+
+.card:not(.card-soon):focus-within :is(.glyph-mark, .glyph-mark-dot),
+.primer-tile:focus-visible :is(.glyph-mark, .glyph-mark-dot),
+.primer-tile:active :is(.glyph-mark, .glyph-mark-dot) {
+  stroke: var(--glyph-mark-lit);
+}
+
+@media (hover: hover) {
+  .card:not(.card-soon):hover .glyph-socket,
+  .primer-tile:hover .glyph-socket {
+    box-shadow: 0 0 14px 2px var(--card-glow);
+  }
+
+  .card:not(.card-soon):hover :is(.glyph-mark, .glyph-mark-dot),
+  .primer-tile:hover :is(.glyph-mark, .glyph-mark-dot) {
+    stroke: var(--glyph-mark-lit);
+  }
 }
 
 .card-title {
@@ -2574,7 +2662,7 @@ body:has(#opening) .hero-enter .hero-content > * {
 
 /* Compact cards on phones (under 600px). One card per row would make the front page very tall, so each card
    gets smaller:
-   - the emoji sits beside the title;
+   - the icon sits beside the title;
    - the picture is drawn at half size;
    - there is no Start / Open lab key (the whole card is already the link), only a small chevron that says so.
    The level and question count stay together on one line. Wider screens never see these rules.
@@ -2601,9 +2689,11 @@ body:has(#opening) .hero-enter .hero-content > * {
   }
 
   .card .card-icon {
+    --socket-size: 32px; /* the title row's least height, so the sums above still hold */
+    --glyph-size: 22px;
+    --glyph-weight: 1.9;
     grid-area: icon;
     align-self: center;
-    font-size: 1.75rem; /* line-height 1, so 28px */
   }
 
   .card .card-title {
@@ -2705,8 +2795,10 @@ body:has(#opening) .hero-enter .hero-content > * {
 }
 
 .big-icon {
-  margin: 0;
-  font-size: 3rem;
+  --socket-size: 64px;
+  --glyph-size: 40px;
+  --glyph-weight: 1.5;
+  margin: 0 0 12px;
 }
 
 .small {
@@ -2800,11 +2892,6 @@ body:has(#opening) .hero-enter .hero-content > * {
 /* Start quiz, then the primer key when there is one: a quiet dark key, so Start stays the main action. */
 .start-actions {
   margin-top: 16px;
-}
-
-/* The book: a flex box drops a typed space, so the gap is a margin. */
-.primer-link-icon {
-  margin-right: 0.4em;
 }
 
 /* The panel's header: the challenge (in the Sentinel Gauntlet, the one the question comes from), the kind of
@@ -3995,8 +4082,9 @@ summary:focus-visible {
 }
 
 .hands-on-icon {
-  font-size: 1.5rem;
-  line-height: 1;
+  --socket-size: 36px;
+  --glyph-size: 22px;
+  --glyph-weight: 1.9;
 }
 
 .hands-on-item p {
@@ -5008,6 +5096,15 @@ summary:focus-visible {
 
   .primer-tile::after {
     content: none;
+  }
+
+  /* Icons: browsers don't recolour SVG lines, so they take the text colour (!important: in every state, lit and
+     "coming soon" included). The socket's border and background are system colours here already. */
+  .glyph-line,
+  .glyph-mark,
+  .glyph-line-dot,
+  .glyph-mark-dot {
+    stroke: CanvasText !important;
   }
 
   /* HUD cards and their slanted keys are drawn with painted corners, cut layers and drop-shadows, which this mode

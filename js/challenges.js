@@ -12,7 +12,7 @@
 // CHALLENGE FORMAT
 //
 //   id             unique, lowercase letters and hyphens. Used in links, e.g. index.html#spot-the-phish
-//   icon           one emoji shown on the card
+//   icon           the name of its own line drawing in js/glyphs.js, e.g. "hook"
 //   scene          (optional) a small moving picture for the card, from js/card-scenes.js, e.g. "phish"
 //   title          the challenge name
 //   summary        one short line for the card

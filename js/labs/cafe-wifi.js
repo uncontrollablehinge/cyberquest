@@ -137,7 +137,7 @@ function wifiScramble(text) {
 
 LABS.push({
   id: "cafe-wifi",
-  icon: "☕",
+  icon: "cafe-wifi",
   scene: "wifi",
   title: "What Can the Café Wi-Fi See?",
   summary: "Log in on pretend café Wi-Fi, predict what a stranger could read, then open your packet at every stop.",

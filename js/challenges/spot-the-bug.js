@@ -4,7 +4,7 @@
 
 CHALLENGES.push({
   id: "spot-the-bug",
-  icon: "🐞",
+  icon: "code-bug",
   scene: "code",
   // A short reading page about the topic (see js/challenges.js): one section per key point below.
   primer: {

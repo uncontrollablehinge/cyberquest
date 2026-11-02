@@ -4,7 +4,7 @@
 
 CHALLENGES.push({
   id: "ai-security",
-  icon: "🤖",
+  icon: "ai-chip",
   scene: "neural",
   // A short reading page about the topic (see js/challenges.js): one section per key point below.
   primer: {

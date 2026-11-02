@@ -4,7 +4,7 @@
 
 CHALLENGES.push({
   id: "lock-it-twice",
-  icon: "📲",
+  icon: "phone-check",
   scene: "mfa",
   // A short reading page about the topic (see js/challenges.js): one section per key point below.
   primer: {

@@ -34,7 +34,7 @@ function drawGauntletQuestions() {
 
 const GAUNTLET = {
   id: "gauntlet",
-  icon: "🔀",
+  icon: "shuffle-shield",
   scene: "gauntlet",
   title: "Sentinel Gauntlet",
   summary: "Ten questions from every challenge – a new mix every time.",

@@ -102,7 +102,7 @@ function openPrimer(challenge, key) {
 
   primerBack.textContent = "← " + challenge.title;
   primerBack.href = "#" + challenge.id;
-  primerIcon.textContent = challenge.icon;
+  primerIcon.replaceChildren(glyphIcon(challenge.icon));
   primerTitle.textContent = primer.heading;
 
   primerContentsList.replaceChildren(primerContentsLink(address, primer.opening.heading, !current, "primer-title"));
