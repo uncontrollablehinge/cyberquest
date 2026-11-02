@@ -4,7 +4,7 @@
 
 CHALLENGES.push({
   id: "cia-triad",
-  icon: "🔺",
+  icon: "triad",
   scene: "triad",
   // A short reading page about the topic (see js/challenges.js): one section per key point below.
   primer: {

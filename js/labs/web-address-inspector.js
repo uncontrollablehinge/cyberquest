@@ -180,7 +180,7 @@ function addressWarnings(url, site, typedName) {
 
 LABS.push({
   id: "web-address-inspector",
-  icon: "🔍",
+  icon: "address-lens",
   scene: "address",
   title: "Web Address Inspector",
   summary: "Take a web address apart and spot the tricks hiding in it.",

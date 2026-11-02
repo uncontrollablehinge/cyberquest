@@ -330,7 +330,7 @@ function firewallRuleReport(rules) {
 
 LABS.push({
   id: "firewall-rule-builder",
-  icon: "🧱",
+  icon: "brick-wall",
   scene: "rules",
   title: "Firewall Rule Builder",
   summary: "Set a school server's firewall rules, then test them with made-up traffic.",

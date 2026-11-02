@@ -146,7 +146,7 @@
       <p id="level-status" class="visually-hidden" aria-live="polite"></p>
       <ul id="challenge-list" class="challenge-grid cards-enter">
         <li id="coming-soon" class="card card-soon">
-          <p class="card-icon" aria-hidden="true">🚀</p>
+          <p class="card-icon glyph-socket glyph-soon" data-glyph="soon-plus" aria-hidden="true"></p>
           <h3 class="card-title">More challenges coming soon</h3>
           <p class="card-summary">New topics are on the way – check back soon!</p>
         </li>
@@ -159,7 +159,7 @@
         <p class="small section-intro">Short reads that explain a challenge's topic. Read one before you play, or after.</p>
         <ul id="primer-list" class="challenge-grid primer-list cards-enter">
           <li id="primers-coming-soon" class="primer-soon">
-            <span class="primer-tile-icon" aria-hidden="true">📚</span>
+            <span class="primer-tile-icon glyph-socket glyph-soon" data-glyph="bookshelf" aria-hidden="true"></span>
             <span>More primers are on the way – every challenge will get one.</span>
           </li>
         </ul>
@@ -169,7 +169,7 @@
       <p class="small section-intro">Hands-on tools to try security ideas yourself. Nothing you type leaves this page.</p>
       <ul id="lab-list" class="challenge-grid cards-enter">
         <li id="labs-coming-soon" class="card card-soon">
-          <p class="card-icon" aria-hidden="true">🧪</p>
+          <p class="card-icon glyph-socket glyph-round glyph-soon" data-glyph="flask" aria-hidden="true"></p>
           <h3 class="card-title">More labs coming soon</h3>
           <p class="card-summary">New tools are on the way – check back soon!</p>
         </li>
@@ -182,7 +182,7 @@
     <section id="start-screen" class="screen screen-narrow" hidden>
       <a href="#" class="back-link">← All challenges</a>
       <div id="start-panel" class="question-panel start-panel">
-        <p id="quiz-icon" class="big-icon" aria-hidden="true"></p>
+        <p id="quiz-icon" class="big-icon glyph-socket" aria-hidden="true"></p>
         <h2 id="quiz-title" tabindex="-1"></h2>
         <p id="quiz-intro"></p>
         <!-- The level and the number of questions (quiz.js fills it). role="list" keeps it a list for
@@ -195,7 +195,7 @@
         <!-- Start quiz, then the challenge's primer when it has one (quiz.js sets the link, or hides it) -->
         <div class="button-row start-actions">
           <button id="start-button">Start quiz</button>
-          <a id="primer-link" class="button-link secondary" href="#" hidden><span class="primer-link-icon" aria-hidden="true">📖</span>Read the primer first</a>
+          <a id="primer-link" class="button-link secondary" href="#" hidden><span class="glyph-inline" data-glyph="open-book" aria-hidden="true"></span>Read the primer first</a>
         </div>
       </div>
     </section>
@@ -273,7 +273,7 @@
     <!-- Primer screen: a challenge's reading page (primer.js fills it from the challenge's primer) -->
     <section id="primer-screen" class="screen" hidden>
       <a id="primer-back" class="back-link" href="#"></a>
-      <p id="primer-icon" class="big-icon" aria-hidden="true"></p>
+      <p id="primer-icon" class="big-icon glyph-socket" aria-hidden="true"></p>
       <p class="primer-kicker">Primer</p>
       <h2 id="primer-title" tabindex="-1"></h2>
       <div class="primer-layout">
@@ -288,7 +288,7 @@
     <!-- Lab screen: one hands-on lab (app.js fills it; each lab builds its own tool) -->
     <section id="lab-screen" class="screen" hidden>
       <a href="#" class="back-link">← All challenges and labs</a>
-      <p id="lab-icon" class="big-icon" aria-hidden="true"></p>
+      <p id="lab-icon" class="big-icon glyph-socket glyph-round" aria-hidden="true"></p>
       <h2 id="lab-title" tabindex="-1"></h2>
       <p id="lab-intro"></p>
       <div id="lab-body" class="lab-body"></div>
@@ -296,7 +296,7 @@
   </main>
 
   <!-- The order matters: the list of challenges first, then each challenge (in card order),
-       then the Sentinel Gauntlet that mixes them, then the labs list and each lab (in card order), then the question types, then the quiz player, then the primer reader,
+       then the Sentinel Gauntlet that mixes them, then the labs list and each lab (in card order), then the icons, then the question types, then the quiz player, then the primer reader,
        then the card scenes, and the app last because it uses all of them. The background is separate and uses none of them. -->
   <script src="js/challenges.js" defer></script>
   <script src="js/challenges/spot-the-phish.js" defer></script>
@@ -319,6 +319,7 @@
   <script src="js/labs/secret-code-playground.js" defer></script>
   <script src="js/labs/cafe-wifi.js" defer></script>
   <script src="js/labs/firewall-rule-builder.js" defer></script>
+  <script src="js/glyphs.js" defer></script>
   <script src="js/question-types.js" defer></script>
   <script src="js/quiz.js" defer></script>
   <script src="js/primer.js" defer></script>

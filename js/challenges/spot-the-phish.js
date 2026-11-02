@@ -4,7 +4,7 @@
 
 CHALLENGES.push({
   id: "spot-the-phish",
-  icon: "🎣",
+  icon: "hook",
   scene: "phish",
   labs: ["web-address-inspector"], // offered as "Try it hands-on" on the results screen
   // A short reading page about the topic (see js/challenges.js): one section per key point below.

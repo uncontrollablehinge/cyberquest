@@ -144,7 +144,7 @@ function showLearnPreview(challenge) {
 function openChallenge(challenge, next) {
   state.challenge = challenge;
   state.next = next || null;
-  quizIcon.textContent = challenge.icon;
+  quizIcon.replaceChildren(glyphIcon(challenge.icon));
   quizTitle.textContent = challenge.title;
   quizIntro.textContent = challenge.intro;
   quizDisclaimer.textContent = challenge.disclaimer || "";
@@ -234,10 +234,7 @@ function renderQuestion() {
   renderPips();
 
   // The header: the question's challenge (in a mixed round, the one it comes from), its type and its level.
-  const icon = document.createElement("span");
-  icon.setAttribute("aria-hidden", "true");
-  icon.textContent = owner.icon + " ";
-  questionSource.replaceChildren(icon, owner.title);
+  questionSource.replaceChildren(glyphInline(owner.icon), owner.title);
   if (question.source) {
     const intro = document.createElement("span");
     intro.className = "visually-hidden";
@@ -471,10 +468,7 @@ function answerRow(question, index) {
     const from = document.createElement("span");
     from.className = "visually-hidden";
     from.textContent = ", from the challenge ";
-    const icon = document.createElement("span");
-    icon.setAttribute("aria-hidden", "true");
-    icon.textContent = owner.icon + " ";
-    meta.append(dot, from, icon, owner.title);
+    meta.append(dot, from, glyphInline(owner.icon), owner.title);
   }
   body.appendChild(meta);
 
@@ -590,9 +584,9 @@ function showHandsOn(challenge) {
     const item = document.createElement("li");
     item.className = "hands-on-item";
     const icon = document.createElement("span");
-    icon.className = "hands-on-icon";
-    icon.setAttribute("aria-hidden", "true"); // the emoji is decoration
-    icon.textContent = lab.icon;
+    icon.className = "hands-on-icon glyph-socket glyph-round";
+    icon.setAttribute("aria-hidden", "true"); // the icon is decoration
+    icon.appendChild(glyphIcon(lab.icon));
 
     const text = document.createElement("div");
     const title = document.createElement("strong");
@@ -657,10 +651,7 @@ function showResults() {
     const groupItem = document.createElement("li");
     groupItem.className = "key-point-group";
     const name = document.createElement("strong");
-    const icon = document.createElement("span");
-    icon.setAttribute("aria-hidden", "true");
-    icon.textContent = group.challenge.icon + " ";
-    name.append(icon, group.challenge.title);
+    name.append(glyphInline(group.challenge.icon), group.challenge.title);
     const points = document.createElement("ul");
     points.append(...items);
     groupItem.append(name, points);

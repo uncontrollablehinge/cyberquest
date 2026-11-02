@@ -4,7 +4,7 @@
 
 CHALLENGES.push({
   id: "just-enough-access",
-  icon: "🗝️",
+  icon: "keycard",
   scene: "access",
   // A short reading page about the topic (see js/challenges.js): one section per key point below.
   primer: {

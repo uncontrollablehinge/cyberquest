@@ -4,7 +4,7 @@
 
 CHALLENGES.push({
   id: "guard-the-network",
-  icon: "🧱",
+  icon: "guarded-network",
   scene: "network",
   labs: ["firewall-rule-builder", "cafe-wifi"], // offered as "Try it hands-on" on the results screen
   // A short reading page about the topic (see js/challenges.js): one section per key point below.

@@ -4,7 +4,7 @@
 
 CHALLENGES.push({
   id: "encryption-explained",
-  icon: "🔏",
+  icon: "padlock",
   scene: "encrypt",
   labs: ["secret-code-playground"], // offered as "Try it hands-on" on the results screen
   // A short reading page about the topic (see js/challenges.js): one section per key point below.

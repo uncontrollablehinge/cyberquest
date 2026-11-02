@@ -14,7 +14,7 @@
 // LAB FORMAT
 //
 //   id        unique, lowercase letters and hyphens. Its link is index.html#lab-<id>
-//   icon      one emoji shown on the card
+//   icon      the name of its own line drawing in js/glyphs.js, e.g. "vault-dial"
 //   scene     (optional) a small moving picture for the card, from js/card-scenes.js, e.g. "cipher"
 //   title     the lab's name
 //   summary   one short line for the card
