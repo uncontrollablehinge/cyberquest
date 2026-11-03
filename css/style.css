@@ -797,41 +797,8 @@ main {
   white-space: nowrap;
 }
 
-/* The Primers list's "coming soon" is the cards' empty slot (.card-soon), laid out like a tile: its icon beside its
-   title and summary, so it is never taller than the tiles around it. This beats the phone cards' grid too. */
-.primer-list .card-soon {
-  display: grid;
-  grid-template:
-    "icon title"   auto
-    "icon summary" auto
-    / auto minmax(0, 1fr);
-  column-gap: 12px;
-  align-content: center;
-  padding: 13px 15px; /* the tiles' padding, so the text still fits beside a tile on two columns */
-}
-
-.primer-list .card-soon .card-icon {
-  --socket-size: 40px; /* the tiles' socket */
-  --glyph-size: 24px;
-  --glyph-weight: 1.8;
-  grid-area: icon;
-  align-self: center;
-}
-
-.primer-list .card-soon .card-title {
-  grid-area: title;
-  align-self: end;
-  margin: 0;
-}
-
-.primer-list .card-soon .card-summary {
-  grid-area: summary;
-  align-self: start;
-  margin: 4px 0 0;
-}
-
 /* Cards sit in one column on a phone, two on a tablet and three on a laptop (each at least 260px wide).
-   The column counts are fixed at each width, so the coming-soon card below can tell how much of its row is empty. */
+   The column counts are fixed at each width, so the last item can tell how much of its row is empty. */
 .challenge-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -841,21 +808,17 @@ main {
   margin: 0;
 }
 
-/* A card hidden by the level filter. .card sets display, and the site has no global [hidden] rule. */
-.card[hidden] {
-  display: none;
-}
-
-/* The coming-soon card is always last in its list, so its position among the shown cards tells how many cards
-   share its row ("of :not([hidden])" skips cards hidden by the level filter; a browser too old for it gives a
-   one-column card). It stretches over the empty columns, keeping every row complete however many cards there are. */
+/* Every row is full: the last card (or tile) in a list stretches over its row's empty columns, whatever the count.
+   Its position tells how many items share its row. */
 @media (min-width: 600px) {
   .challenge-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+}
 
-  .card-soon:nth-child(2n + 1 of :not([hidden])) {
-    grid-column: span 2; /* starts a row: fill it */
+@media (min-width: 600px) and (max-width: 879px) {
+  .challenge-grid > :last-child:nth-child(2n + 1) {
+    grid-column: span 2; /* alone on its row: fill it */
   }
 }
 
@@ -864,16 +827,12 @@ main {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .card-soon:nth-child(3n + 1 of :not([hidden])) {
-    grid-column: span 3; /* starts a row: fill it */
+  .challenge-grid > :last-child:nth-child(3n + 1) {
+    grid-column: span 3; /* alone on its row: fill it */
   }
 
-  .card-soon:nth-child(3n + 2 of :not([hidden])) {
+  .challenge-grid > :last-child:nth-child(3n + 2) {
     grid-column: span 2; /* one card beside it */
-  }
-
-  .card-soon:nth-child(3n of :not([hidden])) {
-    grid-column: span 1; /* two cards beside it: one column left */
   }
 }
 
@@ -931,13 +890,13 @@ main {
 }
 
 @media (hover: hover) {
-  .card:not(.card-soon):hover {
+  .card:hover {
     filter: var(--card-slab-glow);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .card:not(.card-soon):focus-within {
+  .card:focus-within {
     z-index: 1;
     transform: perspective(900px) translateZ(12px);
     filter: var(--card-slab-lifted);
@@ -945,7 +904,7 @@ main {
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .card:not(.card-soon):hover {
+  .card:hover {
     z-index: 1;
     transform: perspective(900px) translateZ(12px)
       rotateX(calc(var(--pointer-y, 0) * 12deg))
@@ -954,7 +913,7 @@ main {
     transition-duration: 0.12s;
   }
 
-  .card:not(.card-soon):hover::before {
+  .card:hover::before {
     opacity: 1;
   }
 }
@@ -2090,17 +2049,6 @@ main {
   border-radius: 50%;
 }
 
-/* "Coming soon": a dashed grey socket and drawing that never light up. */
-.glyph-soon {
-  border-style: dashed;
-  border-color: var(--key-border);
-  box-shadow: none;
-}
-
-.glyph-soon :is(.glyph-line, .glyph-mark, .glyph-line-dot, .glyph-mark-dot) {
-  stroke: var(--muted);
-}
-
 /* Beside a name (the question header, the recap, "Read the primer first"): no socket, about the size of the text,
    sitting on the line with a small gap after it (a margin, because a flex box drops a typed space). */
 .glyph-inline {
@@ -2111,25 +2059,25 @@ main {
 
 /* Lit: with keyboard focus inside a card, on a focused or pressed primer tile, and under the pointer, the orange
    detail brightens and the glow grows. Only colours change, never the card link, so nothing moves. */
-.card:not(.card-soon):focus-within .glyph-socket,
+.card:focus-within .glyph-socket,
 .primer-tile:focus-visible .glyph-socket,
 .primer-tile:active .glyph-socket {
   box-shadow: 0 0 14px 2px var(--card-glow);
 }
 
-.card:not(.card-soon):focus-within :is(.glyph-mark, .glyph-mark-dot),
+.card:focus-within :is(.glyph-mark, .glyph-mark-dot),
 .primer-tile:focus-visible :is(.glyph-mark, .glyph-mark-dot),
 .primer-tile:active :is(.glyph-mark, .glyph-mark-dot) {
   stroke: var(--glyph-mark-lit);
 }
 
 @media (hover: hover) {
-  .card:not(.card-soon):hover .glyph-socket,
+  .card:hover .glyph-socket,
   .primer-tile:hover .glyph-socket {
     box-shadow: 0 0 14px 2px var(--card-glow);
   }
 
-  .card:not(.card-soon):hover :is(.glyph-mark, .glyph-mark-dot),
+  .card:hover :is(.glyph-mark, .glyph-mark-dot),
   .primer-tile:hover :is(.glyph-mark, .glyph-mark-dot) {
     stroke: var(--glyph-mark-lit);
   }
@@ -2366,29 +2314,6 @@ main {
 .track-blurb {
   margin: 2px 0 0;
   color: var(--muted);
-}
-
-/* A band's last row is always full: its last card stretches over the empty columns. ("Coming soon" ends the last
-   band and has its own rules, with the same result.) */
-@media (min-width: 600px) and (max-width: 879px) {
-  .level-track .card:last-child:nth-child(2n + 1) {
-    grid-column: span 2;
-  }
-}
-
-@media (min-width: 880px) {
-  .level-track .card:last-child:nth-child(3n + 1) {
-    grid-column: span 3;
-  }
-
-  .level-track .card:last-child:nth-child(3n + 2) {
-    grid-column: span 2;
-  }
-}
-
-/* The Sentinel Gauntlet takes the final round's whole row. */
-.final-round .card {
-  grid-column: 1 / -1;
 }
 
 /* A challenge card's bottom row: its facts, then a small arrow key at the right. The row is never positioned, so
@@ -2906,17 +2831,6 @@ body:has(#opening) .hero-enter .hero-content > * {
   animation-play-state: paused;
 }
 
-/* "Coming soon" is an empty slot: a panel the colour of the page with a dashed top line. It is filled, not
-   see-through, because the card's orange-brown outline is painted behind the panel and would show through. */
-.card-soon {
-  color: var(--muted);
-}
-
-.card-soon::after {
-  background: var(--bg);
-  border-top-style: dashed;
-}
-
 /* Compact cards on phones (under 600px). One card per row would make the front page very tall, so each card
    gets smaller:
    - the icon sits beside the title;
@@ -2931,9 +2845,8 @@ body:has(#opening) .hero-enter .hero-content > * {
     gap: 12px; /* 6px of the card's slab edge, then 6px of air */
   }
 
-  /* Plain .card (not .challenge-grid .card), so .card[hidden] { display: none } still wins and the level filter
-     keeps working. The parts are placed by name; the picture is never given a grid place, so it stays against the
-     card's top-right corner. */
+  /* The parts are placed by name; the picture is never given a grid place, so it stays against the card's top-right
+     corner. */
   .card {
     display: grid;
     grid-template:
@@ -5355,8 +5268,8 @@ summary:focus-visible {
     content: none;
   }
 
-  /* Icons: browsers don't recolour SVG lines, so they take the text colour (!important: in every state, lit and
-     "coming soon" included). The socket's border and background are system colours here already. */
+  /* Icons: browsers don't recolour SVG lines, so they take the text colour (!important: in every state, lit
+     included). The socket's border and background are system colours here already. */
   .glyph-line,
   .glyph-mark,
   .glyph-line-dot,
@@ -5370,10 +5283,6 @@ summary:focus-visible {
     filter: none !important; /* !important: in every state, lifted and tilted included */
     border: 1px solid CanvasText;
     background: none;
-  }
-
-  .card-soon {
-    border-style: dashed;
   }
 
   .card::before,

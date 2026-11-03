@@ -3,16 +3,12 @@
 // Page elements, found once by their id in index.html.
 const homeScreen = document.getElementById("home-screen");
 const homeHeading = document.getElementById("home-heading");
-const challengeList = document.getElementById("challenge-list");
-const comingSoonCard = document.getElementById("coming-soon");
 const levelTracks = document.getElementById("level-tracks");
 const finalRound = document.getElementById("final-round");
 const finalRoundStep = document.getElementById("final-round-step");
 const gauntletList = document.getElementById("gauntlet-list");
-const labsComingSoonCard = document.getElementById("labs-coming-soon");
 const primersBlock = document.getElementById("primers");
 const primerList = document.getElementById("primer-list");
-const primersComingSoon = document.getElementById("primers-coming-soon");
 const labList = document.getElementById("lab-list");
 const labScreen = document.getElementById("lab-screen");
 const labIcon = document.getElementById("lab-icon");
@@ -476,9 +472,7 @@ function renderHome() {
     const challenges = CHALLENGES.filter(function (challenge) {
       return challenge.difficulty === level;
     });
-    // The last band uses the page's own list, which ends with "coming soon"; the others get a new list.
-    const isLast = index === levels.length - 1;
-    const list = isLast ? challengeList : document.createElement("ul");
+    const list = document.createElement("ul");
     list.className = "challenge-grid";
     const head = createTrackHead(level, index + 1, challenges.length);
     head.style.setProperty("--first", position);
@@ -486,7 +480,7 @@ function renderHome() {
       const card = createCard(challenge);
       card.style.setProperty("--i", position);
       position += 1;
-      list.insertBefore(card, isLast ? comingSoonCard : null);
+      list.append(card);
     });
 
     const track = document.createElement("div");
@@ -495,8 +489,6 @@ function renderHome() {
     track.append(head, list);
     levelTracks.append(track);
   });
-  comingSoonCard.style.setProperty("--i", position);
-  position += 1;
 
   // The Sentinel Gauntlet (js/gauntlet.js) mixes questions from every level, so it is the final round, numbered
   // after the last band.
@@ -507,8 +499,8 @@ function renderHome() {
   position += 1;
   gauntletList.append(gauntletCard);
 
-  // Primers come next: a tile for each challenge that has one, in card order, before its "coming soon" card. One
-  // running position keeps the entrance in page order.
+  // Primers come next: a tile for each challenge that has one, in card order. One running position keeps the
+  // entrance in page order.
   homeScreen.style.setProperty("--first-primer", position); // the Primers heading enters just before its first tile
   const withPrimers = CHALLENGES.filter(function (challenge) {
     return challenge.primer;
@@ -517,25 +509,20 @@ function renderHome() {
     const tile = createPrimerTile(challenge);
     tile.style.setProperty("--i", position);
     position += 1;
-    primerList.insertBefore(tile, primersComingSoon);
+    primerList.append(tile);
   });
   primersBlock.hidden = withPrimers.length === 0;
-  if (!primersBlock.hidden) {
-    primersComingSoon.style.setProperty("--i", position);
-    position += 1;
-  }
 
   // The Labs heading and intro enter just before the first lab card, whatever its position.
   homeScreen.style.setProperty("--first-lab", position);
 
-  // The lab cards slide in after the primers. insertBefore keeps the labs' "coming soon" card last.
+  // The lab cards slide in after the primers.
   LABS.forEach(function (lab) {
     const card = createLabCard(lab);
     card.style.setProperty("--i", position);
     position += 1;
-    labList.insertBefore(card, labsComingSoonCard);
+    labList.append(card);
   });
-  labsComingSoonCard.style.setProperty("--i", position);
 }
 
 // Shows only the band for this level ("All" shows every band). The Sentinel Gauntlet's final round is outside the
@@ -664,7 +651,7 @@ document.addEventListener("touchstart", function () {}, { passive: true });
 
 setUpOpening();
 setUpMotionButton();
-glyphFillSlots(); // the icons written into index.html ("coming soon", "Read the primer first")
+glyphFillSlots(); // the icon written into index.html ("Read the primer first")
 setUpHero();
 renderHome();
 setUpLevelFilter();
