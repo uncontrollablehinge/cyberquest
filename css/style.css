@@ -2238,19 +2238,23 @@ main {
   margin-top: 28px;
 }
 
+.primer-column {
+  --track: var(--link); /* a level with no colour of its own */
+}
+
 .level-tracks .level-track:first-child {
   margin-top: 20px;
 }
 
-.level-track[data-level="Beginner"] {
+:is(.level-track, .primer-column)[data-level="Beginner"] {
   --track: var(--badge-text);
 }
 
-.level-track[data-level="Intermediate"] {
+:is(.level-track, .primer-column)[data-level="Intermediate"] {
   --track: var(--badge-mid-text);
 }
 
-.level-track[data-level="Advanced"] {
+:is(.level-track, .primer-column)[data-level="Advanced"] {
   --track: var(--accent-2);
 }
 
@@ -2359,6 +2363,142 @@ main {
   }
 }
 
+/* The primer board: the primer tiles in one column per level (built by app.js), like the challenge bands side by
+   side. Each column's heading is the level's name in its colour over a line of the same colour, and how many
+   primers it has. Three columns from 880px; below that the groups stack, with their tiles two-up on tablets. */
+.primer-board {
+  display: grid;
+  gap: 24px 20px;
+}
+
+@media (min-width: 880px) {
+  .primer-board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.primer-column-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--track);
+  color: var(--track);
+  font-size: 1.125rem;
+}
+
+.primer-column-count {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.primer-column-list {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 600px) and (max-width: 879px) {
+  .primer-column-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .primer-column-list > :last-child:nth-child(2n + 1) {
+    grid-column: span 2; /* alone on its row: fill it */
+  }
+}
+
+/* A lab card's "Goes with" line: the challenges that offer the lab, as small chips with their icons. They are plain
+   text, not links: the whole card is already the lab's link. */
+.lab-goes-with {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 16px;
+  font-size: 0.8125rem;
+}
+
+.lab-goes-label {
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+.lab-goes-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--link);
+}
+
+/* The first lab is a wide feature card (app.js adds lab-feature): two columns, with a bigger icon, title and
+   summary, and its picture at 1.6 times (at the cards' usual faintness, so the title stays readable). */
+@media (min-width: 600px) {
+  .lab-feature {
+    grid-column: span 2;
+  }
+
+  .lab-feature .card-icon {
+    --socket-size: 64px;
+    --glyph-size: 40px;
+    --glyph-weight: 1.5;
+  }
+
+  .lab-feature .card-title {
+    font-size: 1.625rem;
+  }
+
+  .lab-feature .card-summary {
+    max-width: 30em;
+    font-size: 1.0625rem;
+  }
+
+  .lab-feature .card-scene {
+    transform: scale(1.6);
+    transform-origin: top right;
+  }
+
+  .lab-feature .button-link {
+    align-self: flex-start;
+    width: 14rem;
+  }
+}
+
+/* The feature card takes two cells, so every lab after it sits one place later in its row. The lab grid counts its
+   last card one place on to keep every row full (after the grid's usual last-item rule, which it replaces here; a
+   feature card that is the only lab keeps that rule's full row). */
+@media (min-width: 600px) and (max-width: 879px) {
+  .lab-list > :last-child:nth-child(2n + 3) {
+    grid-column: auto; /* fills its row */
+  }
+
+  .lab-list > :last-child:nth-child(2n + 2) {
+    grid-column: span 2; /* alone on its row */
+  }
+}
+
+@media (min-width: 880px) {
+  .lab-list > :last-child:nth-child(3n + 2) {
+    grid-column: auto; /* fills its row */
+  }
+
+  .lab-list > :last-child:nth-child(3n + 3) {
+    grid-column: span 3; /* alone on its row */
+  }
+
+  .lab-list > :last-child:nth-child(3n + 4) {
+    grid-column: span 2; /* one card beside it */
+  }
+}
+
 /* On the first visit the cards slide in one after another (app.js gives each its position --i), starting after the
    welcome panel, the Challenges heading and the level filter. "backwards" only applies before the animation, so the
    hover lift still works. */
@@ -2367,14 +2507,14 @@ main {
   animation-delay: calc(0.85s + var(--i, 0) * 50ms);
 }
 
-/* The challenge bands: their cards slide in the same way, and each band's heading rises in just before its first
-   card (app.js gives it that card's position, --first). */
-.cards-enter .challenge-grid > li {
+/* The challenge bands and the primer columns: their cards and tiles slide in the same way, and each band's or
+   column's heading rises in just before its first card (app.js gives it that card's position, --first). */
+.cards-enter :is(.challenge-grid, .primer-column-list) > li {
   animation: card-in 0.4s ease-out backwards;
   animation-delay: calc(0.85s + var(--i, 0) * 50ms);
 }
 
-.cards-enter .track-head {
+.cards-enter :is(.track-head, .primer-column-head) {
   animation: card-in 0.3s ease-out backwards;
   animation-delay: calc(0.75s + var(--first, 0) * 50ms);
 }
@@ -2817,8 +2957,8 @@ main {
 /* The front page's entrance (the welcome panel's, the section headings' and filter's, then the cards') waits while
    the opening is in the page (paused in its delay, so nothing has appeared yet), and plays once app.js removes it. */
 body:has(#opening) .cards-enter > li,
-body:has(#opening) .cards-enter .challenge-grid > li,
-body:has(#opening) .cards-enter .track-head,
+body:has(#opening) .cards-enter :is(.challenge-grid, .primer-column-list) > li,
+body:has(#opening) .cards-enter :is(.track-head, .primer-column-head),
 body:has(#opening) .sections-enter .section-title,
 body:has(#opening) .sections-enter .section-title::after,
 body:has(#opening) .sections-enter .section-intro,
@@ -2880,6 +3020,13 @@ body:has(#opening) .hero-enter .hero-content > * {
 
   /* A lab card's summary is its last row, so it leaves room on the right for the chevron. */
   .card .card-summary:has(+ .button-link) {
+    padding-right: 24px;
+  }
+
+  /* A lab's "Goes with" line takes the facts row (lab cards have no facts), leaving room for the chevron. */
+  .card .lab-goes-with {
+    grid-area: facts;
+    margin: 8px 0 0;
     padding-right: 24px;
   }
 

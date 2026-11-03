@@ -188,12 +188,13 @@
       <div id="primers" hidden>
         <h2 id="primers-heading" class="section-title primers-title" tabindex="-1">Primers</h2>
         <p class="small section-intro">Short reads that explain a challenge's topic. Read one before you play, or after.</p>
-        <ul id="primer-list" class="challenge-grid primer-list cards-enter"></ul>
+        <!-- One column of primer tiles per level, like the challenge bands (app.js adds them) -->
+        <div id="primer-board" class="primer-board cards-enter"></div>
       </div>
 
       <h2 id="labs-heading" class="section-title labs-title" tabindex="-1">Labs</h2>
       <p class="small section-intro">Hands-on tools to try security ideas yourself. Nothing you type leaves this page.</p>
-      <ul id="lab-list" class="challenge-grid cards-enter"></ul>
+      <ul id="lab-list" class="challenge-grid lab-list cards-enter"></ul>
     </section>
 
     <!-- Challenge start screen: the challenge in a panel like the question panel, so students know what they are

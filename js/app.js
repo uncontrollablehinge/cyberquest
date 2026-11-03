@@ -8,7 +8,7 @@ const finalRound = document.getElementById("final-round");
 const finalRoundStep = document.getElementById("final-round-step");
 const gauntletList = document.getElementById("gauntlet-list");
 const primersBlock = document.getElementById("primers");
-const primerList = document.getElementById("primer-list");
+const primerBoard = document.getElementById("primer-board");
 const labList = document.getElementById("lab-list");
 const labScreen = document.getElementById("lab-screen");
 const labIcon = document.getElementById("lab-icon");
@@ -225,7 +225,44 @@ function createCard(challenge) {
   return card;
 }
 
-// Builds one front-page card for a lab: icon, title, summary and an "Open lab" link.
+// A span that only screen readers hear, e.g. the ", " between two names shown as separate chips.
+function visuallyHiddenText(text) {
+  const span = document.createElement("span");
+  span.className = "visually-hidden";
+  span.textContent = text;
+  return span;
+}
+
+// The challenges that offer this lab under "Try it hands-on" (their labs field), in card order.
+function labPartners(lab) {
+  return CHALLENGES.filter(function (challenge) {
+    return (challenge.labs || []).includes(lab.id);
+  });
+}
+
+// Builds a lab card's "Goes with" line: a chip for each challenge that offers the lab, with its icon and title.
+// The chips are plain text, not links, because the whole card is already the lab's link. Screen readers hear
+// "Goes with: Spot the Phish, Browse Smart".
+function createGoesWith(partners) {
+  const line = document.createElement("p");
+  line.className = "lab-goes-with";
+  const label = document.createElement("span");
+  label.className = "lab-goes-label";
+  label.textContent = "Goes with";
+  line.append(label, visuallyHiddenText(": "));
+  partners.forEach(function (challenge, index) {
+    if (index > 0) {
+      line.append(visuallyHiddenText(", "));
+    }
+    const chip = document.createElement("span");
+    chip.className = "lab-goes-chip";
+    chip.append(glyphInline(challenge.icon), challenge.title);
+    line.append(chip);
+  });
+  return line;
+}
+
+// Builds one front-page card for a lab: icon, title, summary, the challenges it goes with and an "Open lab" link.
 function createLabCard(lab) {
   const card = document.createElement("li");
   card.className = "card";
@@ -250,7 +287,12 @@ function createLabCard(lab) {
   // The name starts with the words on the key, so voice control ("click Open lab") still finds it.
   open.setAttribute("aria-label", "Open lab: " + lab.title);
 
-  card.append(icon, title, summary, open);
+  card.append(icon, title, summary);
+  const partners = labPartners(lab);
+  if (partners.length > 0) {
+    card.append(createGoesWith(partners));
+  }
+  card.append(open);
   if (lab.scene) {
     addScene(card, lab.scene);
   }
@@ -499,26 +541,55 @@ function renderHome() {
   position += 1;
   gauntletList.append(gauntletCard);
 
-  // Primers come next: a tile for each challenge that has one, in card order. One running position keeps the
-  // entrance in page order.
+  // Primers come next, in one column per level like the challenge bands: a tile for each challenge that has one, in
+  // card order. One running position keeps the entrance in page order.
   homeScreen.style.setProperty("--first-primer", position); // the Primers heading enters just before its first tile
   const withPrimers = CHALLENGES.filter(function (challenge) {
     return challenge.primer;
   });
-  withPrimers.forEach(function (challenge) {
-    const tile = createPrimerTile(challenge);
-    tile.style.setProperty("--i", position);
-    position += 1;
-    primerList.append(tile);
+  levels.forEach(function (level) {
+    const primers = withPrimers.filter(function (challenge) {
+      return challenge.difficulty === level;
+    });
+    if (primers.length === 0) {
+      return; // a level with no primers gets no column
+    }
+    const head = document.createElement("h3");
+    head.className = "primer-column-head";
+    head.style.setProperty("--first", position);
+    const name = document.createElement("span");
+    name.textContent = level;
+    const count = document.createElement("span");
+    count.className = "primer-column-count";
+    count.textContent = primers.length + (primers.length === 1 ? " primer" : " primers");
+    head.append(name, visuallyHiddenText(", "), count);
+
+    const list = document.createElement("ul");
+    list.className = "primer-column-list";
+    primers.forEach(function (challenge) {
+      const tile = createPrimerTile(challenge);
+      tile.style.setProperty("--i", position);
+      position += 1;
+      list.append(tile);
+    });
+
+    const column = document.createElement("div");
+    column.className = "primer-column";
+    column.dataset.level = level; // for its colour
+    column.append(head, list);
+    primerBoard.append(column);
   });
   primersBlock.hidden = withPrimers.length === 0;
 
   // The Labs heading and intro enter just before the first lab card, whatever its position.
   homeScreen.style.setProperty("--first-lab", position);
 
-  // The lab cards slide in after the primers.
-  LABS.forEach(function (lab) {
+  // The lab cards slide in after the primers. The first lab is the wide feature card.
+  LABS.forEach(function (lab, index) {
     const card = createLabCard(lab);
+    if (index === 0) {
+      card.classList.add("lab-feature");
+    }
     card.style.setProperty("--i", position);
     position += 1;
     labList.append(card);
@@ -588,7 +659,7 @@ function stopCardEntrance() {
   homeScreen.classList.remove("sections-enter");
   levelTracks.classList.remove("cards-enter");
   finalRound.classList.remove("cards-enter");
-  primerList.classList.remove("cards-enter");
+  primerBoard.classList.remove("cards-enter");
   labList.classList.remove("cards-enter");
 }
 
