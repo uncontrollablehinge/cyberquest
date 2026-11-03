@@ -4,11 +4,8 @@
 const homeScreen = document.getElementById("home-screen");
 const homeHeading = document.getElementById("home-heading");
 const challengeList = document.getElementById("challenge-list");
-const comingSoonCard = document.getElementById("coming-soon");
-const labsComingSoonCard = document.getElementById("labs-coming-soon");
 const primersBlock = document.getElementById("primers");
-const primerList = document.getElementById("primer-list");
-const primersComingSoon = document.getElementById("primers-coming-soon");
+const primerBoard = document.getElementById("primer-board");
 const labList = document.getElementById("lab-list");
 const labScreen = document.getElementById("lab-screen");
 const labIcon = document.getElementById("lab-icon");
@@ -146,6 +143,16 @@ function addTilt(card) {
   card.addEventListener("pointermove", notePointer);
 }
 
+// Gives a front-page card its plate: the layer behind its words that draws the card's outline, panel, pointer light
+// and shadow, and is the part that tilts. Only the plate tilts, so the words on top stay sharp (a tilted layer is
+// redrawn as a picture, which blurs text). It is decoration, first in the card, before the scene.
+function addPlate(card) {
+  const plate = document.createElement("span");
+  plate.className = "card-plate";
+  plate.setAttribute("aria-hidden", "true");
+  card.prepend(plate);
+}
+
 // Makes a welcome-panel button jump to a list further down the front page: it scrolls the list's heading to the
 // top (smoothly, unless the student asks for less motion) and moves keyboard focus there. It doesn't change the
 // address, so the Back button works as before.
@@ -203,23 +210,67 @@ function createCard(challenge) {
   });
 
   // A normal link to the challenge's address, e.g. "#spot-the-phish". CSS stretches it over the whole card,
-  // so clicking anywhere on the card opens the challenge.
+  // so clicking anywhere on the card opens the challenge. Its key is a small arrow beside the facts; its name
+  // still starts with "Start".
   const start = document.createElement("a");
   start.className = "button-link";
   start.href = "#" + challenge.id;
-  start.append(cardKey("Start"));
+  start.append(cardKey("→"));
   start.setAttribute("aria-label", "Start " + challenge.title);
 
-  card.append(icon, title, summary, facts, start);
+  // The facts and the key share the card's bottom row (on phones, CSS lays them out as before).
+  const foot = document.createElement("div");
+  foot.className = "card-foot";
+  foot.append(facts, start);
+
+  card.append(icon, title, summary, foot);
   if (challenge.scene) {
     addScene(card, challenge.scene);
   }
+  addPlate(card);
   addSpeedControl(card);
   addTilt(card);
   return card;
 }
 
-// Builds one front-page card for a lab: icon, title, summary and an "Open lab" link.
+// A span that only screen readers hear, e.g. the ", " between two names shown as separate chips.
+function visuallyHiddenText(text) {
+  const span = document.createElement("span");
+  span.className = "visually-hidden";
+  span.textContent = text;
+  return span;
+}
+
+// The challenges that offer this lab under "Try it hands-on" (their labs field), in card order.
+function labPartners(lab) {
+  return CHALLENGES.filter(function (challenge) {
+    return (challenge.labs || []).includes(lab.id);
+  });
+}
+
+// Builds a lab card's "Goes with" line: a chip for each challenge that offers the lab, with its icon and title.
+// The chips are plain text, not links, because the whole card is already the lab's link. Screen readers hear
+// "Goes with: Spot the Phish, Browse Smart".
+function createGoesWith(partners) {
+  const line = document.createElement("p");
+  line.className = "lab-goes-with";
+  const label = document.createElement("span");
+  label.className = "lab-goes-label";
+  label.textContent = "Goes with";
+  line.append(label, visuallyHiddenText(": "));
+  partners.forEach(function (challenge, index) {
+    if (index > 0) {
+      line.append(visuallyHiddenText(", "));
+    }
+    const chip = document.createElement("span");
+    chip.className = "lab-goes-chip";
+    chip.append(glyphInline(challenge.icon), challenge.title);
+    line.append(chip);
+  });
+  return line;
+}
+
+// Builds one front-page card for a lab: icon, title, summary, the challenges it goes with and an "Open lab" link.
 function createLabCard(lab) {
   const card = document.createElement("li");
   card.className = "card";
@@ -244,10 +295,16 @@ function createLabCard(lab) {
   // The name starts with the words on the key, so voice control ("click Open lab") still finds it.
   open.setAttribute("aria-label", "Open lab: " + lab.title);
 
-  card.append(icon, title, summary, open);
+  card.append(icon, title, summary);
+  const partners = labPartners(lab);
+  if (partners.length > 0) {
+    card.append(createGoesWith(partners));
+  }
+  card.append(open);
   if (lab.scene) {
     addScene(card, lab.scene);
   }
+  addPlate(card);
   addSpeedControl(card);
   addTilt(card);
   return card;
@@ -400,55 +457,95 @@ function setUpMotionButton() {
   });
 }
 
-// Adds a card for every challenge, a tile for every primer and a card for every lab. insertBefore keeps each
-// "coming soon" last. Each gets its position (--i) so CSS can slide them in one after another.
+// The levels the challenges use, in the order they first appear in the card order (e.g. Beginner, Intermediate,
+// Advanced). The level filter and the primer board both use it, so they always match.
+function challengeLevels() {
+  const levels = [];
+  CHALLENGES.forEach(function (challenge) {
+    if (!levels.includes(challenge.difficulty)) {
+      levels.push(challenge.difficulty);
+    }
+  });
+  return levels;
+}
+
+// Adds a card for every challenge (then the Sentinel Gauntlet), a tile for every primer and a card for every lab.
+// Each card and tile gets its position in the page (--i) so CSS can slide them in one after another, and each primer
+// column's heading its first tile's position (--first), so it rises in just before it.
 function renderHome() {
-  CHALLENGES.forEach(function (challenge, index) {
+  let position = 0;
+  CHALLENGES.forEach(function (challenge) {
     const card = createCard(challenge);
     card.dataset.level = challenge.difficulty; // for the level filter (the Gauntlet has none, so it always shows)
-    card.style.setProperty("--i", index);
-    challengeList.insertBefore(card, comingSoonCard);
+    card.style.setProperty("--i", position);
+    position += 1;
+    challengeList.append(card);
   });
+
   // The Sentinel Gauntlet (js/gauntlet.js) mixes questions from every challenge, so its card comes after theirs.
   const gauntletCard = createCard(GAUNTLET);
-  gauntletCard.style.setProperty("--i", CHALLENGES.length);
-  challengeList.insertBefore(gauntletCard, comingSoonCard);
-  comingSoonCard.style.setProperty("--i", CHALLENGES.length + 1);
+  gauntletCard.style.setProperty("--i", position);
+  position += 1;
+  challengeList.append(gauntletCard);
 
-  // Primers come next: a tile for each challenge that has one, in card order, before its "coming soon" card. One
-  // running position keeps the entrance in page order.
-  let position = CHALLENGES.length + 2;
+  // Primers come next, in one column per level: a tile for each challenge that has one, in card order. One running
+  // position keeps the entrance in page order.
+  const levels = challengeLevels();
   homeScreen.style.setProperty("--first-primer", position); // the Primers heading enters just before its first tile
   const withPrimers = CHALLENGES.filter(function (challenge) {
     return challenge.primer;
   });
-  withPrimers.forEach(function (challenge) {
-    const tile = createPrimerTile(challenge);
-    tile.style.setProperty("--i", position);
-    position += 1;
-    primerList.insertBefore(tile, primersComingSoon);
+  levels.forEach(function (level) {
+    const primers = withPrimers.filter(function (challenge) {
+      return challenge.difficulty === level;
+    });
+    if (primers.length === 0) {
+      return; // a level with no primers gets no column
+    }
+    const head = document.createElement("h3");
+    head.className = "primer-column-head";
+    head.style.setProperty("--first", position);
+    const name = document.createElement("span");
+    name.textContent = level;
+    const count = document.createElement("span");
+    count.className = "primer-column-count";
+    count.textContent = primers.length + (primers.length === 1 ? " primer" : " primers");
+    head.append(name, visuallyHiddenText(", "), count);
+
+    const list = document.createElement("ul");
+    list.className = "primer-column-list";
+    primers.forEach(function (challenge) {
+      const tile = createPrimerTile(challenge);
+      tile.style.setProperty("--i", position);
+      position += 1;
+      list.append(tile);
+    });
+
+    const column = document.createElement("div");
+    column.className = "primer-column";
+    column.dataset.level = level; // for its colour
+    column.append(head, list);
+    primerBoard.append(column);
   });
   primersBlock.hidden = withPrimers.length === 0;
-  if (!primersBlock.hidden) {
-    primersComingSoon.style.setProperty("--i", position);
-    position += 1;
-  }
 
   // The Labs heading and intro enter just before the first lab card, whatever its position.
   homeScreen.style.setProperty("--first-lab", position);
 
-  // The lab cards slide in after the primers. insertBefore keeps the labs' "coming soon" card last.
-  LABS.forEach(function (lab) {
+  // The lab cards slide in after the primers. The first lab is the wide feature card.
+  LABS.forEach(function (lab, index) {
     const card = createLabCard(lab);
+    if (index === 0) {
+      card.classList.add("lab-feature");
+    }
     card.style.setProperty("--i", position);
     position += 1;
-    labList.insertBefore(card, labsComingSoonCard);
+    labList.append(card);
   });
-  labsComingSoonCard.style.setProperty("--i", position);
 }
 
-// Shows only the challenge cards at this level ("All" shows every one). The Sentinel Gauntlet and "coming soon"
-// have no level, so they always show. Then tells screen readers what is shown.
+// Shows only the challenge cards at this level ("All" shows every one). The Sentinel Gauntlet has no level, so it
+// always shows. Then tells screen readers what is shown.
 function showLevel(level, count) {
   for (const card of challengeList.querySelectorAll(".card[data-level]")) {
     card.hidden = level !== "All" && card.dataset.level !== level;
@@ -464,12 +561,7 @@ function showLevel(level, count) {
 // order), each with its count, all worked out from the challenges, so a new one is counted by itself. Exactly one
 // button is pressed. Nothing is saved, so every visit starts on "All".
 function setUpLevelFilter() {
-  const levels = [];
-  CHALLENGES.forEach(function (challenge) {
-    if (!levels.includes(challenge.difficulty)) {
-      levels.push(challenge.difficulty);
-    }
-  });
+  const levels = challengeLevels();
   const choices = ["All"].concat(levels);
   const buttons = choices.map(function (level, index) {
     const count = level === "All" ? CHALLENGES.length : CHALLENGES.filter(function (challenge) {
@@ -514,7 +606,7 @@ function stopCardEntrance() {
   welcome.classList.remove("hero-enter");
   homeScreen.classList.remove("sections-enter");
   challengeList.classList.remove("cards-enter");
-  primerList.classList.remove("cards-enter");
+  primerBoard.classList.remove("cards-enter");
   labList.classList.remove("cards-enter");
 }
 
@@ -577,7 +669,7 @@ document.addEventListener("touchstart", function () {}, { passive: true });
 
 setUpOpening();
 setUpMotionButton();
-glyphFillSlots(); // the icons written into index.html ("coming soon", "Read the primer first")
+glyphFillSlots(); // the icon written into index.html ("Read the primer first")
 setUpHero();
 renderHome();
 setUpLevelFilter();

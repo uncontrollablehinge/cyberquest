@@ -1,6 +1,6 @@
 // The icons: a small line drawing for every challenge and lab, in the banner logo's style (round line ends, no
-// fills). A challenge or lab names its drawing with its icon field, e.g. icon: "hook", and the icons written into
-// index.html (the "coming soon" cards and tile, "Read the primer first") name theirs with data-glyph="...".
+// fills). A challenge or lab names its drawing with its icon field, e.g. icon: "hook", and an icon written into
+// index.html ("Read the primer first") names its own with data-glyph="...".
 //
 // Each drawing is a list of strokes on a 24 x 24 grid: [part, path], where path is an SVG path and part is
 //   "line"      the outline (peach)
@@ -138,25 +138,6 @@ const GLYPHS = {
   "brick-wall": [
     ["line", "M12.5 4h9v16h-9zM12.5 9.3h9M12.5 14.7h9M17 4v5.3M14.8 9.3v5.4M19.2 9.3v5.4M17 14.7V20"],
     ["mark", "M2 12h7.5M7 9.5L9.5 12 7 14.5"]
-  ],
-  // More challenges coming soon: an empty slot
-  "soon-plus": [
-    ["line", "M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-12a3 3 0 0 1-3-3v-12a3 3 0 0 1 3-3z"],
-    ["mark", "M12 8v8M8 12h8"]
-  ],
-  // More labs coming soon: a flask
-  "flask": [
-    ["line", "M9 3h6M10.2 3v6.2L5 18.4A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.5-2.6L13.8 9.2V3"],
-    ["mark", "M7.3 15h9.4"],
-    ["line-dot", "M11 18h0"],
-    ["line-dot", "M13.6 17.3h0"]
-  ],
-  // More primers on the way: books on a shelf
-  "bookshelf": [
-    ["line", "M4.3 4h2.4a.8 .8 0 0 1 .8 .8v14.4a.8 .8 0 0 1-.8 .8h-2.4a.8 .8 0 0 1-.8-.8v-14.4a.8 .8 0 0 1 .8-.8z"],
-    ["line", "M9.3 4h2.4a.8 .8 0 0 1 .8 .8v14.4a.8 .8 0 0 1-.8 .8h-2.4a.8 .8 0 0 1-.8-.8v-14.4a.8 .8 0 0 1 .8-.8z"],
-    ["line", "M2 21h20"],
-    ["mark", "M14.5 5.8l3.4-1 4.2 14.6-3.4 1z"]
   ],
   // Read the primer first: an open book and its bookmark
   "open-book": [

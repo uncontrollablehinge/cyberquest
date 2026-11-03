@@ -167,37 +167,21 @@
         <span class="level-filter-label" aria-hidden="true">Show:</span>
       </div>
       <p id="level-status" class="visually-hidden" aria-live="polite"></p>
-      <ul id="challenge-list" class="challenge-grid cards-enter">
-        <li id="coming-soon" class="card card-soon">
-          <p class="card-icon glyph-socket glyph-soon" data-glyph="soon-plus" aria-hidden="true"></p>
-          <h3 class="card-title">More challenges coming soon</h3>
-          <p class="card-summary">New topics are on the way – check back soon!</p>
-        </li>
-      </ul>
+      <!-- The challenges, then the Sentinel Gauntlet as the last card (app.js adds them) -->
+      <ul id="challenge-list" class="challenge-grid cards-enter"></ul>
 
-      <!-- Primers: a reading tile for each challenge with a primer (app.js adds them before "coming soon" and
-           shows this block when there is at least one) -->
+      <!-- Primers: a reading tile for each challenge with a primer (app.js adds them and shows this block when there
+           is at least one) -->
       <div id="primers" hidden>
         <h2 id="primers-heading" class="section-title primers-title" tabindex="-1">Primers</h2>
         <p class="small section-intro">Short reads that explain a challenge's topic. Read one before you play, or after.</p>
-        <ul id="primer-list" class="challenge-grid primer-list cards-enter">
-          <li id="primers-coming-soon" class="card card-soon primer-soon">
-            <p class="card-icon glyph-socket glyph-soon" data-glyph="bookshelf" aria-hidden="true"></p>
-            <h3 class="card-title">More primers coming soon</h3>
-            <p class="card-summary">New reads are on the way – check back soon!</p>
-          </li>
-        </ul>
+        <!-- One column of primer tiles per level, like the challenge bands (app.js adds them) -->
+        <div id="primer-board" class="primer-board cards-enter"></div>
       </div>
 
       <h2 id="labs-heading" class="section-title labs-title" tabindex="-1">Labs</h2>
       <p class="small section-intro">Hands-on tools to try security ideas yourself. Nothing you type leaves this page.</p>
-      <ul id="lab-list" class="challenge-grid cards-enter">
-        <li id="labs-coming-soon" class="card card-soon">
-          <p class="card-icon glyph-socket glyph-round glyph-soon" data-glyph="flask" aria-hidden="true"></p>
-          <h3 class="card-title">More labs coming soon</h3>
-          <p class="card-summary">New tools are on the way – check back soon!</p>
-        </li>
-      </ul>
+      <ul id="lab-list" class="challenge-grid lab-list cards-enter"></ul>
     </section>
 
     <!-- Challenge start screen: the challenge in a panel like the question panel, so students know what they are

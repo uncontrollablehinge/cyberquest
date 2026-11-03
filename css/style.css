@@ -797,41 +797,8 @@ main {
   white-space: nowrap;
 }
 
-/* The Primers list's "coming soon" is the cards' empty slot (.card-soon), laid out like a tile: its icon beside its
-   title and summary, so it is never taller than the tiles around it. This beats the phone cards' grid too. */
-.primer-list .card-soon {
-  display: grid;
-  grid-template:
-    "icon title"   auto
-    "icon summary" auto
-    / auto minmax(0, 1fr);
-  column-gap: 12px;
-  align-content: center;
-  padding: 13px 15px; /* the tiles' padding, so the text still fits beside a tile on two columns */
-}
-
-.primer-list .card-soon .card-icon {
-  --socket-size: 40px; /* the tiles' socket */
-  --glyph-size: 24px;
-  --glyph-weight: 1.8;
-  grid-area: icon;
-  align-self: center;
-}
-
-.primer-list .card-soon .card-title {
-  grid-area: title;
-  align-self: end;
-  margin: 0;
-}
-
-.primer-list .card-soon .card-summary {
-  grid-area: summary;
-  align-self: start;
-  margin: 4px 0 0;
-}
-
 /* Cards sit in one column on a phone, two on a tablet and three on a laptop (each at least 260px wide).
-   The column counts are fixed at each width, so the coming-soon card below can tell how much of its row is empty. */
+   The column counts are fixed at each width, so the last item can tell how much of its row is empty. */
 .challenge-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -846,60 +813,76 @@ main {
   display: none;
 }
 
-/* The coming-soon card is always last in its list, so its position among the shown cards tells how many cards
-   share its row ("of :not([hidden])" skips cards hidden by the level filter; a browser too old for it gives a
-   one-column card). It stretches over the empty columns, keeping every row complete however many cards there are. */
+/* Every row is full, and a short row shares its spare room. From 880px the grid has six narrow columns and each card
+   takes two, so three cards fill a row; when the last row is short, its cards share the rest: two cards take three
+   columns each, and a lone card takes all six. On two columns a lone last card spans both (it has no neighbour to
+   share with). Positions are counted among the shown cards ("of :not([hidden])" skips cards hidden by the level
+   filter, so the Sentinel Gauntlet, always last, shares with whichever card is beside it; a browser too old for it
+   leaves the row short). The lab list shares its spare room in its first row instead (below), so it is left out. */
 @media (min-width: 600px) {
   .challenge-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+}
 
-  .card-soon:nth-child(2n + 1 of :not([hidden])) {
-    grid-column: span 2; /* starts a row: fill it */
+@media (min-width: 600px) and (max-width: 879px) {
+  .challenge-grid:not(.lab-list) > :last-child:nth-child(2n + 1 of :not([hidden])) {
+    grid-column: span 2; /* alone on its row: fill it */
   }
 }
 
 @media (min-width: 880px) {
   .challenge-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(6, 1fr);
   }
 
-  .card-soon:nth-child(3n + 1 of :not([hidden])) {
-    grid-column: span 3; /* starts a row: fill it */
+  .challenge-grid > * {
+    grid-column: span 2; /* three cards a row */
   }
 
-  .card-soon:nth-child(3n + 2 of :not([hidden])) {
-    grid-column: span 2; /* one card beside it */
+  .challenge-grid:not(.lab-list) > :last-child:nth-child(3n + 1 of :not([hidden])) {
+    grid-column: span 6; /* alone on its row: fill it */
   }
 
-  .card-soon:nth-child(3n of :not([hidden])) {
-    grid-column: span 1; /* two cards beside it: one column left */
+  /* Two cards on the last row: the last one and the one before it share the row. */
+  .challenge-grid:not(.lab-list) > :last-child:nth-child(3n + 2 of :not([hidden])),
+  .challenge-grid:not(.lab-list) > :nth-child(3n + 1 of :not([hidden])):nth-last-child(2 of :not([hidden])) {
+    grid-column: span 3;
   }
 }
 
 /* Cards are HUD panels, like the screens on a sci-fi console: the top-left and bottom-right corners are cut
-   off, a thin orange-brown outline runs all round and an orange line runs along the top. A cut (clip-path) would
-   also cut away anything drawn around the card, so the card itself stays an uncut box: it paints its outline as a
-   background that is see-through in the two corners, its panel is ::after (below), 1px inside, and its edge and
-   shadow are drop-shadows, which copy the shape the card paints. (The outline used to be drop-shadows too: it
-   looked the same, but made the front page about four times slower.) */
+   off, a thin orange-brown outline runs all round and an orange line runs along the top. All of that is drawn by
+   the card's plate (.card-plate, added by app.js), a layer behind the card's words. A cut (clip-path) would also cut
+   away anything drawn around it, so the plate stays an uncut box: it paints the outline as a background that is
+   see-through in the two corners, its panel is ::after (below), 1px inside, and its edge and shadow are
+   drop-shadows, which copy the shape it paints. (The outline used to be drop-shadows too: it looked the same, but
+   made the front page about four times slower.) */
 .card {
   display: flex;
   flex-direction: column;
   padding: 21px; /* 20px, plus the 1px outline */
-  /* The outline: two layers, each half the card's height, so each has only one corner to leave clear.
+  position: relative; /* so a card's scene and plate sit inside it */
+  z-index: 0; /* the card is its own layer, so its plate (z-index: -1) stays behind its words but inside the card */
+}
+
+/* The plate: the whole card's size, behind its words. It never catches clicks. */
+.card .card-plate {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  /* The outline: two layers, each half the plate's height, so each has only one corner to leave clear.
      A 135deg gradient measures from its corner along the diagonal, so the 18px cut is 18px x 0.7071 away. */
   background:
     linear-gradient(135deg, transparent calc(var(--hud-cut) * 0.7071), var(--border) 0) top / 100% 51% no-repeat,
     linear-gradient(-45deg, transparent calc(var(--hud-cut) * 0.7071), var(--border) 0) bottom / 100% 51% no-repeat;
   filter: var(--card-slab);
   transition: transform 0.4s ease-out, filter 0.4s ease-out;
-  position: relative; /* so a card's scene can sit at its top */
-  z-index: 0; /* the card is its own layer, so its panel (z-index: -1) stays behind its words but inside the card */
 }
 
 /* The panel itself, 1px inside the outline: the card's colour and orange top line, cut to the HUD shape. */
-.card::after {
+.card-plate::after {
   content: "";
   position: absolute;
   inset: 1px;
@@ -907,20 +890,19 @@ main {
   background: var(--card);
   border-top: 2px solid var(--accent);
   clip-path: var(--hud-shape);
-  pointer-events: none;
 }
 
-/* Cards are slabs: an outline, an orange-brown edge and a shadow at rest, all following the cut corners. A card that can be opened lifts towards the student
-   when its button has keyboard focus, and on devices that can point it also tilts so the corner nearest the
-   pointer comes forward, with a faint light under the pointer (app.js writes where the pointer is as
-   --pointer-x and --pointer-y, from -0.5 to 0.5). Only transform and filter change, so nothing else moves.
-   Students who ask for less motion, and touch screens, keep the still slab. */
-.card::before {
+/* Cards are slabs: an outline, an orange-brown edge and a shadow at rest, all following the cut corners. A card that
+   can be opened lifts towards the student when its button has keyboard focus, and on devices that can point it also
+   tilts so the corner nearest the pointer comes forward, with a faint light under the pointer (app.js writes where
+   the pointer is as --pointer-x and --pointer-y, from -0.5 to 0.5). Only the plate lifts and tilts: a turned layer
+   is redrawn as a picture, which blurs text, so the words stay flat and sharp on top. Only transform and filter
+   change, so nothing else moves. Students who ask for less motion, and touch screens, keep the still slab. */
+.card-plate::before {
   content: "";
   position: absolute;
   inset: 1px; /* over the panel, not the outline */
   clip-path: var(--hud-shape); /* so the cut corners never light up */
-  pointer-events: none;
   background: radial-gradient(
     circle 180px at calc(50% + var(--pointer-x, 0) * 100%) calc(50% + var(--pointer-y, 0) * 100%),
     var(--card-light),
@@ -931,22 +913,28 @@ main {
 }
 
 @media (hover: hover) {
-  .card:not(.card-soon):hover {
+  .card:hover .card-plate {
     filter: var(--card-slab-glow);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .card:not(.card-soon):focus-within {
+  .card:focus-within {
     z-index: 1;
+  }
+
+  .card:focus-within .card-plate {
     transform: perspective(900px) translateZ(12px);
     filter: var(--card-slab-lifted);
   }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .card:not(.card-soon):hover {
+  .card:hover {
     z-index: 1;
+  }
+
+  .card:hover .card-plate {
     transform: perspective(900px) translateZ(12px)
       rotateX(calc(var(--pointer-y, 0) * 12deg))
       rotateY(calc(var(--pointer-x, 0) * -12deg));
@@ -954,7 +942,7 @@ main {
     transition-duration: 0.12s;
   }
 
-  .card:not(.card-soon):hover::before {
+  .card:hover .card-plate::before {
     opacity: 1;
   }
 }
@@ -2090,17 +2078,6 @@ main {
   border-radius: 50%;
 }
 
-/* "Coming soon": a dashed grey socket and drawing that never light up. */
-.glyph-soon {
-  border-style: dashed;
-  border-color: var(--key-border);
-  box-shadow: none;
-}
-
-.glyph-soon :is(.glyph-line, .glyph-mark, .glyph-line-dot, .glyph-mark-dot) {
-  stroke: var(--muted);
-}
-
 /* Beside a name (the question header, the recap, "Read the primer first"): no socket, about the size of the text,
    sitting on the line with a small gap after it (a margin, because a flex box drops a typed space). */
 .glyph-inline {
@@ -2111,25 +2088,25 @@ main {
 
 /* Lit: with keyboard focus inside a card, on a focused or pressed primer tile, and under the pointer, the orange
    detail brightens and the glow grows. Only colours change, never the card link, so nothing moves. */
-.card:not(.card-soon):focus-within .glyph-socket,
+.card:focus-within .glyph-socket,
 .primer-tile:focus-visible .glyph-socket,
 .primer-tile:active .glyph-socket {
   box-shadow: 0 0 14px 2px var(--card-glow);
 }
 
-.card:not(.card-soon):focus-within :is(.glyph-mark, .glyph-mark-dot),
+.card:focus-within :is(.glyph-mark, .glyph-mark-dot),
 .primer-tile:focus-visible :is(.glyph-mark, .glyph-mark-dot),
 .primer-tile:active :is(.glyph-mark, .glyph-mark-dot) {
   stroke: var(--glyph-mark-lit);
 }
 
 @media (hover: hover) {
-  .card:not(.card-soon):hover .glyph-socket,
+  .card:hover .glyph-socket,
   .primer-tile:hover .glyph-socket {
     box-shadow: 0 0 14px 2px var(--card-glow);
   }
 
-  .card:not(.card-soon):hover :is(.glyph-mark, .glyph-mark-dot),
+  .card:hover :is(.glyph-mark, .glyph-mark-dot),
   .primer-tile:hover :is(.glyph-mark, .glyph-mark-dot) {
     stroke: var(--glyph-mark-lit);
   }
@@ -2280,12 +2257,202 @@ main {
   35%, 100% { transform: translateX(100%); }
 }
 
+/* A challenge card's bottom row: its facts, then a small arrow key at the right. The row is never positioned, so
+   the link's card-wide layer still covers the whole card. On phones the row melts away (display: contents) and the
+   compact card grid places the facts and the link as before. */
+.card-foot {
+  display: contents;
+}
+
+@media (min-width: 600px) {
+  .card .card-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto; /* the free space goes above it, so a row of cards lines up its facts */
+    position: static;
+  }
+
+  .card .card-foot .card-facts {
+    flex: 1;
+    margin: 0;
+    position: relative; /* above the card's picture, like the card's other words */
+  }
+
+  .card .card-foot .card-facts li {
+    padding: 2px 8px; /* so "Intermediate" and "8 questions" fit beside the key on a 3-column card */
+  }
+
+  .card .card-foot .button-link {
+    flex: none;
+    margin: 0;
+  }
+
+  .card .card-foot .key-face {
+    min-height: 32px;
+    padding: 4px 13px;
+  }
+}
+
+/* The primer board: the primer tiles in one column per level (built by app.js). Each column's heading is the level's
+   name in its badge colour (--track) over a line of the same colour, and how many primers it has. Three columns
+   from 880px; below that the groups stack, with their tiles two-up on tablets. */
+.primer-column {
+  --track: var(--link); /* a level with no colour of its own */
+}
+
+.primer-column[data-level="Beginner"] {
+  --track: var(--badge-text);
+}
+
+.primer-column[data-level="Intermediate"] {
+  --track: var(--badge-mid-text);
+}
+
+.primer-column[data-level="Advanced"] {
+  --track: var(--accent-2);
+}
+
+.primer-board {
+  display: grid;
+  gap: 24px 20px;
+}
+
+@media (min-width: 880px) {
+  .primer-board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.primer-column-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--track);
+  color: var(--track);
+  font-size: 1.125rem;
+}
+
+.primer-column-count {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.primer-column-list {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 600px) and (max-width: 879px) {
+  .primer-column-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .primer-column-list > :last-child:nth-child(2n + 1) {
+    grid-column: span 2; /* alone on its row: fill it */
+  }
+}
+
+/* A lab card's "Goes with" line: the challenges that offer the lab, as small chips with their icons. They are plain
+   text, not links: the whole card is already the lab's link. */
+.lab-goes-with {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 16px;
+  font-size: 0.8125rem;
+}
+
+.lab-goes-label {
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+.lab-goes-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--link);
+}
+
+/* The labs are a bento: the first lab is the feature card (app.js adds lab-feature), with a bigger icon, title and
+   summary, and its picture at 1.6 times (at the cards' usual faintness, so the title stays readable). The lab grid
+   puts its spare room in the first row instead of the last, so the feature card leads: with two labs left over, the
+   first two share the first row (three of the six columns each); with one, the feature card takes the whole row.
+   On two columns an odd count gives the feature card the whole first row. */
+@media (min-width: 600px) {
+  .lab-feature .card-icon {
+    --socket-size: 64px;
+    --glyph-size: 40px;
+    --glyph-weight: 1.5;
+  }
+
+  .lab-feature .card-title {
+    font-size: 1.625rem;
+  }
+
+  .lab-feature .card-summary {
+    max-width: 30em;
+    font-size: 1.0625rem;
+  }
+
+  .lab-feature .card-scene {
+    transform: scale(1.6);
+    transform-origin: top right;
+  }
+
+  .lab-feature .button-link {
+    align-self: flex-start;
+    width: 14rem;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 879px) {
+  .lab-list > :first-child:nth-last-child(2n + 1) {
+    grid-column: span 2; /* an odd count: the feature card takes the first row */
+  }
+}
+
+@media (min-width: 880px) {
+  .lab-list > :first-child:nth-last-child(3n + 1) {
+    grid-column: span 6; /* one left over: the feature card takes the first row */
+  }
+
+  .lab-list > :first-child:nth-last-child(3n + 2),
+  .lab-list > :nth-child(2):nth-last-child(3n + 1) {
+    grid-column: span 3; /* two left over: the first two share the first row */
+  }
+}
+
 /* On the first visit the cards slide in one after another (app.js gives each its position --i), starting after the
    welcome panel, the Challenges heading and the level filter. "backwards" only applies before the animation, so the
    hover lift still works. */
 .cards-enter > li {
   animation: card-in 0.4s ease-out backwards;
   animation-delay: calc(0.85s + var(--i, 0) * 50ms);
+}
+
+/* The primer columns: their tiles slide in the same way, and each column's heading rises in just before its first
+   tile (app.js gives it that tile's position, --first). */
+.cards-enter .primer-column-list > li {
+  animation: card-in 0.4s ease-out backwards;
+  animation-delay: calc(0.85s + var(--i, 0) * 50ms);
+}
+
+.cards-enter .primer-column-head {
+  animation: card-in 0.3s ease-out backwards;
+  animation-delay: calc(0.75s + var(--first, 0) * 50ms);
 }
 
 @keyframes card-in {
@@ -2726,6 +2893,8 @@ main {
 /* The front page's entrance (the welcome panel's, the section headings' and filter's, then the cards') waits while
    the opening is in the page (paused in its delay, so nothing has appeared yet), and plays once app.js removes it. */
 body:has(#opening) .cards-enter > li,
+body:has(#opening) .cards-enter .primer-column-list > li,
+body:has(#opening) .cards-enter .primer-column-head,
 body:has(#opening) .sections-enter .section-title,
 body:has(#opening) .sections-enter .section-title::after,
 body:has(#opening) .sections-enter .section-intro,
@@ -2736,17 +2905,6 @@ body:has(#opening) .hero-enter::after,
 body:has(#opening) .hero-enter .card-scene,
 body:has(#opening) .hero-enter .hero-content > * {
   animation-play-state: paused;
-}
-
-/* "Coming soon" is an empty slot: a panel the colour of the page with a dashed top line. It is filled, not
-   see-through, because the card's orange-brown outline is painted behind the panel and would show through. */
-.card-soon {
-  color: var(--muted);
-}
-
-.card-soon::after {
-  background: var(--bg);
-  border-top-style: dashed;
 }
 
 /* Compact cards on phones (under 600px). One card per row would make the front page very tall, so each card
@@ -2763,9 +2921,8 @@ body:has(#opening) .hero-enter .hero-content > * {
     gap: 12px; /* 6px of the card's slab edge, then 6px of air */
   }
 
-  /* Plain .card (not .challenge-grid .card), so .card[hidden] { display: none } still wins and the level filter
-     keeps working. The parts are placed by name; the picture is never given a grid place, so it stays against the
-     card's top-right corner. */
+  /* The parts are placed by name; the picture is never given a grid place, so it stays against the card's top-right
+     corner. */
   .card {
     display: grid;
     grid-template:
@@ -2799,6 +2956,13 @@ body:has(#opening) .hero-enter .hero-content > * {
 
   /* A lab card's summary is its last row, so it leaves room on the right for the chevron. */
   .card .card-summary:has(+ .button-link) {
+    padding-right: 24px;
+  }
+
+  /* A lab's "Goes with" line takes the facts row (lab cards have no facts), leaving room for the chevron. */
+  .card .lab-goes-with {
+    grid-area: facts;
+    margin: 8px 0 0;
     padding-right: 24px;
   }
 
@@ -5187,8 +5351,8 @@ summary:focus-visible {
     content: none;
   }
 
-  /* Icons: browsers don't recolour SVG lines, so they take the text colour (!important: in every state, lit and
-     "coming soon" included). The socket's border and background are system colours here already. */
+  /* Icons: browsers don't recolour SVG lines, so they take the text colour (!important: in every state, lit
+     included). The socket's border and background are system colours here already. */
   .glyph-line,
   .glyph-mark,
   .glyph-line-dot,
@@ -5199,18 +5363,11 @@ summary:focus-visible {
   /* HUD cards and their slanted keys are drawn with painted corners, cut layers and drop-shadows, which this mode
      can't recolour, so here they go back to plain boxes with the system's own outline colours. */
   .card {
-    filter: none !important; /* !important: in every state, lifted and tilted included */
     border: 1px solid CanvasText;
-    background: none;
   }
 
-  .card-soon {
-    border-style: dashed;
-  }
-
-  .card::before,
-  .card::after {
-    content: none;
+  .card .card-plate {
+    display: none; /* in every state, lifted and tilted included */
   }
 
   .card .button-link {
