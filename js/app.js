@@ -241,7 +241,8 @@ function createLabCard(lab) {
   open.className = "button-link";
   open.href = "#lab-" + lab.id;
   open.append(cardKey("Open lab"));
-  open.setAttribute("aria-label", "Open " + lab.title);
+  // The name starts with the words on the key, so voice control ("click Open lab") still finds it.
+  open.setAttribute("aria-label", "Open lab: " + lab.title);
 
   card.append(icon, title, summary, open);
   if (lab.scene) {
@@ -324,7 +325,8 @@ function setUpHero() {
 
 // The opening scene (two vault doors that part, drawn by CSS) plays on every page load. When it ends it is removed,
 // so nothing is left on top of the page and the cards' entrance can start; a click, tap or key press removes it
-// straight away. The key still does its usual job (Tab still moves on).
+// straight away. The key still does its usual job (Tab still moves on). A shared link (an address with a #, such as
+// #spot-the-phish) skips straight to the doors opening, so the page someone sent shows sooner.
 function setUpOpening() {
   if (!opening) {
     return;
@@ -332,6 +334,20 @@ function setUpOpening() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     opening.remove(); // no scene (CSS hides it), so don't keep it in the page
     return;
+  }
+  // Every part of the scene starts with the page and waits out its own delay, so moving each animation's clock to
+  // the moment the doors start (--opening-doors in style.css, such as "1.85s") shows the scene as it is then.
+  function skipToDoors() {
+    const doors = getComputedStyle(opening).getPropertyValue("--opening-doors").trim();
+    const doorsMs = parseFloat(doors) * (doors.endsWith("ms") ? 1 : 1000);
+    if (isNaN(doorsMs) || !opening.getAnimations) {
+      return; // an older browser just plays the whole scene
+    }
+    opening.getAnimations({ subtree: true }).forEach(function (animation) {
+      if ((animation.currentTime || 0) < doorsMs) { // never rewind, if the page was slow to load
+        animation.currentTime = doorsMs;
+      }
+    });
   }
   function endOpening() {
     opening.remove();
@@ -345,6 +361,30 @@ function setUpOpening() {
   });
   document.addEventListener("pointerdown", endOpening);
   document.addEventListener("keydown", endOpening);
+  if (location.hash.length > 1) {
+    skipToDoors();
+  }
+  // On a slow connection this script can run after the scene has already ended (CSS hides it at --opening-end),
+  // when no one was listening for its end: remove it now, or the front page's entrance would wait for a click.
+  if (getComputedStyle(opening).visibility === "hidden") {
+    endOpening();
+  }
+}
+
+// Another website could show this one inside a frame and lay invisible buttons over it, so students click
+// something they can't see ("clickjacking"). Usually a server header forbids frames, but GitHub Pages can't send
+// one, so here the page checks for itself: inside a frame it hides the site (the .framed rules in style.css) and
+// shows only a link that opens it in its own tab. To allow other sites to show CyberQuest, delete this function and
+// its call at the end of this file.
+function setUpFrameGuard() {
+  if (window.self === window.top) {
+    return;
+  }
+  document.documentElement.classList.add("framed");
+  const notice = document.getElementById("framed-notice");
+  document.getElementById("framed-link").href = location.href;
+  notice.hidden = false;
+  document.getElementById("framed-heading").focus();
 }
 
 // The banner's Pause motion button stops everything that moves by itself and repeats (the card pictures, the keys'
@@ -543,3 +583,4 @@ renderHome();
 setUpLevelFilter();
 window.addEventListener("hashchange", route);
 route(); // also handles links that open a challenge directly
+setUpFrameGuard(); // last, so its heading keeps the focus route() gave the front page

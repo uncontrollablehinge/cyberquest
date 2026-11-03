@@ -448,7 +448,10 @@ LABS.push({
     const firewall = document.createElement("section");
     firewall.className = "firewall-box";
     const firewallTitle = document.createElement("h3");
-    firewallTitle.textContent = "🧱 Firewall";
+    const brick = document.createElement("span");
+    brick.setAttribute("aria-hidden", "true"); // screen readers would say "brick"
+    brick.textContent = "🧱 ";
+    firewallTitle.append(brick, "Firewall");
     const ruleList = document.createElement("ol");
     ruleList.className = "firewall-rules";
     const addButton = button("Add rule", "button-link secondary");

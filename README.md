@@ -64,3 +64,7 @@ js/background.js      the digital rain behind the site
 ## Deployment
 
 Turn on GitHub Pages (Settings → Pages → deploy from the `main` branch, root folder) and it serves the files as-is. Keep paths relative (`css/style.css`, not `/css/style.css`) so the site works under `/cyberquest/`.
+
+**Search engines and bots:** the site asks not to be listed in search results. A `<meta name="robots" content="noindex, ...">` tag in `index.html` does this wherever the site is hosted; delete it if you want people to find the site by searching. `robots.txt` also asks AI training crawlers and other bots to stay out, while still letting search engines read the noindex tag and chat apps show link previews. Bots only read `robots.txt` at the top of a domain, so it takes effect on a custom domain (or copied into your `<user>.github.io` repository), not under `/cyberquest/`. Both are requests that well-behaved bots follow; GitHub Pages can't block bots that ignore them. That needs a custom domain behind a service such as Cloudflare.
+
+**Frames:** the site refuses to run inside another website's frame (to stop "clickjacking", where a site lays invisible buttons over this one) and shows a link to open it in its own tab instead. This also stops it being embedded in a school's own pages; to allow that, delete `setUpFrameGuard` and its call in `js/app.js`.

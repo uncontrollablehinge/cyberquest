@@ -1,0 +1,30 @@
+# robots.txt: which bots may visit this site. Polite bots read it before they visit; bad bots ignore it,
+# so it is a request, not a lock.
+#
+# Bots only read robots.txt at the very top of a web address (example.com/robots.txt). On a GitHub Pages
+# project site (<user>.github.io/cyberquest/) this file sits one level down, so no bot reads it there. It
+# only works on a custom domain, or copied into the <user>.github.io repository. The noindex tag in
+# index.html works everywhere.
+
+# Search engines may fetch the page so they can read its noindex tag and leave it out of their results.
+# (Blocking them here would hide that tag from them, and a page other sites link to could still be listed
+# by its address alone.)
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: DuckDuckBot
+User-agent: YandexBot
+Allow: /
+
+# Chat apps and classroom tools may fetch the page to show a preview card when someone shares a link.
+User-agent: facebookexternalhit
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: Slackbot
+User-agent: Discordbot
+User-agent: WhatsApp
+Allow: /
+
+# Every other bot (AI training crawlers such as GPTBot, ClaudeBot, CCBot and Google-Extended, scrapers
+# and the rest) is asked to stay out.
+User-agent: *
+Disallow: /

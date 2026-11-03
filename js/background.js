@@ -26,18 +26,18 @@ const rainColour = getComputedStyle(document.documentElement).getPropertyValue("
 let rainColumns = [];
 let rainWidth = 0;
 let rainHeight = 0;
-let lastRainStepTime = 0;
+let rainLastStepTime = 0;
 let rainStepCount = 0;
 let rainRunning = false;
 
 // One falling drop. Each column has its own speed, so they don't fall in step.
-function newRainColumn(startRow) {
+function rainNewColumn(startRow) {
   return { row: startRow, speed: 0.3 + Math.random() * 0.7, lastDrawnRow: null };
 }
 
 // Makes the canvas match the window, sharp on high-density screens. Changing a canvas's size clears it,
 // so a still picture is drawn again afterwards.
-function fitRainToWindow() {
+function rainFitToWindow() {
   const ratio = window.devicePixelRatio || 1;
   rainWidth = rainCanvas.clientWidth; // its size on screen (window.innerWidth would include the scrollbar)
   rainHeight = rainCanvas.clientHeight;
@@ -52,7 +52,7 @@ function fitRainToWindow() {
   while (rainColumns.length < count) {
     // New columns start at random heights - some already on screen, so the rain shows straight away,
     // and some above the top, so they arrive at different times.
-    rainColumns.push(newRainColumn((Math.random() * 2 - 1) * rows));
+    rainColumns.push(rainNewColumn((Math.random() * 2 - 1) * rows));
   }
   rainColumns.length = count;
   for (const column of rainColumns) {
@@ -95,7 +95,7 @@ function rainPaused() {
 }
 
 // For reduced motion: build a settled picture in one go and leave it still.
-function drawStillRain() {
+function rainDrawStill() {
   rainPen.clearRect(0, 0, rainWidth, rainHeight);
   for (let i = 0; i < RAIN_STILL_STEPS; i += 1) {
     rainStep();
@@ -103,37 +103,50 @@ function drawStillRain() {
 }
 
 // Runs about 60 times a second while the tab is visible (the browser pauses it in hidden tabs),
-// but only draws a step every RAIN_STEP_TIME ms, and none while motion is paused (so it carries on when resumed).
-function animateRain(time) {
-  if (rainLessMotion.matches) {
+// but only draws a step every RAIN_STEP_TIME ms. While motion is paused (or reduced) it stops asking for
+// frames at all, so a paused page does no work; the rain stays where it is and carries on when resumed.
+// (A long gap before resuming still gives just one step, because each frame draws at most one.)
+function rainAnimate(time) {
+  if (rainLessMotion.matches || rainPaused()) {
     rainRunning = false;
     return;
   }
-  if (time - lastRainStepTime >= RAIN_STEP_TIME && !rainPaused()) {
-    lastRainStepTime = time;
+  if (time - rainLastStepTime >= RAIN_STEP_TIME) {
+    rainLastStepTime = time;
     rainStep();
   }
-  requestAnimationFrame(animateRain);
+  requestAnimationFrame(rainAnimate);
 }
 
-// Starts the rain moving, or draws the still picture for reduced motion.
-function startRain() {
+// Starts the rain moving, or draws the still picture for reduced motion. While motion is paused it
+// leaves the picture as it is. rainRunning makes sure only one loop ever runs.
+function rainStart() {
   if (rainLessMotion.matches) {
-    drawStillRain();
+    rainDrawStill();
     return;
   }
-  if (!rainRunning) {
+  if (!rainRunning && !rainPaused()) {
     rainRunning = true;
-    requestAnimationFrame(animateRain);
+    requestAnimationFrame(rainAnimate);
   }
 }
 
-fitRainToWindow();
-startRain();
-window.addEventListener("resize", function () {
-  fitRainToWindow(); // this clears the canvas, so a still picture is drawn when the rain isn't moving
-  if (rainLessMotion.matches || rainPaused()) {
-    drawStillRain();
+// The Pause motion button only changes the class on <html> (it doesn't know the rain exists),
+// so the rain watches that class itself and starts again when motion-paused goes away.
+// (Pausing needs nothing here: the loop sees the class on its next frame and stops.)
+const rainPauseWatcher = new MutationObserver(function () {
+  if (!rainLessMotion.matches && !rainPaused()) {
+    rainStart();
   }
 });
-rainLessMotion.addEventListener("change", startRain); // follow the device setting if it changes while the page is open
+
+rainFitToWindow();
+rainStart();
+rainPauseWatcher.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+window.addEventListener("resize", function () {
+  rainFitToWindow(); // this clears the canvas, so a still picture is drawn when the rain isn't moving
+  if (rainLessMotion.matches || rainPaused()) {
+    rainDrawStill();
+  }
+});
+rainLessMotion.addEventListener("change", rainStart); // follow the device setting if it changes while the page is open

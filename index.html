@@ -11,6 +11,13 @@
   <title>CyberQuest – Cybersecurity challenges</title>
   <meta name="description" content="Free cybersecurity quizzes and hands-on labs for beginners. Spot phishing, build strong passwords, set firewall rules and more. No sign-up, and nothing you type leaves the page.">
   <meta name="theme-color" content="#0b0b0e">
+  <!-- Keeps the site out of search results: well-behaved search engines and bots read this and don't list the
+       page ("noindex"), follow its links ("nofollow"), keep a copy ("noarchive") or list its pictures
+       ("noimageindex"). It is a request, not a lock: bad bots ignore it. robots.txt asks the same of bots that
+       crawl. Delete this line if you want people to find the site by searching. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+  <!-- Never tell other sites which page a student came from: the browser sends no "referrer" with any request. -->
+  <meta name="referrer" content="no-referrer">
   <!-- What a shared link shows in chat apps and classroom tools. Unlike the site's own files, these
        must be full web addresses, because they are read by other websites. -->
   <meta property="og:type" content="website">
@@ -22,6 +29,12 @@
   <meta property="og:image:alt" content="The CyberQuest shield logo">
   <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="css/style.css">
+  <!-- The fonts the front page uses, fetched straight away instead of after the stylesheet is read, so the text
+       doesn't change font a moment after it appears. (crossorigin is needed for fonts, even from this site.) -->
+  <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-hyperlegible-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <!-- The site icon: CyberQuest's Sentinel shield (icon.svg). icon-32.png and apple-touch-icon.png (180 x 180,
        on the dark background) are icon.svg drawn by a browser at those sizes, for browsers that can't
        show SVG icons and for phone home screens. -->
@@ -35,7 +48,8 @@
 
   <!-- Decoration only: the opening scene. On every page load the Sentinel shield turns in on the seam between two
        vault doors, scans, unlocks, and the doors swing open to show the site (css/style.css plays it; app.js removes
-       it when it ends, or straight away on a click, tap or key press). -->
+       it when it ends, or straight away on a click, tap or key press; a link to a challenge, primer or lab skips straight
+       to the doors opening). -->
   <div id="opening" class="opening" aria-hidden="true">
     <div class="opening-door opening-door-left"></div>
     <div class="opening-door opening-door-right"></div>
@@ -89,6 +103,15 @@
       </div>
       <span class="opening-light"></span>
     </div>
+  </div>
+
+  <!-- Shown instead of the site when another website shows it inside a frame (app.js decides). A frame lets that
+       site lay invisible buttons over ours and trick students into clicking them ("clickjacking"), so the site
+       only runs in its own tab. -->
+  <div id="framed-notice" class="framed-notice" hidden>
+    <h1 id="framed-heading" tabindex="-1">CyberQuest opens in its own tab</h1>
+    <p>For safety, CyberQuest doesn't run inside other websites.</p>
+    <p><a id="framed-link" class="button-link" href="#" target="_blank" rel="noopener">Open CyberQuest</a></p>
   </div>
 
   <!-- The banner: the Sentinel logo and name (a link to the front page), then where the student is -
@@ -236,10 +259,12 @@
 
           <div class="question-answer">
             <div id="options" class="options"></div>
-            <!-- Shown after answering: whether it was right, why, and the button to go on -->
+            <!-- Shown after answering: whether it was right, why, and the button to go on. The feedback appears at the
+                 same moment the focus moves to the button, which can cut its announcement short, so the button is also
+                 described by it: screen readers read "Next question" and then the feedback. -->
             <div id="feedback-card" class="feedback-card" hidden>
               <div id="feedback" class="feedback" aria-live="polite"></div>
-              <button id="next-button">Next question</button>
+              <button id="next-button" aria-describedby="feedback">Next question</button>
             </div>
           </div>
         </div>

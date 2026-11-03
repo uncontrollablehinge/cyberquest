@@ -199,9 +199,13 @@ const CARD_SCENES = {
       sceneShape("path", { d: "M3.5 8 V5 a3.5 3.5 0 0 1 7 0 V8" }, "scene-shackle"),
       sceneShape("rect", { x: 1, y: 8, width: 12, height: 9, rx: 1.5 })
     );
+    // The outer span is a window that slides over the text to uncover it letter by letter (see the CSS).
     const address = document.createElement("span");
     address.className = "scene-typed";
-    address.textContent = "https://shop.example";
+    const addressText = document.createElement("span");
+    addressText.className = "scene-typed-text";
+    addressText.textContent = "https://shop.example";
+    address.appendChild(addressText);
     bar.append(padlock, address);
     container.appendChild(bar);
   },
@@ -323,7 +327,10 @@ const CARD_SCENES = {
       svg.appendChild(sceneShape("circle", { cx: 112 + i * 12, cy: 26, r: 3.5 }, "scene-password-dot"));
     }
     svg.appendChild(sceneShape("rect", { x: 106, y: 46, width: 96, height: 10, rx: 5 }, "scene-meter-track"));
-    svg.appendChild(sceneShape("rect", { x: 106, y: 46, width: 96, height: 10, rx: 5 }, "scene-meter-fill"));
+    // One bar per colour, green on top; CSS fades between them as the meter fills.
+    for (const colour of ["red", "amber", "green"]) {
+      svg.appendChild(sceneShape("rect", { x: 106, y: 46, width: 96, height: 10, rx: 5 }, "scene-meter-fill scene-meter-" + colour));
+    }
   },
 
   // Web Address Inspector: a web address splits into its parts, and the real site name lights up.
@@ -334,6 +341,13 @@ const CARD_SCENES = {
       const part = document.createElement("span");
       part.className = className;
       part.textContent = text;
+      if (className === "scene-part-real") {
+        // An underlined copy laid over the name, which CSS fades in to light it up.
+        const lit = document.createElement("span");
+        lit.className = "scene-part-lit";
+        lit.textContent = text;
+        part.appendChild(lit);
+      }
       parts.appendChild(part);
     }
     container.appendChild(parts);
