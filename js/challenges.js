@@ -16,7 +16,7 @@
 //   scene          (optional) a small moving picture for the card, from js/card-scenes.js, e.g. "phish"
 //   title          the challenge name
 //   summary        one short line for the card
-//   difficulty     "Beginner", "Intermediate" or "Advanced" (its card goes in that level's band; see LEVEL_TRACKS)
+//   difficulty     "Beginner", "Intermediate" or "Advanced"
 //   intro          1-2 sentences shown before the questions start
 //   disclaimer     (optional) small print, e.g. "All emails in this quiz are made up."
 //   recapTitle     heading for the list of key points on the results screen
@@ -80,26 +80,3 @@
 // (use made-up names and .example web and email addresses).
 
 const CHALLENGES = [];
-
-// LEVEL TRACKS
-//
-// The front page groups the challenge cards into one band per difficulty, in the order the levels first appear
-// in the card order (so keep each level's challenge scripts together). Each band shows its level's name and how
-// many challenges it has, plus these words if the level has an entry here:
-//   tag    a short label after the name, e.g. "Start here"
-//   blurb  one line under the heading saying what the band covers
-// A new level with no entry still gets its own band, with just its name and count.
-const LEVEL_TRACKS = {
-  Beginner: {
-    tag: "Start here",
-    blurb: "The everyday basics: emails, passwords and staying safe online."
-  },
-  Intermediate: {
-    tag: "Level up",
-    blurb: "How defenders think: access, malware, networks and secrets."
-  },
-  Advanced: {
-    tag: "Go deeper",
-    blurb: "Real-world skills: web risks, AI tricks, logs and code review."
-  }
-};

@@ -167,21 +167,8 @@
         <span class="level-filter-label" aria-hidden="true">Show:</span>
       </div>
       <p id="level-status" class="visually-hidden" aria-live="polite"></p>
-      <!-- The challenges, one band per level (app.js builds them here from js/challenges.js) -->
-      <div id="level-tracks" class="level-tracks cards-enter"></div>
-      <!-- The Sentinel Gauntlet, the final round after every level (app.js adds its card and step number) -->
-      <div id="final-round" class="level-track final-round cards-enter">
-        <div class="track-head">
-          <span id="final-round-step" class="track-step" aria-hidden="true"></span>
-          <div class="track-words">
-            <div class="track-title-row">
-              <h3 class="track-title">Final round</h3>
-              <p class="track-tag">Mixed · every level</p>
-            </div>
-          </div>
-        </div>
-        <ul id="gauntlet-list" class="challenge-grid"></ul>
-      </div>
+      <!-- The challenges, then the Sentinel Gauntlet as the last card (app.js adds them) -->
+      <ul id="challenge-list" class="challenge-grid cards-enter"></ul>
 
       <!-- Primers: a reading tile for each challenge with a primer (app.js adds them and shows this block when there
            is at least one) -->
