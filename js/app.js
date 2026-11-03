@@ -5,6 +5,10 @@ const homeScreen = document.getElementById("home-screen");
 const homeHeading = document.getElementById("home-heading");
 const challengeList = document.getElementById("challenge-list");
 const comingSoonCard = document.getElementById("coming-soon");
+const levelTracks = document.getElementById("level-tracks");
+const finalRound = document.getElementById("final-round");
+const finalRoundStep = document.getElementById("final-round-step");
+const gauntletList = document.getElementById("gauntlet-list");
 const labsComingSoonCard = document.getElementById("labs-coming-soon");
 const primersBlock = document.getElementById("primers");
 const primerList = document.getElementById("primer-list");
@@ -179,7 +183,7 @@ function createCard(challenge) {
   icon.setAttribute("aria-hidden", "true"); // the icon is decoration, so screen readers skip it
   icon.appendChild(glyphIcon(challenge.icon)); // its line drawing, from js/glyphs.js
 
-  const title = document.createElement("h3");
+  const title = document.createElement("h4"); // under its band's heading (h3)
   title.className = "card-title";
   title.textContent = challenge.title;
 
@@ -203,14 +207,20 @@ function createCard(challenge) {
   });
 
   // A normal link to the challenge's address, e.g. "#spot-the-phish". CSS stretches it over the whole card,
-  // so clicking anywhere on the card opens the challenge.
+  // so clicking anywhere on the card opens the challenge. Its key is a small arrow beside the facts; its name
+  // still starts with "Start".
   const start = document.createElement("a");
   start.className = "button-link";
   start.href = "#" + challenge.id;
-  start.append(cardKey("Start"));
+  start.append(cardKey("→"));
   start.setAttribute("aria-label", "Start " + challenge.title);
 
-  card.append(icon, title, summary, facts, start);
+  // The facts and the key share the card's bottom row (on phones, CSS lays them out as before).
+  const foot = document.createElement("div");
+  foot.className = "card-foot";
+  foot.append(facts, start);
+
+  card.append(icon, title, summary, foot);
   if (challenge.scene) {
     addScene(card, challenge.scene);
   }
@@ -400,24 +410,105 @@ function setUpMotionButton() {
   });
 }
 
-// Adds a card for every challenge, a tile for every primer and a card for every lab. insertBefore keeps each
-// "coming soon" last. Each gets its position (--i) so CSS can slide them in one after another.
-function renderHome() {
-  CHALLENGES.forEach(function (challenge, index) {
-    const card = createCard(challenge);
-    card.dataset.level = challenge.difficulty; // for the level filter (the Gauntlet has none, so it always shows)
-    card.style.setProperty("--i", index);
-    challengeList.insertBefore(card, comingSoonCard);
+// The levels the challenges use, in the order they first appear in the card order (e.g. Beginner, Intermediate,
+// Advanced). The front page's bands and the level filter both use it, so they always match.
+function challengeLevels() {
+  const levels = [];
+  CHALLENGES.forEach(function (challenge) {
+    if (!levels.includes(challenge.difficulty)) {
+      levels.push(challenge.difficulty);
+    }
   });
-  // The Sentinel Gauntlet (js/gauntlet.js) mixes questions from every challenge, so its card comes after theirs.
+  return levels;
+}
+
+// A band's step number with two digits: 1 → "01".
+function trackNumber(number) {
+  return String(number).padStart(2, "0");
+}
+
+// Builds a band's heading: its step number, the level's name, its tag and count, and a one-line blurb. The tag and
+// blurb come from LEVEL_TRACKS (js/challenges.js); a level without an entry shows just its name and count.
+function createTrackHead(level, number, count) {
+  const words = LEVEL_TRACKS[level] || {};
+  const head = document.createElement("div");
+  head.className = "track-head";
+
+  const step = document.createElement("span");
+  step.className = "track-step";
+  step.setAttribute("aria-hidden", "true"); // the order is shown by the page itself
+  step.textContent = trackNumber(number);
+
+  const title = document.createElement("h3");
+  title.className = "track-title";
+  title.textContent = level;
+
+  const tag = document.createElement("p");
+  tag.className = "track-tag";
+  const countText = count + (count === 1 ? " challenge" : " challenges");
+  tag.textContent = words.tag ? words.tag + " · " + countText : countText;
+
+  const row = document.createElement("div");
+  row.className = "track-title-row";
+  row.append(title, tag);
+
+  const text = document.createElement("div");
+  text.className = "track-words";
+  text.append(row);
+  if (words.blurb) {
+    const blurb = document.createElement("p");
+    blurb.className = "track-blurb";
+    blurb.textContent = words.blurb;
+    text.append(blurb);
+  }
+
+  head.append(step, text);
+  return head;
+}
+
+// Adds the challenges in one band per level, then the Sentinel Gauntlet as the final round, a tile for every primer
+// and a card for every lab. Each card and tile gets its position in the page (--i) so CSS can slide them in one
+// after another, and each band's heading its first card's position (--first), so it rises in just before it.
+function renderHome() {
+  let position = 0;
+  const levels = challengeLevels();
+  levels.forEach(function (level, index) {
+    const challenges = CHALLENGES.filter(function (challenge) {
+      return challenge.difficulty === level;
+    });
+    // The last band uses the page's own list, which ends with "coming soon"; the others get a new list.
+    const isLast = index === levels.length - 1;
+    const list = isLast ? challengeList : document.createElement("ul");
+    list.className = "challenge-grid";
+    const head = createTrackHead(level, index + 1, challenges.length);
+    head.style.setProperty("--first", position);
+    challenges.forEach(function (challenge) {
+      const card = createCard(challenge);
+      card.style.setProperty("--i", position);
+      position += 1;
+      list.insertBefore(card, isLast ? comingSoonCard : null);
+    });
+
+    const track = document.createElement("div");
+    track.className = "level-track";
+    track.dataset.level = level; // for its colour and the level filter
+    track.append(head, list);
+    levelTracks.append(track);
+  });
+  comingSoonCard.style.setProperty("--i", position);
+  position += 1;
+
+  // The Sentinel Gauntlet (js/gauntlet.js) mixes questions from every level, so it is the final round, numbered
+  // after the last band.
+  finalRoundStep.textContent = trackNumber(levels.length + 1);
+  finalRound.querySelector(".track-head").style.setProperty("--first", position);
   const gauntletCard = createCard(GAUNTLET);
-  gauntletCard.style.setProperty("--i", CHALLENGES.length);
-  challengeList.insertBefore(gauntletCard, comingSoonCard);
-  comingSoonCard.style.setProperty("--i", CHALLENGES.length + 1);
+  gauntletCard.style.setProperty("--i", position);
+  position += 1;
+  gauntletList.append(gauntletCard);
 
   // Primers come next: a tile for each challenge that has one, in card order, before its "coming soon" card. One
   // running position keeps the entrance in page order.
-  let position = CHALLENGES.length + 2;
   homeScreen.style.setProperty("--first-primer", position); // the Primers heading enters just before its first tile
   const withPrimers = CHALLENGES.filter(function (challenge) {
     return challenge.primer;
@@ -447,11 +538,11 @@ function renderHome() {
   labsComingSoonCard.style.setProperty("--i", position);
 }
 
-// Shows only the challenge cards at this level ("All" shows every one). The Sentinel Gauntlet and "coming soon"
-// have no level, so they always show. Then tells screen readers what is shown.
+// Shows only the band for this level ("All" shows every band). The Sentinel Gauntlet's final round is outside the
+// bands, so it always shows. Then tells screen readers what is shown.
 function showLevel(level, count) {
-  for (const card of challengeList.querySelectorAll(".card[data-level]")) {
-    card.hidden = level !== "All" && card.dataset.level !== level;
+  for (const track of levelTracks.querySelectorAll(".level-track")) {
+    track.hidden = level !== "All" && track.dataset.level !== level;
   }
   if (level === "All") {
     levelStatus.textContent = "Showing all " + count + " challenges";
@@ -464,12 +555,7 @@ function showLevel(level, count) {
 // order), each with its count, all worked out from the challenges, so a new one is counted by itself. Exactly one
 // button is pressed. Nothing is saved, so every visit starts on "All".
 function setUpLevelFilter() {
-  const levels = [];
-  CHALLENGES.forEach(function (challenge) {
-    if (!levels.includes(challenge.difficulty)) {
-      levels.push(challenge.difficulty);
-    }
-  });
+  const levels = challengeLevels();
   const choices = ["All"].concat(levels);
   const buttons = choices.map(function (level, index) {
     const count = level === "All" ? CHALLENGES.length : CHALLENGES.filter(function (challenge) {
@@ -513,7 +599,8 @@ function openLab(lab) {
 function stopCardEntrance() {
   welcome.classList.remove("hero-enter");
   homeScreen.classList.remove("sections-enter");
-  challengeList.classList.remove("cards-enter");
+  levelTracks.classList.remove("cards-enter");
+  finalRound.classList.remove("cards-enter");
   primerList.classList.remove("cards-enter");
   labList.classList.remove("cards-enter");
 }

@@ -167,13 +167,30 @@
         <span class="level-filter-label" aria-hidden="true">Show:</span>
       </div>
       <p id="level-status" class="visually-hidden" aria-live="polite"></p>
-      <ul id="challenge-list" class="challenge-grid cards-enter">
-        <li id="coming-soon" class="card card-soon">
-          <p class="card-icon glyph-socket glyph-soon" data-glyph="soon-plus" aria-hidden="true"></p>
-          <h3 class="card-title">More challenges coming soon</h3>
-          <p class="card-summary">New topics are on the way – check back soon!</p>
-        </li>
-      </ul>
+      <!-- The challenges, one band per level (app.js builds them here from js/challenges.js). The last band uses this
+           list, so "More challenges coming soon" ends it. -->
+      <div id="level-tracks" class="level-tracks cards-enter">
+        <ul id="challenge-list" class="challenge-grid">
+          <li id="coming-soon" class="card card-soon">
+            <p class="card-icon glyph-socket glyph-soon" data-glyph="soon-plus" aria-hidden="true"></p>
+            <h4 class="card-title">More challenges coming soon</h4>
+            <p class="card-summary">New topics are on the way – check back soon!</p>
+          </li>
+        </ul>
+      </div>
+      <!-- The Sentinel Gauntlet, the final round after every level (app.js adds its card and step number) -->
+      <div id="final-round" class="level-track final-round cards-enter">
+        <div class="track-head">
+          <span id="final-round-step" class="track-step" aria-hidden="true"></span>
+          <div class="track-words">
+            <div class="track-title-row">
+              <h3 class="track-title">Final round</h3>
+              <p class="track-tag">Mixed · every level</p>
+            </div>
+          </div>
+        </div>
+        <ul id="gauntlet-list" class="challenge-grid"></ul>
+      </div>
 
       <!-- Primers: a reading tile for each challenge with a primer (app.js adds them before "coming soon" and
            shows this block when there is at least one) -->

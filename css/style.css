@@ -2137,6 +2137,8 @@ main {
 
 .card-title {
   margin: 8px 0 4px;
+  font-family: var(--font-heading);
+  font-size: 1.17em; /* an h3's size, so h4 card titles (in a band) and h3 lab titles match */
 }
 
 .card-summary {
@@ -2280,12 +2282,176 @@ main {
   35%, 100% { transform: translateX(100%); }
 }
 
+/* Level tracks: the challenges in one band per level (built by app.js), then the Sentinel Gauntlet as the final
+   round. Each band has a heading - a numbered step, the level's name in its badge colour, its tag and count, a thin
+   line to the edge and a one-line blurb - over its own grid of cards. */
+.level-track {
+  --track: var(--link); /* a level with no colour of its own, and the final round */
+  margin-top: 28px;
+}
+
+.level-tracks .level-track:first-child {
+  margin-top: 20px;
+}
+
+.level-track[data-level="Beginner"] {
+  --track: var(--badge-text);
+}
+
+.level-track[data-level="Intermediate"] {
+  --track: var(--badge-mid-text);
+}
+
+.level-track[data-level="Advanced"] {
+  --track: var(--accent-2);
+}
+
+.track-head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.track-step {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--track);
+  border-radius: 6px;
+  color: var(--track);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  box-shadow: 0 0 10px var(--card-glow);
+}
+
+.track-words {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The name and tag share a line that runs on to the edge (it wraps on narrow screens). */
+.track-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.track-title-row::after {
+  content: "";
+  flex: 1;
+  min-width: 2rem;
+  height: 1px;
+  align-self: center;
+  background: linear-gradient(to right, var(--track), transparent);
+  opacity: 0.6;
+}
+
+.track-title {
+  margin: 0;
+  color: var(--track);
+  font-size: 1.25rem;
+}
+
+.track-tag {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.track-blurb {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+
+/* A band's last row is always full: its last card stretches over the empty columns. ("Coming soon" ends the last
+   band and has its own rules, with the same result.) */
+@media (min-width: 600px) and (max-width: 879px) {
+  .level-track .card:last-child:nth-child(2n + 1) {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 880px) {
+  .level-track .card:last-child:nth-child(3n + 1) {
+    grid-column: span 3;
+  }
+
+  .level-track .card:last-child:nth-child(3n + 2) {
+    grid-column: span 2;
+  }
+}
+
+/* The Sentinel Gauntlet takes the final round's whole row. */
+.final-round .card {
+  grid-column: 1 / -1;
+}
+
+/* A challenge card's bottom row: its facts, then a small arrow key at the right. The row is never positioned, so
+   the link's card-wide layer still covers the whole card. On phones the row melts away (display: contents) and the
+   compact card grid places the facts and the link as before. */
+.card-foot {
+  display: contents;
+}
+
+@media (min-width: 600px) {
+  .card .card-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto; /* the free space goes above it, so a row of cards lines up its facts */
+    position: static;
+  }
+
+  .card .card-foot .card-facts {
+    flex: 1;
+    margin: 0;
+    position: relative; /* above the card's picture, like the card's other words */
+  }
+
+  .card .card-foot .card-facts li {
+    padding: 2px 8px; /* so "Intermediate" and "8 questions" fit beside the key on a 3-column card */
+  }
+
+  .card .card-foot .button-link {
+    flex: none;
+    margin: 0;
+  }
+
+  .card .card-foot .key-face {
+    min-height: 32px;
+    padding: 4px 13px;
+  }
+}
+
+@media (forced-colors: active) {
+  .track-title-row::after {
+    background: CanvasText;
+  }
+}
+
 /* On the first visit the cards slide in one after another (app.js gives each its position --i), starting after the
    welcome panel, the Challenges heading and the level filter. "backwards" only applies before the animation, so the
    hover lift still works. */
 .cards-enter > li {
   animation: card-in 0.4s ease-out backwards;
   animation-delay: calc(0.85s + var(--i, 0) * 50ms);
+}
+
+/* The challenge bands: their cards slide in the same way, and each band's heading rises in just before its first
+   card (app.js gives it that card's position, --first). */
+.cards-enter .challenge-grid > li {
+  animation: card-in 0.4s ease-out backwards;
+  animation-delay: calc(0.85s + var(--i, 0) * 50ms);
+}
+
+.cards-enter .track-head {
+  animation: card-in 0.3s ease-out backwards;
+  animation-delay: calc(0.75s + var(--first, 0) * 50ms);
 }
 
 @keyframes card-in {
@@ -2726,6 +2892,8 @@ main {
 /* The front page's entrance (the welcome panel's, the section headings' and filter's, then the cards') waits while
    the opening is in the page (paused in its delay, so nothing has appeared yet), and plays once app.js removes it. */
 body:has(#opening) .cards-enter > li,
+body:has(#opening) .cards-enter .challenge-grid > li,
+body:has(#opening) .cards-enter .track-head,
 body:has(#opening) .sections-enter .section-title,
 body:has(#opening) .sections-enter .section-title::after,
 body:has(#opening) .sections-enter .section-intro,
