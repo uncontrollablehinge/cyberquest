@@ -143,6 +143,16 @@ function addTilt(card) {
   card.addEventListener("pointermove", notePointer);
 }
 
+// Gives a front-page card its plate: the layer behind its words that draws the card's outline, panel, pointer light
+// and shadow, and is the part that tilts. Only the plate tilts, so the words on top stay sharp (a tilted layer is
+// redrawn as a picture, which blurs text). It is decoration, first in the card, before the scene.
+function addPlate(card) {
+  const plate = document.createElement("span");
+  plate.className = "card-plate";
+  plate.setAttribute("aria-hidden", "true");
+  card.prepend(plate);
+}
+
 // Makes a welcome-panel button jump to a list further down the front page: it scrolls the list's heading to the
 // top (smoothly, unless the student asks for less motion) and moves keyboard focus there. It doesn't change the
 // address, so the Back button works as before.
@@ -217,6 +227,7 @@ function createCard(challenge) {
   if (challenge.scene) {
     addScene(card, challenge.scene);
   }
+  addPlate(card);
   addSpeedControl(card);
   addTilt(card);
   return card;
@@ -293,6 +304,7 @@ function createLabCard(lab) {
   if (lab.scene) {
     addScene(card, lab.scene);
   }
+  addPlate(card);
   addSpeedControl(card);
   addTilt(card);
   return card;

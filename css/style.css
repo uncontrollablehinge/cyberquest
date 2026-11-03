@@ -852,28 +852,37 @@ main {
 }
 
 /* Cards are HUD panels, like the screens on a sci-fi console: the top-left and bottom-right corners are cut
-   off, a thin orange-brown outline runs all round and an orange line runs along the top. A cut (clip-path) would
-   also cut away anything drawn around the card, so the card itself stays an uncut box: it paints its outline as a
-   background that is see-through in the two corners, its panel is ::after (below), 1px inside, and its edge and
-   shadow are drop-shadows, which copy the shape the card paints. (The outline used to be drop-shadows too: it
-   looked the same, but made the front page about four times slower.) */
+   off, a thin orange-brown outline runs all round and an orange line runs along the top. All of that is drawn by
+   the card's plate (.card-plate, added by app.js), a layer behind the card's words. A cut (clip-path) would also cut
+   away anything drawn around it, so the plate stays an uncut box: it paints the outline as a background that is
+   see-through in the two corners, its panel is ::after (below), 1px inside, and its edge and shadow are
+   drop-shadows, which copy the shape it paints. (The outline used to be drop-shadows too: it looked the same, but
+   made the front page about four times slower.) */
 .card {
   display: flex;
   flex-direction: column;
   padding: 21px; /* 20px, plus the 1px outline */
-  /* The outline: two layers, each half the card's height, so each has only one corner to leave clear.
+  position: relative; /* so a card's scene and plate sit inside it */
+  z-index: 0; /* the card is its own layer, so its plate (z-index: -1) stays behind its words but inside the card */
+}
+
+/* The plate: the whole card's size, behind its words. It never catches clicks. */
+.card .card-plate {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  /* The outline: two layers, each half the plate's height, so each has only one corner to leave clear.
      A 135deg gradient measures from its corner along the diagonal, so the 18px cut is 18px x 0.7071 away. */
   background:
     linear-gradient(135deg, transparent calc(var(--hud-cut) * 0.7071), var(--border) 0) top / 100% 51% no-repeat,
     linear-gradient(-45deg, transparent calc(var(--hud-cut) * 0.7071), var(--border) 0) bottom / 100% 51% no-repeat;
   filter: var(--card-slab);
   transition: transform 0.4s ease-out, filter 0.4s ease-out;
-  position: relative; /* so a card's scene can sit at its top */
-  z-index: 0; /* the card is its own layer, so its panel (z-index: -1) stays behind its words but inside the card */
 }
 
 /* The panel itself, 1px inside the outline: the card's colour and orange top line, cut to the HUD shape. */
-.card::after {
+.card-plate::after {
   content: "";
   position: absolute;
   inset: 1px;
@@ -881,20 +890,19 @@ main {
   background: var(--card);
   border-top: 2px solid var(--accent);
   clip-path: var(--hud-shape);
-  pointer-events: none;
 }
 
-/* Cards are slabs: an outline, an orange-brown edge and a shadow at rest, all following the cut corners. A card that can be opened lifts towards the student
-   when its button has keyboard focus, and on devices that can point it also tilts so the corner nearest the
-   pointer comes forward, with a faint light under the pointer (app.js writes where the pointer is as
-   --pointer-x and --pointer-y, from -0.5 to 0.5). Only transform and filter change, so nothing else moves.
-   Students who ask for less motion, and touch screens, keep the still slab. */
-.card::before {
+/* Cards are slabs: an outline, an orange-brown edge and a shadow at rest, all following the cut corners. A card that
+   can be opened lifts towards the student when its button has keyboard focus, and on devices that can point it also
+   tilts so the corner nearest the pointer comes forward, with a faint light under the pointer (app.js writes where
+   the pointer is as --pointer-x and --pointer-y, from -0.5 to 0.5). Only the plate lifts and tilts: a turned layer
+   is redrawn as a picture, which blurs text, so the words stay flat and sharp on top. Only transform and filter
+   change, so nothing else moves. Students who ask for less motion, and touch screens, keep the still slab. */
+.card-plate::before {
   content: "";
   position: absolute;
   inset: 1px; /* over the panel, not the outline */
   clip-path: var(--hud-shape); /* so the cut corners never light up */
-  pointer-events: none;
   background: radial-gradient(
     circle 180px at calc(50% + var(--pointer-x, 0) * 100%) calc(50% + var(--pointer-y, 0) * 100%),
     var(--card-light),
@@ -905,7 +913,7 @@ main {
 }
 
 @media (hover: hover) {
-  .card:hover {
+  .card:hover .card-plate {
     filter: var(--card-slab-glow);
   }
 }
@@ -913,6 +921,9 @@ main {
 @media (prefers-reduced-motion: no-preference) {
   .card:focus-within {
     z-index: 1;
+  }
+
+  .card:focus-within .card-plate {
     transform: perspective(900px) translateZ(12px);
     filter: var(--card-slab-lifted);
   }
@@ -921,6 +932,9 @@ main {
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .card:hover {
     z-index: 1;
+  }
+
+  .card:hover .card-plate {
     transform: perspective(900px) translateZ(12px)
       rotateX(calc(var(--pointer-y, 0) * 12deg))
       rotateY(calc(var(--pointer-x, 0) * -12deg));
@@ -928,7 +942,7 @@ main {
     transition-duration: 0.12s;
   }
 
-  .card:hover::before {
+  .card:hover .card-plate::before {
     opacity: 1;
   }
 }
@@ -5349,14 +5363,11 @@ summary:focus-visible {
   /* HUD cards and their slanted keys are drawn with painted corners, cut layers and drop-shadows, which this mode
      can't recolour, so here they go back to plain boxes with the system's own outline colours. */
   .card {
-    filter: none !important; /* !important: in every state, lifted and tilted included */
     border: 1px solid CanvasText;
-    background: none;
   }
 
-  .card::before,
-  .card::after {
-    content: none;
+  .card .card-plate {
+    display: none; /* in every state, lifted and tilted included */
   }
 
   .card .button-link {
