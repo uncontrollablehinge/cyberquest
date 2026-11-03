@@ -220,7 +220,7 @@ header {
   overflow: hidden;
 }
 
-/* The site name, lined up with the content below (928px), then where the student is. */
+/* The site name, lined up with the content below (928px; 1168px from 1440px, see main), then where the student is. */
 .header-inner {
   display: flex;
   align-items: center;
@@ -448,6 +448,19 @@ main {
   max-width: 960px;
   margin: 0 auto;
   padding: 16px;
+}
+
+/* On big screens (1440px and wider) the page widens to 1200px, so cards, tiles and labs get room to breathe instead
+   of sitting in a column half the screen wide. The banner's content follows (1200 - 2 x 16px). Reading text keeps
+   its own cap (36em), so lines don't get longer. */
+@media (min-width: 1440px) {
+  main {
+    max-width: 1200px;
+  }
+
+  .header-inner {
+    max-width: 1168px;
+  }
 }
 
 .screen-narrow {
@@ -3020,6 +3033,15 @@ body:has(#opening) .hero-enter .hero-content > * {
   .card .card-scene {
     transform: scale(0.5);
     transform-origin: top right;
+    /* On a phone a long title runs right under the picture, so it is only a faint watermark at the far right: it
+       fades in across its left 60% (instead of 40px) and rests fainter (0.2, 0.3 when active). */
+    opacity: 0.2;
+    -webkit-mask-image: linear-gradient(to bottom, black 45%, transparent), linear-gradient(to right, transparent, black 60%);
+    mask-image: linear-gradient(to bottom, black 45%, transparent), linear-gradient(to right, transparent, black 60%);
+  }
+
+  .card:is(:hover, :focus-within) .card-scene {
+    opacity: 0.3;
   }
 }
 
@@ -4440,6 +4462,23 @@ summary:focus-visible {
   color: var(--link);
   font-size: 0.875rem;
   font-weight: 700;
+}
+
+/* The lab screen's panel: the question panel's HUD shape and orange top line, but filled with the page colour
+   (--bg), not --card. It hides the digital rain behind the lab's words, and the lab's own boxes (most are --card)
+   still stand out on it as they did on the page. Narrower padding on phones leaves the tools their room. */
+.lab-panel {
+  padding: 18px 20px 22px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  clip-path: polygon(var(--hud-cut) 0, 100% 0, 100% calc(100% - var(--hud-cut)), calc(100% - var(--hud-cut)) 100%, 0 100%, 0 var(--hud-cut));
+}
+
+@media (max-width: 599px) {
+  .lab-panel {
+    padding: 14px 10px 18px;
+  }
 }
 
 /* Labs: hands-on tools on their own screen.

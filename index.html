@@ -298,10 +298,13 @@
     <!-- Lab screen: one hands-on lab (app.js fills it; each lab builds its own tool) -->
     <section id="lab-screen" class="screen" hidden>
       <a href="#" class="back-link">← All challenges and labs</a>
-      <p id="lab-icon" class="big-icon glyph-socket glyph-round" aria-hidden="true"></p>
-      <h2 id="lab-title" tabindex="-1"></h2>
-      <p id="lab-intro"></p>
-      <div id="lab-body" class="lab-body"></div>
+      <!-- A panel in the page's own colour, so the digital rain never shows behind the lab's words -->
+      <div class="lab-panel">
+        <p id="lab-icon" class="big-icon glyph-socket glyph-round" aria-hidden="true"></p>
+        <h2 id="lab-title" tabindex="-1"></h2>
+        <p id="lab-intro"></p>
+        <div id="lab-body" class="lab-body"></div>
+      </div>
     </section>
   </main>
 
