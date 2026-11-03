@@ -813,10 +813,12 @@ main {
   display: none;
 }
 
-/* Every row is full: the last card (or tile) in a list stretches over its row's empty columns, whatever the count.
-   Its position among the shown items tells how many share its row ("of :not([hidden])" skips cards hidden by the
-   level filter, so the Sentinel Gauntlet, always last, still fills its row; a browser too old for it gives a
-   one-column card). */
+/* Every row is full, and a short row shares its spare room. From 880px the grid has six narrow columns and each card
+   takes two, so three cards fill a row; when the last row is short, its cards share the rest: two cards take three
+   columns each, and a lone card takes all six. On two columns a lone last card spans both (it has no neighbour to
+   share with). Positions are counted among the shown cards ("of :not([hidden])" skips cards hidden by the level
+   filter, so the Sentinel Gauntlet, always last, shares with whichever card is beside it; a browser too old for it
+   leaves the row short). The lab list shares its spare room in its first row instead (below), so it is left out. */
 @media (min-width: 600px) {
   .challenge-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -824,22 +826,28 @@ main {
 }
 
 @media (min-width: 600px) and (max-width: 879px) {
-  .challenge-grid > :last-child:nth-child(2n + 1 of :not([hidden])) {
+  .challenge-grid:not(.lab-list) > :last-child:nth-child(2n + 1 of :not([hidden])) {
     grid-column: span 2; /* alone on its row: fill it */
   }
 }
 
 @media (min-width: 880px) {
   .challenge-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(6, 1fr);
   }
 
-  .challenge-grid > :last-child:nth-child(3n + 1 of :not([hidden])) {
-    grid-column: span 3; /* alone on its row: fill it */
+  .challenge-grid > * {
+    grid-column: span 2; /* three cards a row */
   }
 
-  .challenge-grid > :last-child:nth-child(3n + 2 of :not([hidden])) {
-    grid-column: span 2; /* one card beside it */
+  .challenge-grid:not(.lab-list) > :last-child:nth-child(3n + 1 of :not([hidden])) {
+    grid-column: span 6; /* alone on its row: fill it */
+  }
+
+  /* Two cards on the last row: the last one and the one before it share the row. */
+  .challenge-grid:not(.lab-list) > :last-child:nth-child(3n + 2 of :not([hidden])),
+  .challenge-grid:not(.lab-list) > :nth-child(3n + 1 of :not([hidden])):nth-last-child(2 of :not([hidden])) {
+    grid-column: span 3;
   }
 }
 
@@ -2364,13 +2372,12 @@ main {
   color: var(--link);
 }
 
-/* The first lab is a wide feature card (app.js adds lab-feature): two columns, with a bigger icon, title and
-   summary, and its picture at 1.6 times (at the cards' usual faintness, so the title stays readable). */
+/* The labs are a bento: the first lab is the feature card (app.js adds lab-feature), with a bigger icon, title and
+   summary, and its picture at 1.6 times (at the cards' usual faintness, so the title stays readable). The lab grid
+   puts its spare room in the first row instead of the last, so the feature card leads: with two labs left over, the
+   first two share the first row (three of the six columns each); with one, the feature card takes the whole row.
+   On two columns an odd count gives the feature card the whole first row. */
 @media (min-width: 600px) {
-  .lab-feature {
-    grid-column: span 2;
-  }
-
   .lab-feature .card-icon {
     --socket-size: 64px;
     --glyph-size: 40px;
@@ -2397,31 +2404,20 @@ main {
   }
 }
 
-/* The feature card takes two cells, so every lab after it sits one place later in its row. The lab grid counts its
-   last card one place on to keep every row full (after the grid's usual last-item rule, which it replaces here; a
-   feature card that is the only lab keeps that rule's full row). "of :not([hidden])" matches that rule's weight, so
-   these, coming later, win. */
 @media (min-width: 600px) and (max-width: 879px) {
-  .lab-list > :last-child:nth-child(2n + 3 of :not([hidden])) {
-    grid-column: auto; /* fills its row */
-  }
-
-  .lab-list > :last-child:nth-child(2n + 2 of :not([hidden])) {
-    grid-column: span 2; /* alone on its row */
+  .lab-list > :first-child:nth-last-child(2n + 1) {
+    grid-column: span 2; /* an odd count: the feature card takes the first row */
   }
 }
 
 @media (min-width: 880px) {
-  .lab-list > :last-child:nth-child(3n + 2 of :not([hidden])) {
-    grid-column: auto; /* fills its row */
+  .lab-list > :first-child:nth-last-child(3n + 1) {
+    grid-column: span 6; /* one left over: the feature card takes the first row */
   }
 
-  .lab-list > :last-child:nth-child(3n + 3 of :not([hidden])) {
-    grid-column: span 3; /* alone on its row */
-  }
-
-  .lab-list > :last-child:nth-child(3n + 4 of :not([hidden])) {
-    grid-column: span 2; /* one card beside it */
+  .lab-list > :first-child:nth-last-child(3n + 2),
+  .lab-list > :nth-child(2):nth-last-child(3n + 1) {
+    grid-column: span 3; /* two left over: the first two share the first row */
   }
 }
 
