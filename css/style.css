@@ -455,6 +455,21 @@ main {
   margin: 0 auto;
 }
 
+/* Inside another website's frame the site hides itself and shows only a link to open it in its own tab
+   (app.js adds .framed to <html>; see the note above #framed-notice in index.html). */
+.framed-notice {
+  max-width: 640px;
+  margin: 48px auto;
+  padding: 16px;
+}
+
+.framed header,
+.framed main,
+.framed .opening,
+.framed .digital-rain {
+  display: none;
+}
+
 /* Front page: the welcome panel. Like the cards it is a raised slab (a thin orange edge plus the cards'
    orange-brown edge underneath). On devices that can point it tilts gently towards the pointer, with its
    words floating a little in front of its moving picture (the "defender" scene, drawn by js/card-scenes.js).
@@ -1231,6 +1246,12 @@ main {
   animation: scene-shut 4s ease-out -3.4s infinite;
 }
 
+/* The address appears one letter at a time by moving, not resizing: the window (.scene-typed, which
+   hides what is outside it) starts one address-width to the left and steps back into place, while
+   the text inside steps the other way, so the letters stay still and are uncovered left to right.
+   Only transform changes, which every browser can move without repainting (a width or clip-path
+   change repaints each frame, and a cover would have to match the panel behind the see-through bar,
+   which is different on the start screen). Without animation the whole address shows. */
 .scene-typed {
   overflow: hidden;
   white-space: nowrap;
@@ -1238,9 +1259,19 @@ main {
   animation: scene-type 4s steps(20, end) -3.4s infinite;
 }
 
+.scene-typed-text {
+  display: inline-block;
+  animation: scene-type-text 4s steps(20, end) -3.4s infinite;
+}
+
 @keyframes scene-type {
-  0% { width: 0; }
-  55%, 100% { width: 20ch; }
+  0% { transform: translateX(-20ch); }
+  55%, 100% { transform: translateX(0); }
+}
+
+@keyframes scene-type-text {
+  0% { transform: translateX(20ch); }
+  55%, 100% { transform: translateX(0); }
 }
 
 @keyframes scene-shut {
@@ -1429,11 +1460,30 @@ main {
   stroke-width: 1;
 }
 
+/* The meter is three bars stacked red, amber, green, which all grow together. Its colour changes by
+   fading the bar above in (and then hiding the one beneath), because changing opacity is cheaper
+   than changing fill, which repaints every frame. Without animation only the full green bar shows. */
 .scene-meter-fill {
-  fill: var(--correct);
   transform-box: fill-box;
   transform-origin: left;
   animation: scene-fill 4s ease-out -3.4s infinite;
+}
+
+.scene-meter-red {
+  fill: var(--wrong);
+  opacity: 0;
+  animation-name: scene-fill, scene-fill-red;
+}
+
+.scene-meter-amber {
+  fill: var(--code-text);
+  opacity: 0;
+  animation-name: scene-fill, scene-fill-amber;
+}
+
+.scene-meter-green {
+  fill: var(--correct);
+  animation-name: scene-fill, scene-fill-green;
 }
 
 @keyframes scene-dot {
@@ -1443,11 +1493,25 @@ main {
 }
 
 @keyframes scene-fill {
-  0% { transform: scaleX(0.1); fill: var(--wrong); }
-  35% { fill: var(--wrong); }
-  60% { fill: var(--code-text); }
-  80%, 95% { transform: scaleX(1); fill: var(--correct); }
-  100% { transform: scaleX(1); fill: var(--correct); }
+  0% { transform: scaleX(0.1); }
+  80%, 100% { transform: scaleX(1); }
+}
+
+/* Red until amber has fully faded in over it, amber until green has, then green. */
+@keyframes scene-fill-red {
+  0%, 60% { opacity: 1; }
+  61%, 100% { opacity: 0; }
+}
+
+@keyframes scene-fill-amber {
+  0%, 35% { opacity: 0; }
+  60%, 80% { opacity: 1; }
+  81%, 100% { opacity: 0; }
+}
+
+@keyframes scene-fill-green {
+  0%, 60% { opacity: 0; }
+  80%, 100% { opacity: 1; }
 }
 
 /* Web Address Inspector: the address splits into its parts and the real site name lights up. */
@@ -1473,8 +1537,21 @@ main {
   animation: scene-split-right 4s ease-in-out -2s infinite;
 }
 
+/* The real site name lights up by fading in an amber, underlined copy laid exactly over it, because
+   changing opacity is cheaper than changing colour, which repaints every frame. The copy is taken out
+   of the flow, so it never changes the name's width. Without animation the copy stays hidden. */
 .scene-part-real {
-  border-bottom: 2px solid transparent;
+  position: relative;
+  border-bottom: 2px solid transparent; /* room for the copy's underline */
+}
+
+.scene-address-parts .scene-part-lit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-bottom: 2px solid var(--code-text);
+  color: var(--code-text);
+  opacity: 0;
   animation: scene-real-name 4s ease-in-out -2s infinite;
 }
 
@@ -1489,8 +1566,8 @@ main {
 }
 
 @keyframes scene-real-name {
-  0%, 20%, 100% { color: var(--link); border-bottom-color: transparent; }
-  45%, 80% { color: var(--code-text); border-bottom-color: var(--code-text); }
+  0%, 20%, 100% { opacity: 0; }
+  45%, 80% { opacity: 1; }
 }
 
 /* Encryption Explained: a message goes into the padlock, comes out scrambled, and the key turns it back.
@@ -2322,7 +2399,8 @@ main {
   }
 }
 
-/* The opening scene, played once on every page load (2.6 seconds):
+/* The opening scene, played once on every page load (2.6 seconds; a shared link that opens a challenge, primer or lab
+   skips straight to the doors, see setUpOpening in app.js):
    - 0-0.4s: the orange seam between two vault doors lights up from the middle;
    - 0.1-0.8s: the bevelled Sentinel shield turns in from edge-on and comes to rest a little turned, then sways
      slightly, so its thickness stays in view;
@@ -5329,6 +5407,7 @@ summary:focus-visible {
 /* Beside the Encode/Decode choice, the dial takes the spare width (in a column, flex would set its height). */
 .lab-row .code-dial {
   flex: 1 1 220px;
+  min-width: 0; /* otherwise the slider's own width keeps it wider than a 320px phone's screen */
 }
 
 .code-dial-row {
