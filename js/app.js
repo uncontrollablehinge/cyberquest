@@ -128,7 +128,17 @@ function addSpeedControl(card) {
   // The animations only exist once the card is on the page (and again if the reduced-motion setting is
   // switched off), so each one gets its speed as it starts.
   card.addEventListener("animationstart", updateSpeed);
+  offScreenWatcher.observe(card);
 }
+
+// Cards scrolled out of view get the off-screen class, and CSS stands their scenes still (see "Off-screen cards"
+// in css/style.css). A phone shows only a few of the 19 cards at a time, so this saves it moving pictures nobody
+// can see. A picture carries on from the same spot when its card comes back into view.
+const offScreenWatcher = new IntersectionObserver(function (entries) {
+  for (const entry of entries) {
+    entry.target.classList.toggle("off-screen", !entry.isIntersecting);
+  }
+});
 
 // Lets a card tilt towards the pointer. It only notes where the pointer is, as --pointer-x and --pointer-y
 // (-0.5 at the left or top edge, 0.5 at the right or bottom edge); css/style.css decides whether and how
@@ -392,9 +402,23 @@ function setUpOpening() {
     opening.remove(); // no scene (CSS hides it), so don't keep it in the page
     return;
   }
+  // How this page was loaded, from the browser's own read-only record (nothing is saved). After a reload or Back,
+  // the student has just seen the whole scene, so this time they only see the doors open.
+  function loadedAgain() {
+    if (!window.performance || !performance.getEntriesByType) {
+      return false; // an older browser just plays the whole scene
+    }
+    const entry = performance.getEntriesByType("navigation")[0];
+    return Boolean(entry) && (entry.type === "reload" || entry.type === "back_forward");
+  }
+  // The front page's entrance waits only until the doors start to open (see style.css), so they open onto it.
+  function letPageIn() {
+    opening.classList.add("opening-open");
+  }
   // Every part of the scene starts with the page and waits out its own delay, so moving each animation's clock to
-  // the moment the doors start (--opening-doors in style.css, such as "1.85s") shows the scene as it is then.
+  // the moment the doors start (--opening-doors in style.css, for example "1.85s") shows the scene as it is then.
   function skipToDoors() {
+    letPageIn();
     const doors = getComputedStyle(opening).getPropertyValue("--opening-doors").trim();
     const doorsMs = parseFloat(doors) * (doors.endsWith("ms") ? 1 : 1000);
     if (isNaN(doorsMs) || !opening.getAnimations) {
@@ -411,6 +435,11 @@ function setUpOpening() {
     document.removeEventListener("pointerdown", endOpening);
     document.removeEventListener("keydown", endOpening);
   }
+  opening.addEventListener("animationstart", function (event) {
+    if (event.animationName === "opening-swing-left") {
+      letPageIn();
+    }
+  });
   opening.addEventListener("animationend", function (event) {
     if (event.animationName === "opening-gone") {
       endOpening();
@@ -418,7 +447,8 @@ function setUpOpening() {
   });
   document.addEventListener("pointerdown", endOpening);
   document.addEventListener("keydown", endOpening);
-  if (location.hash.length > 1) {
+  // A shared link to a challenge, a reload and Back all skip to the doors.
+  if (location.hash.length > 1 || loadedAgain()) {
     skipToDoors();
   }
   // On a slow connection this script can run after the scene has already ended (CSS hides it at --opening-end),
@@ -514,6 +544,11 @@ function renderHome() {
 
     const list = document.createElement("ul");
     list.className = "primer-column-list";
+    // On a phone each list is a sideways shelf, and the next tile peeks in partly visible, so the browser won't
+    // scroll it into view when it gets focus: bring it fully into view here. Elsewhere it is already in view.
+    list.addEventListener("focusin", function (event) {
+      event.target.scrollIntoView({ block: "nearest", inline: "nearest" });
+    });
     primers.forEach(function (challenge) {
       const tile = createPrimerTile(challenge);
       tile.style.setProperty("--i", position);

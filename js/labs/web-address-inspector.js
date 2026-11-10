@@ -6,12 +6,13 @@
 
 // Endings a real site name often has. Seeing one *in front of* the real name means another
 // site's name was put there to trick you, as in "gamezone.example.account-help.example".
-const COMMON_ENDINGS = ["com", "org", "net", "example", "co", "uk", "gov", "edu", "io", "app"];
+// (Not "app" or "uk": plenty of honest sites use names like app.shop.example or uk.shop.example.)
+const COMMON_ENDINGS = ["com", "org", "net", "example", "co", "gov", "edu", "io"];
 
 // Endings shared by many different owners. When an address ends in one, the real site is the part in front of it
 // plus the ending - "shopsmart.co.uk", not "co.uk". These are only some of them, as the lab's note says.
 // Country endings belong to nobody in particular:
-const COUNTRY_ENDINGS = ["co.uk", "org.uk", "ac.uk", "com.au", "co.nz", "com.sg", "edu.sg", "gov.sg", "co.jp"];
+const COUNTRY_ENDINGS = ["co.uk", "org.uk", "ac.uk", "gov.uk", "com.au", "co.nz", "com.sg", "edu.sg", "gov.sg", "co.jp", "com.br", "co.in"];
 // Free hosting: anyone can make a site here in minutes, so the name in front is chosen by whoever made the page.
 const FREE_HOSTING = ["github.io", "pages.dev", "web.app", "firebaseapp.com", "netlify.app", "vercel.app", "blogspot.com"];
 
@@ -168,7 +169,7 @@ function addressWarnings(url, site, typedName) {
   if (site.freeHost) {
     const maker = site.real.split(".")[0]; // the part whoever made the site chose, e.g. "shopsmart-login"
     warnings.push("⚠️ This is a free site on " + site.freeHost + ", where anyone can make a site in minutes. It belongs to whoever made '" +
-      maker + "' – not to " + site.freeHost + ", and not necessarily to the company its name suggests. Honest people use free sites too (this quiz is one), so check who made it before you trust it.");
+      maker + "' – not to " + site.freeHost + ", and not necessarily to the company its name suggests. Honest people use free sites too (CyberQuest is one), so check who made it before you trust it.");
   }
   if (pretendingNames(site)) {
     warnings.push("⚠️ '" + site.extra.join(".") + "' only appears in front to trick you – the real site is " + site.real + ".");
@@ -266,7 +267,7 @@ LABS.push({
 
     const rule = document.createElement("p");
     rule.className = "small lab-tip address-rule";
-    rule.textContent = "🔍 Read the site name from the right, starting at the first single /: the last two parts are the real site – or the last three for shared endings like .co.uk or github.io (this lab knows some of them, but not all).";
+    rule.textContent = "🔍 Find the first single / after the https://, then read the name just before it from right to left: the last two parts are the real site – or the last three for shared endings like .co.uk or github.io (this lab knows some of them, but not all).";
 
     // The verdict. Its headline is the one line screen readers hear as the student types.
     const summary = document.createElement("p");

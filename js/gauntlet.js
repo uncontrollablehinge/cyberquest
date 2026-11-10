@@ -37,15 +37,15 @@ const GAUNTLET = {
   icon: "shuffle-shield",
   scene: "gauntlet",
   title: "Sentinel Gauntlet",
-  summary: "Ten questions from every challenge – a new mix every time.",
+  summary: "Ten questions, each from a different challenge – a new mix every time.",
   difficulty: "Mixed",
   questionCount: GAUNTLET_SIZE,
-  intro: "Ten questions picked at random from every challenge, starting with Beginner ones and building up to Advanced. Each question shows which challenge it comes from, and every play is a new mix. How much do you remember?",
+  intro: "Ten questions, each picked at random from a different challenge, starting with Beginner ones and building up to Advanced. Each question shows which challenge it comes from, and every play is a new mix. How much do you remember?",
   disclaimer: "Some questions come from Intermediate and Advanced challenges. Everything in them is made up, just as in their own challenges.",
   recapTitle: "What this round covered",
   drawQuestions: drawGauntletQuestions,
   resultMessages: [
-    { minScore: 10, message: "Perfect 10! Every topic, every trick – a true Sentinel. 🛡️" },
+    { minScore: 10, message: "Perfect 10! Every question, every trick – a true Sentinel. 🛡️" },
     { minScore: 7, message: "Great work! You know your stuff across the board. The recap below shows the ideas behind every question." },
     { minScore: 4, message: "Good effort – mixed rounds are tough! Look over the recap, then try a new mix." },
     { minScore: 0, message: "Mixed rounds are tricky! Try the challenges in the recap below, then come back for a new mix." }

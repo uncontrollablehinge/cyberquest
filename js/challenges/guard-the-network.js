@@ -180,7 +180,7 @@ CHALLENGES.push({
         ]
       },
       correctLines: [3],
-      scenario: "A firewall checks its rules from top to bottom and uses the first one that matches.",
+      scenario: "This firewall checks its rules from top to bottom and uses the first one that matches.",
       prompt: "Click the rule that leaves the café open to things nobody meant to allow.",
       keyPoints: ["denyDefault"],
       explanation: "Rule 4, 'Anything else: ALLOW', lets through every service nobody thought to block – including ones switched on later by mistake. 'Deny by default' fixes it: change rule 4 to block everything else, so only what's allowed above gets through and a forgotten service stays closed. You can never list every bad thing, but you can list the few good ones."
@@ -196,7 +196,7 @@ CHALLENGES.push({
       ],
       correctIndex: 0,
       keyPoints: ["vpn"],
-      explanation: "A VPN encrypts traffic between Sam's device and the VPN company, so people on the café Wi-Fi can't see or tamper with it – useful on public networks. But the VPN company can see that traffic instead. And a VPN won't stop Sam clicking a phishing link, installing malware or being recognised by sites Sam is logged in to."
+      explanation: "A VPN encrypts traffic between Sam's device and the VPN company, so people on the café Wi-Fi can't see or tamper with it – useful on public networks. But the VPN company can now see what the café Wi-Fi could have seen, such as which sites Sam visits. And a VPN won't stop Sam clicking a phishing link, installing malware or being recognised by sites Sam is logged in to."
     },
     {
       evidence: {
@@ -216,7 +216,7 @@ CHALLENGES.push({
       ],
       correctIndex: 2,
       keyPoints: ["wifi"],
-      explanation: "Open networks don't encrypt your Wi-Fi traffic at all, so others nearby could see it. WEP is a padlock in name only: it's so old it can be broken in minutes. WPA3 is the newest standard (WPA2 with a strong password is still OK), and on open networks you should rely on HTTPS or a VPN."
+      explanation: "Open networks usually don't encrypt your Wi-Fi traffic at all, so others nearby could see it. WEP is a padlock in name only: it's so old it can be broken in minutes. WPA3 is the newest standard (WPA2 with a strong password is still OK), and on open networks you should rely on HTTPS or a VPN."
     },
     {
       // A "switches" question: the student flips each setting to its safe state, then presses Check.
@@ -225,14 +225,14 @@ CHALLENGES.push({
       settings: [
         { name: "Remote management from the internet", startsOn: true, safeOn: false },
         { name: "Automatic updates", startsOn: false, safeOn: true },
-        { name: "WPS push-button pairing", startsOn: true, safeOn: false },
+        { name: "WPS quick pairing (button or PIN)", startsOn: true, safeOn: false },
         { name: "Separate network for smart gadgets and guests", startsOn: false, safeOn: true },
         { name: "Firewall", startsOn: true, safeOn: true }
       ],
       scenario: "A cheap smart camera was hacked, and the attacker used it to reach the Westfield family's laptop. A router is the box that connects a home to the internet.",
       prompt: "Set up the Westfields' router safely: which way should each switch be?",
       keyPoints: ["segment", "closePorts"],
-      explanation: "Remote management from the internet lets anyone online try to log in to the router, and WPS push-button pairing lets new devices join without the Wi-Fi password, and on many routers WPS has known weaknesses, so both should be Off – close the doors you don't use. Automatic updates should be On so security holes get fixed as soon as the maker releases a fix, and so should the separate network: putting the camera, other smart gadgets and visitors' phones on their own network (network segmentation) means one hacked device can't reach the family laptops. The firewall, which blocks unwanted traffic from the internet, was already On and should stay On – setting up safely means checking every switch, not flipping them all."
+      explanation: "Remote management from the internet lets anyone online try to log in to the router, and WPS quick pairing lets new devices join without the Wi-Fi password, and on many routers its PIN can be guessed, so both should be Off – close the doors you don't use. Automatic updates should be On so security holes get fixed as soon as the maker releases a fix, and so should the separate network: putting the camera, other smart gadgets and visitors' phones on their own network (network segmentation) means one hacked device can't reach the family laptops. The firewall, which blocks unwanted traffic from the internet, was already On and should stay On – setting up safely means checking every switch, not flipping them all."
     },
     {
       evidence: {
@@ -255,7 +255,7 @@ CHALLENGES.push({
       ],
       correctIndex: 3,
       keyPoints: ["monitor"],
-      explanation: "This is a port scan: someone knocking on many doors (ports) to see which are open, often the first step before an attack. An intrusion detection system (IDS) watches traffic for patterns like this and alerts defenders, and closing every unused port gives a scan nothing to find. A denial-of-service attack is different: it floods one service with traffic to overwhelm it."
+      explanation: "This is a port scan: someone knocking on many doors (ports) to see which are open, often the first step before an attack. An intrusion detection system (IDS) watches traffic for patterns like this and alerts defenders, and closing every unused port leaves a scan less to find. A denial-of-service attack is different: it floods one service with traffic to overwhelm it."
     },
     {
       // A "multi" question: the student ticks everything the school still needs, then presses Check.
@@ -271,7 +271,7 @@ CHALLENGES.push({
       ],
       correctIndexes: [0, 1, 2],
       keyPoints: ["layers"],
-      explanation: "A firewall can't stop a phishing email, a stolen password or malware someone lets in, so defenders stack several layers – updates, multi-factor authentication, backups and monitoring – which is called defence in depth. If one layer fails, the next can still stop the attack or limit the damage. Think of a castle: walls, a moat and guards, not just a gate."
+      explanation: "A firewall can't stop a phishing email, a stolen password or malware someone lets in, so defenders stack several layers – updates, multi-factor authentication (a second check, like a code from an app), backups and monitoring – which is called defence in depth. If one layer fails, the next can still stop the attack or limit the damage. Think of a castle: walls, a moat and guards, not just a gate."
     }
   ],
 

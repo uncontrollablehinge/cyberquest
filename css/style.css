@@ -199,6 +199,7 @@ h3,
   inset: 0;
   width: 100%;
   height: 100%;
+  height: 100lvh; /* the tallest view, so a phone's address bar sliding away doesn't resize it (and wipe it) */
   z-index: -1;
   pointer-events: none;
   opacity: 0.75;
@@ -338,7 +339,7 @@ header::after {
   white-space: nowrap;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 .status-light {
@@ -379,7 +380,7 @@ header::after {
   background: var(--key);
   border-color: var(--key-border);
   color: var(--link);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 /* Inside a challenge or lab the status is hidden, so the button takes the far right itself. */
@@ -415,6 +416,13 @@ header::after {
 .motion-paused header::after,
 .motion-paused .status-light::after,
 .motion-paused .evidence-line::after {
+  animation-play-state: paused !important;
+}
+
+/* Off-screen cards: a card scrolled out of view (off-screen, set by app.js) stands its scene and key shine still,
+   so the device does no work on pictures nobody can see. They carry on from the same spot when it scrolls back. */
+.card.off-screen .card-scene *,
+.card.off-screen .key-face::before {
   animation-play-state: paused !important;
 }
 
@@ -622,13 +630,17 @@ main {
 .hero-path {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  align-items: center;
+  gap: 0 8px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
+/* The padding makes each link at least 24px tall, so it is easier to tap on a phone. */
 .hero-path a {
+  display: inline-block;
+  padding: 5px 0;
   color: var(--link);
 }
 
@@ -696,8 +708,8 @@ main {
 .level-count {
   padding: 0 6px;
   border: 1px solid currentColor;
-  border-radius: 10px;
-  font-size: 0.75rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
 }
 
 /* The Primers list: reading tiles in the cards' grid (.challenge-grid). Each is a slim HUD panel like the cards: it
@@ -805,8 +817,8 @@ main {
   margin-left: 6px;
   padding: 0 7px;
   border: 1px solid currentColor;
-  border-radius: 10px;
-  font-size: 0.75rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
   white-space: nowrap;
 }
 
@@ -2352,7 +2364,7 @@ main {
 .primer-column-count {
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 400;
 }
 
@@ -2374,6 +2386,64 @@ main {
   }
 }
 
+/* Phones: each level's primers are one shelf you swipe sideways, so 13 tiles take about 640px instead of 1,700px.
+   The shelf runs to the screen's edges (main's 16px gutter), so the next tile peeks in to show there is more, and
+   its padding holds the tiles' slab shadow and focus glow (--card-slab, --card-slab-glow), which a scrolling box
+   would otherwise cut off. A focused tile is scrolled fully into view by renderHome's focusin listener in app.js. */
+@media (max-width: 599px) {
+  .primer-board {
+    grid-template-columns: minmax(0, 1fr); /* without this the shelf would widen the page */
+    gap: 4px 0; /* the shelf's own bottom padding gives the space before the next level */
+  }
+
+  .primer-column-head {
+    margin-bottom: 2px;
+  }
+
+  .primer-column-list {
+    grid-auto-flow: column;
+    grid-auto-columns: 85%;
+    gap: 10px;
+    margin: 0 -16px;
+    padding: 6px 16px 22px; /* 16px holds the 9px glow; 22px holds the 6px edge and its 10px + 9px shadow */
+    scroll-padding-inline: 16px; /* a tile settles lined up with the page's edge */
+    overflow-x: auto;
+    overflow-y: hidden; /* the tiles' rise-in entrance must not add a vertical scrollbar */
+    overscroll-behavior-x: contain; /* swiping past the end doesn't trigger the browser's Back gesture */
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin; /* mouse users in a narrow window still need it */
+    scrollbar-color: var(--part-outline) transparent; /* about 4:1 against the page, so the thumb can be seen */
+  }
+
+  .primer-column-list > li {
+    scroll-snap-align: start;
+  }
+
+  .primer-tile {
+    padding: 9px 11px 9px 13px; /* the outline, top line and bar, plus 8px */
+    column-gap: 10px;
+  }
+
+  .primer-tile-icon {
+    --socket-size: 32px; /* the phone cards' socket */
+    --glyph-size: 20px;
+    --glyph-weight: 1.9;
+  }
+
+  /* The section count is hidden from sight on phones, but still read out after its hidden comma ("…, 7 sections"). */
+  .primer-tile-count {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
 /* A lab card's "Goes with" line: the challenges that offer the lab, as small chips with their icons. They are plain
    text, not links: the whole card is already the lab's link. */
 .lab-goes-with {
@@ -2382,7 +2452,7 @@ main {
   align-items: center;
   gap: 6px;
   margin: 0 0 16px;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 .lab-goes-label {
@@ -2904,19 +2974,20 @@ main {
 }
 
 /* The front page's entrance (the welcome panel's, the section headings' and filter's, then the cards') waits while
-   the opening is in the page (paused in its delay, so nothing has appeared yet), and plays once app.js removes it. */
-body:has(#opening) .cards-enter > li,
-body:has(#opening) .cards-enter .primer-column-list > li,
-body:has(#opening) .cards-enter .primer-column-head,
-body:has(#opening) .sections-enter .section-title,
-body:has(#opening) .sections-enter .section-title::after,
-body:has(#opening) .sections-enter .section-intro,
-body:has(#opening) .sections-enter .level-filter,
-body:has(#opening) .sections-enter .level-button,
-body:has(#opening) .hero-enter,
-body:has(#opening) .hero-enter::after,
-body:has(#opening) .hero-enter .card-scene,
-body:has(#opening) .hero-enter .hero-content > * {
+   the opening's doors are still shut (paused in its delay, so nothing has appeared yet), and plays as they start to
+   open (app.js adds .opening-open) or once the opening is removed, so the doors open onto it. */
+body:has(#opening:not(.opening-open)) .cards-enter > li,
+body:has(#opening:not(.opening-open)) .cards-enter .primer-column-list > li,
+body:has(#opening:not(.opening-open)) .cards-enter .primer-column-head,
+body:has(#opening:not(.opening-open)) .sections-enter .section-title,
+body:has(#opening:not(.opening-open)) .sections-enter .section-title::after,
+body:has(#opening:not(.opening-open)) .sections-enter .section-intro,
+body:has(#opening:not(.opening-open)) .sections-enter .level-filter,
+body:has(#opening:not(.opening-open)) .sections-enter .level-button,
+body:has(#opening:not(.opening-open)) .hero-enter,
+body:has(#opening:not(.opening-open)) .hero-enter::after,
+body:has(#opening:not(.opening-open)) .hero-enter .card-scene,
+body:has(#opening:not(.opening-open)) .hero-enter .hero-content > * {
   animation-play-state: paused;
 }
 
@@ -3060,9 +3131,11 @@ body:has(#opening) .hero-enter .hero-content > * {
   }
 }
 
+/* The padding makes the link about 45px tall, easy to tap on a phone; the negative margin keeps it where it was. */
 .back-link {
   display: inline-block;
-  margin-bottom: 12px;
+  padding: 12px 0;
+  margin: -12px 0 0;
   color: var(--link);
   font-size: 0.875rem;
   font-weight: 700;
@@ -3126,7 +3199,7 @@ body:has(#opening) .hero-enter .hero-content > * {
    key-point chip colours, so long names wrap cleanly on phones. */
 .learn-title {
   margin: 20px 0 8px;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--link);
@@ -3158,8 +3231,8 @@ body:has(#opening) .hero-enter .hero-content > * {
   margin: 8px 0 0;
 }
 
-/* The space above Start quiz belongs to the button, so it stays when a challenge has no small print (the
-   disclaimer is optional and hidden when empty). */
+/* The small print sits under Start quiz, 20px below the keys. It is optional and hidden when empty; "You'll
+   learn" then keeps the gap with its own 20px top margin. The space above Start quiz belongs to the button. */
 .start-panel #quiz-disclaimer {
   margin: 20px 0 0;
 }
@@ -3185,23 +3258,29 @@ body:has(#opening) .hero-enter .hero-content > * {
 }
 
 .question-kind {
-  padding: 2px 10px;
+  padding: 2px 8px;
   border: 1px solid var(--key-border);
   border-radius: 999px;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--link);
 }
 
 .question-header .badge {
-  padding: 2px 10px;
+  padding: 2px 8px;
   border-radius: 999px;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 /* On a phone the challenge's name has the header's first line to itself, with the type and level under it. */
 @media (max-width: 599px) {
   .question-source {
     flex-basis: 100%;
+  }
+
+  /* 8px apart, the longest type and level ("Select all that apply" and "Intermediate", 14px text) take 250 of
+     the 254px a 320px phone gives them, so check a new, longer type label at 320px. */
+  .question-header {
+    column-gap: 8px;
   }
 }
 
@@ -3262,7 +3341,7 @@ body:has(#opening) .hero-enter .hero-content > * {
   border: 2px solid var(--key-border);
   border-radius: 50%;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.75rem; /* under the 14px floor: decoration screen readers skip, in a fixed-size box */
   color: var(--muted);
 }
 
@@ -3414,7 +3493,7 @@ body:has(#opening) .hero-enter .hero-content > * {
   padding: 8px 12px;
   background: var(--terminal-bar);
   border-bottom: 1px solid var(--border);
-  font-size: 0.8125rem;
+  font-size: 0.8125rem; /* under the 14px floor: decoration screen readers skip, in a fixed-size box */
   color: var(--muted);
 }
 
@@ -3447,7 +3526,7 @@ body:has(#opening) .hero-enter .hero-content > * {
   gap: 6px 18px;
   padding: 6px 14px;
   border-bottom: 1px solid var(--border);
-  font-size: 0.8125rem;
+  font-size: 0.8125rem; /* under the 14px floor: decoration screen readers skip, in a fixed-size box */
   color: var(--muted);
 }
 
@@ -3500,14 +3579,16 @@ body:has(#opening) .hero-enter .hero-content > * {
   font-weight: 700;
 }
 
+/* Reading the address is often the lesson, so it stays at 14px on a phone and wraps rather than shrinking. */
 .email-address {
   font-family: var(--font-mono);
-  font-size: 0.8125rem; /* small enough that most addresses fit one line on a phone */
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
   color: var(--muted);
 }
 
 .email-to {
-  font-size: 0.8125rem;
+  font-size: 0.8125rem; /* under the 14px floor: decoration screen readers skip, in a fixed-size box */
   color: var(--muted);
 }
 
@@ -3811,31 +3892,97 @@ summary:focus-visible {
   align-self: flex-start;
 }
 
-/* Sort into groups: each item is a box (a fieldset) with the item on top and a row of group keys under it.
-   The group keys share the radio-key look of .lab-choice (see the radio and key rules further down). */
+/* Sort into groups is a table at every width: the group names once as column headings (.sort-heads, decoration,
+   sticky so they stay in view while the items scroll past), then one box per item (a fieldset) with a key per
+   group under its heading. Each key's group name is hidden on screen but still read out. --groups (set by the
+   sort type) gives the heads and the items the same columns. Under 600px the item's text spans its box above the
+   keys; from 600px it is the first column, beside them. The heads' side padding (14px) is an item's border (2px)
+   plus its padding (12px), and both use the same column gap, so each heading sits over its keys: change them
+   together. The keys share the radio-key look of .lab-choice (see the radio and key rules further down). */
+.sort-heads,
+.sort-item {
+  display: grid;
+  grid-template-columns: repeat(var(--groups), minmax(0, 1fr));
+  column-gap: 8px;
+  align-items: center;
+}
+
+.sort-heads {
+  position: sticky;
+  top: 0;
+  z-index: 1; /* above the keys, whose shadows and transforms make their own layers */
+  padding: 8px 14px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border); /* a border, not a shadow, so forced colours keep it */
+  color: var(--code-text);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Each heading centres its words; a single long word ("Confidentiality" on a phone) is never split, it just runs
+   a little into the gap on both sides, which the narrower names beside it leave free. */
+.sort-heads > * {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* On the narrowest phones (under 360px) three columns are about 70px wide, and 14px "Confidentiality" would touch
+   "Integrity", so the headings alone go down to 13px there. */
+@media (max-width: 359px) {
+  .sort-heads {
+    font-size: 0.8125rem;
+  }
+}
+
+.sort-heads > :first-child {
+  display: none; /* the items' own column, which only exists from 600px */
+}
+
 .sort-item {
   min-width: 0; /* a fieldset is otherwise as wide as its widest content, which would make phones scroll sideways */
   margin: 0;
-  padding: 12px 14px 14px;
+  padding: 8px 12px 10px;
   border: 2px solid var(--key-border);
   border-radius: 8px;
 }
 
-/* Floated, the legend sits inside the box like a normal line of text, instead of on its top border. */
+/* Floated, the legend is an ordinary grid item instead of sitting on the box's top border. */
 .sort-item legend {
   float: left;
-  width: 100%;
-  margin-bottom: 10px;
+  grid-column: 1 / -1;
+  margin: 0 0 8px;
   padding: 0;
   font-weight: 600;
   overflow-wrap: anywhere; /* long web addresses still wrap on a phone */
 }
 
+/* A key focused with Tab or Shift+Tab stops below the sticky headings, with its item's text in view. */
+.sort-item input {
+  scroll-margin-top: 10rem;
+}
+
 .sort-choices {
-  clear: both;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  display: contents;
+}
+
+/* Written with .sort-item so it beats the shared .lab-choice key rule further down. */
+.sort-item .sort-choice {
+  justify-content: center;
+}
+
+.sort-choice-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Keys keep their own text colour, even inside a box marked right or wrong. */
@@ -3845,7 +3992,8 @@ summary:focus-visible {
 
 /* Under a wrongly sorted item after Check: the group it belongs in. */
 .sort-answer {
-  margin: 12px 0 0;
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
   font-weight: 700;
 }
 
@@ -3861,29 +4009,19 @@ summary:focus-visible {
   margin-top: -14px;
 }
 
-/* From 600px a sort question is a table: the group names once as headings (.sort-heads, decoration), then one
-   row per item - the item, then a key per group under its heading, whose name is hidden on screen but still
-   read out. --groups (set by the sort type) gives both the same columns, and the floated legend is an ordinary
-   grid item in the first one; a wrong item's "Right group" spans its row. Under 600px the headings are hidden
-   and each item is a box with its keys under it. */
-.sort-heads {
-  display: none;
-}
-
 @media (min-width: 600px) {
   .sort-heads,
   .sort-item {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) repeat(var(--groups), 6rem);
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr) repeat(var(--groups), 7rem); /* 7rem fits "Confidentiality" on one line */
+    column-gap: 0;
   }
 
   .sort-heads {
-    padding: 0 16px; /* the rows' border and padding, so each heading sits over its keys */
-    color: var(--code-text);
-    font-size: 0.8125rem;
-    font-weight: 700;
-    text-align: center;
+    padding-inline: 16px; /* the rows' border and padding */
+  }
+
+  .sort-heads > :first-child {
+    display: block;
   }
 
   .sort-item {
@@ -3891,34 +4029,13 @@ summary:focus-visible {
   }
 
   .sort-item legend {
-    width: auto;
+    grid-column: auto;
     margin: 0;
     padding-right: 12px;
   }
 
-  .sort-choices {
-    display: contents;
-  }
-
-  .sort-choice {
+  .sort-item .sort-choice {
     justify-self: center;
-  }
-
-  .sort-choice-name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  .sort-answer {
-    grid-column: 1 / -1;
-    margin: 8px 0 0;
   }
 }
 
@@ -4172,7 +4289,7 @@ summary:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
@@ -4283,7 +4400,7 @@ summary:focus-visible {
 }
 
 .answer-meta {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
@@ -4318,7 +4435,7 @@ summary:focus-visible {
   border: 1px solid var(--code-text);
   border-radius: 999px;
   color: var(--code-text);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -4336,7 +4453,7 @@ summary:focus-visible {
 
 .hands-on h3 {
   margin: 0 0 12px;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--link);
@@ -4373,7 +4490,7 @@ summary:focus-visible {
 .primer-kicker {
   margin: 8px 0 0;
   color: var(--link);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -4957,7 +5074,7 @@ summary:focus-visible {
   border: 1px solid var(--border);
   border-bottom: none;
   border-radius: 8px 8px 0 0;
-  font-size: 0.8125rem;
+  font-size: 0.8125rem; /* under the 14px floor: decoration screen readers skip, in a fixed-size box */
   color: var(--muted);
 }
 
@@ -5481,7 +5598,7 @@ summary:focus-visible {
   border-bottom: 1px solid var(--border);
   border-radius: 9px 9px 0 0;
   font-family: var(--font-mono);
-  font-size: 0.8125rem;
+  font-size: 0.8125rem; /* under the 14px floor: decoration screen readers skip, in a fixed-size box */
   color: var(--muted);
 }
 
@@ -5685,7 +5802,7 @@ summary:focus-visible {
   background: var(--key);
   border-radius: 8px;
   font-family: var(--font-mono);
-  font-size: 0.8125rem;
+  font-size: 0.8125rem; /* under the 14px floor: decoration screen readers skip, in a fixed-size box */
   text-align: center;
 }
 

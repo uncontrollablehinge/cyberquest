@@ -26,6 +26,7 @@ const rainColour = getComputedStyle(document.documentElement).getPropertyValue("
 let rainColumns = [];
 let rainWidth = 0;
 let rainHeight = 0;
+let rainRatio = 1; // the screen's pixel density when the canvas was last fitted
 let rainLastStepTime = 0;
 let rainStepCount = 0;
 let rainRunning = false;
@@ -39,6 +40,7 @@ function rainNewColumn(startRow) {
 // so a still picture is drawn again afterwards.
 function rainFitToWindow() {
   const ratio = window.devicePixelRatio || 1;
+  rainRatio = ratio;
   rainWidth = rainCanvas.clientWidth; // its size on screen (window.innerWidth would include the scrollbar)
   rainHeight = rainCanvas.clientHeight;
   rainCanvas.width = Math.round(rainWidth * ratio);
@@ -144,6 +146,13 @@ rainFitToWindow();
 rainStart();
 rainPauseWatcher.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 window.addEventListener("resize", function () {
+  // Phones send resize while scrolling, as their address bar slides away. The canvas is as tall as the largest
+  // view (100lvh in css/style.css), so its size hasn't changed, and refitting would only wipe the rain.
+  // (Moving the window to a screen with a different pixel density does need a refit, to stay sharp.)
+  if (rainCanvas.clientWidth === rainWidth && rainCanvas.clientHeight === rainHeight &&
+    (window.devicePixelRatio || 1) === rainRatio) {
+    return;
+  }
   rainFitToWindow(); // this clears the canvas, so a still picture is drawn when the rain isn't moving
   if (rainLessMotion.matches || rainPaused()) {
     rainDrawStill();

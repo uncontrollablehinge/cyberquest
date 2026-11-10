@@ -57,7 +57,7 @@ CHALLENGES.push({
   title: "CIA Triad: The Big Three",
   summary: "Secret, correct, ready – which one is under attack?",
   difficulty: "Beginner",
-  intro: "The CIA Triad – nothing to do with the spy agency! – is security's big three: Confidentiality (only the right people see data), Integrity (data isn't changed without permission) and Availability (systems and data work when they're needed). Nearly every security problem hurts at least one of them, so asking 'which one?' is a handy way to work out what's at stake.",
+  intro: "The CIA Triad – nothing to do with the spy agency! – is security's big three: Confidentiality (only the right people see data), Integrity (data isn't changed without permission) and Availability (systems and data work when they're needed).",
   disclaimer: "All people, companies and websites in this quiz are made up.",
 
   // The three parts of the triad. The results recap lists them in this order: C, I, A.
@@ -168,7 +168,7 @@ CHALLENGES.push({
       options: ["Confidentiality", "Integrity", "Availability"],
       correctIndexes: [0, 2],
       keyPoints: ["availability", "confidentiality"],
-      explanation: "Two parts are mainly hit: locked files are an availability problem, and stolen copies that could be posted online are a confidentiality problem. Ransomware does scramble the files, but not to trick anyone with false information – it locks them so nobody can use them, so integrity isn't the main harm. One incident can hit more than one part, which is why it's worth checking all three every time."
+      explanation: "Two parts are mainly hit: locked files are an availability problem, and stolen copies that could be posted online are a confidentiality problem. Ransomware does change the files without permission, which touches integrity, but the harm that matters is that nobody can use them – so availability is what's mainly hit, not integrity. One incident can hit more than one part, which is why it's worth checking all three every time."
     },
     {
       scenario: "A hospital locks its patient records so tightly that, during a night-time emergency, the doctor treating a patient can't open their records.",

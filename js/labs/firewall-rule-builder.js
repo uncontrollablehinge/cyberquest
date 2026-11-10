@@ -839,7 +839,11 @@ LABS.push({
         " test connections handled correctly.", "lab-summary firewall-after");
       missionResult.appendChild(score);
       if (goalsMet === FIREWALL_GOALS.length) {
-        const success = paragraph("🛡️ Server locked down! The website is open, remote login is only for the IT room, and everything else is blocked.", "lab-success firewall-after");
+        // Every goal can be met by blocking each service by name, but then a service the test didn't try would get
+        // through, so the full success line needs a block-everything rule (deny by default).
+        const success = paragraph(rules.some(firewallBlocksEverything)
+          ? "🛡️ Server locked down! The website is open, remote login is only for the IT room, and everything else is blocked."
+          : "🛡️ All 3 goals met for these six tests! But a service the test didn't try would still get through, because no rule blocks everything else. Add Block · any service · from anywhere as the last rule: that's deny by default.", "lab-success firewall-after");
         missionResult.appendChild(success);
       }
 
