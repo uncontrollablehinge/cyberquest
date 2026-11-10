@@ -173,7 +173,7 @@ CHALLENGES.push({
     {
       // An "order" question: the steps are written in the right order, and shuffled for the student.
       type: "order",
-      scenario: "jo.tan's account has been broken into.",
+      scenario: "jo.tan's account looks like it has been broken into.",
       prompt: "Put the analyst's response steps in the right order.",
       steps: [
         "Confirm it: check the log shows a real break-in, not a mistake",
@@ -243,7 +243,7 @@ CHALLENGES.push({
       },
       prompt: "What should worry an analyst most about t.wong's account?",
       options: [
-        "Nothing – staff download things all the time",
+        "Nothing – staff send files all the time",
         "Huge amounts of data went out at 3 am to an unknown site – it may be stolen",
         "t.wong's internet connection is too slow",
         "t.wong forgot to log out"
@@ -302,7 +302,7 @@ CHALLENGES.push({
         lines: [
           "A  1 failed login (bea.lim)",
           "B  Printer 3 low on toner",
-          "C  New admin acct at 02:13,",
+          "C  New admin account 02:13,",
           "   then 9 GB sent to unknown site",
           "D  Website slow for 2 minutes"
         ]
@@ -331,7 +331,7 @@ CHALLENGES.push({
         { text: "Alert when a new admin account is created", group: 0 },
         { text: "Alert whenever anyone logs in", group: 1 },
         { text: "Alert when someone changes their profile picture", group: 1 },
-        { text: "Alert once a year, on 1 January", group: 1 }
+        { text: "Check the logs for attacks only once a year, on 1 January", group: 1 }
       ],
       keyPoints: ["rules"],
       explanation: "The useful rules look for patterns that are rare for real people but typical of attacks, just like the clues in this challenge: many failures on one account is brute force, one address failing on many accounts is password spraying, and a new admin account could be a back door. Alerting on every login or profile picture would bury analysts in noise until they start ignoring alerts – which is how real attacks get missed – and a once-a-year check spots an attack months too late. Pair good rules with lockouts and MFA, so the alert and the defence work together."

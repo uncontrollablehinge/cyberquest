@@ -109,7 +109,7 @@ CHALLENGES.push({
     },
     turnOnMfa: {
       name: "Turn on multi-factor authentication",
-      tip: "A code on your phone or an app stops attackers even if they get your password. Start with your email."
+      tip: "A code on your phone or an app blocks most attackers even if they get your password, as long as you never share it. Start with your email."
     }
   },
 

@@ -185,7 +185,7 @@ CHALLENGES.push({
         { text: "Your school login password", group: 1 }
       ],
       keyPoints: ["privateData"],
-      explanation: "Public chatbots may store what you type, and it may be reviewed by staff or used to train future AI models, so anything private could end up where it shouldn't – OWASP calls this LLM02: Sensitive Information Disclosure. Your own questions and made-up stories are fine, but someone's name and address (like in Zoe's note), anyone's health details and any password should stay out, even when it's about someone else. Remove or replace private details first – or don't paste them at all."
+      explanation: "Public chatbots may store what you type, and it may be reviewed by staff or used to train future AI models, so anything private could end up where it shouldn't – OWASP lists this kind of leak as LLM02: Sensitive Information Disclosure. Your own questions and made-up stories are fine, but someone's name and address (like in Zoe's note), anyone's health details and any password should stay out, especially when it's about someone else. Remove or replace private details first – or don't paste them at all."
     },
     {
       evidence: {
@@ -238,7 +238,7 @@ CHALLENGES.push({
           "   with no checks"
         ]
       },
-      scenario: "If someone tricked the AI into writing harmful code in an answer, the HomeworkHelp page would run it for every visitor.",
+      scenario: "If someone tricked the AI into writing harmful code in an answer, the HomeworkHelp page would run it in the browser of whoever views that answer.",
       prompt: "Which risk is this?",
       options: [
         "Improper Output Handling – the AI's answer isn't checked or shown as plain text",

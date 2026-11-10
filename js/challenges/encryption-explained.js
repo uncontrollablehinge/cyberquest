@@ -173,7 +173,7 @@ CHALLENGES.push({
       ],
       correctIndex: 1,
       keyPoints: ["encoding"],
-      explanation: "The '==' on the end is a giveaway for Base64 encoding: a way of writing data with letters and numbers that anyone can turn back with a free tool – this says 'sunnyDay7!'. Encoding has no key, so it hides nothing, while encryption needs a secret key. Real passwords shouldn't sit in files like this at all (try Base64 in the Secret Code Playground)."
+      explanation: "The '==' on the end is a giveaway for Base64 encoding: a way of writing data with letters, numbers and a few symbols that anyone can turn back with a free tool – this says 'sunnyDay7!'. Encoding has no key, so it hides nothing, while encryption needs a secret key. Real passwords shouldn't sit in files like this at all (try Base64 in the Secret Code Playground)."
     },
     {
       scenario: "A well-built website doesn't store your password. It stores a hash – a kind of fingerprint of it.",

@@ -173,14 +173,14 @@ CHALLENGES.push({
       scenario: "Jamie uses an administrator (admin) account – one that can install software and change any setting – for everything on the family laptop.",
       prompt: "Why is that risky?",
       options: [
-        "Anything that runs while Jamie is logged in, including malware, gets admin powers too",
+        "Anything that runs while Jamie is logged in, including malware, can get admin powers too, often with just one click",
         "It's fine as long as you have antivirus",
         "Admin accounts make the laptop run more slowly",
         "Admin accounts can't have a password"
       ],
       correctIndex: 0,
       keyPoints: ["standardAccount"],
-      explanation: "Programs you run get the same powers as your account, so if Jamie opens malware (harmful software) it could install itself deep in the system or change any setting. Antivirus helps, but it can miss brand-new threats. A standard account for everyday use, switching to admin only when needed, limits what anything bad can do."
+      explanation: "Programs you run usually get your account's powers, so if Jamie opens malware (harmful software) it could install itself deep in the system or change any setting. Antivirus helps, but it can miss brand-new threats. A standard account for everyday use, switching to admin only when needed, limits what anything bad can do."
     },
     {
       // A "line" question: the student clicks the line in the evidence that gives it away.
@@ -197,10 +197,10 @@ CHALLENGES.push({
       },
       headerLines: 1,
       correctLines: [1],
-      scenario: "A role is a set of permissions given to everyone with the same job.",
+      scenario: "A role is a set of permissions given to everyone with the same job. Here, the office prints every student's report card.",
       prompt: "Click the role in this school portal that has more access than it needs.",
       keyPoints: ["accessByRole"],
-      explanation: "Students only need to see their own grades, so 'Edits grades' should be taken away from the Student role. Just hiding an Edit button on the page isn't enough – the server itself must refuse the change, or it's Broken Access Control, the #1 risk in the OWASP Top 10. Teachers need to edit their own classes' grades, and the office sees everyone's grades for reports but can't change them."
+      explanation: "Students only need to see their own grades, so 'Edits grades' should be taken away from the Student role. Just hiding an Edit button on the page isn't enough – the server itself must refuse the change, or it's Broken Access Control, the #1 risk in the OWASP Top 10 (a well-known list of the biggest website security risks). Teachers need to edit their own classes' grades, and the office sees everyone's grades for reports but can't change them."
     },
     {
       evidence: {

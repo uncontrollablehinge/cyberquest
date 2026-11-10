@@ -51,7 +51,7 @@ function wifiStop(stop, secure, vpn) {
   if (stop === "wifi") {
     let note = "Nothing is scrambled, so anyone on the café Wi-Fi can read your username and password as they go past – and could even change the page on its way to you.";
     if (vpn) {
-      note = "The VPN wraps everything in one more scrambled layer as far as the VPN server, so the café Wi-Fi only sees that you're connected to it – not even which site you're on.";
+      note = "The VPN wraps everything in one more scrambled layer as far as the VPN server, so someone on the café Wi-Fi only sees that you're connected to the VPN server – not even which site you're on.";
     } else if (secure) {
       note = "HTTPS scrambles the page, your username and your password. The site's name usually still shows, and so do when you connect and roughly how much you send.";
     }
@@ -501,7 +501,10 @@ LABS.push({
       const score = met + " of " + WIFI_GOALS.length + " goals met · Your prediction: " + right + " of " + WIFI_PIECES.length + " right.";
       missionResult.appendChild(paragraph(score, "lab-summary wifi-after"));
       if (met === WIFI_GOALS.length) {
-        missionResult.appendChild(paragraph("☕ Logged in safely! Now open your packet at the VPN server to see who you're trusting instead.", "lab-success wifi-after"));
+        // Nobody else on the café Wi-Fi can read anything either way, but with http:// the VPN company can still read the password.
+        missionResult.appendChild(paragraph(secure
+          ? "☕ Nobody else on the café Wi-Fi can read your login or tell which site you're on! Now open your packet at the VPN server to see who you're trusting instead."
+          : "☕ Nobody else on the café Wi-Fi can read your login or tell which site you're on! But with http://, the VPN company can read your password – open your packet at the VPN server to see, then switch to https:// too.", "lab-success wifi-after"));
       }
       showStop("wifi", true);
       announcer.textContent = "Packet " + sent + " reached " + WIFI_SITE + ". " + score + " Opened at Café Wi-Fi. " + wifiReadSentence("wifi", secure, vpn);

@@ -37,7 +37,7 @@ const PASSWORD_HEADLINES = {
 
 const PASSWORD_WARNINGS = {
   common: "⚠️ This is one of the most common passwords. Attackers try lists of these first.",
-  swapped: "⚠️ This is a common password with letters swapped for look-alike numbers or symbols (like @ for a). Attackers' computers try these swaps automatically.",
+  swapped: "⚠️ This is a common password with small changes – numbers or symbols added on, or letters swapped for look-alikes (like @ for a). Attackers' computers try these changes automatically.",
   pattern: "⚠️ This follows an easy pattern – a word, then numbers or a year. Attackers try patterns like this long before random guesses."
 };
 
@@ -96,7 +96,7 @@ function describeCount(count) {
 
 // Writes a length of time in plain words, e.g. "less than a second", "about 3 minutes" or "over a million years".
 function describeTime(seconds) {
-  if (!isFinite(seconds) || seconds >= 1000000 * SECONDS_PER_YEAR) {
+  if (!isFinite(seconds) || seconds >= 999500 * SECONDS_PER_YEAR) { // just under a million would round to "1000 thousand"
     return "over a million years";
   }
   if (seconds < 1) {
@@ -134,8 +134,9 @@ function passwordWarningKind(text) {
   if (COMMON_PASSWORDS.includes(undoSwaps(text))) {
     return "swapped";
   }
-  // A word, then numbers, then maybe a symbol (like "Summer2024!"), or anything containing a year.
-  if (/^[a-z]+[0-9]+[^a-z0-9]*$/i.test(text) || /(19|20)[0-9]{2}/.test(text)) {
+  // A word, then numbers, then maybe a symbol (like "Summer2024!"), or a year as the only numbers (like "2024Summer!").
+  // A long random password that happens to hold a year somewhere among other numbers isn't a pattern.
+  if (/^[a-z]+[0-9]+[^a-z0-9]*$/i.test(text) || /^[^0-9]*(19|20)[0-9]{2}[^0-9]*$/.test(text)) {
     return "pattern";
   }
   return "";
@@ -321,7 +322,7 @@ LABS.push({
   scene: "meter",
   title: "Password Strength Lab",
   summary: "Type a practice password and see how long a computer would take to guess it.",
-  intro: "Attackers use computers that can try about a billion passwords every second. Type a made-up practice password as the combination of a vault, and see how long it would take to try every password like it – and what makes that time jump from seconds to centuries.",
+  intro: "If a website stores its passwords badly and attackers steal a copy, their computers can try about a billion guesses every second. Type a made-up practice password as the combination of a vault, and see how long it would take to try every password like it – and what makes that time jump from seconds to centuries.",
 
   setup: function (container) {
     const note = document.createElement("p");

@@ -14,7 +14,7 @@ CHALLENGES.push({
       heading: "What is phishing?",
       paragraphs: [
         "The name comes from 'fishing': a scammer sends out lots of messages as bait and waits for someone to bite. The bait is made to look like it comes from someone you trust, such as a shop, a bank, a game or even your school.",
-        "Phishing works by rushing you, not by breaking into anything. Slow down and check a few things, and most phishing emails give themselves away. Each section below is one thing to check."
+        "Phishing works by tricking you, not by breaking into anything, and it often rushes you so you don't stop to check. Slow down and check a few things, and most phishing emails give themselves away. Each section below is one thing to check."
       ]
     },
     points: {
@@ -47,7 +47,7 @@ CHALLENGES.push({
       },
       suspiciousLink: {
         paragraphs: [
-          "The words you click can say anything, just like the From name. What matters is the web address the link really opens. On a computer, point at the link without clicking to see it; on a phone, press and hold it.",
+          "The words you click can say anything, just like the From name. What matters is the web address the link really opens. On a computer, point at the link without clicking to see it; on a phone, press and hold it and read the address shown, without tapping Open. Some phones load a preview of the page when you do this, so if you'd rather not, skip the link and type the site's address yourself.",
           "To find the real site, look at the name between // and the next /, and read it from the right. The last two parts (like brightmart.example) are usually the real site, or the last three when the name ends in a shared country ending like .co.uk or .com.sg. Anything in front of them was chosen by whoever owns that site, so it can say anything."
         ],
         example: {
@@ -63,7 +63,7 @@ CHALLENGES.push({
       unexpectedAttachment: {
         paragraphs: [
           "An attachment can carry malware: a program that harms your device or steals from it. Opening the file can be all it takes to let it run.",
-          "Look at the very end of a file's name: that's the kind of file it really is. 'class-photos.jpg.exe' ends in .exe, so it's a program, not a photo, whatever the start of the name says.",
+          "Look at the very end of a file's name: that's the kind of file it really is. 'class-photos.jpg.exe' ends in .exe, so it's a program, not a photo, whatever the start of the name says. Watch out: many computers hide the ending, so that file may show up as just 'class-photos.jpg'. If a file's icon or type doesn't match its name, don't open it.",
           "If someone you know sends a file you didn't expect, check with them another way (a message or in person) before opening it. Their account may have been taken over."
         ]
       },
@@ -99,7 +99,7 @@ CHALLENGES.push({
     },
     suspiciousLink: {
       name: "Suspicious link",
-      tip: "Look closely at web addresses. One wrong letter or number can mean a fake site."
+      tip: "Check the real site name just before the first single '/' (it's the end of the name that counts), and watch for one wrong letter or number."
     },
     unexpectedAttachment: {
       name: "Unexpected attachment",
@@ -126,7 +126,7 @@ CHALLENGES.push({
       options: ["Phishing", "Safe"],
       correctIndex: 0,
       keyPoints:["fakeSender", "urgency"],
-      explanation: "The real ShopSmart sends emails from @shopsmart.example, but this one comes from 'shopsmart-account-alerts.example', a lookalike address. It also tries to scare you into acting fast with a 24-hour deadline. Real companies don't threaten to close your account by email."
+      explanation: "The real ShopSmart would send from @shopsmart.example, but this one comes from 'shopsmart-account-alerts.example', a lookalike address made to seem official. It also tries to scare you into acting fast with a 24-hour deadline. Real companies rarely give you a deadline like that by email, and you can always check in the app or on the website yourself."
     },
     {
       email: {
@@ -142,7 +142,7 @@ CHALLENGES.push({
       options: ["Phishing", "Safe"],
       correctIndex: 1,
       keyPoints:[],
-      explanation: "This one is safe. It uses your name, doesn't rush you, and doesn't ask you to click a link, log in or share any details. Not every email is a trap, so look for real warning signs rather than being suspicious of everything."
+      explanation: "This one is safe. It doesn't rush you, and it doesn't ask you to click a link, log in or share any details, so there's nothing for a scammer to gain. Not every email is a trap, so look for real warning signs rather than being suspicious of everything."
     },
     {
       // A "hotspot" question: the student clicks the part of the email that gives it away.
@@ -176,7 +176,7 @@ CHALLENGES.push({
       options: ["Phishing", "Safe"],
       correctIndex: 0,
       keyPoints:["suspiciousLink", "urgency"],
-      explanation: "Look at the link: 'westfie1d' uses the number 1 instead of the letter l, so it's a fake website made to steal your password. The sender's name can be faked too. When in doubt, go to your school portal yourself instead of clicking the link."
+      explanation: "Look at the link: 'westfie1d' uses the number 1 instead of the letter l, so it's a fake website made to steal your password. The sender's address looks right, but the whole From line can be faked. When in doubt, go to your school portal yourself instead of clicking the link."
     },
     {
       email: {
@@ -237,7 +237,7 @@ CHALLENGES.push({
       scenario: "This email looks calm and friendly, but one part shows it's phishing.",
       prompt: "Click that part.",
       keyPoints: ["suspiciousLink"],
-      explanation: "The link only starts with 'gamezone.example' – a website's real name is the last part before the first single '/', and here that's 'account-help.example', not GameZone. The sender, greeting and calm tone all look normal, which is exactly why links are worth checking every time. If you're unsure, type the site's address yourself instead of clicking."
+      explanation: "The link only starts with 'gamezone.example' – a website's real name is the last two parts before the first single '/', and here that's 'account-help.example', not GameZone. The sender, greeting and calm tone all look normal, which is exactly why links are worth checking every time. If you're unsure, type the site's address yourself instead of clicking."
     },
     {
       // A "multi" question: the student ticks every right answer, then presses Check.

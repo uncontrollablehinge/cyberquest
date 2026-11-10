@@ -48,9 +48,10 @@ CHALLENGES.push({
             "Password chosen:",
             "  copper-fox-tide-moss-reef-ink",
             "Kept by the site:",
-            "  9f2c41e8b07d…a5e3",
-            "At login: hash what's typed,",
-            "  same hash? Let them in."
+            "  salt 7Qx2… + hash 9f2c41e8…a5e3",
+            "At login: hash what's typed",
+            "  with the same salt.",
+            "Same hash? Let them in."
           ]
         }
       },
@@ -249,7 +250,7 @@ CHALLENGES.push({
       ],
       correctIndex: 0,
       keyPoints: ["a04"],
-      explanation: "This is A04:2025 – Cryptographic Failures, mistakes in using encryption (scrambling data so only the right people can read it). Passwords should be stored with a slow password hash, a one-way fingerprint that can check a login but can't be turned back into the password. Longer passwords or a secret address don't help once the table is stolen, and an encryption key kept next to the data gets stolen with it."
+      explanation: "This is A04:2025 – Cryptographic Failures, mistakes in using cryptography (the maths of keeping data secret and unchanged, like encryption and hashing). Passwords should be stored with a slow password hash, a one-way fingerprint that can check a login but can't be turned back into the password. Longer passwords or a secret address don't help once the table is stolen, and an encryption key kept next to the data gets stolen with it."
     },
     {
       evidence: {
@@ -322,11 +323,11 @@ CHALLENGES.push({
         ]
       },
       scenario: "A popular note-taking app updates itself like this.",
-      prompt: "Which risk is this?",
+      prompt: "Which risk does it show most clearly?",
       options: ["Broken Access Control", "Cryptographic Failures", "Software or Data Integrity Failures", "Security Logging & Alerting Failures"],
       correctIndex: 2,
       keyPoints: ["a08"],
-      explanation: "This is A08:2025 – Software or Data Integrity Failures: the app installs whatever it downloads without checking its digital signature (a tamper-proof seal from the real developer). If someone swapped the file on the way, the app would install their version instead. Updates should always be signature-checked, and downloaded over HTTPS too."
+      explanation: "This is A08:2025 – Software or Data Integrity Failures: the app installs whatever it downloads without checking its digital signature (a tamper-proof seal from the real developer). The plain http:// address is a weakness too, but even over HTTPS a swapped file on the mirror would be installed – the missing signature check is the heart of it. Updates should always be signature-checked, and downloaded over HTTPS too."
     },
     {
       // A "line" question: the student clicks the line in the evidence that gives it away.

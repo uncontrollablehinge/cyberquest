@@ -109,7 +109,7 @@ CHALLENGES.push({
     },
     privateMode: {
       name: "Private mode isn't invisible",
-      tip: "It only stops your browser keeping history on that device. Websites and networks can still see where you go."
+      tip: "It only stops your browser keeping history, cookies and form entries on that device, once you close every private window. Websites and networks can still see where you go."
     }
   },
 

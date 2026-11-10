@@ -144,7 +144,7 @@ CHALLENGES.push({
       },
       correctLines: [2],
       scenario: "This code is in a project the whole team shares.",
-      prompt: "Click the line that puts the school database at risk.",
+      prompt: "Click the line that gives away a secret.",
       keyPoints: ["secrets"],
       explanation: "This line writes the database password straight into the code – a hard-coded secret – so anyone who can see the code (teammates, contractors, or the whole internet if it's ever shared publicly) now has it, and old copies of code are hard to clean up. Real projects keep secrets outside the code, in protected settings or a secrets manager. A password that leaks this way should be changed straight away, however long it is."
     },
@@ -229,7 +229,7 @@ CHALLENGES.push({
       scenario: "A log is a record a system keeps of what happens. This code records every login attempt in the log.",
       prompt: "Click the line that leaks a secret.",
       keyPoints: ["logging"],
-      explanation: "This line writes the password into the log, which copies a secret to every place logs go, like backups, monitoring tools and support staff. Checking the password is exactly what a login should do, and logging login attempts is good – it's how Log Detective's analysts caught attacks – so log who tried and whether it worked, never the password itself. Automatic secret-scanning in code review can catch slips like this."
+      explanation: "This line writes the password into the log, which copies a secret to every place logs go, like backups, monitoring tools and support staff. Checking the password is exactly what a login should do, and logging login attempts is good – it's how Log Detective's analysts caught attacks – so log who tried and whether it worked, never the password itself. Automatic checks in code review that look for risky patterns, like a password going into a log, can catch slips like this."
     },
     {
       evidence: {
