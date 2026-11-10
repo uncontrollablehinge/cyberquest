@@ -196,15 +196,17 @@
         <!-- The level and the number of questions (quiz.js fills it). role="list" keeps it a list for
              screen readers that drop list-style: none lists. -->
         <ul id="quiz-facts" class="card-facts start-facts" role="list" aria-label="About this challenge"></ul>
-        <!-- What the challenge teaches, or what a mixed round mixes (quiz.js fills both) -->
-        <h3 id="learn-title" class="learn-title"></h3>
-        <div id="learn-body"></div>
-        <p id="quiz-disclaimer" class="small"></p>
-        <!-- Start quiz, then the challenge's primer when it has one (quiz.js sets the link, or hides it) -->
+        <!-- Start quiz, then the challenge's primer when it has one (quiz.js sets the link, or hides it). They come
+             straight after the facts, so Start quiz is in view without scrolling, even on small phones. -->
         <div class="button-row start-actions">
           <button id="start-button">Start quiz</button>
           <a id="primer-link" class="button-link secondary" href="#" hidden><span class="glyph-inline" data-glyph="open-book" aria-hidden="true"></span>Read the primer first</a>
         </div>
+        <!-- The small print (made-up names, safety notes) stays right under the action it is about -->
+        <p id="quiz-disclaimer" class="small"></p>
+        <!-- What the challenge teaches, or what a mixed round mixes (quiz.js fills both) -->
+        <h3 id="learn-title" class="learn-title"></h3>
+        <div id="learn-body"></div>
       </div>
     </section>
 

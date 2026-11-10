@@ -609,7 +609,7 @@ const QUESTION_TYPES = {
     render: function (question, box, answer) {
       addHint(box, "Choose a group for every item, then press Check.");
 
-      // From 600px the items are a table: the group names once as column headings (decoration - each key still
+      // The items are a table at every width: the group names once as column headings (decoration - each key still
       // has its group name for screen readers), then one row per item. --groups gives both the same columns.
       const heads = document.createElement("div");
       heads.className = "sort-heads";
@@ -651,7 +651,7 @@ const QUESTION_TYPES = {
           radio.name = "sort-item-" + itemIndex; // one name per item, so it can only be in one group
           radio.value = groupIndex;
           const text = document.createElement("span");
-          text.className = "sort-choice-name"; // hidden on screen in the table, where the headings name the groups
+          text.className = "sort-choice-name"; // hidden on screen, where the column headings name the groups
           text.textContent = groupName;
           choice.append(radio, text);
           choices.appendChild(choice);
