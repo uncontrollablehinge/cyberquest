@@ -317,6 +317,21 @@ function playerUpdate(state) {
   collapsed && state.reduced ? "none" : "play");
   state.playButton.hidden = playHidden;
   state.endCard.hidden = !endShown;
+  // The seek slider on the progress line: there once playing has started (not on the start key or card, not while the
+  // pause asks its question, and not with reduced motion, where the chapter keys show stills). While a student drags
+  // it, it keeps their value.
+  const seekShown = !startShown && !state.reduced && !state.checkpointOpen;
+  state.seek.hidden = !seekShown;
+  if (state.seekResume === null) {
+    const value = String(Math.round(now * 10) / 10);
+    if (state.seek.value !== value) {
+      state.seek.value = value;
+    }
+  }
+  const seekText = playerClockText(now) + " of " + playerClockText(length);
+  if (state.seek.getAttribute("aria-valuetext") !== seekText) {
+    state.seek.setAttribute("aria-valuetext", seekText);
+  }
   state.frame.classList.toggle("summary-dimmed", endShown || state.checkpointOpen);
   if (endShown && !PLAYER_WATCHED.has(state.name)) {
     PLAYER_WATCHED.add(state.name);
@@ -355,7 +370,8 @@ function playerUpdate(state) {
     (active === state.startButton && !startShown) ||
     (collapsed && controls.contains(active)) ||
     (!state.checkpointOpen && state.checkpointParts.panel.contains(active)) ||
-    (!endShown && state.endCard.contains(active));
+    (!endShown && state.endCard.contains(active)) ||
+    (active === state.seek && !seekShown);
   if (lost) {
     const target = endShown ? state.endCard.querySelector("a, button")
       : startShown ? state.startButton : state.chapterButtons[chapter];
@@ -598,6 +614,41 @@ function playerCarryOn(state) {
   state.playButton.focus({ preventScroll: true });
 }
 
+// The seek slider: a real range input laid over the picture's progress line, so the line can be dragged or
+// clicked like a video's seek bar, and used with the keyboard (arrow keys 5 s, Page Up/Down 15 s, Home, End).
+function playerSeekSlider(length) {
+  const seek = document.createElement("input");
+  seek.type = "range";
+  seek.className = "summary-seek";
+  seek.min = "0";
+  seek.max = String(length);
+  seek.step = "any";
+  seek.value = "0";
+  seek.setAttribute("aria-label", "Seek");
+  seek.hidden = true;
+  return seek;
+}
+
+// Moves to a moment from the slider. While it moves the picture follows, still; when the student lets go it plays
+// on if it was playing before. Seeking past the pause skips it, as a chapter key does.
+function playerSeekTo(state, seconds, done) {
+  if (state.seekResume === null) {
+    state.seekResume = state.playing;
+  }
+  state.fresh = false;
+  state.opened = true;
+  playerCloseCheckpoint(state);
+  const resume = state.seekResume;
+  if (done) {
+    state.seekResume = null;
+  }
+  if (done && resume && seconds < state.summary.length) {
+    playerPlay(state, seconds);
+  } else {
+    playerShow(state, seconds);
+  }
+}
+
 // The end card: on to the quiz, or watch again. Without a quiz address it only offers Watch again.
 function playerEndCard(quizHref) {
   const card = document.createElement("div");
@@ -702,6 +753,8 @@ function playerBox(name, quizHref) {
     return words;
   });
   frame.appendChild(svg);
+  const seek = playerSeekSlider(summary.length);
+  frame.appendChild(seek);
 
   // The start key: on the picture before the first Play ("Play · 1:29"), and the card's own key on a phone.
   // playerUpdate sets its words. Over the picture too: the "Your turn" pause and the end card.
@@ -741,8 +794,23 @@ function playerBox(name, quizHref) {
     chapterButtons: [], chapterList: list, chapter: -1, layout: "wide", time: summary.poster, playing: false,
     fresh: true, opened: false, startedAt: 0, looping: false, animations: [], reduced: reduced,
     name: name, frame: frame, checkpointParts: checkpointParts, checkpointOpen: false, lastNow: 0, endCard: endCard,
-    watchedMark: watchedMark
+    watchedMark: watchedMark, seek: seek, seekResume: null
   };
+
+  seek.addEventListener("input", function () { playerSeekTo(state, Number(seek.value), false); });
+  seek.addEventListener("change", function () { playerSeekTo(state, Number(seek.value), true); });
+  seek.addEventListener("keydown", function (event) {
+    const steps = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -15, PageUp: 15 };
+    let to = null;
+    if (event.key in steps) to = playerNow(state) + steps[event.key];
+    else if (event.key === "Home") to = 0;
+    else if (event.key === "End") to = summary.length;
+    if (to === null) return;
+    event.preventDefault();
+    to = Math.max(0, Math.min(summary.length, to));
+    seek.value = String(to);
+    playerSeekTo(state, to, true);
+  });
   playerStates.set(box, state);
 
   // The start key plays from the beginning (or, with reduced motion, opens the card to the first picture, still).

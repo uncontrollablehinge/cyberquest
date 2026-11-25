@@ -4635,6 +4635,7 @@ summary:focus-visible {
 }
 
 .summary-frame {
+  position: relative; /* the seek slider sits on the picture's progress line */
   grid-area: picture;
   width: 100%;
   border: 1px solid var(--part-outline); /* a clear edge, so the subtitle strip reads as part of the picture */
@@ -4853,6 +4854,77 @@ summary:focus-visible {
 
 .summary-panel[hidden] {
   display: none;
+}
+
+/* The seek slider: a range input over the progress line (the picture's y 603 of 720 wide, 789 of 960 tall; the tall
+   picture is at most 480px wide and centred in its frame). Its track is clear, so the picture's own line shows the
+   progress, and its thumb is an orange dot on the line. It is 24px tall, so it is easy to grab. */
+.summary-seek {
+  position: absolute;
+  top: 83.75%;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: 24px;
+  margin: 0;
+  transform: translateY(-50%);
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.summary-seek[hidden] {
+  display: none;
+}
+
+.summary-frame:has(.summary-tall) .summary-seek {
+  top: 82.19%;
+  left: max(0px, calc((100% - 480px) / 2));
+  right: max(0px, calc((100% - 480px) / 2));
+}
+
+.summary-seek::-webkit-slider-runnable-track {
+  height: 24px;
+  background: transparent;
+}
+
+.summary-seek::-moz-range-track {
+  height: 24px;
+  background: transparent;
+}
+
+.summary-seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  border: 2px solid var(--on-accent);
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.summary-seek::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--on-accent);
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.summary-seek:hover::-webkit-slider-thumb,
+.summary-seek:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.3);
+}
+
+.summary-seek:hover::-moz-range-thumb,
+.summary-seek:focus-visible::-moz-range-thumb {
+  transform: scale(1.3);
+}
+
+.summary-seek:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 /* On a phone the tall picture is narrow, so the panel takes nearly all of its width. */
@@ -5329,6 +5401,16 @@ summary:focus-visible {
 
   .summary-picture .summary-flash {
     display: none;
+  }
+
+  .summary-seek::-webkit-slider-thumb {
+    background: Highlight;
+    border-color: CanvasText;
+  }
+
+  .summary-seek::-moz-range-thumb {
+    background: Highlight;
+    border-color: CanvasText;
   }
 
   .summary-panel {
