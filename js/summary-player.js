@@ -11,7 +11,9 @@
 
 const PLAYER_TIMINGS = { length: "s", in: "s", out: "s", fade: "s", at: "s", dur: "s", len: "px", n: "" };
 const PLAYER_LAYOUTS = { wide: "0 0 1280 720", tall: "0 0 540 960" };
-const PLAYER_CAPTIONS = { wide: { x: 640, middle: 654, width: 1180 }, tall: { x: 270, middle: 861, width: 500 } };
+// Where the captions sit: the middle of the subtitle strip along the bottom of the picture (under its 6-unit
+// progress line), and how wide a caption may be before it wraps.
+const PLAYER_CAPTIONS = { wide: { x: 640, middle: 663, width: 1180 }, tall: { x: 270, middle: 876, width: 490 } }; // 490 + the box's 24 fits the 540 grid
 const PLAYER_CAPTION_LINE = 38;
 // Tall: phones, and screens up to 849px wide (tablets held upright), where the wide picture would be under about
 // 750px and its words under 14px. A phone turned sideways (500px tall or less) keeps the wide picture, which CSS
@@ -159,6 +161,16 @@ function playerSetLayout(state, layout) {
     const lines = playerWrapWrite(job);
     job.text.setAttribute("y", box.middle - (lines - 1) * PLAYER_CAPTION_LINE / 2 + 10);
   });
+  // Each caption sits in its own box, like film subtitles: read every caption's size first, then size the boxes.
+  const sizes = state.captions.map(function (caption) { return caption.getBBox(); });
+  state.captions.forEach(function (caption, index) {
+    const size = sizes[index];
+    const backing = caption.previousSibling;
+    backing.setAttribute("x", (size.x - 12).toFixed(1));
+    backing.setAttribute("y", (size.y - 8).toFixed(1));
+    backing.setAttribute("width", (size.width + 24).toFixed(1));
+    backing.setAttribute("height", (size.height + 16).toFixed(1));
+  });
 
   state.animations = svg.getAnimations({ subtree: true });
   if (state.playing) {
@@ -226,18 +238,62 @@ function playerTick(state) {
   requestAnimationFrame(function () { playerTick(state); });
 }
 
-// Brings the button, clock and chapter mark in line with the moment shown.
+// Sets an element's words only when they change (this runs every frame while playing).
+function playerSetText(element, words) {
+  if (element.textContent !== words) {
+    element.textContent = words;
+  }
+}
+
+// A key with a symbol (drawn in CSS, hidden from screen readers) before its words.
+function playerKey(className) {
+  const key = document.createElement("button");
+  key.type = "button";
+  key.className = className;
+  const icon = document.createElement("span");
+  icon.className = "summary-icon";
+  icon.setAttribute("aria-hidden", "true");
+  const label = document.createElement("span");
+  label.className = "summary-label";
+  key.append(icon, label);
+  return key;
+}
+
+// Sets a key's words and its symbol: "play" (a triangle), "pause" (two bars) or "none".
+function playerSetKey(key, words, icon) {
+  playerSetText(key.lastChild, words);
+  if (key.firstChild.getAttribute("data-icon") !== icon) {
+    key.firstChild.setAttribute("data-icon", icon);
+  }
+}
+
+// Brings the box in line with the moment shown: the start key or Play/Pause, the card or the full picture, the
+// clock and the chapter mark.
 function playerUpdate(state) {
   const now = playerNow(state);
   const length = state.summary.length;
   const ended = !state.playing && now >= length;
-  state.playButton.textContent = state.playing ? "Pause" : ended ? "Play again" : "Play";
+  // Whatever has focus now, so it can be moved on if the control it is on is about to go.
+  const active = document.activeElement;
+  const controls = state.playButton.parentNode;
+
+  playerSetKey(state.playButton, state.playing ? "Pause" : ended ? "Play again" : "Play", state.playing ? "pause" : "play");
   state.svg.classList.toggle("summary-fresh", state.fresh);
 
-  const clock = (state.fresh ? "0:00" : playerClockText(now)) + " / " + playerClockText(length);
-  if (state.clock.textContent !== clock) {
-    state.clock.textContent = clock;
-  }
+  // Before the first Play in the tall layout the box is a small card; the start key sits on the picture before the
+  // first Play and after the end, and Play/Pause takes over in between (never both at once).
+  const collapsed = state.layout === "tall" && state.fresh && !state.opened;
+  const startShown = collapsed || (!state.reduced && (state.fresh || ended));
+  const playHidden = state.reduced || startShown;
+  state.box.classList.toggle("summary-collapsed", collapsed);
+  state.box.classList.toggle("summary-start-shown", startShown);
+  playerSetKey(state.startButton, collapsed
+    ? (state.reduced ? "Show the summary" : "Play")
+    : ended ? "Play again" : "Play · " + playerClockText(length),
+  collapsed && state.reduced ? "none" : "play");
+  state.playButton.hidden = playHidden;
+
+  playerSetText(state.clock, (state.fresh ? "0:00" : playerClockText(now)) + " / " + playerClockText(length));
 
   let chapter = 0;
   if (!state.fresh) {
@@ -245,10 +301,32 @@ function playerUpdate(state) {
       if (now >= each.start) chapter = index;
     });
   }
-  state.chapterButtons.forEach(function (button, index) {
-    if (index === chapter) button.setAttribute("aria-current", "true");
-    else button.removeAttribute("aria-current");
-  });
+  if (chapter !== state.chapter || !state.chapterButtons[chapter].hasAttribute("aria-current")) {
+    state.chapter = chapter;
+    state.chapterButtons.forEach(function (button, index) {
+      if (index === chapter) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    });
+    // Keep the current chapter in view in its sideways row (scrolling the row only, never the page). The row is
+    // positioned (css/style.css), so each item's offsetLeft is measured inside it.
+    const list = state.chapterList;
+    const item = state.chapterButtons[chapter].parentNode;
+    if (item.offsetLeft < list.scrollLeft) {
+      list.scrollLeft = item.offsetLeft;
+    } else if (item.offsetLeft + item.offsetWidth > list.scrollLeft + list.clientWidth) {
+      list.scrollLeft = item.offsetLeft + item.offsetWidth - list.clientWidth;
+    }
+  }
+
+  // Focus never falls to the page when the control it was on goes (the summary ended on Pause, reduced motion was
+  // turned on, or the screen turned and the card came back): it moves to the start key if it shows, otherwise to
+  // the current chapter.
+  const lost = (active === state.playButton && playHidden) ||
+    (active === state.startButton && !startShown) ||
+    (collapsed && controls.contains(active));
+  if (lost) {
+    (startShown ? state.startButton : state.chapterButtons[chapter]).focus({ preventScroll: true });
+  }
 }
 
 // The transcript: under each chapter's name, its captions as a paragraph and the on-screen words marked
@@ -299,15 +377,28 @@ function playerBox(name) {
   const reducedQuery = window.matchMedia(PLAYER_REDUCED_QUERY);
   const reduced = reducedQuery.matches;
 
+  // The box is a grid (css/style.css): the heading line (title and transcript button), the picture with the start
+  // key over it, the controls row, then the transcript. On a phone, before the first Play, the same parts make a
+  // small card.
   const box = document.createElement("section");
   box.className = "summary question-panel";
   box.setAttribute("aria-labelledby", "summary-title");
+  const head = document.createElement("div");
+  head.className = "summary-head";
   const title = document.createElement("h3");
   title.id = "summary-title";
   const length = document.createElement("span");
   length.className = "summary-length";
   length.textContent = " · " + playerLengthText(summary.length);
   title.append("Watch the summary", length);
+  head.appendChild(title);
+
+  const transcriptToggle = document.createElement("button");
+  transcriptToggle.type = "button";
+  transcriptToggle.className = "summary-transcript-toggle";
+  transcriptToggle.setAttribute("aria-expanded", "false");
+  transcriptToggle.setAttribute("aria-controls", "summary-transcript");
+  transcriptToggle.textContent = "Read the transcript";
 
   // The picture: hidden from screen readers, who get the transcript instead.
   const frame = document.createElement("div");
@@ -321,49 +412,80 @@ function playerBox(name) {
     console.error("Summary \"" + name + "\" could not be drawn", error);
     return null;
   }
+  // The subtitle strip along the bottom of the picture: a black band whose top edge is the progress line, with
+  // each caption in its own box, so the words read as part of the video.
+  svg.append(
+    summaryNode("rect", { class: "summary-fill-code", y: 600, width: 1280, height: 120, "data-only": "wide" }),
+    summaryNode("rect", { class: "summary-fill-code", y: 786, width: 540, height: 174, "data-only": "tall" }),
+    summaryNode("rect", { class: "summary-fill-border", y: 600, width: 1280, height: 6, "data-only": "wide" }),
+    summaryNode("rect", { class: "summary-fill-border", y: 786, width: 540, height: 6, "data-only": "tall" }),
+    summaryNode("rect", { class: "summary-fill-accent summary-progress", y: 600, width: 1280, height: 6, "data-only": "wide" }),
+    summaryNode("rect", { class: "summary-fill-accent summary-progress", y: 786, width: 540, height: 6, "data-only": "tall" })
+  );
   const captions = summary.captions.map(function (caption) {
-    const attributes = { class: "summary-caption summary-fade", "data-in": caption.at };
+    const timing = { class: "summary-fade", "data-in": caption.at };
     if (caption.until !== undefined) {
-      attributes["data-out"] = caption.until;
+      timing["data-out"] = caption.until;
     }
-    return summaryNode("text", attributes, caption.text);
+    const words = summaryNode("text", { class: "summary-caption" }, caption.text);
+    svg.appendChild(summaryNode("g", timing, [summaryNode("rect", { class: "summary-caption-box", rx: 10 }), words]));
+    return words;
   });
-  svg.append(...captions);
   frame.appendChild(svg);
 
+  // The start key: on the picture before the first Play ("Play · 1:29") and after the end ("Play again"), and the
+  // card's own key on a phone. playerUpdate sets its words.
+  const startButton = playerKey("button-link summary-start");
+
+  // The controls row: Play/Pause, the clock, then the chapters in one row that scrolls sideways.
   const controls = document.createElement("div");
   controls.className = "summary-controls";
-  const playButton = document.createElement("button");
-  playButton.type = "button";
-  playButton.className = "button-link summary-play";
-  playButton.textContent = "Play";
-  playButton.hidden = reduced; // reduced motion: still pictures only
+  const playButton = playerKey("button-link summary-play");
+  playButton.hidden = true; // playerUpdate shows it once playing has started (never with reduced motion)
   const clock = document.createElement("span");
   clock.className = "summary-clock";
   clock.setAttribute("aria-hidden", "true");
-  controls.append(playButton, clock);
-
   const nav = document.createElement("nav");
   nav.className = "summary-chapters";
   nav.setAttribute("aria-label", "Summary chapters");
   const list = document.createElement("ol");
   list.setAttribute("role", "list");
   nav.appendChild(list);
+  controls.append(playButton, clock, nav);
 
-  const transcript = document.createElement("details");
-  transcript.className = "summary-transcript";
-  const opener = document.createElement("summary");
-  opener.textContent = "Read the transcript";
-  transcript.append(opener, playerTranscript(summary, svg));
+  const transcriptText = playerTranscript(summary, svg);
+  transcriptText.id = "summary-transcript";
+  transcriptText.hidden = true;
 
-  box.append(title, frame, controls, nav, transcript);
+  box.append(head, transcriptToggle, frame, startButton, controls, transcriptText);
 
   const state = {
     summary: summary, box: box, svg: svg, captions: captions, playButton: playButton, clock: clock,
-    chapterButtons: [], layout: "wide", time: summary.poster, playing: false, fresh: true,
-    startedAt: 0, looping: false, animations: [], reduced: reduced
+    startButton: startButton, transcriptToggle: transcriptToggle, transcriptText: transcriptText,
+    chapterButtons: [], chapterList: list, chapter: -1, layout: "wide", time: summary.poster, playing: false,
+    fresh: true, opened: false, startedAt: 0, looping: false, animations: [], reduced: reduced
   };
   playerStates.set(box, state);
+
+  // The start key plays from the beginning (or, with reduced motion, opens the card to the first picture, still).
+  startButton.addEventListener("click", function () {
+    state.opened = true;
+    if (state.reduced) {
+      state.fresh = false;
+      playerShow(state, summary.poster);
+      state.chapterButtons[0].focus();
+    } else {
+      playerPlay(state, 0);
+      state.playButton.focus({ preventScroll: true });
+    }
+  });
+
+  transcriptToggle.addEventListener("click", function () {
+    const open = transcriptText.hidden;
+    transcriptText.hidden = !open;
+    transcriptToggle.setAttribute("aria-expanded", String(open));
+    transcriptToggle.textContent = open ? "Hide the transcript" : "Read the transcript";
+  });
 
   // Chapters: play from the start of one. With reduced motion, show its last moment, still, instead.
   summary.chapters.forEach(function (chapter, index) {
@@ -374,6 +496,7 @@ function playerBox(name) {
     button.textContent = (index + 1) + ". " + chapter.title;
     button.addEventListener("click", function () {
       state.fresh = false;
+      state.opened = true;
       if (state.reduced) {
         const next = summary.chapters[index + 1];
         playerShow(state, (next ? next.start : summary.length) - 0.05);
@@ -418,16 +541,17 @@ function playerBox(name) {
   state.tallQuery = tall;
 
   // Follow the device's reduced-motion setting if it changes while the page is open (as the digital rain does):
-  // turned on, playing stops and Play goes; turned off, Play comes back.
+  // turned on, playing stops and Play goes; turned off, Play comes back (playerUpdate decides which keys show).
   const followReduced = function () {
     if (!box.isConnected) {
       state.stop();
       return;
     }
     state.reduced = reducedQuery.matches;
-    playButton.hidden = state.reduced;
     if (state.reduced && state.playing) {
       playerShow(state, playerNow(state));
+    } else {
+      playerUpdate(state);
     }
   };
   reducedQuery.addEventListener("change", followReduced);

@@ -389,15 +389,7 @@ SUMMARIES.passwords = (function () {
               summaryNode("text", { class: "summary-label summary-bold summary-middle summary-ink-correct summary-fade", "data-in": 83.3, "data-wrap": "0 460", "data-transcript": "" }, "Turn on MFA, starting with your email")
             ])
           ])
-        ]),
-
-        // The caption bar and the progress line (the player adds the captions over the bar).
-        summaryNode("rect", { class: "summary-fill-card", y: 600, width: 1280, height: 108, "data-only": "wide" }),
-        summaryNode("rect", { class: "summary-fill-card", y: 786, width: 540, height: 150, "data-only": "tall" }),
-        summaryNode("rect", { class: "summary-fill-border", y: 712, width: 1280, height: 6, "data-only": "wide" }),
-        summaryNode("rect", { class: "summary-fill-border", y: 944, width: 540, height: 6, "data-only": "tall" }),
-        summaryNode("rect", { class: "summary-fill-accent summary-progress", y: 712, width: 1280, height: 6, "data-only": "wide" }),
-        summaryNode("rect", { class: "summary-fill-accent summary-progress", y: 944, width: 540, height: 6, "data-only": "tall" })
+        ])
       );
     }
   };

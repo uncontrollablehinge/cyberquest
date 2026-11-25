@@ -402,15 +402,7 @@ SUMMARIES.browse = (function () {
             watcher(96, "Your school or home network", 83.5),
             watcher(166, "Your internet provider", 84.1)
           ], { class: "summary-fade", "data-in": 82.3, "data-transcript": "" })
-        ]),
-
-        // The caption bar and the progress line (the player adds the captions over the bar).
-        summaryNode("rect", { class: "summary-fill-card", y: 600, width: 1280, height: 108, "data-only": "wide" }),
-        summaryNode("rect", { class: "summary-fill-card", y: 786, width: 540, height: 150, "data-only": "tall" }),
-        summaryNode("rect", { class: "summary-fill-border", y: 712, width: 1280, height: 6, "data-only": "wide" }),
-        summaryNode("rect", { class: "summary-fill-border", y: 944, width: 540, height: 6, "data-only": "tall" }),
-        summaryNode("rect", { class: "summary-fill-accent summary-progress", y: 712, width: 1280, height: 6, "data-only": "wide" }),
-        summaryNode("rect", { class: "summary-fill-accent summary-progress", y: 944, width: 540, height: 6, "data-only": "tall" })
+        ])
       );
     }
   };

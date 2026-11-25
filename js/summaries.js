@@ -23,6 +23,8 @@
 //   data-in / data-out     when it appears and leaves (seconds); data-at / data-dur when it moves;
 //   data-len               a drawn line's length; data-n how many times a flood packet runs
 //   data-transcript        these on-screen words also go in the transcript (the captions always do)
+// The player draws the subtitle strip along the bottom (the captions, and the progress line on its top edge), so
+// a summary's own parts stay above y 590 in the wide layout and 770 in the tall one.
 // Parts are built with createElementNS, setAttribute and textContent only, like the card scenes.
 
 const SUMMARY_SVG = "http://www.w3.org/2000/svg";

@@ -460,15 +460,7 @@ SUMMARIES.mfa = (function () {
           summaryPlace(310, 496, 270, 726, [
             summaryNode("text", { class: "summary-label summary-middle summary-fade", "data-in": 83.4, "data-transcript": "" }, "Treat it like a password")
           ])
-        ]),
-
-        // The caption bar and the progress line (the player adds the captions over the bar).
-        summaryNode("rect", { class: "summary-fill-card", y: 600, width: 1280, height: 108, "data-only": "wide" }),
-        summaryNode("rect", { class: "summary-fill-card", y: 786, width: 540, height: 150, "data-only": "tall" }),
-        summaryNode("rect", { class: "summary-fill-border", y: 712, width: 1280, height: 6, "data-only": "wide" }),
-        summaryNode("rect", { class: "summary-fill-border", y: 944, width: 540, height: 6, "data-only": "tall" }),
-        summaryNode("rect", { class: "summary-fill-accent summary-progress", y: 712, width: 1280, height: 6, "data-only": "wide" }),
-        summaryNode("rect", { class: "summary-fill-accent summary-progress", y: 944, width: 540, height: 6, "data-only": "tall" })
+        ])
       );
     }
   };

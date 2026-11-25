@@ -4582,8 +4582,32 @@ summary:focus-visible {
   display: none;
 }
 
+/* The box is a grid, so one set of parts makes three looks (js/summary-player.js sets the classes):
+   - before Play: the heading line (title, then "Read the transcript"), the picture with the start key on it, then
+     the controls row (the clock and the chapters);
+   - playing or paused: the same without the start key, and with Play/Pause at the start of the controls row;
+   - on a phone (the tall layout) before the first Play: a small card (.summary-collapsed), the picture shrunk to a
+     thumbnail beside the heading, the start key and the transcript button. */
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "head toggle"
+    "picture picture"
+    "controls controls"
+    "text text";
+  column-gap: 16px;
+  row-gap: 8px;
+  align-items: center;
+}
+
+.summary-head {
+  grid-area: head;
+  min-width: 0;
+}
+
 .summary h3 {
-  margin-top: 0;
+  margin: 0;
 }
 
 .summary-length {
@@ -4592,9 +4616,35 @@ summary:focus-visible {
   font-weight: 400;
 }
 
+/* "Read the transcript": a link-style button (not a key, see the keys section) at the end of the heading line. */
+.summary-transcript-toggle {
+  grid-area: toggle;
+  justify-self: end;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.summary-transcript-toggle:hover {
+  text-decoration: underline;
+}
+
 .summary-frame {
-  border: 1px solid var(--border);
+  grid-area: picture;
+  width: 100%;
+  border: 1px solid var(--part-outline); /* a clear edge, so the subtitle strip reads as part of the picture */
   background: var(--bg);
+}
+
+/* The wide picture is no wider than it needs to be: 752px keeps its smallest words (24 of 1280) at 14px. */
+.summary-frame:has(> .summary-wide) {
+  max-width: 754px;
+  justify-self: center;
 }
 
 .summary-picture {
@@ -4610,11 +4660,69 @@ summary:focus-visible {
   margin: 0 auto;
 }
 
+/* The start key, a big orange key in the middle of the picture (before the first Play and after the end). */
+.summary-start {
+  grid-area: picture;
+  place-self: center;
+  z-index: 1;
+  padding: 10px 22px 10px 12px;
+  font-size: 1.125rem;
+}
+
+/* The keys' symbols, drawn from tokens: a triangle for Play, two bars for Pause. On the start key the triangle sits
+   in a dark circle, so it reads as a video's play button at a glance. */
+.summary-start,
+.summary-play {
+  gap: 10px;
+}
+
+.summary-icon {
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  background: currentColor;
+}
+
+.summary-icon[data-icon="play"] {
+  clip-path: polygon(15% 5%, 95% 50%, 15% 95%);
+}
+
+.summary-icon[data-icon="pause"] {
+  background: linear-gradient(to right, currentColor 0 35%, transparent 35% 65%, currentColor 65% 100%);
+}
+
+.summary-icon[data-icon="none"] {
+  display: none;
+}
+
+.summary-start .summary-icon[data-icon="play"] {
+  position: relative;
+  width: 1.75em;
+  height: 1.75em;
+  border-radius: 50%;
+  background: var(--on-accent);
+  clip-path: none;
+}
+
+.summary-start .summary-icon[data-icon="play"]::after {
+  content: "";
+  position: absolute;
+  inset: 28% 22% 28% 34%;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.summary:not(.summary-start-shown) .summary-start {
+  display: none;
+}
+
+/* The controls row: Play/Pause, the clock, then the chapters in one row that scrolls sideways inside itself. */
 .summary-controls {
+  grid-area: controls;
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin: 12px 0;
+  gap: 12px;
+  min-width: 0;
 }
 
 .summary-controls .summary-play[hidden] {
@@ -4622,43 +4730,95 @@ summary:focus-visible {
 }
 
 .summary-clock {
+  flex: none;
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.875rem;
 }
 
+.summary-chapters {
+  flex: 1;
+  min-width: 0;
+}
+
 .summary-chapters ol {
+  position: relative; /* so the player measures each chapter's place inside the row (offsetLeft) */
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
-  margin: 0;
-  padding: 0;
+  margin: -6px -6px 0; /* the padding below gives the keys' focus ring and edge room; this keeps the row in place */
+  padding: 6px 6px 10px;
   list-style: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }
 
-.summary-transcript {
-  margin-top: 16px;
+.summary-chapters li {
+  flex: none;
 }
 
-.summary-transcript summary {
-  width: fit-content;
-  color: var(--link);
-  font-weight: 700;
-  cursor: pointer;
+.summary-chapter {
+  white-space: nowrap;
 }
 
 .summary-transcript-text {
+  grid-area: text;
   max-width: 36em;
 }
 
+.summary-transcript-text[hidden] {
+  display: none;
+}
+
 .summary-transcript-text h4 {
-  margin: 16px 0 4px;
+  margin: 12px 0 4px;
   color: var(--link);
 }
 
 .summary-transcript-text p,
 .summary-transcript-text ul {
   margin: 0 0 8px;
+}
+
+/* The phone card, before the first Play: the picture as a small decorative thumbnail (it is aria-hidden), beside
+   the heading, the start key and the transcript button. The controls come with the full picture. */
+.summary.summary-collapsed {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  grid-template-columns: 60px minmax(0, 1fr);
+  grid-template-areas:
+    "picture head"
+    "picture toggle"
+    "picture start"
+    "text text"; /* the transcript button comes before the start key in the page, so it does on screen too */
+  row-gap: 4px;
+  align-items: start;
+}
+
+.summary-collapsed .summary-frame {
+  width: 60px;
+  margin: 0;
+}
+
+.summary-collapsed .summary-picture {
+  max-width: none;
+}
+
+.summary-collapsed .summary-start {
+  grid-area: start;
+  place-self: start;
+  padding: 8px 18px;
+  font-size: 1rem;
+}
+
+.summary-collapsed .summary-transcript-toggle {
+  justify-self: start;
+  padding: 0;
+}
+
+.summary-collapsed .summary-controls {
+  display: none;
 }
 
 /* Phones: the picture as big as it can be, so its smallest words stay at 14px. Held upright, the panel reaches the
@@ -4671,6 +4831,7 @@ summary:focus-visible {
   }
 
   .summary-frame {
+    width: calc(100% + 20px); /* a grid item needs the width too, not just the negative margins */
     margin: 0 -10px;
   }
 }
@@ -4678,6 +4839,30 @@ summary:focus-visible {
 @media (max-width: 599px) {
   .summary.question-panel {
     margin: 0 -16px;
+  }
+
+  .summary-controls {
+    flex-wrap: wrap;
+  }
+
+  .summary-chapters {
+    flex-basis: 100%;
+  }
+
+  /* With the full picture, the transcript button goes under the heading, so the heading keeps the whole line. */
+  .summary:not(.summary-collapsed) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "head"
+      "toggle"
+      "picture"
+      "controls"
+      "text";
+  }
+
+  .summary:not(.summary-collapsed) .summary-transcript-toggle {
+    justify-self: start;
+    padding: 0;
   }
 }
 
@@ -4770,7 +4955,8 @@ summary:focus-visible {
 .summary-picture .summary-file-name { fill: var(--link); font-family: var(--font-mono); font-size: 24px; }
 .summary-picture .summary-changed { fill: var(--wrong); font-weight: 700; }
 .summary-picture .summary-cross { fill: var(--wrong); font-size: 48px; font-weight: 700; text-anchor: middle; }
-.summary-caption { font-size: 30px; text-anchor: middle; }
+.summary-caption { font-size: 30px; font-weight: 700; text-anchor: middle; }
+.summary-picture .summary-caption-box { fill: var(--key); }
 
 .summary-picture .summary-node-letter {
   fill: var(--link);
@@ -4876,8 +5062,17 @@ summary:focus-visible {
 }
 
 /* High contrast: the browser doesn't recolour SVG, so the picture's lines and words take the system colours, and the
-   chapter being shown gets an outline (its orange face is gone). */
+   chapter being shown gets an outline (its orange face is gone). The keys' drawn symbols go; their words stay. */
 @media (forced-colors: active) {
+  .summary-icon {
+    display: none;
+  }
+
+  .summary-picture .summary-caption-box {
+    fill: Canvas !important;
+    stroke: CanvasText !important;
+  }
+
   .summary-chapters .summary-chapter[aria-current="true"] {
     outline: 3px solid Highlight;
     outline-offset: 2px;
@@ -7250,6 +7445,18 @@ button.option.chosen:disabled {
   .browser-address .wifi-scheme:hover:enabled {
     color: var(--link);
   }
+}
+
+/* The summary's "Read the transcript" is a link-style button, not a key: no edge, lift or push. */
+.summary .summary-transcript-toggle,
+.summary .summary-transcript-toggle:hover:enabled,
+.summary .summary-transcript-toggle:active:enabled {
+  min-height: 0;
+  transform: none;
+  box-shadow: none;
+  background: transparent;
+  border-color: transparent;
+  color: var(--link);
 }
 
 .hotspot-part:active:enabled,

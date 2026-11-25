@@ -573,15 +573,7 @@ SUMMARIES.network = (function () {
           job("lock", "summary-ic-accent", "Lock", "Keep attackers out", 220, 480, 270, 470, 86.4),
           job("eye", "summary-ic-link", "Tracker", "Notice when they get in", 640, 480, 270, 585, 86.8),
           job("shield-check", "summary-ic-correct", "Insurance", "Help you recover", 1060, 480, 270, 700, 87.2)
-        ]),
-
-        // The caption bar and the progress line (the player adds the captions over the bar).
-        summaryNode("rect", { class: "summary-fill-card", y: 600, width: 1280, height: 108, "data-only": "wide" }),
-        summaryNode("rect", { class: "summary-fill-card", y: 786, width: 540, height: 150, "data-only": "tall" }),
-        summaryNode("rect", { class: "summary-fill-border", y: 712, width: 1280, height: 6, "data-only": "wide" }),
-        summaryNode("rect", { class: "summary-fill-border", y: 944, width: 540, height: 6, "data-only": "tall" }),
-        summaryNode("rect", { class: "summary-fill-accent summary-progress", y: 712, width: 1280, height: 6, "data-only": "wide" }),
-        summaryNode("rect", { class: "summary-fill-accent summary-progress", y: 944, width: 540, height: 6, "data-only": "tall" })
+        ])
       );
     }
   };
