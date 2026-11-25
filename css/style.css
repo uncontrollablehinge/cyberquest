@@ -4720,12 +4720,14 @@ summary:focus-visible {
 .summary-stroke-pink { stroke: var(--accent-2); }
 .summary-stroke-correct { stroke: var(--correct); }
 .summary-stroke-wrong { stroke: var(--wrong); }
+.summary-stroke-amber { stroke: var(--code-text); }
 .summary-dashed { stroke-dasharray: 10 10; }
 .summary-ic-link { color: var(--link); }
 .summary-ic-muted { color: var(--muted); }
 .summary-ic-accent { color: var(--accent); }
 .summary-ic-pink { color: var(--accent-2); }
 .summary-ic-correct { color: var(--correct); }
+.summary-ic-wrong { color: var(--wrong); }
 
 .summary-picture text { fill: var(--text); }
 .summary-picture .summary-ink-muted { fill: var(--muted); }

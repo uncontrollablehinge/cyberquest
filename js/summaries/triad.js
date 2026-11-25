@@ -64,7 +64,7 @@ SUMMARIES.triad = (function () {
       { at: 3.5, until: 8.5, text: "You want three things for them." },
       { at: 8.5, until: 13, text: "Those three wishes are the CIA Triad: security's big three." },
       { at: 13, until: 17, text: "Confidentiality: only the people meant to see something can see it." },
-      { at: 17, until: 21, text: "Encryption scrambles the message on its way." },
+      { at: 17, until: 21, text: "Encryption scrambles a message you send a friend." },
       { at: 21, until: 24.5, text: "Anyone who grabs a copy sees only gibberish." },
       { at: 24.5, until: 28, text: "Your friend's key turns it back into words." },
       { at: 28, until: 32, text: "Integrity: you can trust that the data is right." },
