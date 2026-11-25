@@ -11,7 +11,10 @@ SUMMARY_ICONS["access-harmful-bug"] = [
 
 // Just Enough Access: least privilege. A hotel key card that opens only your room and the gym, then the rule's
 // parts: just enough access (and checking app permissions), a standard account day to day, access by role with
-// everyone on their own login, and removing old access so the blast radius stays small.
+// everyone on their own login, and removing old access so the blast radius stays small. It opens with a class chat's
+// "Everyone is admin" switch ("Would you make everyone an admin?"), then one member removes all the others, and
+// pauses after the roles part to ask what happens to someone's access when they change job
+// (spdd/storyboards/access-engage.json).
 SUMMARIES.access = (function () {
   // An icon that pops in at `at` seconds (summaryIcon takes no attributes, so the pop goes on a group around it).
   function popIcon(name, x, y, size, colour, at) {
@@ -76,9 +79,99 @@ SUMMARIES.access = (function () {
     });
   }
 
+  // The opening: a class chat's settings, where one switch makes all 30 members admins (each gets a badge), then one
+  // of them removes everyone else (a red flash, a shake, the members fading to outlines and a pink tag).
+  // Its times count from 0:00; the player fades it out at 7.1.
+  function opening(svg) {
+    // One member at x on the panel's grid; all but the first (`gone` set) fade to a faint outline at `gone`.
+    const member = function (x, index, gone) {
+      const timing = gone ? { class: "summary-fade", "data-in": 0, "data-out": gone } : {};
+      return [
+        summaryNode("circle", { class: "summary-stroke-border summary-dashed", cx: x, cy: -62, r: 28, fill: "none", "stroke-width": 2 }),
+        summaryNode("g", timing, [
+          summaryIcon("person", x - 28, -90, 56, "summary-ic-link"),
+          summaryNode("g", { class: "summary-pop", "data-in": Number((2.9 + index * 0.15).toFixed(2)) }, [
+            summaryNode("rect", { class: "summary-fill-accent", x: x - 40, y: -28, width: 80, height: 30, rx: 15 }),
+            summaryNode("text", { class: "summary-label summary-middle summary-ink-on-accent", x: x, y: -5 }, "Admin")
+          ])
+        ])
+      ];
+    };
+    const panel = [
+      summaryNode("rect", { class: "summary-fill-card summary-stroke-link", x: -250, y: -165, width: 500, height: 330, rx: 16, "stroke-width": 3 }),
+      summaryNode("rect", { class: "summary-fill-key", x: -248, y: -163, width: 496, height: 56, rx: 14 }),
+      summaryNode("text", { class: "summary-status", x: -226, y: -125 }, "Class 8B chat · 30 members")
+    ].concat(
+      member(-190, 0), member(-104, 1, 4.3), member(-18, 2, 4.4), member(68, 3, 4.5), member(154, 4, 4.6),
+      [
+        summaryNode("text", { class: "summary-label summary-bold summary-ink-muted", x: 194, y: -54 }, "+25"),
+        // The switch: off, then sliding on (green) at 2.6.
+        summaryNode("rect", { class: "summary-fill-key summary-stroke-border", x: -226, y: 22, width: 452, height: 60, rx: 12, "stroke-width": 2 }),
+        summaryNode("text", { class: "summary-label", x: -206, y: 61 }, "Everyone is admin"),
+        summaryNode("rect", { class: "summary-fill-key summary-stroke-border", x: 146, y: 36, width: 64, height: 32, rx: 16, "stroke-width": 2 }),
+        summaryNode("rect", { class: "summary-fill-correct summary-fade", x: 146, y: 36, width: 64, height: 32, rx: 16, "data-in": 2.6 }),
+        summaryNode("g", { class: "summary-move", "data-at": 2.6, "data-dur": 0.3, "data-move": "32 0 32 0" }, [
+          summaryNode("circle", { class: "summary-fill-bg summary-stroke-link", cx: 162, cy: 52, r: 11, "stroke-width": 2 })
+        ]),
+        // One admin empties the chat.
+        summaryNode("g", { class: "summary-pop", "data-in": 4.2 }, [
+          summaryNode("rect", { class: "summary-fill-card summary-stroke-pink", x: -226, y: 98, width: 452, height: 52, rx: 14, "stroke-width": 2 }),
+          summaryNode("text", { class: "summary-label summary-middle summary-ink-pink", y: 132 }, "ace_99 removed 29 members")
+        ])
+      ]
+    );
+    svg.append(
+      summaryHeading("Would you make everyone an admin?", { class: "summary-heading summary-pop", "data-in": 0.9 }),
+      summaryShake(4.2, [
+        summaryZoom(1.8, 1.2, [640, 300, 1.15], [270, 380, 1.05], [
+          summaryPlace(640, 330, 270, 410, [summaryNode("g", { class: "summary-pop", "data-in": 0.2 }, panel)])
+        ], true)
+      ]),
+      // Under the panel, outside the camera, so it never scales into the subtitles.
+      summaryPlace(640, 555, 270, 640, [
+        summaryNode("g", { class: "summary-pop", "data-in": 4.6, "data-transcript": "" }, [
+          summaryNode("rect", { class: "summary-fill-card summary-stroke-pink", x: -170, y: -22, width: 340, height: 44, rx: 22, "stroke-width": 2 }),
+          summaryNode("text", { class: "summary-label summary-bold summary-middle summary-ink-pink", y: 8 }, "Anyone could do anything")
+        ])
+      ]),
+      summaryFlash("wrong", 4.2)
+    );
+  }
+
   return {
     length: 95,
     poster: 17.8, // the end of the opening: the floor plan the key card opened, and the Permissions panel
+    opening: {
+      length: 7.5,
+      poster: 3.4, // the switch on and the Admin badges arriving, the question asked
+      captions: [
+        { at: 0.3, until: 4.2, text: "A class chat. Would you make all 30 people admins?" },
+        { at: 4.2, until: 7.8, text: "Then one mistake, or one hacked account, can remove everyone." }
+      ],
+      draw: opening
+    },
+    // After the roles part of chapter 4, a new place and person (not from the quiz) changing job.
+    checkpoint: {
+      at: 62.1,
+      question: "Ravi moves from Tickets to the Snack bar. What happens to his access?",
+      evidence: "Cinema staff app · Ravi's role: Tickets → Snack bar",
+      options: [
+        { text: "Swap his role to Snack bar", right: true },
+        { text: "Keep Tickets, add Snack bar", right: false },
+        { text: "Remove all his access", right: false }
+      ],
+      why: "Change the role and the access follows: Ravi gets what the snack bar needs, " +
+        "and the ticket access he no longer needs goes. " +
+        "Keeping old access only adds risk, and no access at all would stop him doing his new job."
+    },
+    effects: {
+      attacks: [52.6, 81.6], // the program on the admin account could switch off protection; the one account taken over
+      allClear: 90.7, // the other three sections of the ship stay dry
+      zooms: [
+        { at: 30.8, dur: 8.8, wide: [1170, 82, 1.1], tall: [270, 106, 1.05] }, // the bus app's four permissions
+        { at: 89.4, dur: 5.6, wide: [640, 82, 1.1], tall: [270, 106, 1.05] } // the leak floods Bookings only
+      ]
+    },
     chapters: [
       { title: "What is least privilege?", start: 0 },
       { title: "Just enough, no more", start: 18 },

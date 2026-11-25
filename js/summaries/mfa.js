@@ -11,7 +11,10 @@ SUMMARY_ICONS["mfa-sim"] = [["path", { d: "M7 3h7l4 4v14H7z" }], ["rect", { x: 9
 
 // Multi-factor authentication: a password alone can be stolen, so a second, different kind of proof keeps a thief
 // out. The kinds of factor, keeping the second lock shut (alerts, prompts you didn't start, codes you never share),
-// the strongest locks (an authenticator app, a passkey), and backup codes for a lost phone.
+// the strongest locks (an authenticator app, a passkey), and backup codes for a lost phone. It opens with a leaked
+// game password being typed in by someone we can't see ("Would your password alone keep them out?"), then pulls back
+// to show a stranger, and pauses after the kinds of proof to ask whether a password and a PIN are two kinds
+// (spdd/storyboards/mfa-engage.json).
 SUMMARIES.mfa = (function () {
   // A door with two lock spots, drawn from its top-left corner (the frame sticks out 14 all round).
   // `inset` adds the door's long panel; `children` are the locks and rings, placed on the door's own grid.
@@ -169,9 +172,86 @@ SUMMARIES.mfa = (function () {
     });
   }
 
+  // The opening: a game's login window, the leaked password typed in dot by dot as the camera pushes in, then Log in
+  // works, the camera pulls back and shows who was typing: a stranger (a red flash, a shake and a "Not you!" tag).
+  // Its times count from 0:00; the player fades it out at 7.1.
+  function opening(svg) {
+    // Two dots of the password, typed at `at`.
+    const dots = function (index, at) {
+      return summaryNode("g", { class: "summary-pop", "data-in": at }, [
+        summaryNode("circle", { class: "summary-fill-amber", cx: -168 + index * 40, cy: 38, r: 7 }),
+        summaryNode("circle", { class: "summary-fill-amber", cx: -148 + index * 40, cy: 38, r: 7 })
+      ]);
+    };
+    const login = [
+      summaryNode("rect", { class: "summary-fill-card summary-stroke-link", x: -220, y: -140, width: 440, height: 280, rx: 16, "stroke-width": 3 }),
+      summaryNode("rect", { class: "summary-fill-key", x: -218, y: -138, width: 436, height: 50, rx: 14 }),
+      summaryNode("text", { class: "summary-status summary-fade", x: -196, y: -103, "data-out": 4.0 }, "Novaplay"),
+      // The username and the password boxes: their grey hints go as they fill.
+      summaryNode("rect", { class: "summary-fill-code summary-stroke-border", x: -190, y: -72, width: 380, height: 52, rx: 8, "stroke-width": 2 }),
+      summaryNode("text", { class: "summary-label summary-ink-muted summary-fade", x: -174, y: -38, "data-out": 1.2 }, "Username"),
+      summaryNode("text", { class: "summary-mono summary-fade", x: -174, y: -38, "data-in": 1.4 }, "sky_runner"),
+      summaryNode("rect", { class: "summary-fill-code summary-stroke-border", x: -190, y: 12, width: 380, height: 52, rx: 8, "stroke-width": 2 }),
+      summaryNode("text", { class: "summary-label summary-ink-muted summary-fade", x: -174, y: 46, "data-out": 1.8 }, "Password"),
+      dots(0, 2.0), dots(1, 2.4), dots(2, 2.8), dots(3, 3.2),
+      summaryNode("rect", { class: "summary-fill-accent", x: -90, y: 78, width: 180, height: 50, rx: 12 }),
+      summaryNode("text", { class: "summary-label summary-bold summary-middle summary-ink-on-accent", y: 111 }, "Log in"),
+      // The press: a ring round Log in.
+      summaryNode("g", { class: "summary-pop", "data-in": 3.6 }, [
+        summaryNode("rect", { class: "summary-stroke-link", x: -102, y: 66, width: 204, height: 74, rx: 18, fill: "none", "stroke-width": 4 })
+      ]),
+      // It works: a welcome takes over the window's top bar (its name fades under it).
+      summaryNode("g", { class: "summary-pop", "data-in": 4.0 }, [
+        summaryNode("rect", { class: "summary-fill-card summary-stroke-correct", x: -212, y: -134, width: 424, height: 44, rx: 12, "stroke-width": 2 }),
+        summaryNode("text", { class: "summary-label summary-bold summary-middle summary-ink-correct", y: -103 }, "Welcome back, sky_runner!")
+      ])
+    ];
+    // Who was typing, beside the window (under it in the tall layout), with a pink tag.
+    const stranger = summaryPlace(960, 330, 270, 650, [
+      summaryNode("g", { class: "summary-pop", "data-in": 4.0 }, [summaryIcon("person", -40, -60, 80, "summary-ic-pink")]),
+      summaryNode("g", { class: "summary-pop", "data-in": 4.4, "data-transcript": "" }, [
+        summaryNode("rect", { class: "summary-fill-card summary-stroke-pink", x: -80, y: 54, width: 160, height: 48, rx: 24, "stroke-width": 2 }),
+        summaryNode("text", { class: "summary-label summary-bold summary-middle summary-ink-pink", y: 86 }, "Not you!")
+      ])
+    ]);
+    svg.append(
+      summaryHeading("Would your password alone keep them out?", { class: "summary-heading summary-pop", "data-in": 0.9 }),
+      summaryShake(4.0, [
+        summaryZoom(1.3, 3.2, [520, 330, 1.2], [270, 400, 1.1], [
+          summaryPlace(520, 330, 270, 400, [summaryNode("g", { class: "summary-pop", "data-in": 0.2 }, login)])
+        ]),
+        stranger
+      ]),
+      summaryFlash("wrong", 4.0)
+    );
+  }
+
   return {
     length: 88,
     poster: 17.9, // the end of the opening: the password lock hangs open, the second lock holds, the thief is stuck
+    opening: {
+      length: 7.5,
+      poster: 3.0, // three steps of the password typed, the question asked
+      captions: [
+        { at: 0.3, until: 4.0, text: "Your game password leaked. Would it alone keep a stranger out?" },
+        { at: 4.0, until: 7.8, text: "With a password alone, they're in. A second lock stops that." }
+      ],
+      draw: opening
+    },
+    // After the kinds of proof in chapter 2, a new pair (not one from the quiz): a password, then a PIN.
+    checkpoint: {
+      at: 30.6,
+      question: "Is this really two kinds of proof?",
+      evidence: "Log in: your password, then a 4-digit PIN",
+      options: [{ text: "Yes: two different secrets", right: false }, { text: "No: both are things you know", right: true }],
+      why: "A password and a PIN are both something you know, so they can be stolen the same way. " +
+        "A real second lock is a different kind, like your phone or your fingerprint."
+    },
+    effects: {
+      attacks: [10.3, 59.4, 67.8], // the thief's copy opens the only lock; the SIM swap; your code passed on
+      allClear: 80.8, // "You're back in" with a backup code
+      zooms: [{ at: 43.6, dur: 8.2, wide: [300, 82, 1.15], tall: [270, 106, 1.05] }] // the pile of prompts and "Deny it"
+    },
     chapters: [
       { title: "Why isn't a password enough?", start: 0 },
       { title: "Two different kinds of proof", start: 18.2 },

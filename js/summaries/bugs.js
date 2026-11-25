@@ -1,5 +1,6 @@
 // Spot the Bug's animated summary (see js/summaries.js for the format and the helpers it uses).
-// Its picture helpers (tag, page, copy, keyInside, logInside, sentRow, chip, tick, generator) live inside it, so they don't add names to the shared scope.
+// Its picture helpers (tag, page, copy, keyInside, logInside, sentRow, chip, tick, generator, hookCard, scoreRow) live
+// inside it, so they don't add names to the shared scope.
 
 // A bug, for the slip in the code and the harmful upload.
 SUMMARY_ICONS["bugs-bug"] = [
@@ -26,7 +27,9 @@ SUMMARY_ICONS["bugs-dice"] = [
 
 // Spot the Bug: small slips in code that leave a gap (a vulnerability), then the habits that close them: keep
 // secrets (and passwords in logs) out of code, let the server decide, use secure random codes and careful uploads,
-// and have every change reviewed by people and tools.
+// and have every change reviewed by people and tools. It opens with a game score edited on its way to the server's
+// leaderboard ("Would your game trust this score?"), and pauses after the secrets part to ask whether deleting a
+// key's line makes it safe (spdd/storyboards/bugs-engage.json).
 SUMMARIES.bugs = (function () {
   // One of the opening's four tags, naming a chapter to come, popping in at `at` seconds.
   function tag(wideX, wideY, tallX, tallY, at, icon, words) {
@@ -117,9 +120,131 @@ SUMMARIES.bugs = (function () {
     ], { class: "summary-fade", "data-in": times.place, "data-out": 61.3 });
   }
 
+  // A card of the opening, 480 x 300 wide and 460 by `tallHeight` tall, with a title.
+  function hookCard(fill, stroke, tallHeight, title) {
+    return [
+      summaryNode("rect", { class: fill + " " + stroke, width: 480, height: 300, rx: 16, "stroke-width": 3, "data-only": "wide" }),
+      summaryNode("rect", { class: fill + " " + stroke, width: 460, height: tallHeight, rx: 16, "stroke-width": 3, "data-only": "tall" }),
+      summaryNode("text", { class: "summary-panel-title", x: 24, y: 44 }, title)
+    ];
+  }
+
+  // One name and score on the opening's leaderboard, at its slot's baseline. The rank numbers stay put, and when
+  // the edited score lands (at 4) the row slides down one slot (50 wide, 45 tall); the last one fades as it goes.
+  function scoreRow(wideY, tallY, name, score, fades) {
+    return summaryPlace(0, wideY, 0, tallY, [
+      summaryNode("g", fades ? { class: "summary-fade", "data-out": 4 } : {}, [
+        summaryNode("g", { class: "summary-move", "data-at": 4, "data-dur": 0.4, "data-move": "0 50 0 45" }, [
+          summaryNode("text", { class: "summary-mono", x: 46 }, name),
+          summaryNode("text", { class: "summary-mono", x: 152 }, score)
+        ])
+      ])
+    ]);
+  }
+
+  // The opening: your game's browser sends the score to the server's leaderboard. A player edits it on the way
+  // (12 becomes 999999), the server believes it and they leap to the top (a red flash and a shake), then the fix:
+  // the server keeps score itself. Its times count from 0:00; the player fades it out at 6.6.
+  function opening(svg) {
+    svg.append(
+      summaryHeading("Would your game trust this score?", { class: "summary-heading summary-pop", "data-in": 0.9 }),
+      summaryZoom(1.3, 2.4, [480, 400, 1.1], [270, 360, 1.06], [
+        // The browser, with the score it sends written on a slip.
+        summaryPlace(80, 170, 40, 200, [
+          summaryNode("g", { class: "summary-pop", "data-in": 0.2 }, hookCard("summary-fill-code", "summary-stroke-border", 220, "Browser").concat([
+            summaryPlace(24, 110, 24, 96, [summaryNode("text", { class: "summary-status" }, "Your score: 12")]),
+            summaryPlace(0, 230, 0, 170, [
+              summaryNode("text", { class: "summary-label summary-ink-muted", x: 24, y: 8 }, "Sends:"),
+              summaryNode("rect", { class: "summary-fill-key", x: 110, y: -24, width: 230, height: 48, rx: 8 }),
+              summaryNode("g", { class: "summary-fade", "data-out": 2.3 }, [
+                summaryNode("text", { class: "summary-mono", x: 126, y: 8 }, "score=12"),
+                summaryNode("path", { class: "summary-draw summary-stroke-wrong", d: "M219 0H251", fill: "none", "stroke-width": 3, "data-at": 1.8, "data-dur": 0.3, "data-len": 32 })
+              ]),
+              summaryNode("text", { class: "summary-mono summary-ink-amber summary-fade", x: 126, y: 8, "data-in": 2.3, "data-transcript": "" }, "score=999999"),
+              summaryNode("g", { class: "summary-pop", "data-in": 1.3 }, [
+                summaryNode("rect", { class: "summary-stroke-accent", x: 104, y: -30, width: 242, height: 60, rx: 12, fill: "none", "stroke-width": 3 })
+              ])
+            ])
+          ]))
+        ]),
+        summaryLine("wide", "M560 320H720", { class: "summary-fade summary-stroke-border summary-dashed", "data-in": 0.4 }),
+        summaryLine("tall", "M270 420V460", { class: "summary-fade summary-stroke-border summary-dashed", "data-in": 0.4 }),
+        summaryNode("g", { class: "summary-fade", "data-in": 3.4, "data-out": 3.9 }, [
+          summaryPacket(560, 320, 270, 420, "160 0 0 40", { class: "summary-move summary-fill-amber", "data-at": 3.4, "data-dur": 0.5 })
+        ]),
+        // The server's leaderboard, which believes the score it is sent.
+        summaryShake(4, [
+          summaryPlace(720, 170, 40, 460, [
+            summaryNode("g", { class: "summary-pop", "data-in": 0.2 }, hookCard("summary-fill-card", "summary-stroke-link", 240, "Top scores (server)").concat([
+              // The edited score lands on top (drawn under the rank numbers, which stay put).
+              summaryPlace(0, 100, 0, 90, [
+                summaryNode("g", { class: "summary-pop", "data-in": 4 }, [
+                  summaryNode("rect", { class: "summary-fill-wrong-bg summary-stroke-wrong", x: 8, y: -32, width: 300, height: 44, rx: 8, "stroke-width": 2 }),
+                  summaryNode("text", { class: "summary-mono summary-ink-wrong", x: 46 }, "zed_x"),
+                  summaryNode("text", { class: "summary-mono summary-ink-wrong", x: 152 }, "999999")
+                ])
+              ]),
+              summaryPlace(0, 100, 0, 90, [summaryNode("text", { class: "summary-mono", x: 16 }, "1")]),
+              summaryPlace(0, 150, 0, 135, [summaryNode("text", { class: "summary-mono", x: 16 }, "2")]),
+              summaryPlace(0, 200, 0, 180, [summaryNode("text", { class: "summary-mono", x: 16 }, "3")]),
+              scoreRow(100, 90, "maya_k", "840"),
+              scoreRow(150, 135, "leo_p", "610"),
+              scoreRow(200, 180, "sam_d", "590", true)
+            ]))
+          ])
+        ])
+      ]),
+      summaryPlace(960, 520, 270, 740, [
+        summaryNode("g", { class: "summary-pop", "data-in": 4.2 }, [
+          summaryNode("text", { class: "summary-status summary-middle summary-ink-wrong", "data-only": "wide" }, "Server trusted the browser")
+        ]),
+        summaryNode("g", { class: "summary-pop", "data-in": 4.2, "data-out": 4.9 }, [
+          summaryNode("text", { class: "summary-status summary-middle summary-ink-wrong", "data-only": "tall" }, "Server trusted the browser")
+        ])
+      ]),
+      summaryPlace(320, 520, 270, 740, [
+        summaryNode("g", { class: "summary-pop", "data-in": 5, "data-transcript": "" }, [
+          summaryNode("rect", { class: "summary-fill-card summary-stroke-correct", x: -200, y: -26, width: 400, height: 52, rx: 26, "stroke-width": 2 }),
+          summaryNode("text", { class: "summary-label summary-middle summary-ink-correct", y: 8 }, "Fix: the server keeps score")
+        ])
+      ]),
+      summaryFlash("wrong", 4)
+    );
+  }
+
   return {
     length: 89,
     poster: 12.2, // the end of the opening: the code window with its slip and bug, and the four tags
+    opening: {
+      length: 7,
+      poster: 2.8, // the question asked and the score already edited to 999999, before it reaches the server
+      captions: [
+        { at: 0.3, until: 3.7, text: "Your game's browser sends the score. Would you trust it?" },
+        { at: 3.7, until: 7.3, text: "A player edited it first, and leapt to the top." }
+      ],
+      draw: opening
+    },
+    // After the secrets half of chapter 2, a new deleted key (not one from the quiz): is deleting it enough?
+    checkpoint: {
+      at: 29.2,
+      question: "The key's line was deleted. Is it safe now?",
+      evidence: "weatherKey = 'k9-made-up' (deleted today)",
+      options: [
+        { text: "Yes, the line is gone", right: false },
+        { text: "Only if no one copied it", right: false },
+        { text: "No, change the key", right: true }
+      ],
+      why: "Projects keep every old version and copies may already be out there, so a secret that was ever in code " +
+        "counts as leaked. Changing the key makes the old one useless."
+    },
+    effects: {
+      attacks: [43.5, 55, 64.8], // report/43 asked for; "13 guessed!"; holiday.png is really a program
+      allClear: 85.3, // the closing all-clear: caught before attackers
+      zooms: [
+        { at: 43.3, dur: 4.5, wide: [600, 82, 1.1], tall: [270, 106, 1.03] }, // the changed number and "Allowed? ✗"
+        { at: 53.2, dur: 3.5, wide: [400, 82, 1.25], tall: [270, 106, 1.06] } // the everyday generator's guessable run
+      ]
+    },
     chapters: [
       { title: "Small slips in code", start: 0 },
       { title: "Keep secrets secret", start: 12.5 },

@@ -7,7 +7,9 @@ SUMMARY_ICONS["owasp-bell"] = [["path", { d: "M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 
 // The OWASP Top 10: who OWASP is and the ten risks as a board; then the two sides of a web app (logging in, and the
 // server checking every request); a fill-in note for injection and an emptied book shelf for insecure design; four
 // quick panels behind the scenes; and finally logs and alerts, unusual moments and failing closed, ending on the
-// board with a shield on every row. Ten dots at the top right light up as each risk is explained.
+// board with a shield on every row. Ten dots at the top right light up as each risk is explained. It opens with a game
+// server's factory password ("Would you keep this password?") that a computer soon guesses, and pauses after access
+// control to ask who should refuse a request from a hidden button (spdd/storyboards/owasp-engage.json).
 SUMMARIES.owasp = (function () {
   const NAMES = [
     ["A01", "Broken Access Control"], ["A02", "Security Misconfiguration"], ["A03", "Supply Chain Failures"],
@@ -164,9 +166,92 @@ SUMMARIES.owasp = (function () {
     ];
   }
 
+  // One of the admin panel's two keys in the opening, its left edge at x.
+  function key(x, text) {
+    return [
+      summaryNode("rect", { class: "summary-fill-key", x: x, y: 64, width: 176, height: 56, rx: 10 }),
+      words("summary-label summary-bold summary-middle", x + 88, 100, text)
+    ];
+  }
+
+  // The opening: a game server's admin panel still has its factory password. A ring glows round "Keep it" and the key
+  // presses itself in (no pointer), then a computer tries factory passwords one after another until admin / admin
+  // works: a red flash, a shake, and a banner drops over the panel. Its times count from 0:00; the player fades it
+  // out at 7.1.
+  function opening(svg) {
+    svg.append(
+      summaryHeading("Would you keep this password?", { class: "summary-heading summary-pop", "data-in": 0.9 }),
+      summaryShake(3.6, [
+        summaryPlace(400, 340, 270, 330, [
+          summaryNode("g", { class: "summary-pop", "data-in": 0.2 }, [
+            summaryNode("rect", { class: "summary-fill-card summary-stroke-link", x: -210, y: -150, width: 420, height: 300, rx: 16, "stroke-width": 2 }),
+            fade(0, 3.7, [words("summary-panel-title", -186, -106, "Game server: admin panel")]),
+            words("summary-mono", -186, -50, "Username: admin"),
+            words("summary-mono summary-ink-amber", -186, -10, "Password: admin"),
+            words("summary-label summary-ink-muted", -186, 30, "Factory setting"),
+            fade(0, 2.9, key(-186, "Keep it")),
+            summaryNode("g", {}, key(10, "Change it")),
+            // A glow pulses once round "Keep it", then the key presses in by itself.
+            summaryNode("g", { class: "summary-pop", "data-in": 1.5, "data-out": 2.8 }, [
+              summaryNode("rect", { class: "summary-stroke-accent", x: -196, y: 54, width: 196, height: 76, rx: 14, fill: "none", "stroke-width": 3 })
+            ]),
+            fade(2.9, 0, [
+              summaryNode("rect", { class: "summary-fill-accent", x: -186, y: 68, width: 176, height: 56, rx: 10 }),
+              words("summary-label summary-bold summary-middle summary-ink-on-accent", -98, 104, "Keep it")
+            ])
+          ])
+        ]),
+        // A computer tries factory passwords, one after another.
+        summaryPlace(930, 340, 270, 620, [
+          summaryNode("rect", { class: "summary-fill-code summary-stroke-border", x: -180, y: -110, width: 360, height: 220, rx: 14, "stroke-width": 2 }),
+          words("summary-panel-title", -156, -66, "Login attempts"),
+          fade(3.1, 0, [words("summary-mono summary-ink-muted", -156, -16, "admin / 1234 ✗")]),
+          fade(3.3, 0, [words("summary-mono summary-ink-muted", -156, 30, "admin / password ✗")]),
+          fade(3.5, 0, [words("summary-mono summary-bold summary-ink-wrong", -156, 76, "admin / admin ✓")])
+        ], { class: "summary-fade", "data-in": 3 })
+      ]),
+      summaryFlash("wrong", 3.6),
+      // The banner drops over the top of the admin panel.
+      summaryPlace(400, 226, 270, 216, [
+        summaryNode("g", { class: "summary-move-in", "data-at": 3.7, "data-dur": 0.4, "data-move": "0 -24 0 -24" }, [
+          summaryNode("rect", { class: "summary-fill-wrong-bg summary-stroke-wrong", x: -200, y: -30, width: 400, height: 60, rx: 12, "stroke-width": 3 }),
+          words("summary-status summary-middle summary-ink-wrong", 0, 10, "Someone else got in!")
+        ])
+      ], { class: "summary-fade", "data-in": 3.7, "data-transcript": "" })
+    );
+  }
+
   return {
     length: 90,
     poster: 9.2, // the end of the opening: the Top 10 board with all ten rows
+    opening: {
+      length: 7.5,
+      poster: 2.4, // the question asked and the factory password shown, before "Keep it" presses in
+      captions: [
+        { at: 0.3, until: 3.7, text: "Your game server came with password 'admin'. Keep it?" },
+        { at: 3.7, until: 7.8, text: "Attackers try factory passwords first. Every weak spot has a fix." }
+      ],
+      draw: opening
+    },
+    // After the access control half of chapter 2, a new request from a hidden button (not one from the quiz).
+    checkpoint: {
+      at: 27.4,
+      question: "Ravi has no Delete button, but his browser sends this. Who should say no?",
+      evidence: "From Ravi: delete post 57 (written by Lena)",
+      options: [
+        { text: "The server", right: true },
+        { text: "Ravi's browser", right: false },
+        { text: "Nobody: the button is hidden", right: false }
+      ],
+      why: "Anything in Ravi's browser can be changed, including the requests it sends, so hiding the button stops nothing. " +
+        "The server checks every request and says no, because Ravi has no permission to delete Lena's post."
+    },
+    effects: {
+      // The class hears the injected words, one person empties the book-swap shelf, the shared library turns red.
+      attacks: [33, 43.9, 55.2],
+      allClear: 85.8, // the Top 10 board returns with a shield on every row
+      zooms: [{ at: 31.4, dur: 4.6, wide: [1060, 300, 1.1], tall: [270, 420, 1.05] }] // the note's blank being filled in
+    },
     chapters: [
       { title: "What is the OWASP Top 10?", start: 0 },
       { title: "Who are you? What can you do?", start: 9.4 },

@@ -4781,6 +4781,191 @@ summary:focus-visible {
   margin: 0 0 8px;
 }
 
+/* The pause, in the transcript: its question, answers and the right one, set apart by a line on its left. */
+.summary-transcript-text .summary-transcript-turn {
+  padding-left: 12px;
+  border-left: 3px solid var(--accent);
+}
+
+/* "Watched ✓" after the heading, once the summary has played to its end (until the page is reloaded). */
+.summary-watched {
+  color: var(--correct);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.summary-watched[hidden] {
+  display: none;
+}
+
+/* Over the picture: the "Your turn" pause and the end card. Like the start key they sit in the picture's grid area,
+   and the picture dims behind them. */
+.summary-frame .summary-picture {
+  transition: opacity 0.3s;
+}
+
+.summary-dimmed .summary-picture {
+  opacity: 0.2;
+}
+
+/* The overlay is exactly the picture's grid area and adds nothing to its size (contain: size), so a panel taller
+   than the picture scrolls inside it rather than growing the row and pushing the controls down. It lets clicks
+   through to nothing in particular: only its panels take them. */
+.summary-overlay {
+  grid-area: picture;
+  align-self: stretch;
+  justify-self: stretch;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  contain: size;
+  pointer-events: none;
+}
+
+/* As wide as the picture itself: the wide picture is capped at 754px, the tall one at 480px (both centred). */
+.summary:has(.summary-wide) .summary-overlay {
+  justify-self: center;
+  width: 100%;
+  max-width: 754px;
+}
+
+.summary:has(.summary-tall) .summary-overlay {
+  justify-self: center;
+  width: 100%;
+  max-width: 480px;
+}
+
+.summary-panel {
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: 94%; /* the wide picture is short (about 425px on a laptop), so the panel uses its width instead */
+  max-width: 700px;
+  max-height: 100%;
+  overflow: auto;
+  padding: 12px 16px 14px;
+  border: 1px solid var(--accent);
+  border-top-width: 3px;
+  background: var(--card);
+  box-shadow: 0 0 24px var(--card-glow);
+}
+
+.summary-panel[hidden] {
+  display: none;
+}
+
+/* On a phone the tall picture is narrow, so the panel takes nearly all of its width. */
+@media (max-width: 599px) {
+  .summary-panel {
+    width: calc(100% - 12px);
+    padding: 10px 12px 12px;
+  }
+}
+
+.summary-panel h4 {
+  margin: 2px 0 8px;
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+}
+
+.summary-kicker {
+  margin: 0;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.summary-evidence {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.summary-evidence[hidden] {
+  display: none;
+}
+
+.summary-options,
+.summary-panel-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.summary-option {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.summary-option:disabled {
+  cursor: default;
+}
+
+.summary-option.summary-right {
+  outline: 2px solid var(--correct);
+  outline-offset: 2px;
+}
+
+.summary-option.summary-wrong {
+  outline: 2px solid var(--wrong);
+  outline-offset: 2px;
+}
+
+.summary-why {
+  margin: 10px 0;
+  font-size: 0.9375rem;
+}
+
+.summary-why:empty {
+  display: none;
+}
+
+.summary-why p {
+  margin: 0;
+}
+
+.summary-why .summary-why-title {
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.summary-why[data-result="right"] .summary-why-title {
+  color: var(--correct);
+}
+
+.summary-why[data-result="wrong"] .summary-why-title {
+  color: var(--wrong);
+}
+
+.summary-carry-on {
+  gap: 10px;
+}
+
+.summary-panel .summary-carry-on[hidden],
+.summary-panel .summary-skip[hidden] {
+  display: none; /* .button-link sets display */
+}
+
+.summary-skip {
+  margin-left: auto;
+}
+
+.summary-end {
+  text-align: center;
+}
+
+.summary-end .summary-panel-row {
+  justify-content: center;
+}
+
 /* The phone card, before the first Play: the picture as a small decorative thumbnail (it is aria-hidden), beside
    the heading, the start key and the transcript button. The controls come with the full picture. */
 .summary.summary-collapsed {
@@ -4880,6 +5065,9 @@ summary:focus-visible {
   --len: 0px;
   --n: 5;
   --length: 70s;
+  --zx: 0px;
+  --zy: 0px;
+  --zs: 1;
   font-family: var(--font-body);
 }
 
@@ -4941,6 +5129,9 @@ summary:focus-visible {
   font-weight: 700;
   text-anchor: middle;
 }
+
+.summary-picture .summary-ink-on-accent { fill: var(--on-accent); }
+.summary-pointer { color: var(--text); }
 
 .summary-wish { font-size: 26px; }
 .summary-label { font-size: 24px; }
@@ -5061,6 +5252,64 @@ summary:focus-visible {
   to { transform: scaleX(1); }
 }
 
+/* The camera (summaryZoom): push in around (--zx, --zy) by --zs, hold, then pull back out; or push in and stay.
+   The origin is on the picture's own grid (view-box), set for each layout from data-zoom. */
+.summary-zoom,
+.summary-zoom-in {
+  transform-box: view-box;
+  transform-origin: var(--zx) var(--zy);
+}
+
+.summary-zoom {
+  animation: summary-zoom var(--dur) var(--at) ease-in-out both;
+}
+
+.summary-zoom-in {
+  animation: summary-zoom-in var(--dur) var(--at) ease-in-out both;
+}
+
+@keyframes summary-zoom {
+  from { transform: scale(1); }
+  12% { transform: scale(var(--zs)); }
+  85% { transform: scale(var(--zs)); }
+  to { transform: scale(1); }
+}
+
+@keyframes summary-zoom-in {
+  from { transform: scale(1); }
+  to { transform: scale(var(--zs)); }
+}
+
+/* An attack lands: a short shake (position only, ending where it started). */
+.summary-shake {
+  animation: summary-shake 0.5s var(--at) linear both;
+}
+
+@keyframes summary-shake {
+  from, to { transform: translate(0, 0); }
+  15% { transform: translate(-14px, 4px); }
+  35% { transform: translate(12px, -4px); }
+  55% { transform: translate(-8px, 2px); }
+  75% { transform: translate(5px, -1px); }
+}
+
+/* One soft pulse of colour over the whole picture: red when an attack lands, green at the all-clear. Never stronger
+   than 30% or longer than 0.8s, and never repeated, so it is safe for people sensitive to flashing. */
+.summary-flash {
+  opacity: 0;
+  pointer-events: none;
+  animation: summary-flash 0.8s var(--at) ease-out both;
+}
+
+.summary-flash-wrong { fill: var(--wrong); }
+.summary-flash-correct { fill: var(--correct); }
+
+@keyframes summary-flash {
+  from { opacity: 0; }
+  20% { opacity: 0.3; }
+  to { opacity: 0; }
+}
+
 /* High contrast: the browser doesn't recolour SVG, so the picture's lines and words take the system colours, and the
    chapter being shown gets an outline (its orange face is gone). The keys' drawn symbols go; their words stay. */
 @media (forced-colors: active) {
@@ -5076,6 +5325,22 @@ summary:focus-visible {
   .summary-chapters .summary-chapter[aria-current="true"] {
     outline: 3px solid Highlight;
     outline-offset: 2px;
+  }
+
+  .summary-picture .summary-flash {
+    display: none;
+  }
+
+  .summary-panel {
+    border: 2px solid CanvasText;
+  }
+
+  .summary-option.summary-right {
+    outline-color: Highlight;
+  }
+
+  .summary-option.summary-wrong {
+    outline-color: CanvasText;
   }
 
   .summary-picture [class*="summary-fill-"] {

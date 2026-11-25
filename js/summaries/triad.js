@@ -1,8 +1,10 @@
 // The CIA Triad's animated summary (see js/summaries.js for the format and the helpers it uses).
-// Its picture helpers (corner, wish, phone) live inside it, so they don't add names to the shared scope.
+// Its picture helpers (corner, wish, phone, typing) live inside it, so they don't add names to the shared scope.
 
 // The CIA Triad: what security protects. Confidentiality, integrity and availability, each with a picture from the
-// primer's own examples, then the three as a checklist.
+// primer's own examples, then the three as a checklist. It opens with a secret typed into the wrong group chat
+// ("Would you hit Send?") and pauses after integrity to ask whether a download with a different fingerprint can be
+// trusted (spdd/storyboards/triad-engage.json).
 SUMMARIES.triad = (function () {
   // A lettered corner of the triad (C, I or A), popping in at `at` seconds.
   function corner(letter, wideX, wideY, tallX, tallY, at) {
@@ -49,9 +51,122 @@ SUMMARIES.triad = (function () {
     ].concat(photos);
   }
 
+  // The opening's typing: each step is [at, the words so far], shown from its time until the next step's (the last
+  // stays, or leaves at `until`).
+  function typing(classes, x, y, steps, until) {
+    return steps.map(function ([at, words], index) {
+      const attributes = { class: classes + " summary-fade", x: x, y: y, "data-in": at };
+      if (index + 1 < steps.length) {
+        attributes["data-out"] = steps[index + 1][0];
+      } else if (until !== undefined) {
+        attributes["data-out"] = until;
+      }
+      return summaryNode("text", attributes, words);
+    });
+  }
+
+  // The opening: a secret about Jo's surprise party typed into the class group chat, sent, seen by all 30, Jo
+  // included (a red flash, a shake, Jo's reply and a ring round "30 people"). The chat card is 440 wide on both
+  // grids and taller when tall, so its parts are placed at (0, wide y) / (0, tall y). Its times count from 0:00; the
+  // player fades it out at 6.6.
+  function opening(svg) {
+    const line1 = "Shh! Jo's surprise party";
+    const line2 = "is Saturday";
+    const chat = [
+      summaryNode("rect", { class: "summary-fill-card summary-stroke-link", width: 440, height: 420, rx: 16, "stroke-width": 3, "data-only": "wide" }),
+      summaryNode("rect", { class: "summary-fill-card summary-stroke-link", width: 440, height: 570, rx: 16, "stroke-width": 3, "data-only": "tall" }),
+      // The header: who is in this chat. "30 people" is the clue.
+      summaryNode("rect", { class: "summary-fill-code", x: 2, y: 2, width: 436, height: 82, rx: 14 }),
+      summaryIcon("person", 14, 16, 36, "summary-ic-muted"),
+      summaryIcon("person", 36, 30, 36, "summary-ic-link"),
+      summaryNode("g", { "data-transcript": "" }, [
+        summaryNode("text", { class: "summary-panel-title", x: 92, y: 38 }, "Class 8B"),
+        summaryNode("text", { class: "summary-label summary-ink-muted", x: 92, y: 70 }, "30 people")
+      ]),
+      summaryNode("g", { class: "summary-pop", "data-in": 4.4 }, [
+        summaryNode("rect", { class: "summary-stroke-wrong", x: 82, y: 46, width: 134, height: 34, rx: 17, fill: "none", "stroke-width": 3 })
+      ]),
+      summaryNode("g", { class: "summary-pop", "data-in": 4.4 }, [
+        summaryNode("rect", { class: "summary-fill-wrong-bg summary-stroke-wrong", x: 14, y: 92, width: 412, height: 44, rx: 10, "stroke-width": 2 }),
+        summaryNode("text", { class: "summary-label summary-bold summary-middle summary-ink-wrong", x: 220, y: 122, "data-transcript": "" }, "Wrong chat: the secret's out")
+      ]),
+
+      // The message box with the secret being typed, and the round send key, which is pressed at 3.2.
+      summaryPlace(0, 328, 0, 476, [
+        summaryNode("rect", { class: "summary-fill-code", x: 16, width: 340, height: 80, rx: 14 })
+      ].concat(
+        typing("summary-label", 32, 34, [[0.5, "Shh!"], [0.8, "Shh! Jo's"], [1.1, "Shh! Jo's surprise"], [1.4, line1]], 3.3),
+        typing("summary-label", 32, 66, [[1.7, "is"], [2, line2]], 3.3),
+        [
+          summaryNode("circle", { class: "summary-fill-accent", cx: 396, cy: 40, r: 30 }),
+          summaryNode("path", { class: "summary-fill-bg", d: "M384 26L412 40L384 54L390 40Z" }),
+          summaryNode("g", { class: "summary-pop", "data-in": 3.2, "data-out": 3.7 }, [
+            summaryNode("circle", { class: "summary-stroke-accent", cx: 396, cy: 40, r: 38, fill: "none", "stroke-width": 3 })
+          ])
+        ]
+      )),
+
+      // Sent: the message goes up into the chat as an orange bubble, and more and more people see it.
+      summaryPlace(0, 328, 0, 476, [
+        summaryNode("g", { class: "summary-move", "data-at": 3.3, "data-dur": 0.5, "data-move": "0 -182 0 -320" }, [
+          summaryNode("rect", { class: "summary-fill-accent", x: 84, width: 340, height: 80, rx: 18 }),
+          summaryNode("g", { "data-transcript": "", "data-words": "You send: " + line1 + " " + line2 }, [
+            summaryNode("text", { class: "summary-label summary-ink-on-accent", x: 104, y: 34 }, line1),
+            summaryNode("text", { class: "summary-label summary-ink-on-accent", x: 104, y: 66 }, line2)
+          ])
+        ])
+      ], { class: "summary-fade", "data-in": 3.3 }),
+      summaryPlace(0, 252, 0, 264, [
+        summaryNode("text", { class: "summary-label summary-ink-muted summary-fade", x: 104, "data-in": 3.5, "data-out": 3.7 }, "Seen by 1"),
+        summaryNode("text", { class: "summary-label summary-ink-muted summary-fade", x: 104, "data-in": 3.7, "data-out": 3.9 }, "Seen by 12"),
+        summaryNode("text", { class: "summary-label summary-ink-muted summary-fade", x: 104, "data-in": 3.9, "data-transcript": "" }, "Seen by 30")
+      ]),
+
+      // Jo's reply.
+      summaryPlace(0, 264, 0, 280, [
+        summaryNode("g", { class: "summary-pop", "data-in": 4.2 }, [
+          summaryNode("rect", { class: "summary-fill-card summary-stroke-pink", x: 16, width: 300, height: 52, rx: 18, "stroke-width": 2 }),
+          summaryNode("text", { class: "summary-label summary-ink-pink", x: 34, y: 34, "data-transcript": "", "data-words": "Jo replies: Wait, a party for ME?" }, "Wait, a party for ME?")
+        ])
+      ])
+    ];
+    svg.append(
+      summaryHeading("Would you hit Send?", { class: "summary-heading summary-pop", "data-in": 0.9 }),
+      summaryShake(4.1, [
+        summaryZoom(3.3, 1, [640, 340, 1.12], [270, 455, 1.04], [
+          summaryPlace(420, 130, 50, 170, [summaryNode("g", { class: "summary-pop", "data-in": 0.2 }, chat)])
+        ], true)
+      ]),
+      summaryFlash("wrong", 4.1)
+    );
+  }
+
   return {
     length: 70,
     poster: 12.9, // the end of the opening: the triangle with all three names
+    opening: {
+      length: 7,
+      poster: 2.6, // the typed secret and the "30 people" clue, with the question asked
+      captions: [
+        { at: 0.3, until: 4.1, text: "A secret plan for Jo's surprise party. Would you send it?" },
+        { at: 4.1, until: 7.3, text: "Oops: the whole class saw it, Jo too." }
+      ],
+      draw: opening
+    },
+    // At the end of chapter 3 (integrity): a new download whose fingerprint doesn't match the maker's.
+    checkpoint: {
+      at: 41.8,
+      question: "Can you trust your copy?",
+      evidence: "map-pack.zip · maker: 7c3e…a912 · yours: b04d…e6f1",
+      options: [{ text: "Yes, the file name matches", right: false }, { text: "No, the fingerprints differ", right: true }],
+      why: "Anyone can give a file the same name, but only a matching fingerprint shows it's exactly what the maker " +
+        "made. Yours doesn't match, so it was changed, or damaged on the way."
+    },
+    effects: {
+      attacks: [36.3, 46.8], // one letter of notes.pdf changes; the flood of fake traffic jams the game server
+      allClear: 59, // "Check all three"
+      zooms: [{ at: 36, dur: 5.6, wide: [640, 82, 1.15], tall: [270, 106, 1.03] }] // notes.pdf and its fingerprint
+    },
     chapters: [
       { title: "What is the CIA Triad?", start: 0 },
       { title: "Confidentiality (keep it secret)", start: 13 },

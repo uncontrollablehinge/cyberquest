@@ -23,7 +23,8 @@ SUMMARY_ICONS["phish-flag"] = [
 
 // Spot the Phish: what phishing is (bait dressed up as someone you trust), then the six clues the primer teaches
 // (who it's really from and the greeting, the rush and the request for secrets, links and attachments), and the six
-// as a checklist.
+// as a checklist. It opens with a scary email and a pointer heading for its button ("Would you click this?"), and
+// pauses after the links part to ask where a new link really goes (spdd/storyboards/phish-engage.json).
 SUMMARIES.phish = (function () {
   // One bait envelope. They all start on one spot, so they look like a single envelope, then fan out to the crowd.
   function envelope(at, move) {
@@ -67,9 +68,63 @@ SUMMARIES.phish = (function () {
     ]);
   }
 
+  // The opening: a "your account is locked" email, a pointer drifting onto its button as the camera pushes in, then
+  // the trap springs (a red flash, a shake and a stamp). Its times count from 0:00; the player fades it out at 6.1.
+  function opening(svg) {
+    const card = [
+      summaryNode("rect", { class: "summary-fill-card summary-stroke-pink", x: -240, y: -150, width: 480, height: 300, rx: 16, "stroke-width": 3 }),
+      summaryIcon("phish-mail", -216, -132, 48, "summary-ic-accent"),
+      summaryNode("text", { class: "summary-status", x: -156, y: -98 }, "Brightmart Security"),
+      summaryNode("text", { class: "summary-status summary-ink-wrong", x: -216, y: -36 }, "Your account is locked!"),
+      summaryNode("text", { class: "summary-label summary-ink-muted", x: -216, y: 2 }, "Unlock it in the next 10 minutes,"),
+      summaryNode("text", { class: "summary-label summary-ink-muted", x: -216, y: 32 }, "or it will be deleted."),
+      summaryNode("rect", { class: "summary-fill-accent", x: -110, y: 64, width: 220, height: 60, rx: 12 }),
+      summaryNode("text", { class: "summary-label summary-bold summary-middle summary-ink-on-accent", y: 103 }, "Unlock now"),
+      // The click: a ring round the button.
+      summaryNode("g", { class: "summary-pop", "data-in": 3.1 }, [
+        summaryNode("rect", { class: "summary-stroke-pink", x: -122, y: 52, width: 244, height: 84, rx: 18, fill: "none", "stroke-width": 4 })
+      ]),
+      summaryStamp("TRAP! Phishing", 3.4)
+    ];
+    svg.append(
+      summaryHeading("Would you click this?", { class: "summary-heading summary-pop", "data-in": 0.9 }),
+      summaryShake(3.3, [
+        summaryZoom(1.3, 1.8, [640, 424, 1.18], [270, 514, 1.1], [
+          summaryPlace(640, 330, 270, 420, [summaryNode("g", { class: "summary-pop", "data-in": 0.2 }, card)]),
+          // From below right of the button onto it.
+          summaryPointer(880, 554, 440, 694, 1.3, 1.7, "-240 -130 -170 -180")
+        ], true)
+      ]),
+      summaryFlash("wrong", 3.3)
+    );
+  }
+
   return {
     length: 89,
-    poster: 88, // the closing checklist, fully built: all six clues
+    poster: 88, // the closing checklist, fully built: all six clues (the still shown first with reduced motion)
+    opening: {
+      length: 6.5,
+      poster: 2.9, // the pointer nearly on the button, the question asked
+      captions: [
+        { at: 0.3, until: 3.4, text: "Locked out? Would you click to unlock it?" },
+        { at: 3.4, until: 6.8, text: "Don't! It's a trap called phishing." }
+      ],
+      draw: opening
+    },
+    // After the link half of chapter 4, a new address (not one from the quiz) to read from the right.
+    checkpoint: {
+      at: 67.4,
+      question: "Where does this link really go?",
+      evidence: "https://brightmart.example.order-help.example/track",
+      options: [{ text: "brightmart.example", right: false }, { text: "order-help.example", right: true }],
+      why: "Read the name from the right: the last two parts, order-help.example, are the real site. " +
+        "brightmart.example at the front is just words anyone can type."
+    },
+    effects: {
+      attacks: [50.2], // the details make a "Pretend you"
+      allClear: 81.5, // the six clues as a checklist
+      zooms: [{ at: 58.6, dur: 7, wide: [520, 120, 1.25], tall: [270, 410, 1.04] }] // the address, read from the right
+    },
     chapters: [
       { title: "What is phishing?", start: 0 },
       { title: "Who is it really from?", start: 13.8 },
