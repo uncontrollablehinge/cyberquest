@@ -314,7 +314,13 @@ function playerBox(name) {
   frame.className = "summary-frame";
   const svg = summaryNode("svg", { class: "summary-picture", "aria-hidden": "true", focusable: "false", "data-length": summary.length });
   svg.appendChild(summaryIcons());
-  summary.draw(svg);
+  try {
+    summary.draw(svg);
+  } catch (error) {
+    // A summary that can't be drawn shows no box, so its primer still reads as before.
+    console.error("Summary \"" + name + "\" could not be drawn", error);
+    return null;
+  }
   const captions = summary.captions.map(function (caption) {
     const attributes = { class: "summary-caption summary-fade", "data-in": caption.at };
     if (caption.until !== undefined) {

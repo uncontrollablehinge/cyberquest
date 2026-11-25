@@ -9,6 +9,7 @@ CHALLENGES.push({
   // A short reading page about the topic (see js/challenges.js): one section per key point below.
   primer: {
     heading: "How security bugs sneak into code",
+    summary: "bugs", // a one-minute animated recap at the top of the primer (js/summaries/bugs.js)
     opening: {
       heading: "What makes code insecure?",
       paragraphs: [
