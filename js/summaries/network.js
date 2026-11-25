@@ -1,0 +1,580 @@
+// Guard the Network's animated summary (see js/summaries.js for the format and the helpers it uses).
+// Its picture helpers (phone, chip, ticket, party door, layer, card) live inside it, so they don't add names to the
+// shared scope. Its own line icons are named "network-<icon>".
+
+SUMMARY_ICONS["network-laptop"] = [["rect", { x: 4.5, y: 5, width: 15, height: 10.5, rx: 1.5 }], ["path", { d: "M2.5 18.5h19" }]];
+SUMMARY_ICONS["network-globe"] = [
+  ["circle", { cx: 12, cy: 12, r: 8.5 }],
+  ["path", { d: "M3.5 12h17M12 3.5c2.5 2.3 3.7 5.2 3.7 8.5s-1.2 6.2-3.7 8.5c-2.5-2.3-3.7-5.2-3.7-8.5s1.2-6.2 3.7-8.5z" }]
+];
+SUMMARY_ICONS["network-wifi"] = [
+  ["path", { d: "M3 9.5a13 13 0 0 1 18 0M6.3 13a8.5 8.5 0 0 1 11.4 0M9.5 16.4a4 4 0 0 1 5 0" }],
+  ["path", { d: "M12 19.6h.01", "stroke-width": 2.6 }]
+];
+SUMMARY_ICONS["network-bell"] = [["path", { d: "M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14z" }], ["path", { d: "M10 20.5a2 2 0 0 0 4 0" }]];
+
+// Guard the Network: how networks are defended. Packets pass a firewall, doors (ports) are closed or limited, a guest
+// list beats a banned list, Wi-Fi and VPNs guard the trip, a guest network keeps visitors apart, an IDS watches,
+// and different layers stack up.
+SUMMARIES.network = (function () {
+  // A phone: its outline colour says whose it is (yours, or a visitor's).
+  function phone(stroke) {
+    return [
+      summaryNode("rect", { class: "summary-fill-code " + stroke, x: -25, y: -42, width: 50, height: 84, rx: 10, "stroke-width": 3 }),
+      summaryNode("rect", { class: "summary-fill-border", x: -10, y: -34, width: 20, height: 4, rx: 2 })
+    ];
+  }
+
+  // A packet that travels once, fading in (and out, if `fadeOut` is given) where it starts.
+  function trip(wideX, wideY, tallX, tallY, move, colour, at, dur, fadeIn, fadeOut) {
+    const packet = summaryPacket(wideX, wideY, tallX, tallY, move, { class: "summary-move " + colour, "data-at": at, "data-dur": dur });
+    packet.setAttribute("class", "summary-fade");
+    packet.setAttribute("data-in", fadeIn);
+    if (fadeOut) packet.setAttribute("data-out", fadeOut);
+    return packet;
+  }
+
+  // A red ✗ that pops in.
+  function cross(wideX, wideY, tallX, tallY, at) {
+    return summaryPlace(wideX, wideY, tallX, tallY, [summaryNode("text", { class: "summary-cross summary-pop", "data-in": at }, "✗")]);
+  }
+
+  // One of the toolkit's chips in the opening.
+  function chip(words, width, wideX, wideY, tallX, tallY, at) {
+    return summaryPlace(wideX, wideY, tallX, tallY, [
+      summaryNode("g", { class: "summary-pop", "data-in": at }, [
+        summaryNode("rect", { class: "summary-fill-card summary-stroke-accent", x: -width / 2, y: -24, width: width, height: 48, rx: 24, "stroke-width": 2 }),
+        summaryNode("text", { class: "summary-label summary-middle", y: 8, "data-transcript": "" }, words)
+      ])
+    ]);
+  }
+
+  // A packet's ticket: the port it wants.
+  function ticket(port) {
+    return [
+      summaryNode("rect", { class: "summary-fill-code summary-stroke-link", x: -35, y: -20, width: 70, height: 40, rx: 8, "stroke-width": 3 }),
+      summaryNode("text", { class: "summary-message", y: 9 }, port)
+    ];
+  }
+
+  // A ticket that goes to the firewall (move 1) and, if it is let in, on to its door (move 2).
+  function ticketTrip(port, fadeIn, fadeOut, first, second, extra) {
+    let inside = summaryNode("g", {}, ticket(port));
+    if (second) {
+      inside = summaryNode("g", { class: "summary-move", "data-at": second, "data-dur": 1, "data-move": "632 -225 -170 180" }, [inside]);
+    }
+    const moved = summaryNode("g", { class: "summary-move", "data-at": first[0], "data-dur": first[1], "data-move": "210 0 180 20" }, [inside]);
+    return summaryNode("g", { class: "summary-fade", "data-in": fadeIn, "data-out": fadeOut }, [summaryPlace(110, 465, 90, 450, [moved])].concat(extra || []));
+  }
+
+  // One of the computer's doors (ports): an open doorway, its number and its service.
+  function door(index, number, service) {
+    const wideY = 240 + index * 120;
+    const tallX = 100 + index * 170;
+    return [
+      summaryPlace(952, wideY, tallX, 650, [
+        summaryNode("rect", { class: "summary-fill-bg summary-stroke-link", x: -28, y: -40, width: 56, height: 80, rx: 4, "stroke-width": 3 })
+      ]),
+      summaryPlace(1000, wideY - 4, tallX, 724, [
+        summaryNode("text", { class: "summary-status summary-anchor-wide-start" }, number),
+        summaryNode("text", { class: "summary-label summary-anchor-wide-start", y: 34 }, service)
+      ])
+    ];
+  }
+
+  // A highlight around one of the firewall rules, while that rule decides.
+  function ruleGlow(y, colour, fadeIn, fadeOut) {
+    return summaryNode("rect", { class: "summary-fade " + colour, x: 12, y: y, width: 416, height: 36, rx: 8, fill: "none", "stroke-width": 2, "data-in": fadeIn, "data-out": fadeOut });
+  }
+
+  // The primer's party door: a list, a door, and a new face who isn't on the list.
+  function partyDoor(wideX, wideY, tallX, tallY, at, words) {
+    const newcomer = summaryNode("g", { class: "summary-move", "data-at": words.moveAt, "data-dur": words.moveDur, "data-move": words.move }, [
+      summaryIcon("person", -32, -32, 64, "summary-ic-pink"),
+      summaryNode("text", { class: "summary-label summary-middle summary-fade", y: 62, "data-out": words.labelOut }, "New face")
+    ]);
+    const parts = [
+      summaryNode("rect", { class: "summary-fill-card summary-stroke-border", width: 500, height: 280, rx: 16, "stroke-width": 2 }),
+      summaryNode("g", { "data-transcript": "" }, [
+        summaryNode("text", { class: "summary-panel-title", x: 24, y: 40 }, words.title),
+        summaryNode("text", { class: "summary-label " + words.subtitleInk, x: 24, y: 72 }, words.subtitle)
+      ]),
+      summaryNode("rect", { class: "summary-fill-code", x: 24, y: 96, width: 200, height: 130, rx: 10 }),
+      summaryNode("text", { class: "summary-mono " + words.listInk, x: 44, y: 132 }, words.list[0]),
+      summaryNode("text", { class: "summary-mono " + words.listInk, x: 44, y: 170 }, words.list[1]),
+      summaryNode("text", { class: "summary-mono " + words.listInk, x: 44, y: 208 }, words.list[2]),
+      summaryNode("rect", { class: "summary-fill-bg summary-stroke-link", x: 300, y: 96, width: 70, height: 140, rx: 4, "stroke-width": 3 }),
+      summaryNode("g", { transform: "translate(430 160)" }, [newcomer]),
+      summaryNode("text", { class: "summary-label summary-bold summary-fade " + words.resultInk, x: 24, y: 262, "data-in": words.resultAt, "data-transcript": "" }, words.result)
+    ];
+    if (words.crossAt) {
+      parts.push(summaryNode("g", { transform: "translate(335 186)" }, [
+        summaryNode("g", { class: "summary-pop", "data-in": words.crossAt }, [summaryNode("text", { class: "summary-cross" }, "✗")])
+      ]));
+    }
+    return summaryPlace(wideX, wideY, tallX, tallY, parts, { class: "summary-fade", "data-in": at });
+  }
+
+  // One row of the Wi-Fi standards ladder.
+  function standard(y, at, name, words, ink) {
+    return summaryNode("g", { class: "summary-pop", "data-in": at, "data-transcript": "" }, [
+      summaryNode("text", { class: "summary-mono summary-bold", x: 24, y: y }, name),
+      summaryNode("text", { class: "summary-label " + ink, x: 120, y: y }, words)
+    ]);
+  }
+
+  // A smart speaker.
+  function speaker() {
+    return [
+      summaryNode("rect", { class: "summary-fill-card summary-stroke-link", x: -28, y: -40, width: 56, height: 80, rx: 24, "stroke-width": 3 }),
+      summaryNode("circle", { class: "summary-fill-border", cy: -10, r: 10 }),
+      summaryNode("circle", { class: "summary-fill-border", cy: 22, r: 5 })
+    ];
+  }
+
+  // A device on the home network, with its name under it.
+  function device(wideX, tallX, tallY, drawing, name) {
+    return summaryPlace(wideX, 460, tallX, tallY, drawing.concat([
+      summaryNode("text", { class: "summary-label summary-middle", y: 75 }, name)
+    ]));
+  }
+
+  // A pink "!" that marks a device that might carry trouble.
+  function trouble(wideX, wideY, tallX, tallY, at) {
+    return summaryPlace(wideX, wideY, tallX, tallY, [
+      summaryNode("g", { class: "summary-pop", "data-in": at }, [
+        summaryNode("circle", { class: "summary-fill-bg summary-stroke-pink", r: 14, "stroke-width": 2 }),
+        summaryNode("text", { class: "summary-label summary-middle summary-bold summary-ink-pink", y: 8 }, "!")
+      ])
+    ]);
+  }
+
+  // One line of the traffic and logs panel.
+  function logLine(y, at, words, ink) {
+    return summaryNode("text", { class: "summary-mono summary-fade" + (ink ? " " + ink : ""), x: 24, y: y, "data-in": at }, words);
+  }
+
+  // A defence layer with a gap in it (from gapTop to gapBottom), standing up when wide and lying down when tall.
+  function layer(gapTop, gapBottom, colour, wideX, tallY, at) {
+    return summaryNode("g", { "data-wide": "translate(" + wideX + " 240)", "data-tall": "translate(270 " + tallY + ") rotate(90)" }, [
+      summaryNode("g", { class: "summary-pop", "data-in": at }, [
+        summaryNode("rect", { class: colour, x: -12, y: -100, width: 24, height: gapTop + 100 }),
+        summaryNode("rect", { class: colour, x: -12, y: gapBottom, width: 24, height: 100 - gapBottom })
+      ])
+    ]);
+  }
+
+  // One of the bike's three protections, and the job it does.
+  function job(icon, iconColour, title, words, wideX, wideY, tallX, tallY, at) {
+    return summaryPlace(wideX, wideY, tallX, tallY, [
+      summaryNode("g", { class: "summary-pop", "data-in": at, "data-transcript": "" }, [
+        summaryNode("rect", { class: "summary-fill-card summary-stroke-accent", x: -200, y: -50, width: 400, height: 100, rx: 14, "stroke-width": 2 }),
+        summaryIcon(icon, -180, -24, 48, iconColour),
+        summaryNode("text", { class: "summary-label summary-bold", x: -120, y: -8 }, title),
+        summaryNode("text", { class: "summary-label", x: -120, y: 26 }, words)
+      ])
+    ]);
+  }
+
+  return {
+    length: 90,
+    poster: 12.3, // the end of the opening: the stopped packet, the odd one being watched, and the seven tools
+    chapters: [
+      { title: "What is network security?", start: 0 },
+      { title: "Firewalls and open doors", start: 12.6 },
+      { title: "Safe trips: Wi-Fi and VPNs", start: 43 },
+      { title: "Separate and watch", start: 64.9 },
+      { title: "Defence in depth", start: 82 }
+    ],
+    captions: [
+      { at: 0.3, until: 4.7, text: "Your phone swaps small pieces of data, called packets, with other computers." },
+      { at: 4.7, until: 9.4, text: "Network security decides which packets go in, out or around, and spots odd ones." },
+      { at: 9.4, until: 12.6, text: "Defenders mix tools, each covering gaps the others leave." },
+      { at: 12.6, until: 16.8, text: "Packets are labelled with where they're going and which port they want." },
+      { at: 16.8, until: 21, text: "A port is a numbered door to one service, like a website." },
+      { at: 21, until: 25.5, text: "A firewall checks the labels against its rules; often the first match decides." },
+      { at: 25.5, until: 29.9, text: "A simple firewall reads labels, not contents: a fake login page walks in." },
+      { at: 29.9, until: 34.6, text: "Close doors nobody needs, and open the rest only to those who need them." },
+      { at: 34.6, until: 38.6, text: "A banned list lets in everyone else, and it's never finished." },
+      { at: 38.6, until: 43, text: "Deny by default is a guest list: only people on it get in." },
+      { at: 43, until: 47, text: "Wi-Fi security scrambles your data on its way to the router." },
+      { at: 47, until: 50.8, text: "Choose WPA3, or WPA2 with a strong password, and avoid WEP." },
+      { at: 50.8, until: 55.5, text: "On shared or open Wi-Fi, a VPN wraps everything in an extra scrambled layer." },
+      { at: 55.5, until: 59.9, text: "Others there see little, but the VPN company sees the sites you visit." },
+      { at: 59.9, until: 64.9, text: "A VPN guards the trip, not the destination: fake sites and malware still reach you." },
+      { at: 64.9, until: 68.9, text: "Smart gadgets and visitors' phones can carry trouble onto your network." },
+      { at: 68.9, until: 73.3, text: "A guest network usually gives them the internet, but not your main network." },
+      { at: 73.3, until: 77.8, text: "An intrusion detection system watches traffic and alerts a person to odd patterns." },
+      { at: 77.8, until: 82, text: "Like hundreds of failed logins, or one computer trying port after port." },
+      { at: 82, until: 86.2, text: "Every defence has gaps, so stack different ones: that's defence in depth." },
+      { at: 86.2, text: "Like a bike's lock, tracker and insurance: keep out, notice, recover." }
+    ],
+
+    draw: function (svg) {
+      svg.append(
+        // The frame: background and name.
+        summaryNode("rect", { class: "summary-fill-bg", width: 1280, height: 720, "data-only": "wide" }),
+        summaryNode("rect", { class: "summary-fill-bg", width: 540, height: 960, "data-only": "tall" }),
+        summaryPlace(40, 52, 24, 48, [summaryNode("text", { class: "summary-brand" }, "CyberQuest")]),
+
+        // 1. The opening: packets go in, out and around a home network through a firewall. One is stopped, an odd one
+        // gets through and is spotted, and seven chips name the defenders' toolkit.
+        summaryNode("g", { class: "summary-fade", "data-in": 0, "data-out": 12.6 }, [
+          summaryHeading("How networks are defended", { class: "summary-heading summary-fade", "data-in": 0.2 }),
+          summaryPlace(150, 300, 100, 245, [summaryIcon("network-globe", -48, -48, 96, "summary-ic-link")], { class: "summary-fade", "data-in": 0.3 }),
+          summaryPlace(150, 382, 164, 256, [summaryNode("text", { class: "summary-label summary-anchor-tall-start" }, "The internet")], { class: "summary-fade", "data-in": 0.3 }),
+          summaryNode("g", { class: "summary-fade", "data-in": 0.4 }, [
+            summaryNode("rect", { class: "summary-fill-card summary-stroke-border", x: 430, y: 160, width: 680, height: 280, rx: 24, "stroke-width": 2, "data-only": "wide" }),
+            summaryNode("rect", { class: "summary-fill-card summary-stroke-border", x: 40, y: 360, width: 460, height: 230, rx: 24, "stroke-width": 2, "data-only": "tall" }),
+            summaryPlace(454, 200, 64, 572, [summaryNode("text", { class: "summary-label summary-bold" }, "Your network")])
+          ]),
+          summaryNode("g", { "data-wide": "translate(430 300)", "data-tall": "translate(200 360) rotate(90)" }, [
+            summaryNode("g", { class: "summary-pop", "data-in": 0.5 }, [
+              summaryNode("rect", { class: "summary-fill-accent", x: -12, y: -60, width: 24, height: 120, rx: 6 })
+            ])
+          ]),
+          summaryPlace(680, 240, 250, 490, [summaryIcon("network-laptop", -40, -40, 80, "summary-ic-link")], { class: "summary-fade", "data-in": 0.5 }),
+          summaryPlace(960, 360, 410, 490, phone("summary-stroke-link"), { class: "summary-fade", "data-in": 0.5 }),
+
+          // In to the phone, out to the internet, and one stopped at the gate.
+          trip(225, 300, 125, 292, "700 50 275 148", "summary-fill-correct", 0.8, 1.4, 0.7, 2.3),
+          trip(925, 345, 395, 440, "-700 -47 -265 -148", "summary-fill-correct", 2.4, 1.4, 2.3, 3.9),
+          trip(225, 300, 125, 292, "175 0 60 44", "summary-fill-wrong", 4.9, 0.9, 4.8),
+          cross(400, 256, 240, 330, 5.9),
+          // In to the laptop, then around inside, and an odd one that gets through.
+          trip(225, 290, 110, 295, "405 -40 130 153", "summary-fill-correct", 6.1, 1.2, 6, 7.4),
+          trip(725, 250, 295, 490, "205 95 85 0", "summary-fill-correct", 7.3, 1, 7.2, 8.5),
+          trip(225, 330, 120, 298, "335 5 55 132", "summary-fill-amber", 8, 1.1, 7.9),
+          summaryPlace(1040, 212, 440, 400, [
+            summaryNode("g", { class: "summary-pop", "data-in": 8.8 }, [summaryIcon("eye", -28, -28, 56, "summary-ic-pink")])
+          ]),
+          summaryPlace(560, 335, 175, 430, [
+            summaryNode("g", { class: "summary-pop", "data-in": 9 }, [
+              summaryNode("circle", { class: "summary-stroke-pink", r: 24, fill: "none", "stroke-width": 3 })
+            ])
+          ]),
+          summaryLine("wide", "M1010 222L586 330", { class: "summary-fade summary-stroke-pink summary-dashed", "data-in": 9.1, "stroke-linecap": "butt" }),
+          summaryLine("tall", "M410 402L201 428", { class: "summary-fade summary-stroke-pink summary-dashed", "data-in": 9.1, "stroke-linecap": "butt" }),
+
+          // The toolkit.
+          chip("Firewall", 150, 375, 490, 135, 628, 9.6),
+          chip("Fewer open doors", 255, 593.5, 490, 353.5, 628, 9.8),
+          chip("Deny by default", 242, 858, 490, 148, 686, 10),
+          chip("Wi-Fi security", 229, 404.5, 552, 399.5, 686, 10.2),
+          chip("VPN", 84, 577, 552, 85, 744, 10.4),
+          chip("Guest network", 216, 743, 552, 251, 744, 10.6),
+          chip("Alerts", 123, 928.5, 552, 436.5, 744, 10.8)
+        ]),
+
+        // 2. Firewalls and open doors: a packet's label, the firewall's rules (first match decides), a fake login page
+        // that walks in as web traffic, doors closed or limited, then a banned list against a guest list.
+        summaryNode("g", { class: "summary-fade", "data-in": 12.6, "data-out": 43 }, [
+          summaryHeading("Firewalls and open doors"),
+          summaryNode("g", { class: "summary-fade", "data-in": 12.6, "data-out": 34.5 }, [
+            // The packet's label, then the firewall's rules in the same slot.
+            summaryPlace(180, 120, 50, 200, [
+              summaryNode("rect", { class: "summary-fill-code summary-stroke-link", width: 440, height: 200, rx: 14, "stroke-width": 2 }),
+              summaryNode("text", { class: "summary-panel-title", x: 24, y: 44 }, "A packet's label"),
+              summaryNode("text", { class: "summary-mono", x: 24, y: 96 }, "From: outside"),
+              summaryNode("text", { class: "summary-mono", x: 24, y: 136 }, "To: this computer"),
+              summaryNode("text", { class: "summary-mono", x: 24, y: 176 }, "Port: 443"),
+              summaryNode("rect", { class: "summary-fade summary-stroke-accent", x: 12, y: 150, width: 200, height: 36, rx: 8, fill: "none", "stroke-width": 2, "data-in": 17 })
+            ], { class: "summary-fade", "data-in": 12.8, "data-out": 20.9 }),
+            summaryPlace(180, 120, 50, 200, [
+              summaryNode("rect", { class: "summary-fill-card summary-stroke-accent", width: 440, height: 200, rx: 14, "stroke-width": 2 }),
+              summaryNode("text", { class: "summary-panel-title", x: 24, y: 44 }, "Firewall rules"),
+              summaryNode("text", { class: "summary-mono", x: 24, y: 96 }, "1 Allow website (443)"),
+              summaryNode("text", { class: "summary-mono", x: 24, y: 140 }, "2 Block remote access (22)"),
+              summaryNode("text", { class: "summary-label summary-ink-muted", x: 24, y: 182 }, "First match decides"),
+              ruleGlow(70, "summary-stroke-correct", 22.7, 24),
+              ruleGlow(114, "summary-stroke-wrong", 24.7, 25.5),
+              ruleGlow(70, "summary-stroke-correct", 26.5, 27.7)
+            ], { class: "summary-fade", "data-in": 21.1 }),
+
+            // The firewall, and the computer with three doors.
+            summaryNode("g", { "data-wide": "translate(400 465)", "data-tall": "translate(270 520) rotate(90)" }, [
+              summaryNode("g", { class: "summary-pop", "data-in": 13.1 }, [
+                summaryNode("rect", { class: "summary-fill-accent", x: -10, y: -100, width: 20, height: 200, rx: 6 })
+              ])
+            ]),
+            summaryPlace(400, 352, 384, 527, [summaryNode("text", { class: "summary-label summary-bold summary-anchor-tall-start" }, "Firewall")], { class: "summary-fade", "data-in": 13.2 }),
+            summaryNode("g", { class: "summary-fade", "data-in": 13.3 }, [
+              summaryNode("rect", { class: "summary-fill-card summary-stroke-link", x: 900, y: 120, width: 330, height: 460, rx: 16, "stroke-width": 3, "data-only": "wide" }),
+              summaryNode("rect", { class: "summary-fill-card summary-stroke-link", x: 20, y: 560, width: 500, height: 210, rx: 16, "stroke-width": 3, "data-only": "tall" }),
+              summaryPlace(1065, 162, 296, 596, [summaryNode("text", { class: "summary-panel-title summary-anchor-tall-start" }, "This computer")])
+            ].concat(door(0, "443", "website"), door(1, "22", "remote access"), door(2, "631", "printer"))),
+            summaryPlace(952, 240, 100, 650, [
+              summaryNode("rect", { class: "summary-fade summary-stroke-accent", x: -36, y: -48, width: 72, height: 96, rx: 8, fill: "none", "stroke-width": 3, "data-in": 17.2, "data-out": 20.9 })
+            ]),
+
+            // Ticket 443 is allowed and reaches its door; ticket 22 is blocked; another 443 carries a fake login page in.
+            ticketTrip("443", 21.6, 24.7, [21.7, 0.9], 23.1),
+            ticketTrip("22", 24, 25.5, [24.1, 0.8], 0, [cross(365, 430, 330, 488, 25)]),
+            ticketTrip("443", 25.6, 29.8, [25.7, 0.8], 27.3),
+            summaryPlace(660, 500, 270, 455, [
+              summaryNode("g", { class: "summary-pop", "data-in": 28.4, "data-out": 29.8, "data-transcript": "" }, [
+                summaryNode("rect", { class: "summary-fill-card summary-stroke-pink", x: -200, y: -48, width: 400, height: 96, rx: 14, "stroke-width": 2 }),
+                summaryIcon("lock-open", -184, -24, 48, "summary-ic-pink"),
+                summaryNode("text", { class: "summary-label summary-bold summary-ink-pink", x: -124, y: -6 }, "Fake login page"),
+                summaryNode("text", { class: "summary-label summary-ink-muted", x: -124, y: 28 }, "came in as web traffic")
+              ])
+            ]),
+
+            // Door 22 is closed, and the printer's door only answers home devices.
+            summaryPlace(952, 360, 270, 650, [
+              summaryNode("g", { class: "summary-pop", "data-in": 30.5 }, [
+                summaryNode("rect", { class: "summary-fill-key summary-stroke-border", x: -28, y: -40, width: 56, height: 80, rx: 4, "stroke-width": 3 }),
+                summaryIcon("lock", -16, -16, 32, "summary-ic-accent")
+              ])
+            ]),
+            summaryPlace(952, 480, 440, 650, [
+              summaryNode("g", { class: "summary-pop", "data-in": 32.1 }, [
+                summaryNode("rect", { class: "summary-stroke-correct", x: -36, y: -48, width: 72, height: 96, rx: 8, fill: "none", "stroke-width": 3 })
+              ])
+            ]),
+            summaryPlace(1065, 556, 270, 470, [
+              summaryNode("g", { class: "summary-pop", "data-in": 32.3 }, [
+                summaryNode("text", { class: "summary-label summary-middle summary-ink-correct", "data-transcript": "" }, "Printer: home only")
+              ])
+            ])
+          ]),
+
+          // The party door: a banned list lets the new face in, a guest list keeps them out.
+          summaryNode("g", { class: "summary-fade", "data-in": 34.6 }, [
+            partyDoor(80, 210, 20, 195, 34.7, {
+              title: "Banned list", subtitle: "allow by default", subtitleInk: "summary-ink-muted",
+              list: ["✗ Rex", "✗ Zoe", "✗ …"], listInk: "summary-ink-wrong",
+              labelOut: 35.6, moveAt: 35.7, moveDur: 1.2, move: "-95 0 -95 0",
+              result: "Not on the list: let in", resultInk: "summary-ink-wrong", resultAt: 37.1
+            }),
+            partyDoor(700, 210, 20, 485, 38.7, {
+              title: "Guest list", subtitle: "deny by default", subtitleInk: "summary-ink-amber",
+              list: ["✓ Ana", "✓ Ben", "✓ Cal"], listInk: "summary-ink-correct",
+              labelOut: 39.5, moveAt: 39.6, moveDur: 0.6, move: "-20 0 -20 0", crossAt: 40.2,
+              result: "Not on the list: kept out", resultInk: "summary-ink-correct", resultAt: 40.4
+            })
+          ])
+        ]),
+
+        // 3. Safe trips: Wi-Fi security scrambles a message in the air, then the ladder of Wi-Fi standards. Then a VPN
+        // wraps the trip from hotel Wi-Fi to the VPN company, who can see the sites, and a fake site still reaches you.
+        summaryNode("g", { class: "summary-fade", "data-in": 43, "data-out": 64.9 }, [
+          summaryHeading("Safe trips: Wi-Fi and VPNs"),
+          summaryNode("g", { class: "summary-fade", "data-in": 43, "data-out": 50.7 }, [
+            summaryPlace(150, 350, 90, 310, [summaryIcon("network-laptop", -48, -48, 96, "summary-ic-link")], { class: "summary-fade", "data-in": 43.1 }),
+            summaryPlace(560, 350, 450, 310, [
+              summaryNode("path", { class: "summary-stroke-link", d: "M-36 -22V-56M36 -22V-56", fill: "none", "stroke-width": 3, "stroke-linecap": "round" }),
+              summaryNode("rect", { class: "summary-fill-card summary-stroke-link", x: -60, y: -22, width: 120, height: 44, rx: 10, "stroke-width": 3 }),
+              summaryNode("circle", { class: "summary-fill-correct", cx: -30, r: 4 }),
+              summaryNode("circle", { class: "summary-fill-correct", cx: -10, r: 4 }),
+              summaryNode("circle", { class: "summary-fill-correct", cx: 10, r: 4 }),
+              summaryNode("text", { class: "summary-label summary-middle", y: 58 }, "Router")
+            ], { class: "summary-fade", "data-in": 43.2 }),
+            summaryPlace(355, 350, 270, 310, [
+              summaryNode("g", { class: "summary-pop", "data-in": 43.4 }, [summaryIcon("network-wifi", -32, -32, 64, "summary-ic-link")])
+            ]),
+            summaryPlace(355, 400, 270, 360, [
+              summaryNode("g", { class: "summary-pop", "data-in": 44.4 }, [summaryIcon("lock", -16, -16, 32, "summary-ic-accent")])
+            ]),
+            summaryPlace(150, 460, 110, 410, [
+              summaryNode("g", { class: "summary-move", "data-at": 44, "data-dur": 2.4, "data-move": "410 0 320 0" }, [
+                summaryNode("rect", { class: "summary-fill-code summary-stroke-accent", x: -65, y: -22, width: 130, height: 44, rx: 10, "stroke-width": 2 }),
+                summaryNode("text", { class: "summary-message summary-fade", y: 9, "data-out": 44.5 }, "hi Ana"),
+                summaryNode("text", { class: "summary-message summary-ink-amber summary-fade", y: 9, "data-in": 44.6, "data-out": 46.3 }, "q7#Lx2"),
+                summaryNode("text", { class: "summary-message summary-fade", y: 9, "data-in": 46.4 }, "hi Ana")
+              ])
+            ], { class: "summary-fade", "data-in": 43.5 }),
+            summaryPlace(700, 230, 30, 460, [
+              summaryNode("rect", { class: "summary-fill-card summary-stroke-border", width: 480, height: 236, rx: 14, "stroke-width": 2 }),
+              summaryNode("text", { class: "summary-panel-title", x: 24, y: 40, "data-transcript": "" }, "Wi-Fi standards, oldest first"),
+              standard(84, 47.3, "WEP", "easily broken: avoid", "summary-ink-wrong"),
+              standard(128, 47.9, "WPA", "outdated: avoid", "summary-ink-wrong"),
+              standard(172, 48.5, "WPA2", "OK with a strong password", "summary-ink-amber"),
+              standard(216, 49.1, "WPA3", "newest and strongest", "summary-ink-correct")
+            ], { class: "summary-fade", "data-in": 47 })
+          ]),
+
+          summaryNode("g", { class: "summary-fade", "data-in": 50.8 }, [
+            // The hotel Wi-Fi, the VPN company's server and a website.
+            summaryNode("g", { class: "summary-fade", "data-in": 50.9 }, [
+              summaryNode("rect", { class: "summary-stroke-border summary-dashed", x: 40, y: 150, width: 480, height: 320, rx: 24, fill: "none", "stroke-width": 2, "data-only": "wide" }),
+              summaryNode("rect", { class: "summary-stroke-border summary-dashed", x: 20, y: 190, width: 500, height: 230, rx: 24, fill: "none", "stroke-width": 2, "data-only": "tall" }),
+              summaryPlace(64, 190, 44, 226, [summaryNode("text", { class: "summary-label summary-bold" }, "Hotel Wi-Fi")]),
+              summaryPlace(130, 320, 110, 320, [summaryIcon("network-laptop", -40, -40, 80, "summary-ic-link")])
+            ]),
+            summaryPlace(780, 320, 110, 600, [
+              summaryNode("rect", { class: "summary-fill-card summary-stroke-link", x: -55, y: -70, width: 110, height: 140, rx: 10, "stroke-width": 3 }),
+              summaryNode("rect", { class: "summary-fill-key", x: -40, y: -50, width: 80, height: 20, rx: 4 }),
+              summaryNode("rect", { class: "summary-fill-key", x: -40, y: -15, width: 80, height: 20, rx: 4 }),
+              summaryNode("rect", { class: "summary-fill-key", x: -40, y: 20, width: 80, height: 20, rx: 4 }),
+              summaryNode("circle", { class: "summary-fill-correct", cx: 28, cy: -40, r: 5 }),
+              summaryNode("circle", { class: "summary-fill-correct", cx: 28, cy: -5, r: 5 }),
+              summaryNode("circle", { class: "summary-fill-correct", cx: 28, cy: 30, r: 5 }),
+              summaryNode("text", { class: "summary-label summary-middle", y: 104 }, "VPN company")
+            ], { class: "summary-fade", "data-in": 51.1 }),
+            summaryPlace(1110, 320, 400, 600, [
+              summaryNode("rect", { class: "summary-fill-card summary-stroke-link", x: -70, y: -80, width: 140, height: 160, rx: 10, "stroke-width": 3 }),
+              summaryNode("rect", { class: "summary-fill-key", x: -70, y: -80, width: 140, height: 24, rx: 10 }),
+              summaryNode("rect", { class: "summary-fill-border", x: -50, y: -30, width: 100, height: 8, rx: 4 }),
+              summaryNode("rect", { class: "summary-fill-border", x: -50, y: -6, width: 100, height: 8, rx: 4 }),
+              summaryNode("rect", { class: "summary-fill-border", x: -50, y: 18, width: 100, height: 8, rx: 4 }),
+              summaryNode("text", { class: "summary-label summary-middle summary-fade", y: 114, "data-out": 60.4 }, "Website"),
+              summaryNode("text", { class: "summary-label summary-middle summary-bold summary-ink-pink summary-fade", y: 114, "data-in": 60.5, "data-transcript": "" }, "Fake site"),
+              summaryNode("rect", { class: "summary-fade summary-stroke-pink", x: -70, y: -80, width: 140, height: 160, rx: 10, fill: "none", "stroke-width": 4, "data-in": 60.5 })
+            ], { class: "summary-fade", "data-in": 51.2 }),
+            summaryLine("wide", "M835 320H1040", { class: "summary-fade summary-stroke-border summary-dashed", "data-in": 51.2, "stroke-linecap": "butt" }),
+            summaryLine("tall", "M165 600H330", { class: "summary-fade summary-stroke-border summary-dashed", "data-in": 51.2, "stroke-linecap": "butt" }),
+
+            // The VPN's extra layer, from the laptop to the VPN company.
+            summaryLine("wide", "M180 290H720", { class: "summary-draw summary-stroke-accent", "data-at": 51.5, "data-dur": 1, "data-len": 540 }),
+            summaryLine("wide", "M180 350H720", { class: "summary-draw summary-stroke-accent", "data-at": 51.5, "data-dur": 1, "data-len": 540 }),
+            summaryLine("tall", "M80 365V525", { class: "summary-draw summary-stroke-accent", "data-at": 51.5, "data-dur": 1, "data-len": 160 }),
+            summaryLine("tall", "M140 365V525", { class: "summary-draw summary-stroke-accent", "data-at": 51.5, "data-dur": 1, "data-len": 160 }),
+            summaryPlace(620, 280, 160, 470, [
+              summaryNode("text", { class: "summary-label summary-bold summary-ink-amber summary-anchor-tall-start" }, "VPN")
+            ], { class: "summary-fade", "data-in": 52.3 }),
+
+            // A wrapped packet: the VPN company takes off the extra layer and sends it on.
+            summaryNode("g", { class: "summary-fade", "data-in": 52.5, "data-out": 56.4 }, [
+              summaryPlace(190, 320, 110, 383, [
+                summaryNode("g", { class: "summary-move", "data-at": 52.7, "data-dur": 1.8, "data-move": "517 0 0 129" }, [
+                  summaryNode("g", { class: "summary-move", "data-at": 54.9, "data-dur": 1, "data-move": "315 0 202 88" }, [
+                    summaryNode("rect", { class: "summary-fade summary-stroke-accent", x: -18, y: -18, width: 36, height: 36, rx: 6, fill: "none", "stroke-width": 3, "data-out": 54.6 }),
+                    summaryNode("rect", { class: "summary-fill-correct", x: -8, y: -8, width: 16, height: 16, rx: 3 })
+                  ])
+                ])
+              ])
+            ]),
+
+            // Who can see what.
+            summaryPlace(260, 215, 300, 290, [
+              summaryIcon("eye", -28, -28, 56, "summary-ic-pink"),
+              summaryNode("text", { class: "summary-label", x: 40, y: -5, "data-wrap": "160 160" }, "Sees a VPN, little else")
+            ], { class: "summary-fade", "data-in": 55.7, "data-transcript": "" }),
+            summaryPlace(630, 462, 44, 740, [
+              summaryIcon("eye", -24, -24, 48, "summary-ic-pink"),
+              summaryNode("text", { class: "summary-label summary-ink-pink", x: 36, y: 9 }, "Sees: the sites you visit")
+            ], { class: "summary-fade", "data-in": 57.3, "data-transcript": "" }),
+
+            // The fake site's packet still comes back through the VPN to the laptop.
+            summaryNode("g", { class: "summary-fade", "data-in": 61, "data-out": 64.8 }, [
+              summaryPlace(1022, 320, 312, 600, [
+                summaryNode("g", { class: "summary-move", "data-at": 61.1, "data-dur": 1, "data-move": "-315 0 -202 -88" }, [
+                  summaryNode("g", { class: "summary-move", "data-at": 62.2, "data-dur": 1.6, "data-move": "-517 0 0 -129" }, [
+                    summaryNode("rect", { class: "summary-fill-wrong", x: -14, y: -14, width: 28, height: 28, rx: 5 })
+                  ])
+                ])
+              ])
+            ]),
+            summaryPlace(64, 420, 200, 392, [
+              summaryNode("text", { class: "summary-label summary-bold summary-ink-wrong", "data-transcript": "" }, "Still reaches you")
+            ], { class: "summary-fade", "data-in": 63.9 })
+          ])
+        ]),
+
+        // 4. Separate and watch: a visitor's phone reaches the laptop on one shared network, but not once a guest
+        // network is split off. Then an IDS reads the traffic and logs and alerts a security analyst.
+        summaryNode("g", { class: "summary-fade", "data-in": 64.9, "data-out": 82 }, [
+          summaryHeading("Separate and watch"),
+          summaryNode("g", { class: "summary-fade", "data-in": 64.9, "data-out": 73.2 }, [
+            summaryPlace(640, 175, 270, 230, [summaryIcon("network-globe", -36, -36, 72, "summary-ic-link")], { class: "summary-fade", "data-in": 65 }),
+            summaryPlace(690, 184, 60, 240, [summaryNode("text", { class: "summary-label" }, "The internet")], { class: "summary-fade", "data-in": 65 }),
+            summaryLine("wide", "M604 195L310 300", { class: "summary-draw summary-stroke-correct", "data-at": 65.2, "data-dur": 0.8, "data-len": 312 }),
+            summaryLine("wide", "M676 195L970 300", { class: "summary-draw summary-stroke-correct", "data-at": 65.2, "data-dur": 0.8, "data-len": 312 }),
+            summaryLine("tall", "M270 266V300", { class: "summary-draw summary-stroke-correct", "data-at": 65.2, "data-dur": 0.8, "data-len": 34 }),
+            summaryLine("tall", "M306 230H512V610H490", { class: "summary-draw summary-stroke-correct", "data-at": 65.2, "data-dur": 0.8, "data-len": 608 }),
+
+            // One shared network, then a main and a guest network with a wall between.
+            summaryNode("g", { class: "summary-fade", "data-in": 65, "data-out": 68.8 }, [
+              summaryNode("rect", { class: "summary-fill-card summary-stroke-border", x: 60, y: 300, width: 1160, height: 270, rx: 20, "stroke-width": 2, "data-only": "wide" }),
+              summaryNode("rect", { class: "summary-fill-card summary-stroke-border", x: 20, y: 300, width: 470, height: 470, rx: 20, "stroke-width": 2, "data-only": "tall" }),
+              summaryPlace(84, 340, 44, 340, [summaryNode("text", { class: "summary-label summary-bold" }, "One network")])
+            ]),
+            summaryNode("g", { class: "summary-fade", "data-in": 68.9 }, [
+              summaryNode("rect", { class: "summary-fill-card summary-stroke-border", x: 60, y: 300, width: 500, height: 270, rx: 20, "stroke-width": 2, "data-only": "wide" }),
+              summaryNode("rect", { class: "summary-fill-card summary-stroke-border", x: 20, y: 300, width: 470, height: 220, rx: 20, "stroke-width": 2, "data-only": "tall" }),
+              summaryNode("rect", { class: "summary-fill-card summary-stroke-border", x: 720, y: 300, width: 500, height: 270, rx: 20, "stroke-width": 2, "data-only": "wide" }),
+              summaryNode("rect", { class: "summary-fill-card summary-stroke-border", x: 20, y: 550, width: 470, height: 220, rx: 20, "stroke-width": 2, "data-only": "tall" }),
+              summaryPlace(84, 340, 44, 340, [summaryNode("text", { class: "summary-label summary-bold" }, "Main network")]),
+              summaryPlace(744, 340, 44, 590, [summaryNode("text", { class: "summary-label summary-bold" }, "Guest network")])
+            ]),
+            summaryNode("g", { class: "summary-pop", "data-in": 69.2, "data-only": "wide" }, [
+              summaryNode("rect", { class: "summary-fill-accent", x: 630, y: 320, width: 20, height: 240 })
+            ]),
+            summaryNode("g", { class: "summary-pop", "data-in": 69.2, "data-only": "tall" }, [
+              summaryNode("rect", { class: "summary-fill-accent", x: 55, y: 525, width: 380, height: 20 })
+            ]),
+
+            // The devices: a laptop and a phone, a smart speaker and a visitor's phone.
+            summaryNode("g", { class: "summary-fade", "data-in": 65.2 }, [
+              device(200, 150, 420, [summaryIcon("network-laptop", -40, -40, 80, "summary-ic-link")], "Laptop"),
+              device(380, 370, 420, phone("summary-stroke-link"), "Phone"),
+              device(860, 150, 660, speaker(), "Speaker"),
+              device(1060, 370, 660, phone("summary-stroke-pink"), "Visitor's phone")
+            ]),
+            trouble(890, 420, 180, 620, 65.6),
+            trouble(1090, 418, 400, 618, 65.8),
+
+            // On one network the visitor's packet reaches the laptop; split, it is stopped at the wall.
+            trip(1040, 388, 370, 615, "-790 17 -180 -175", "summary-fill-wrong", 66.5, 1.4, 66.4, 68.6),
+            summaryPlace(200, 460, 150, 420, [
+              summaryNode("g", { class: "summary-pop", "data-in": 67.9, "data-out": 68.8 }, [
+                summaryNode("circle", { class: "summary-stroke-pink", r: 52, fill: "none", "stroke-width": 3 })
+              ])
+            ]),
+            summaryNode("g", { class: "summary-fade", "data-in": 70.2, "data-out": 73.2 }, [
+              summaryPacket(1040, 388, 370, 615, "-368 10 0 -50", { class: "summary-move summary-fill-wrong", "data-at": 70.3, "data-dur": 1 }),
+              cross(690, 380, 320, 590, 71.4)
+            ])
+          ]),
+
+          // Watching: the traffic and logs are scanned, and the IDS alerts a security analyst.
+          summaryNode("g", { class: "summary-fade", "data-in": 73.3 }, [
+            summaryPlace(80, 200, 20, 195, [
+              summaryNode("rect", { class: "summary-fill-code summary-stroke-border", width: 500, height: 310, rx: 14, "stroke-width": 2 }),
+              summaryNode("text", { class: "summary-panel-title", x: 24, y: 40 }, "Traffic and logs"),
+              // The scan is a faint band drawn before the log rows, so the rows stay readable on top of it as it sweeps
+              // (a thin bright line through them looked like the entries were being crossed out).
+              summaryNode("g", { class: "summary-move", "data-at": 74.5, "data-dur": 2.4, "data-move": "0 236 0 236" }, [
+                summaryNode("rect", { class: "summary-fade summary-fill-amber", x: 12, y: 48, width: 476, height: 24, rx: 4, "fill-opacity": 0.22, "data-in": 74.4, "data-out": 77.4 })
+              ]),
+              logLine(92, 73.6, "login ok: ana"),
+              logLine(130, 73.9, "login failed: kai", "summary-ink-wrong"),
+              logLine(168, 74.2, "login failed: kai", "summary-ink-wrong"),
+              logLine(206, 78, "…312 more failed: kai", "summary-ink-wrong"),
+              logLine(244, 79.3, "one computer → port 21"),
+              logLine(282, 79.7, "→ 22, 23, 25, 80, 443…", "summary-ink-amber")
+            ], { class: "summary-fade", "data-in": 73.4 }),
+            summaryLine("wide", "M590 330H688", { class: "summary-draw summary-stroke-accent", "data-at": 75, "data-dur": 0.5, "data-len": 98 }),
+            summaryLine("wide", "M678 320L690 330L678 340", { class: "summary-fade summary-stroke-accent", "data-in": 75.4 }),
+            summaryPlace(700, 200, 20, 525, [
+              summaryNode("rect", { class: "summary-fill-card summary-stroke-accent", width: 500, height: 240, rx: 14, "stroke-width": 2 }),
+              summaryNode("text", { class: "summary-panel-title", x: 24, y: 40 }, "Intrusion detection system (IDS)"),
+              summaryNode("g", { class: "summary-pop", "data-in": 75.8 }, [summaryIcon("network-bell", 24, 60, 48, "summary-ic-accent")]),
+              summaryNode("text", { class: "summary-label summary-ink-wrong summary-fade", x: 88, y: 92, "data-in": 78.4, "data-transcript": "" }, "Hundreds of failed logins"),
+              summaryNode("text", { class: "summary-label summary-ink-wrong summary-fade", x: 88, y: 132, "data-in": 80.2, "data-transcript": "" }, "One computer, port after port"),
+              summaryNode("g", { class: "summary-fade", "data-in": 76.4, "data-transcript": "" }, [
+                summaryIcon("person", 24, 160, 56, "summary-ic-link"),
+                summaryNode("text", { class: "summary-label", x: 96, y: 196 }, "Sent to a security analyst")
+              ])
+            ], { class: "summary-fade", "data-in": 75.2 })
+          ])
+        ]),
+
+        // 5. Defence in depth: a packet slips through one layer's gap and is stopped by the next, then a bike's lock,
+        // tracker and insurance show the three jobs.
+        summaryNode("g", { class: "summary-fade", "data-in": 82 }, [
+          summaryHeading("Defence in depth"),
+          layer(-60, -20, "summary-fill-accent", 520, 230, 82.2),
+          layer(20, 60, "summary-fill-correct", 640, 300, 82.4),
+          layer(-90, -50, "summary-fill-amber", 760, 370, 82.6),
+          trip(380, 200, 310, 196, "224 0 0 78", "summary-fill-wrong", 83.1, 1.6, 82.9),
+          cross(604, 165, 350, 279, 84.8),
+          job("lock", "summary-ic-accent", "Lock", "Keep attackers out", 220, 480, 270, 470, 86.4),
+          job("eye", "summary-ic-link", "Tracker", "Notice when they get in", 640, 480, 270, 585, 86.8),
+          job("shield-check", "summary-ic-correct", "Insurance", "Help you recover", 1060, 480, 270, 700, 87.2)
+        ])
+      );
+    }
+  };
+})();

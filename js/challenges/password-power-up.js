@@ -10,6 +10,7 @@ CHALLENGES.push({
   // A short reading page about the topic (see js/challenges.js): one section per key point below.
   primer: {
     heading: "How passwords get guessed",
+    summary: "passwords", // a one-minute animated recap at the top of the primer (js/summaries/passwords.js)
     opening: {
       heading: "How do attackers get passwords?",
       paragraphs: [

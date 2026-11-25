@@ -9,6 +9,7 @@ CHALLENGES.push({
   // A short reading page about the topic (see js/challenges.js): one section per key point below.
   primer: {
     heading: "How analysts read logs",
+    summary: "logs", // a one-minute animated recap at the top of the primer (js/summaries/logs.js)
     opening: {
       heading: "What can a log tell you?",
       paragraphs: [

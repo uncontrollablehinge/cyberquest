@@ -9,6 +9,7 @@ CHALLENGES.push({
   // A short reading page about the topic (see js/challenges.js): one section per key point below.
   primer: {
     heading: "Why web apps have weak spots",
+    summary: "owasp", // a one-minute animated recap at the top of the primer (js/summaries/owasp.js)
     opening: {
       heading: "What is the OWASP Top 10?",
       paragraphs: [

@@ -10,6 +10,7 @@ CHALLENGES.push({
   // A short reading page about the topic (see js/challenges.js): one section per key point below.
   primer: {
     heading: "How to browse safely",
+    summary: "browse", // a one-minute animated recap at the top of the primer (js/summaries/browse.js)
     opening: {
       heading: "What does browsing smart mean?",
       paragraphs: [

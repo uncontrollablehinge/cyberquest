@@ -288,6 +288,8 @@
       <p id="primer-icon" class="big-icon glyph-socket" aria-hidden="true"></p>
       <p class="primer-kicker">Primer</p>
       <h2 id="primer-title" tabindex="-1"></h2>
+      <!-- The primer's animated summary, when it has one (primer.js fills it; js/summary-player.js plays it) -->
+      <div id="primer-summary" class="primer-summary"></div>
       <div class="primer-layout">
         <nav class="primer-contents question-panel" aria-labelledby="primer-contents-title">
           <h3 id="primer-contents-title" class="learn-title">On this page</h3>
@@ -311,7 +313,7 @@
   </main>
 
   <!-- The order matters: the list of challenges first, then each challenge (in card order),
-       then the Sentinel Gauntlet that mixes them, then the labs list and each lab (in card order), then the icons, then the question types, then the quiz player, then the primer reader,
+       then the Sentinel Gauntlet that mixes them, then the labs list and each lab (in card order), then the icons, then the question types, then the quiz player, then the primer summaries (the shared helpers, then one file per summary in card order) and their player, then the primer reader,
        then the card scenes, and the app last because it uses all of them. The background is separate and uses none of them. -->
   <script src="js/challenges.js" defer></script>
   <script src="js/challenges/spot-the-phish.js" defer></script>
@@ -337,6 +339,21 @@
   <script src="js/glyphs.js" defer></script>
   <script src="js/question-types.js" defer></script>
   <script src="js/quiz.js" defer></script>
+  <script src="js/summaries.js" defer></script>
+  <script src="js/summaries/phish.js" defer></script>
+  <script src="js/summaries/passwords.js" defer></script>
+  <script src="js/summaries/triad.js" defer></script>
+  <script src="js/summaries/browse.js" defer></script>
+  <script src="js/summaries/mfa.js" defer></script>
+  <script src="js/summaries/access.js" defer></script>
+  <script src="js/summaries/malware.js" defer></script>
+  <script src="js/summaries/network.js" defer></script>
+  <script src="js/summaries/encryption.js" defer></script>
+  <script src="js/summaries/owasp.js" defer></script>
+  <script src="js/summaries/ai.js" defer></script>
+  <script src="js/summaries/logs.js" defer></script>
+  <script src="js/summaries/bugs.js" defer></script>
+  <script src="js/summary-player.js" defer></script>
   <script src="js/primer.js" defer></script>
   <script src="js/card-scenes.js" defer></script>
   <script src="js/app.js" defer></script>
