@@ -32,6 +32,8 @@
 //                    points     one section per key point: { <key>: { paragraphs: [...], example? } }. Its heading is
 //                               the key point's name, and sections follow the recap's order. example (optional) is
 //                               { label, lines: [...] }, drawn like a question's evidence.
+//                    summary    (optional) the name of an animated summary in js/summaries.js, e.g. "triad", shown at
+//                               the top of the primer page with Play, chapters and a transcript. Leave it out for none.
 //                  Keep it plain and short (1-3 paragraphs a section), and add to each key point's tip rather than
 //                  repeating it. The results screen links a missed point to its section.
 //   questions      a list of questions, each with:

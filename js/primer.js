@@ -8,6 +8,7 @@ const primerIcon = document.getElementById("primer-icon");
 const primerTitle = document.getElementById("primer-title");
 const primerContentsList = document.getElementById("primer-contents-list");
 const primerArticle = document.getElementById("primer-article");
+const primerSummary = document.getElementById("primer-summary");
 
 // Splits an example line after every "." and "/" with <wbr>, so a long web address breaks between its parts on a
 // phone instead of in the middle of a word (as the café Wi-Fi lab's address does).
@@ -127,6 +128,25 @@ function openPrimer(challenge, key) {
   end.appendChild(quizLink);
   primerArticle.replaceChildren(...sections, end);
 
+  // The animated summary (js/summary-player.js). Following an "On this page" link opens the same primer again: the
+  // summary is kept as it is, so it carries on playing. Anything else gets a fresh one, showing its first picture.
+  const sameSummary = !primerScreen.hidden && primerSummary.dataset.challenge === challenge.id;
+  let newBox = null;
+  if (!sameSummary) {
+    if (primerSummary.firstElementChild) {
+      playerStop(primerSummary.firstElementChild);
+    }
+    primerSummary.replaceChildren();
+    primerSummary.dataset.challenge = challenge.id;
+    newBox = primer.summary ? playerBox(primer.summary) : null;
+    if (newBox) {
+      primerSummary.appendChild(newBox);
+    }
+  }
+
   showScreen(primerScreen);
+  if (newBox) {
+    playerStart(newBox); // after showScreen: it measures the picture's text
+  }
   primerFocus(current ? document.getElementById("primer-point-" + current) : primerTitle);
 }

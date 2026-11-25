@@ -4571,6 +4571,338 @@ summary:focus-visible {
   border-top: 1px solid var(--border);
 }
 
+/* The primer's animated summary (js/summaries.js, played by js/summary-player.js): a question panel across the
+   page's full width, under the primer's heading, so the picture is big enough for its words to stay readable. The
+   slot takes no room when the primer has no summary. */
+.primer-summary {
+  margin: 16px 0;
+}
+
+.primer-summary:empty {
+  display: none;
+}
+
+.summary h3 {
+  margin-top: 0;
+}
+
+.summary-length {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.summary-frame {
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.summary-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The tall picture (phones held upright, tablets held upright): as wide as it can be on a phone, so its smallest
+   words stay at 14px, and no wider than 480px on a tablet, so it isn't taller than the screen. */
+.summary-picture.summary-tall {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.summary-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0;
+}
+
+.summary-controls .summary-play[hidden] {
+  display: none; /* .button-link sets display, and the site has no global [hidden] rule */
+}
+
+.summary-clock {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.summary-chapters ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary-transcript {
+  margin-top: 16px;
+}
+
+.summary-transcript summary {
+  width: fit-content;
+  color: var(--link);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.summary-transcript-text {
+  max-width: 36em;
+}
+
+.summary-transcript-text h4 {
+  margin: 16px 0 4px;
+  color: var(--link);
+}
+
+.summary-transcript-text p,
+.summary-transcript-text ul {
+  margin: 0 0 8px;
+}
+
+/* Phones: the picture as big as it can be, so its smallest words stay at 14px. Held upright, the panel reaches the
+   screen's edges (like the primer shelves) and the picture fills it, edge to edge; turned sideways, the wide picture
+   fills the panel. */
+@media (max-width: 599px), (orientation: landscape) and (max-height: 500px) {
+  .summary.question-panel {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .summary-frame {
+    margin: 0 -10px;
+  }
+}
+
+@media (max-width: 599px) {
+  .summary.question-panel {
+    margin: 0 -16px;
+  }
+}
+
+/* --- The summary's picture. Every colour is a token; text sizes are on the picture's own grid (1280 x 720 wide,
+   540 x 960 tall), and none is under 24, which keeps them at 14px or more where students read them. --- */
+.summary-picture {
+  /* Defaults for the timings the player copies from each part's data- attributes. */
+  --in: 0s;
+  --out: 999s;
+  --fade: 0.4s;
+  --at: 0s;
+  --dur: 1s;
+  --dx: 0px;
+  --dy: 0px;
+  --len: 0px;
+  --n: 5;
+  --length: 70s;
+  font-family: var(--font-body);
+}
+
+.summary-wide [data-only="tall"],
+.summary-tall [data-only="wide"] {
+  display: none;
+}
+
+.summary-fill-bg { fill: var(--bg); }
+.summary-fill-card { fill: var(--card); }
+.summary-fill-code { fill: var(--code-bg); }
+.summary-fill-key { fill: var(--key); }
+.summary-fill-border { fill: var(--border); }
+.summary-fill-edge { fill: var(--key-edge); }
+.summary-fill-amber { fill: var(--code-text); }
+.summary-fill-accent { fill: var(--accent); }
+.summary-fill-correct { fill: var(--correct); }
+.summary-fill-wrong { fill: var(--wrong); }
+.summary-fill-wrong-bg { fill: var(--wrong-bg); }
+.summary-stroke-accent { stroke: var(--accent); }
+.summary-stroke-link { stroke: var(--link); }
+.summary-stroke-border { stroke: var(--border); }
+.summary-stroke-pink { stroke: var(--accent-2); }
+.summary-stroke-correct { stroke: var(--correct); }
+.summary-stroke-wrong { stroke: var(--wrong); }
+.summary-dashed { stroke-dasharray: 10 10; }
+.summary-ic-link { color: var(--link); }
+.summary-ic-muted { color: var(--muted); }
+.summary-ic-accent { color: var(--accent); }
+.summary-ic-pink { color: var(--accent-2); }
+.summary-ic-correct { color: var(--correct); }
+
+.summary-picture text { fill: var(--text); }
+.summary-picture .summary-ink-muted { fill: var(--muted); }
+.summary-picture .summary-ink-amber { fill: var(--code-text); }
+.summary-picture .summary-ink-pink { fill: var(--accent-2); }
+.summary-picture .summary-ink-correct { fill: var(--correct); }
+.summary-picture .summary-ink-wrong { fill: var(--wrong); }
+.summary-picture .summary-middle { text-anchor: middle; }
+.summary-picture .summary-bold { font-weight: 700; }
+
+/* Text that is placed differently in the two layouts. */
+.summary-wide .summary-anchor-wide-start { text-anchor: start; }
+.summary-tall .summary-anchor-wide-start { text-anchor: middle; }
+.summary-wide .summary-anchor-tall-start { text-anchor: middle; }
+.summary-tall .summary-anchor-tall-start { text-anchor: start; }
+
+.summary-picture .summary-brand {
+  fill: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 24px;
+}
+
+.summary-heading {
+  font-family: var(--font-heading);
+  font-size: 44px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.summary-wish { font-size: 26px; }
+.summary-label { font-size: 24px; }
+.summary-small { font-size: 24px; }
+.summary-question { font-size: 24px; }
+.summary-status { font-size: 28px; font-weight: 700; }
+.summary-panel-title { font-size: 24px; font-weight: 700; }
+.summary-message { font-family: var(--font-mono); font-size: 26px; text-anchor: middle; }
+.summary-mono { font-family: var(--font-mono); font-size: 24px; }
+.summary-fingerprint { font-family: var(--font-mono); font-size: 32px; text-anchor: middle; }
+.summary-file-line { font-family: var(--font-mono); font-size: 24px; }
+.summary-picture .summary-file-name { fill: var(--link); font-family: var(--font-mono); font-size: 24px; }
+.summary-picture .summary-changed { fill: var(--wrong); font-weight: 700; }
+.summary-picture .summary-cross { fill: var(--wrong); font-size: 48px; font-weight: 700; text-anchor: middle; }
+.summary-caption { font-size: 30px; text-anchor: middle; }
+
+.summary-picture .summary-node-letter {
+  fill: var(--link);
+  font-family: var(--font-heading);
+  font-size: 40px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.summary-picture .summary-node-name {
+  fill: var(--link);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.summary-picture .summary-node-name-small {
+  font-size: 28px;
+}
+
+/* The progress line is hidden on the first picture, which is a moment from the middle of the summary. */
+.summary-fresh .summary-progress {
+  visibility: hidden;
+}
+
+/* The moves. Every animation keeps its end (forwards or both), so the player can show any moment. Only opacity,
+   transform and the drawn length of a line change. */
+.summary-fade {
+  opacity: 0;
+  animation: summary-in var(--fade) var(--in) both, summary-out var(--fade) var(--out) forwards;
+}
+
+.summary-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: summary-pop 0.5s var(--in) both, summary-out var(--fade) var(--out) forwards;
+}
+
+.summary-move {
+  animation: summary-move var(--dur) var(--at) ease-in-out both;
+}
+
+.summary-move-in {
+  animation: summary-move-in var(--dur) var(--at) ease-out both;
+}
+
+.summary-draw {
+  stroke-dasharray: var(--len);
+  stroke-dashoffset: var(--len);
+  animation: summary-draw var(--dur) var(--at) ease-out both;
+}
+
+.summary-flood {
+  opacity: 0;
+  animation: summary-flood 1s var(--at) linear var(--n) both;
+}
+
+.summary-progress {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: summary-progress var(--length) linear both;
+}
+
+@keyframes summary-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes summary-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes summary-pop {
+  from { opacity: 0; transform: scale(0.6); }
+  60% { opacity: 1; transform: scale(1.08); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes summary-move {
+  from { transform: translate(0, 0); }
+  to { transform: translate(var(--dx), var(--dy)); }
+}
+
+@keyframes summary-move-in {
+  from { transform: translate(var(--dx), var(--dy)); }
+  to { transform: translate(0, 0); }
+}
+
+@keyframes summary-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes summary-flood {
+  from { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}
+
+@keyframes summary-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* High contrast: the browser doesn't recolour SVG, so the picture's lines and words take the system colours, and the
+   chapter being shown gets an outline (its orange face is gone). */
+@media (forced-colors: active) {
+  .summary-chapters .summary-chapter[aria-current="true"] {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .summary-picture [class*="summary-fill-"] {
+    fill: Canvas !important;
+  }
+
+  .summary-picture [class*="summary-stroke-"],
+  .summary-picture use {
+    stroke: CanvasText !important;
+    color: CanvasText !important;
+  }
+
+  .summary-picture text,
+  .summary-picture tspan {
+    fill: CanvasText !important;
+  }
+
+  .summary-picture .summary-fill-accent,
+  .summary-picture .summary-fill-correct,
+  .summary-picture .summary-fill-wrong {
+    fill: Highlight !important;
+  }
+}
+
 /* "Read about it in the primer" under a recap point to review. */
 .review-link {
   display: block;
@@ -6828,11 +7160,12 @@ button.wifi-stop,
   font-weight: 700;
 }
 
-/* A pressed toggle (the Pause motion button while paused, the chosen level, the café lab's opened stop): pushed in
-   with an orange face, even under the pointer. */
+/* A pressed toggle (the Pause motion button while paused, the chosen level, the café lab's opened stop, the summary
+   chapter being shown): pushed in with an orange face, even under the pointer. */
 .header-inner .motion-button[aria-pressed="true"],
 .level-filter .level-button[aria-pressed="true"],
-.wifi-journey .wifi-stop[aria-pressed="true"] {
+.wifi-journey .wifi-stop[aria-pressed="true"],
+.summary-chapters .summary-chapter[aria-current="true"] {
   transform: translateY(3px);
   box-shadow: var(--key-selected);
   background: var(--accent);
@@ -7037,12 +7370,19 @@ button.option.chosen:disabled {
   }
 }
 
-/* Students who ask their device for less motion get none: everything appears in its final state at once. */
+/* Students who ask their device for less motion get none: everything appears in its final state at once.
+   The one exception is a primer summary's picture: its animations never run under reduced motion (the player only
+   freezes them at chosen moments to show still pictures), so they are kept for that. */
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not(.summary-picture *),
   *::before,
   *::after {
     animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
     transition: none !important;
   }
 

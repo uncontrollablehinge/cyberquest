@@ -9,6 +9,7 @@ CHALLENGES.push({
   // A short reading page about the topic (see js/challenges.js): one section per key point below.
   primer: {
     heading: "What security protects",
+    summary: "triad", // a one-minute animated recap at the top of the primer (js/summaries.js)
     opening: {
       heading: "What is the CIA Triad?",
       paragraphs: [
