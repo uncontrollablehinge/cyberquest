@@ -217,7 +217,7 @@ LABS.push({
     const address = document.createElement("div");
     address.className = "browser-address";
     const rest = span("", "wifi-address-rest");
-    rest.append(...wifiBreakable(WIFI_SITE + WIFI_PAGE));
+    rest.append(...pretendMark(wifiBreakable(WIFI_SITE + WIFI_PAGE))); // the .example ending marked
     address.append(lock, schemeButton, rest);
     const nav = span("← →", "browser-nav");
     nav.setAttribute("aria-hidden", "true");
@@ -523,7 +523,8 @@ LABS.push({
     }
     logInButton.addEventListener("click", send);
 
-    container.append(announcer, missionPart, readyPart, packetPart, reminder);
+    // What the pretend .example ending means, at the top (js/pretend.js).
+    container.append(pretendNote(), announcer, missionPart, readyPart, packetPart, reminder);
     update();
   }
 });

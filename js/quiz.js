@@ -40,6 +40,7 @@ const emailCard = document.getElementById("email");
 const evidenceBox = document.getElementById("evidence");
 const evidenceLabel = document.getElementById("evidence-label");
 const evidenceText = document.getElementById("evidence-text");
+const pretendNoteBox = document.getElementById("pretend-note");
 const questionPrompt = document.getElementById("question-prompt");
 const questionBody = document.getElementById("question-body");
 const optionsBox = document.getElementById("options");
@@ -167,6 +168,7 @@ function startQuiz() {
   state.score = 0;
   state.answered = false;
   state.results = [];
+  state.pretendNoted = false; // the pretend-address note shows once per play-through
   showScreen(questionScreen);
   renderQuestion();
 }
@@ -264,11 +266,26 @@ function renderQuestion() {
     question.evidence.lines.forEach(function (line, index) {
       const row = document.createElement("span");
       row.className = "evidence-line";
-      row.textContent = line === "" ? " " : line; // a blank line keeps its height
+      // A blank line keeps its height; .example endings are marked (an address that carries on in the next,
+      // indented line isn't ended by a final ".example.").
+      const next = question.evidence.lines[index + 1];
+      row.append(...pretendMark([line === "" ? " " : line], next !== undefined && /^\s/.test(next)));
       row.style.animationDelay = index * gap + "ms";
       evidenceText.appendChild(row);
     });
   }
+  // Under the first question with a pretend address (an .example one) in this play-through, a note says what the
+  // ending means (js/pretend.js). It is found by the question's text, so the quiz never names a challenge.
+  const pretend = !state.pretendNoted && pretendHas([question.email, question.evidence, question.scenario,
+    question.prompt, question.options, question.steps, question.items, question.settings]);
+  if (pretend) {
+    state.pretendNoted = true;
+    if (!pretendNoteBox.hasChildNodes()) {
+      pretendNoteBox.append(...pretendNoteParts());
+    }
+  }
+  pretendNoteBox.hidden = !pretend;
+
   // The heading: the story (if the question has one) in normal text, then the question itself in bold.
   // Both are in the one heading, so screen readers read them together when it gets focus.
   const ask = document.createElement("span");

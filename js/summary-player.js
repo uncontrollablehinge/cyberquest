@@ -436,6 +436,13 @@ function playerTranscript(summary, svg) {
       }
     }
   });
+  // A transcript starts by saying what the pretend .example ending means (js/pretend.js) when it, or the picture,
+  // has one. Each block is tested on its own, because their words run together in textContent.
+  const words = Array.from(content.querySelectorAll("h4, p, li"), function (block) { return block.textContent; })
+    .concat(Array.from(svg.querySelectorAll("text"), function (text) { return text.textContent; }));
+  if (pretendHas(words)) {
+    content.prepend(pretendNote("summary-transcript-pretend"));
+  }
   return content;
 }
 
@@ -542,10 +549,12 @@ function playerCheckpointPanel() {
 
 // Writes words with a chance to break after every "." and "/" (as the primer's examples do), so an address wraps.
 function playerBreakable(element, words) {
-  element.textContent = "";
+  const pieces = [];
   for (const piece of words.split(/(?<=[./])/)) {
-    element.append(piece, document.createElement("wbr"));
+    pieces.push(piece, document.createElement("wbr"));
   }
+  element.textContent = "";
+  element.append(...pretendMark(pieces)); // marked as one text, so a pretend .example ending is found across pieces
 }
 
 // Stops on the pause: fills the panel, dims the picture and puts focus on the question.

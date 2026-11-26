@@ -3674,6 +3674,99 @@ body:has(#opening:not(.opening-open)) .hero-enter .hero-content > * {
   }
 }
 
+/* Pretend addresses (js/pretend.js): every address ends in .example, which no real website can use. The ending is
+   underlined with dots, a chip beside an email's sender (and the Web Address Inspector's answer) says to read it as
+   .com, and a note explains it once in words in each place. */
+.pretend-ending {
+  padding: 0 1px;
+  border-bottom: 2px dotted var(--code-text);
+}
+
+.pretend-chip {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%; /* on a narrow phone it wraps inside the email rather than being cut off */
+  margin: 4px 0 2px;
+  padding: 1px 8px;
+  border: 1px solid var(--code-text);
+  border-radius: 12px;
+  color: var(--code-text);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.email-who .pretend-chip {
+  display: table; /* its own line, under the address */
+}
+
+.verdict-headline .pretend-chip {
+  display: table; /* under the site name, which is a block, lined up with it */
+  margin: 4px 0 0;
+}
+
+.pretend-note {
+  display: flex;
+  gap: 10px;
+  max-width: 40em;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--code-text);
+  background: var(--code-bg);
+  font-size: 0.9375rem;
+}
+
+.pretend-note[hidden] {
+  display: none;
+}
+
+.pretend-note-mark {
+  color: var(--code-text);
+  font-weight: 700;
+}
+
+/* In a lab the note is the first thing in the tool, so it needs room below it, not above, and it is no wider
+   than the lab's own text (36em at 16px). */
+.lab-panel .pretend-note {
+  max-width: 36rem;
+  margin: 0 0 14px;
+}
+
+.summary-transcript-text .pretend-note {
+  margin: 8px 0 4px;
+}
+
+.pretend-callout {
+  max-width: 36em;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--code-text);
+  background: var(--code-bg);
+}
+
+.pretend-callout p {
+  margin: 0;
+}
+
+.pretend-callout .pretend-callout-title {
+  margin-bottom: 4px;
+  color: var(--code-text);
+  font-weight: 700;
+}
+
+@media (forced-colors: active) {
+  .pretend-ending {
+    border-bottom-color: CanvasText;
+  }
+
+  .pretend-chip,
+  .pretend-note,
+  .pretend-callout {
+    border-color: CanvasText;
+  }
+}
+
 /* Buttons (and links that look like buttons) are large enough to tap easily on a phone. */
 button,
 .button-link {

@@ -243,7 +243,9 @@ LABS.push({
       ["An @ trick", "http://shop.example@login-check.example/pay"],
       ["A number address", "https://203.0.113.5/bank"],
       // а is a Cyrillic letter that looks exactly like a Latin "a".
-      ["Look-alike letters", "https://shopsmаrt.example/login"]
+      ["Look-alike letters", "https://shopsmаrt.example/login"],
+      // A real .com address that is safe by design: example.com is reserved for teaching and can never be sold.
+      ["A real .com address", "https://www.example.com/help"]
     ];
     for (const [name, example] of exampleAddresses) {
       const button = document.createElement("button");
@@ -281,9 +283,14 @@ LABS.push({
     const clueNote = document.createElement("p");
     clueNote.className = "small lab-tip";
     clueNote.textContent = "🔎 Warning signs are clues, not proof – and the 🔒 only means the connection is private, not that the site is the real one. If in doubt, type the site's address yourself instead of clicking.";
+    // Shown only for example.com, the one real .com example: why it is safe to use.
+    const reservedNote = document.createElement("p");
+    reservedNote.className = "small lab-tip";
+    reservedNote.textContent = "🎓 example.com is a real .com address kept for teaching: it belongs to the organisation that looks after the internet's names, and it will never be sold.";
+    reservedNote.hidden = true;
     const verdict = document.createElement("div");
     verdict.className = "verdict";
-    verdict.append(verdictLight, summary, warningList, clueNote);
+    verdict.append(verdictLight, summary, warningList, reservedNote, clueNote);
 
     // For names with look-alike letters: the address the student sees next to the one the browser reads.
     const compare = document.createElement("div");
@@ -411,6 +418,7 @@ LABS.push({
       tab.textContent = "New tab";
       lock.textContent = "🌐";
       lastReal = "";
+      reservedNote.hidden = true;
     }
 
     // Takes the address apart again each time the student types.
@@ -487,11 +495,16 @@ LABS.push({
       rest.textContent = (pretendsToBe ? "Not " + realSiteName(pretendsToBe).real + ". " : "") + (warnings.length === 0
         ? "No warning signs found."
         : warnings.length + (warnings.length === 1 ? " warning sign" : " warning signs") + " found.");
-      summary.replaceChildren(lead, realName, stop, rest);
+      // A pretend (.example) site gets the chip beside its name (decoration: the note above the browser says it).
+      const chip = pretendHas(site.real) ? [pretendChip()] : [];
+      summary.replaceChildren(lead, realName, ...chip, stop, rest);
+      reservedNote.hidden = site.real !== "example.com";
     }
 
     input.addEventListener("input", update);
-    container.append(browser);
+    // What the pretend .example ending means, before the browser (js/pretend.js).
+    container.append(pretendNote("", "Two examples are real but kept for teaching too, so they never belong to a " +
+      "scammer: the number address 203.0.113.5 and the .com address example.com."), browser);
     update();
   }
 });
