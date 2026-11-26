@@ -79,6 +79,7 @@
 //                  The last one must have minScore: 0 so every score gets a message.
 //
 // RULES: every question needs an explanation, and all example content must be made up
-// (use made-up names and .example web and email addresses).
+// (use made-up names and .example web and email addresses). Pages explain the pretend .example ending by
+// themselves (js/pretend.js finds it in the text), so a new address needs nothing extra.
 
 const CHALLENGES = [];

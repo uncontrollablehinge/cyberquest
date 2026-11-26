@@ -57,12 +57,31 @@ function primerSection(id, heading, part) {
     const lines = document.createElement("pre");
     lines.className = "evidence-text";
     part.example.lines.forEach(function (line, index) {
-      lines.append(index === 0 ? "" : "\n", ...primerBreakable(line));
+      lines.append(index === 0 ? "" : "\n", ...pretendMark(primerBreakable(line))); // .example endings marked
     });
     example.append(label, lines);
     section.appendChild(example);
   }
   return section;
+}
+
+// "About the web addresses on this page": what the pretend .example ending means (see js/pretend.js).
+function primerPretendCallout() {
+  const callout = document.createElement("aside");
+  callout.className = "pretend-callout";
+  callout.setAttribute("aria-labelledby", "primer-pretend-title");
+  const title = document.createElement("p");
+  title.className = "pretend-callout-title";
+  title.id = "primer-pretend-title";
+  const mark = document.createElement("span");
+  mark.setAttribute("aria-hidden", "true");
+  mark.textContent = "✱ ";
+  title.append(mark, "About the web addresses on this page");
+  const words = document.createElement("p");
+  words.textContent = "The examples end in .example, a pretend ending used for teaching. Wherever you see it, " +
+    "imagine .com, .net or .sg instead: the clues work exactly the same way. No real website can ever use .example.";
+  callout.append(title, words);
+  return callout;
 }
 
 // One "On this page" link. It goes through the address like every other link, so Back and shared links work.
@@ -108,6 +127,10 @@ function openPrimer(challenge, key) {
 
   primerContentsList.replaceChildren(primerContentsLink(address, primer.opening.heading, !current, "primer-title"));
   const sections = [primerSection("primer-opening", primer.opening.heading, primer.opening)];
+  // A primer with pretend (.example) addresses explains them at the end of its opening (found by its text).
+  if (pretendHas(primer)) {
+    sections[0].appendChild(primerPretendCallout());
+  }
   for (const each of keys) {
     const name = challenge.keyPoints[each].name;
     primerContentsList.appendChild(primerContentsLink(address + "/" + each, name, each === current, "primer-point-" + each));

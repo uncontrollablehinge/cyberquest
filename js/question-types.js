@@ -149,8 +149,11 @@ function emailPartContent(part) {
     who.append(span("From: ", "visually-hidden"), span(sender.name, "email-name"));
     if (sender.address) {
       const address = span(" ", "email-address"); // the space makes it read "Name <address>"
-      address.append(...breakableAddress(sender.address));
+      address.append(...pretendMark(breakableAddress(sender.address))); // the .example ending is marked
       who.appendChild(address);
+      if (pretendHas(sender.address)) {
+        who.appendChild(pretendChip()); // "Pretend ending, read it as .com" (decoration; the quiz's note says it)
+      }
     }
     const to = span("to me · Today, 9:41", "email-to");
     to.setAttribute("aria-hidden", "true");
@@ -525,14 +528,16 @@ const QUESTION_TYPES = {
         let row;
         if (index < headerLines || line === "") {
           row = document.createElement("span"); // a heading or blank line: shown, but not an answer
-          row.textContent = line === "" ? " " : line;
+          row.append(...pretendMark([line === "" ? " " : line], /^\s/.test(question.evidence.lines[index + 1] || "x")));
         } else {
           row = document.createElement("button");
           row.type = "button";
           row.className = "line-part";
           row.dataset.index = index;
           const text = document.createElement("span");
-          text.textContent = line;
+          // Pretend endings marked (an address carrying on in the next, indented line isn't ended here); answers are
+          // still marked by line number.
+          text.append(...pretendMark([line], /^\s/.test(question.evidence.lines[index + 1] || "x")));
           const mark = document.createElement("span"); // filled with ✓ or ✗ after answering, at the end so columns stay lined up
           mark.className = "part-mark";
           row.append(text, mark);
