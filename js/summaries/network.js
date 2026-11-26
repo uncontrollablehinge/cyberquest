@@ -15,7 +15,9 @@ SUMMARY_ICONS["network-bell"] = [["path", { d: "M6.5 16.5V11a5.5 5.5 0 0 1 11 0v
 
 // Guard the Network: how networks are defended. Packets pass a firewall, doors (ports) are closed or limited, a guest
 // list beats a banned list, Wi-Fi and VPNs guard the trip, a guest network keeps visitors apart, an IDS watches,
-// and different layers stack up.
+// and different layers stack up. It opens with a friend at your door asking for the Wi-Fi password ("Would you give
+// them your Wi-Fi password?"), whose phone then sends hidden malware to your laptop, and pauses after the firewall
+// rules to ask what a first match decides (spdd/storyboards/network-engage.json).
 SUMMARIES.network = (function () {
   // A phone: its outline colour says whose it is (yours, or a visitor's).
   function phone(stroke) {
@@ -176,9 +178,96 @@ SUMMARIES.network = (function () {
     ]);
   }
 
+  // The opening: a friend at your network's door asks for the Wi-Fi password, it is passed to their phone, which
+  // joins, and hidden malware on it hops across to your laptop (a red flash and a shake). No pointer and no stamp:
+  // the trouble arrives as traffic. Its times count from 0:00; the player fades it out at 7.1.
+  function opening(svg) {
+    svg.append(
+      summaryHeading("Would you give them your Wi-Fi password?", { class: "summary-heading summary-pop", "data-in": 0.9 }),
+      summaryShake(3.6, [
+        // Your network: a home with an open door on the right.
+        summaryNode("g", { class: "summary-fade", "data-in": 0.1 }, [
+          summaryNode("rect", { class: "summary-fill-card summary-stroke-border", x: 300, y: 170, width: 680, height: 390, rx: 24, "stroke-width": 2, "data-only": "wide" }),
+          summaryNode("rect", { class: "summary-fill-card summary-stroke-border", x: 20, y: 300, width: 500, height: 440, rx: 24, "stroke-width": 2, "data-only": "tall" }),
+          summaryNode("rect", { class: "summary-fill-bg summary-stroke-link", x: 962, y: 345, width: 36, height: 150, rx: 4, "stroke-width": 3, "data-only": "wide" }),
+          summaryNode("rect", { class: "summary-fill-bg summary-stroke-link", x: 503, y: 500, width: 34, height: 130, rx: 4, "stroke-width": 3, "data-only": "tall" }),
+          summaryPlace(324, 214, 44, 344, [summaryNode("text", { class: "summary-label summary-bold" }, "Your network")])
+        ]),
+        summaryPlace(440, 420, 130, 560, [
+          summaryIcon("network-laptop", -48, -48, 96, "summary-ic-link"),
+          summaryNode("text", { class: "summary-label summary-middle", y: 76 }, "Your laptop")
+        ], { class: "summary-fade", "data-in": 0.2 }),
+        summaryPlace(900, 420, 420, 560, summaryPerson(80, "Friend"), { class: "summary-fade", "data-in": 0.2 }),
+        summaryPlace(830, 450, 335, 590, phone("summary-stroke-link"), { class: "summary-fade", "data-in": 0.2 }),
+
+        // The friend asks.
+        summaryPlace(820, 250, 270, 240, [
+          summaryNode("g", { class: "summary-pop", "data-in": 0.4 }, [
+            summaryNode("path", { class: "summary-fill-card summary-stroke-link", d: "M50 43L78 86L90 43", "stroke-width": 2, "stroke-linejoin": "round", "data-only": "wide" }),
+            summaryNode("path", { class: "summary-fill-card summary-stroke-link", d: "M100 43L134 92L144 43", "stroke-width": 2, "stroke-linejoin": "round", "data-only": "tall" }),
+            summaryNode("rect", { class: "summary-fill-card summary-stroke-link", x: -220, y: -45, width: 440, height: 90, rx: 20, "stroke-width": 2 }),
+            // Covers the tail's top edge, so the bubble and its tail read as one shape.
+            summaryNode("rect", { class: "summary-fill-card", x: 104, y: 42, width: 38, height: 6, "data-only": "tall" }),
+            summaryNode("rect", { class: "summary-fill-card", x: 54, y: 42, width: 34, height: 6, "data-only": "wide" }),
+            summaryNode("text", { class: "summary-label summary-middle", y: 9, "data-transcript": "" }, "Can I have your Wi-Fi password?")
+          ])
+        ]),
+
+        // The password goes from your laptop to their phone, and the phone joins your Wi-Fi.
+        summaryPlace(440, 330, 158, 440, [
+          summaryNode("g", { class: "summary-move", "data-at": 1.8, "data-dur": 0.6, "data-move": "240 50 142 0" }, [
+            summaryNode("rect", { class: "summary-fill-code summary-stroke-amber", x: -118, y: -24, width: 236, height: 48, rx: 24, "stroke-width": 2 }),
+            summaryNode("text", { class: "summary-mono summary-middle summary-ink-amber", y: 8 }, "Wi-Fi: maple42")
+          ])
+        ], { class: "summary-fade", "data-in": 1.6 }),
+        summaryPlace(830, 380, 335, 520, [
+          summaryNode("g", { class: "summary-pop", "data-in": 2.5 }, [summaryIcon("network-wifi", -22, -22, 44, "summary-ic-correct")])
+        ]),
+
+        // Hidden malware on the phone hops across to your laptop.
+        trip(800, 452, 310, 592, "-310 -12 -130 -12", "summary-fill-wrong", 2.8, 0.7, 2.7),
+        summaryLine("wide", "M785 476H500", { class: "summary-fade summary-stroke-pink summary-dashed", "data-in": 3.7, "stroke-linecap": "butt" }),
+        summaryLine("tall", "M305 618H186", { class: "summary-fade summary-stroke-pink summary-dashed", "data-in": 3.7, "stroke-linecap": "butt" }),
+        trouble(480, 384, 170, 524, 3.7),
+        summaryPlace(830, 532, 335, 690, [
+          summaryNode("g", { class: "summary-pop", "data-in": 3.7, "data-transcript": "" }, [
+            summaryNode("rect", { class: "summary-fill-card summary-stroke-pink", x: -110, y: -22, width: 220, height: 44, rx: 22, "stroke-width": 2 }),
+            summaryNode("text", { class: "summary-label summary-bold summary-middle summary-ink-pink", y: 8 }, "Hidden malware")
+          ])
+        ])
+      ]),
+      summaryFlash("wrong", 3.6)
+    );
+  }
+
   return {
     length: 90,
     poster: 12.3, // the end of the opening: the stopped packet, the odd one being watched, and the seven tools
+    opening: {
+      length: 7.5,
+      poster: 2.6, // the question asked, the password passed and the phone joined, before the packet hops
+      captions: [
+        { at: 0.3, until: 3.7, text: "A friend asks for your Wi-Fi password. Share it?" },
+        { at: 3.7, until: 7.8, text: "Their phone had hidden malware. A guest network keeps your laptop apart." }
+      ],
+      draw: opening
+    },
+    // After the firewall rules half of chapter 2, a new pair of rules (not ones from the quiz) to read in order.
+    checkpoint: {
+      at: 29.8,
+      question: "First match decides. A packet from home wants port 631. What happens?",
+      evidence: "1 Allow all from home | 2 Block port 631",
+      options: [{ text: "Let in by rule 1", right: true }, { text: "Blocked by rule 2", right: false }],
+      why: "The firewall stops at the first rule that matches: the packet comes from home, so rule 1 lets it in and " +
+        "rule 2 is never checked. That's why the order of the rules matters."
+    },
+    effects: {
+      // The fake login page walks in, the fake site still reaches you through the VPN, the visitor's packet reaches
+      // the laptop on one shared network.
+      attacks: [28.4, 63.9, 67.9],
+      allClear: 82, // defence in depth: the layers and the bike's three jobs
+      zooms: [{ at: 21.1, dur: 8.7, wide: [730, 300, 1.1], tall: [270, 560, 1.05] }] // the rules as each ticket is checked
+    },
     chapters: [
       { title: "What is network security?", start: 0 },
       { title: "Firewalls and open doors", start: 12.6 },

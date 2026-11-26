@@ -8,6 +8,9 @@
 // motion there is no Play at all, only still pictures; and the site's Pause motion button pauses it.
 // The picture has two layouts, wide and tall (see js/summaries.js): a phone held upright, or any screen too narrow
 // for the wide picture's words to stay at 14px, gets the tall one.
+// A summary can also have an opening (played first, so the player moves everything else later), one "Your turn"
+// pause that stops on a question, and effects (flashes, shakes and camera pushes). At the end an end card leads on
+// to the quiz, whose address primer.js passes in, so the player still never names a challenge.
 
 const PLAYER_TIMINGS = { length: "s", in: "s", out: "s", fade: "s", at: "s", dur: "s", len: "px", n: "" };
 const PLAYER_LAYOUTS = { wide: "0 0 1280 720", tall: "0 0 540 960" };
@@ -21,6 +24,7 @@ const PLAYER_CAPTION_LINE = 38;
 const PLAYER_TALL_QUERY = "(max-width: 599px), (max-width: 849px) and (min-height: 501px)";
 const PLAYER_REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
 const playerStates = new WeakMap(); // each box's state, so several could share the page
+const PLAYER_WATCHED = new Set(); // the summaries watched to the end since the page loaded (memory only, never saved)
 
 // 70 -> "1:10"
 function playerClockText(seconds) {
@@ -32,7 +36,7 @@ function playerClockText(seconds) {
 // 70 -> "1 min 10 s"
 function playerLengthText(seconds) {
   const minutes = Math.floor(seconds / 60);
-  const rest = Math.round(seconds % 60);
+  const rest = Math.floor(seconds % 60); // rounded down, like the clock (95.5 s is 1:35 on both)
   const parts = [];
   if (minutes) parts.push(minutes + " min");
   if (rest) parts.push(rest + " s");
@@ -147,6 +151,12 @@ function playerSetLayout(state, layout) {
     part.style.setProperty("--dx", numbers[which * 2] + "px");
     part.style.setProperty("--dy", numbers[which * 2 + 1] + "px");
   }
+  for (const part of svg.querySelectorAll("[data-zoom]")) {
+    const numbers = part.getAttribute("data-zoom").split(" ").map(Number);
+    part.style.setProperty("--zx", numbers[which * 3] + "px");
+    part.style.setProperty("--zy", numbers[which * 3 + 1] + "px");
+    part.style.setProperty("--zs", numbers[which * 3 + 2]);
+  }
   const box = PLAYER_CAPTIONS[layout];
   const jobs = Array.from(svg.querySelectorAll("[data-wrap]"), function (text) {
     return playerWrapPrepare(text, Number(text.getAttribute("data-wrap").split(" ")[which]));
@@ -204,7 +214,9 @@ function playerPlay(state, from) {
     from = 0;
   }
   state.fresh = false;
+  playerCloseCheckpoint(state);
   state.playing = true;
+  state.lastNow = from; // so the pause stops it only when it plays up to it from before
   state.startedAt = document.timeline.currentTime - from * 1000;
   for (const animation of state.animations) {
     animation.startTime = state.startedAt;
@@ -229,6 +241,17 @@ function playerTick(state) {
     return;
   }
   const now = playerNow(state);
+  // The "Your turn" pause: stop exactly on it when playing reaches it from before (jumping past it skips it, and
+  // Carry on plays on from it, so it never asks twice in one play-through).
+  const checkpoint = state.summary.checkpoint;
+  const due = checkpoint && state.lastNow < checkpoint.at && now >= checkpoint.at;
+  state.lastNow = now;
+  if (due) {
+    state.looping = false;
+    playerShow(state, checkpoint.at);
+    playerOpenCheckpoint(state);
+    return;
+  }
   if (now >= state.summary.length) {
     state.looping = false;
     playerShow(state, state.summary.length);
@@ -268,7 +291,7 @@ function playerSetKey(key, words, icon) {
 }
 
 // Brings the box in line with the moment shown: the start key or Play/Pause, the card or the full picture, the
-// clock and the chapter mark.
+// end card, the clock and the chapter mark.
 function playerUpdate(state) {
   const now = playerNow(state);
   const length = state.summary.length;
@@ -277,21 +300,43 @@ function playerUpdate(state) {
   const active = document.activeElement;
   const controls = state.playButton.parentNode;
 
-  playerSetKey(state.playButton, state.playing ? "Pause" : ended ? "Play again" : "Play", state.playing ? "pause" : "play");
+  playerSetKey(state.playButton, state.playing ? "Pause" : "Play", state.playing ? "pause" : "play");
   state.svg.classList.toggle("summary-fresh", state.fresh);
 
   // Before the first Play in the tall layout the box is a small card; the start key sits on the picture before the
-  // first Play and after the end, and Play/Pause takes over in between (never both at once).
+  // first Play, the end card after the end, and Play/Pause takes over in between.
   const collapsed = state.layout === "tall" && state.fresh && !state.opened;
-  const startShown = collapsed || (!state.reduced && (state.fresh || ended));
-  const playHidden = state.reduced || startShown;
+  const startShown = collapsed || (!state.reduced && state.fresh);
+  const endShown = ended && !state.fresh && !state.reduced; // reduced motion: stills only, so no end card either
+  const playHidden = state.reduced || startShown || endShown;
   state.box.classList.toggle("summary-collapsed", collapsed);
   state.box.classList.toggle("summary-start-shown", startShown);
   playerSetKey(state.startButton, collapsed
     ? (state.reduced ? "Show the summary" : "Play")
-    : ended ? "Play again" : "Play · " + playerClockText(length),
+    : "Play · " + playerClockText(length),
   collapsed && state.reduced ? "none" : "play");
   state.playButton.hidden = playHidden;
+  state.endCard.hidden = !endShown;
+  // The seek slider on the progress line: there once playing has started (not on the start key or card, not while the
+  // pause asks its question, and not with reduced motion, where the chapter keys show stills). While a student drags
+  // it, it keeps their value.
+  const seekShown = !startShown && !state.reduced && !state.checkpointOpen;
+  state.seek.hidden = !seekShown;
+  if (state.seekResume === null) {
+    const value = String(Math.round(now * 10) / 10);
+    if (state.seek.value !== value) {
+      state.seek.value = value;
+    }
+  }
+  const seekText = playerClockText(now) + " of " + playerClockText(length);
+  if (state.seek.getAttribute("aria-valuetext") !== seekText) {
+    state.seek.setAttribute("aria-valuetext", seekText);
+  }
+  state.frame.classList.toggle("summary-dimmed", endShown || state.checkpointOpen);
+  if (endShown && !PLAYER_WATCHED.has(state.name)) {
+    PLAYER_WATCHED.add(state.name);
+  }
+  state.watchedMark.hidden = !PLAYER_WATCHED.has(state.name);
 
   playerSetText(state.clock, (state.fresh ? "0:00" : playerClockText(now)) + " / " + playerClockText(length));
 
@@ -318,14 +363,19 @@ function playerUpdate(state) {
     }
   }
 
-  // Focus never falls to the page when the control it was on goes (the summary ended on Pause, reduced motion was
-  // turned on, or the screen turned and the card came back): it moves to the start key if it shows, otherwise to
-  // the current chapter.
+  // Focus never falls to the page when the control it was on goes (the summary ended on Pause, the pause or the end
+  // card closed, reduced motion was turned on, or the screen turned and the card came back): it moves to the end
+  // card's first key if it shows, otherwise to the start key if it shows, otherwise to the current chapter.
   const lost = (active === state.playButton && playHidden) ||
     (active === state.startButton && !startShown) ||
-    (collapsed && controls.contains(active));
+    (collapsed && controls.contains(active)) ||
+    (!state.checkpointOpen && state.checkpointParts.panel.contains(active)) ||
+    (!endShown && state.endCard.contains(active)) ||
+    (active === state.seek && !seekShown);
   if (lost) {
-    (startShown ? state.startButton : state.chapterButtons[chapter]).focus({ preventScroll: true });
+    const target = endShown ? state.endCard.querySelector("a, button")
+      : startShown ? state.startButton : state.chapterButtons[chapter];
+    target.focus({ preventScroll: true });
   }
 }
 
@@ -333,10 +383,22 @@ function playerUpdate(state) {
 // data-transcript (in the picture) as a list, in the order they appear. Built from the same words as the picture.
 function playerTranscript(summary, svg) {
   const items = summary.captions.map(function (caption) {
-    return { at: caption.at, words: caption.text, caption: true };
+    return { at: caption.at, words: caption.text, kind: "P" };
   });
   for (const part of svg.querySelectorAll("[data-transcript]")) {
-    items.push({ at: Number(part.closest("[data-in]").getAttribute("data-in")), words: playerPartWords(part), caption: false });
+    items.push({ at: Number(part.closest("[data-in]").getAttribute("data-in")), words: playerPartWords(part), kind: "UL" });
+  }
+  // The pause, with its answers and the right one, so the transcript asks it too.
+  const checkpoint = summary.checkpoint;
+  if (checkpoint) {
+    const answers = checkpoint.options.map(function (option) { return option.text; });
+    const right = checkpoint.options.find(function (option) { return option.right; });
+    items.push({
+      at: checkpoint.at, kind: "TURN",
+      words: checkpoint.question + (checkpoint.evidence ? " " + checkpoint.evidence : "") + " Answers: " +
+        answers.slice(0, -1).join(", ") + " or " + answers[answers.length - 1] + ". Answer: " + right.text + ". " +
+        checkpoint.why
+    });
   }
   items.sort(function (a, b) { return a.at - b.at; });
 
@@ -350,12 +412,22 @@ function playerTranscript(summary, svg) {
     content.appendChild(heading);
     let run = null;
     for (const item of items.filter(function (each) { return each.at >= chapter.start && each.at < end; })) {
-      const kind = item.caption ? "P" : "UL";
+      const kind = item.kind;
+      if (kind === "TURN") {
+        const turn = document.createElement("p");
+        turn.className = "summary-transcript-turn";
+        const label = document.createElement("strong");
+        label.textContent = "Your turn: ";
+        turn.append(label, item.words);
+        content.appendChild(turn);
+        run = null;
+        continue;
+      }
       if (!run || run.tagName !== kind) {
         run = document.createElement(kind);
         content.appendChild(run);
       }
-      if (item.caption) {
+      if (kind === "P") {
         run.textContent = run.textContent ? run.textContent + " " + item.words : item.words;
       } else {
         const point = document.createElement("li");
@@ -367,13 +439,259 @@ function playerTranscript(summary, svg) {
   return content;
 }
 
+// The summary as the player plays it: with an opening, everything else moves later by the opening's length (chapter 1
+// still starts at 0:00 and includes it), and the opening's poster is the picture shown before Play.
+function playerTimeline(source, quizHref) {
+  const offset = source.opening ? source.opening.length : 0;
+  const later = function (seconds) { return Number((seconds + offset).toFixed(2)); };
+  const effects = source.effects || {};
+  return {
+    offset: offset,
+    quizHref: quizHref,
+    length: later(source.length),
+    poster: source.opening ? source.opening.poster : later(source.poster),
+    // With reduced motion there is no Play, so the still shown first is the summary's own (complete) picture.
+    still: later(source.poster),
+    chapters: source.chapters.map(function (chapter, index) {
+      return { title: chapter.title, start: index === 0 ? 0 : later(chapter.start) };
+    }),
+    captions: (source.opening ? source.opening.captions : []).concat(source.captions.map(function (caption) {
+      const moved = { at: later(caption.at), text: caption.text };
+      if (caption.until !== undefined) moved.until = later(caption.until);
+      return moved;
+    })),
+    checkpoint: source.checkpoint ? Object.assign({}, source.checkpoint, { at: later(source.checkpoint.at) }) : null,
+    attacks: (effects.attacks || []).map(later),
+    allClear: effects.allClear === undefined ? null : later(effects.allClear),
+    zooms: (effects.zooms || []).map(function (zoom) { return Object.assign({}, zoom, { at: later(zoom.at) }); })
+  };
+}
+
+// Draws the picture: the summary's own parts (moved later past the opening, inside its camera pushes and shakes),
+// then the opening on top, then the flashes.
+function playerDraw(svg, source, timeline) {
+  const body = summaryNode("g", { class: "summary-body" });
+  source.draw(body);
+  if (timeline.offset) {
+    for (const part of body.querySelectorAll("[data-in], [data-out], [data-at]")) {
+      for (const name of ["data-in", "data-out", "data-at"]) {
+        if (part.hasAttribute(name)) {
+          part.setAttribute(name, Number((Number(part.getAttribute(name)) + timeline.offset).toFixed(2)));
+        }
+      }
+    }
+    // Nothing of the summary itself shows during the opening; the two cross-fade.
+    body.setAttribute("class", "summary-body summary-fade");
+    body.setAttribute("data-in", Math.max(0, timeline.offset - 0.4));
+  }
+  let camera = body;
+  timeline.zooms.forEach(function (zoom) {
+    camera = summaryZoom(zoom.at, zoom.dur, zoom.wide, zoom.tall, [camera]);
+  });
+  timeline.attacks.forEach(function (at) {
+    camera = summaryShake(at, [camera]);
+  });
+  svg.appendChild(camera);
+  if (source.opening) {
+    const opening = summaryNode("g", { class: "summary-opening summary-fade", "data-in": 0, "data-out": Math.max(0, timeline.offset - 0.4) });
+    source.opening.draw(opening);
+    svg.appendChild(opening);
+  }
+  timeline.attacks.forEach(function (at) {
+    svg.appendChild(summaryFlash("wrong", at));
+  });
+  if (timeline.allClear !== null) {
+    svg.appendChild(summaryFlash("correct", timeline.allClear));
+  }
+}
+
+// The "Your turn" panel over the picture: built once, filled when the pause comes.
+function playerCheckpointPanel() {
+  const panel = document.createElement("div");
+  panel.className = "summary-panel summary-checkpoint";
+  panel.setAttribute("role", "group");
+  panel.setAttribute("aria-labelledby", "summary-checkpoint-question");
+  panel.hidden = true;
+  const kicker = document.createElement("p");
+  kicker.className = "summary-kicker";
+  kicker.textContent = "Your turn";
+  const question = document.createElement("h4");
+  question.id = "summary-checkpoint-question";
+  question.tabIndex = -1;
+  const evidence = document.createElement("p");
+  evidence.className = "summary-evidence";
+  const options = document.createElement("div");
+  options.className = "summary-options";
+  const why = document.createElement("div");
+  why.id = "summary-checkpoint-why";
+  why.className = "summary-why";
+  why.setAttribute("aria-live", "polite");
+  const row = document.createElement("div");
+  row.className = "summary-panel-row";
+  const carryOn = playerKey("button-link summary-carry-on");
+  playerSetKey(carryOn, "Carry on", "play");
+  carryOn.setAttribute("aria-describedby", "summary-checkpoint-why");
+  const skip = document.createElement("button");
+  skip.type = "button";
+  skip.className = "summary-transcript-toggle summary-skip";
+  skip.textContent = "Skip this";
+  row.append(carryOn, skip);
+  panel.append(kicker, question, evidence, options, why, row);
+  return { panel: panel, question: question, evidence: evidence, options: options, why: why, carryOn: carryOn, skip: skip };
+}
+
+// Writes words with a chance to break after every "." and "/" (as the primer's examples do), so an address wraps.
+function playerBreakable(element, words) {
+  element.textContent = "";
+  for (const piece of words.split(/(?<=[./])/)) {
+    element.append(piece, document.createElement("wbr"));
+  }
+}
+
+// Stops on the pause: fills the panel, dims the picture and puts focus on the question.
+function playerOpenCheckpoint(state) {
+  const checkpoint = state.summary.checkpoint;
+  const parts = state.checkpointParts;
+  state.checkpointOpen = true;
+  parts.question.textContent = checkpoint.question;
+  parts.evidence.hidden = !checkpoint.evidence;
+  playerBreakable(parts.evidence, checkpoint.evidence || "");
+  parts.options.textContent = "";
+  parts.why.textContent = "";
+  parts.why.removeAttribute("data-result");
+  parts.carryOn.hidden = true;
+  parts.skip.hidden = false;
+  // The answers in their written order, like a two-answer quiz question (a habit never lands on the wrong one).
+  const buttons = checkpoint.options.map(function (option) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "button-link secondary summary-option";
+    button.textContent = option.text;
+    button.addEventListener("click", function () {
+      buttons.forEach(function (each, index) {
+        const right = checkpoint.options[index].right;
+        each.disabled = true;
+        each.textContent = (right ? "✓ " : each === button ? "✗ " : "") + checkpoint.options[index].text;
+        each.classList.toggle("summary-right", right);
+        each.classList.toggle("summary-wrong", each === button && !right);
+      });
+      const title = document.createElement("p");
+      title.className = "summary-why-title";
+      title.textContent = option.right ? "✓ Spot on!" : "✗ Not quite";
+      const reason = document.createElement("p");
+      reason.textContent = checkpoint.why;
+      parts.why.dataset.result = option.right ? "right" : "wrong";
+      parts.why.append(title, reason);
+      parts.skip.hidden = true;
+      parts.carryOn.hidden = false;
+      // Scrolling allowed: on a short picture the panel scrolls inside itself, and Carry on may be below its fold.
+      parts.carryOn.focus();
+    });
+    return button;
+  });
+  parts.options.append(...buttons);
+  // Focus moves to the question only if it was in the summary (or nowhere): a student who has scrolled on and is
+  // reading or tabbing through the primer keeps their place, and finds the pause waiting when they come back.
+  const active = document.activeElement;
+  const followed = !active || active === document.body || state.box.contains(active);
+  parts.panel.hidden = false;
+  playerUpdate(state);
+  if (followed) {
+    parts.question.focus({ preventScroll: true });
+  }
+}
+
+function playerCloseCheckpoint(state) {
+  if (state.checkpointOpen) {
+    state.checkpointOpen = false;
+    state.checkpointParts.panel.hidden = true;
+  }
+}
+
+// Carry on (or Skip this, or Play) after the pause: plays on from it, with focus on Pause.
+function playerCarryOn(state) {
+  playerPlay(state, state.summary.checkpoint.at);
+  state.playButton.focus({ preventScroll: true });
+}
+
+// The seek slider: a real range input laid over the picture's progress line, so the line can be dragged or
+// clicked like a video's seek bar, and used with the keyboard (arrow keys 5 s, Page Up/Down 15 s, Home, End).
+function playerSeekSlider(length) {
+  const seek = document.createElement("input");
+  seek.type = "range";
+  seek.className = "summary-seek";
+  seek.min = "0";
+  seek.max = String(length);
+  seek.step = "any";
+  seek.value = "0";
+  seek.setAttribute("aria-label", "Seek");
+  seek.hidden = true;
+  return seek;
+}
+
+// Moves to a moment from the slider. While it moves the picture follows, still; when the student lets go it plays
+// on if it was playing before. Seeking past the pause skips it, as a chapter key does.
+function playerSeekTo(state, seconds, done) {
+  if (state.seekResume === null) {
+    state.seekResume = state.playing;
+  }
+  state.fresh = false;
+  state.opened = true;
+  playerCloseCheckpoint(state);
+  const resume = state.seekResume;
+  if (done) {
+    state.seekResume = null;
+  }
+  if (done && resume && seconds < state.summary.length) {
+    playerPlay(state, seconds);
+  } else {
+    playerShow(state, seconds);
+  }
+}
+
+// The end card: on to the quiz, or watch again. Without a quiz address it only offers Watch again.
+function playerEndCard(quizHref) {
+  const card = document.createElement("div");
+  card.className = "summary-panel summary-end";
+  card.setAttribute("role", "group");
+  card.setAttribute("aria-labelledby", "summary-end-title");
+  card.hidden = true;
+  const kicker = document.createElement("p");
+  kicker.className = "summary-kicker";
+  kicker.textContent = "You've watched the summary";
+  const heading = document.createElement("h4");
+  heading.id = "summary-end-title";
+  heading.textContent = "Ready to test yourself?";
+  const row = document.createElement("div");
+  row.className = "summary-panel-row";
+  if (quizHref) {
+    const quiz = document.createElement("a");
+    quiz.className = "button-link";
+    quiz.href = quizHref;
+    const arrow = document.createElement("span");
+    arrow.className = "next-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "→";
+    quiz.append("Start the quiz ", arrow);
+    row.appendChild(quiz);
+  }
+  const again = document.createElement("button");
+  again.type = "button";
+  again.className = "button-link secondary summary-again";
+  again.textContent = "Watch again";
+  row.appendChild(again);
+  card.append(kicker, heading, row);
+  return card;
+}
+
 // Builds the player box for a summary, or returns null when there is no summary by that name.
 // The box still needs playerStart once it is on the page (wrapping text needs to measure it).
-function playerBox(name) {
-  const summary = SUMMARIES[name];
-  if (!summary) {
+function playerBox(name, quizHref) {
+  const source = SUMMARIES[name];
+  if (!source) {
     return null;
   }
+  const summary = playerTimeline(source, quizHref);
   const reducedQuery = window.matchMedia(PLAYER_REDUCED_QUERY);
   const reduced = reducedQuery.matches;
 
@@ -390,7 +708,10 @@ function playerBox(name) {
   const length = document.createElement("span");
   length.className = "summary-length";
   length.textContent = " · " + playerLengthText(summary.length);
-  title.append("Watch the summary", length);
+  const watchedMark = document.createElement("span");
+  watchedMark.className = "summary-watched";
+  watchedMark.textContent = " · Watched ✓";
+  title.append("Watch the summary", length, watchedMark);
   head.appendChild(title);
 
   const transcriptToggle = document.createElement("button");
@@ -406,7 +727,7 @@ function playerBox(name) {
   const svg = summaryNode("svg", { class: "summary-picture", "aria-hidden": "true", focusable: "false", "data-length": summary.length });
   svg.appendChild(summaryIcons());
   try {
-    summary.draw(svg);
+    playerDraw(svg, source, summary);
   } catch (error) {
     // A summary that can't be drawn shows no box, so its primer still reads as before.
     console.error("Summary \"" + name + "\" could not be drawn", error);
@@ -432,10 +753,14 @@ function playerBox(name) {
     return words;
   });
   frame.appendChild(svg);
+  const seek = playerSeekSlider(summary.length);
+  frame.appendChild(seek);
 
-  // The start key: on the picture before the first Play ("Play · 1:29") and after the end ("Play again"), and the
-  // card's own key on a phone. playerUpdate sets its words.
+  // The start key: on the picture before the first Play ("Play · 1:29"), and the card's own key on a phone.
+  // playerUpdate sets its words. Over the picture too: the "Your turn" pause and the end card.
   const startButton = playerKey("button-link summary-start");
+  const checkpointParts = playerCheckpointPanel();
+  const endCard = playerEndCard(quizHref);
 
   // The controls row: Play/Pause, the clock, then the chapters in one row that scrolls sideways.
   const controls = document.createElement("div");
@@ -457,14 +782,35 @@ function playerBox(name) {
   transcriptText.id = "summary-transcript";
   transcriptText.hidden = true;
 
-  box.append(head, transcriptToggle, frame, startButton, controls, transcriptText);
+  // The pause and the end card share an overlay the size of the picture (it never makes the picture's row taller).
+  const overlay = document.createElement("div");
+  overlay.className = "summary-overlay";
+  overlay.append(checkpointParts.panel, endCard);
+  box.append(head, transcriptToggle, frame, startButton, overlay, controls, transcriptText);
 
   const state = {
     summary: summary, box: box, svg: svg, captions: captions, playButton: playButton, clock: clock,
     startButton: startButton, transcriptToggle: transcriptToggle, transcriptText: transcriptText,
     chapterButtons: [], chapterList: list, chapter: -1, layout: "wide", time: summary.poster, playing: false,
-    fresh: true, opened: false, startedAt: 0, looping: false, animations: [], reduced: reduced
+    fresh: true, opened: false, startedAt: 0, looping: false, animations: [], reduced: reduced,
+    name: name, frame: frame, checkpointParts: checkpointParts, checkpointOpen: false, lastNow: 0, endCard: endCard,
+    watchedMark: watchedMark, seek: seek, seekResume: null
   };
+
+  seek.addEventListener("input", function () { playerSeekTo(state, Number(seek.value), false); });
+  seek.addEventListener("change", function () { playerSeekTo(state, Number(seek.value), true); });
+  seek.addEventListener("keydown", function (event) {
+    const steps = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -15, PageUp: 15 };
+    let to = null;
+    if (event.key in steps) to = playerNow(state) + steps[event.key];
+    else if (event.key === "Home") to = 0;
+    else if (event.key === "End") to = summary.length;
+    if (to === null) return;
+    event.preventDefault();
+    to = Math.max(0, Math.min(summary.length, to));
+    seek.value = String(to);
+    playerSeekTo(state, to, true);
+  });
   playerStates.set(box, state);
 
   // The start key plays from the beginning (or, with reduced motion, opens the card to the first picture, still).
@@ -472,8 +818,20 @@ function playerBox(name) {
     state.opened = true;
     if (state.reduced) {
       state.fresh = false;
-      playerShow(state, summary.poster);
+      playerShow(state, summary.still);
       state.chapterButtons[0].focus();
+    } else {
+      playerPlay(state, 0);
+      state.playButton.focus({ preventScroll: true });
+    }
+  });
+
+  checkpointParts.carryOn.addEventListener("click", function () { playerCarryOn(state); });
+  checkpointParts.skip.addEventListener("click", function () { playerCarryOn(state); });
+  endCard.querySelector(".summary-again").addEventListener("click", function () {
+    if (state.reduced) {
+      playerShow(state, summary.still);
+      state.chapterButtons[0].focus({ preventScroll: true });
     } else {
       playerPlay(state, 0);
       state.playButton.focus({ preventScroll: true });
@@ -497,6 +855,7 @@ function playerBox(name) {
     button.addEventListener("click", function () {
       state.fresh = false;
       state.opened = true;
+      playerCloseCheckpoint(state);
       if (state.reduced) {
         const next = summary.chapters[index + 1];
         playerShow(state, (next ? next.start : summary.length) - 0.05);
@@ -510,7 +869,9 @@ function playerBox(name) {
   });
 
   playButton.addEventListener("click", function () {
-    if (state.playing) {
+    if (state.checkpointOpen) {
+      playerCarryOn(state);
+    } else if (state.playing) {
       playerShow(state, playerNow(state));
     } else {
       playerPlay(state, state.time);
@@ -548,7 +909,13 @@ function playerBox(name) {
       return;
     }
     state.reduced = reducedQuery.matches;
-    if (state.reduced && state.playing) {
+    if (state.reduced) {
+      playerCloseCheckpoint(state); // stills only now, so no pause either
+    }
+    if (state.fresh && !state.playing) {
+      // Before the first Play: the summary's complete picture for stills, the opening's poster under the start key.
+      playerShow(state, state.reduced ? state.summary.still : state.summary.poster);
+    } else if (state.reduced && state.playing) {
       playerShow(state, playerNow(state));
     } else {
       playerUpdate(state);
@@ -582,7 +949,7 @@ function playerStart(box) {
     return;
   }
   playerApplyTimings(state);
-  state.time = state.summary.poster;
+  state.time = state.reduced ? state.summary.still : state.summary.poster;
   state.fresh = true;
   playerSetLayout(state, state.tallQuery.matches ? "tall" : "wide");
   // Text was measured with whatever font was ready; measure again once the site's fonts have loaded.

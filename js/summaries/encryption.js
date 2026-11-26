@@ -20,6 +20,14 @@ SUMMARY_ICONS["encryption-server"] = [
   ["path", { d: "M11 7h5.5M11 17h5.5" }],
   ["path", { d: "M7.5 7h.01M7.5 17h.01", "stroke-width": 2.6 }]
 ];
+// A pillar box, a delivery van and a house: the stops a postcard passes in the opening.
+SUMMARY_ICONS["encryption-postbox"] = [["path", { d: "M7 20.5V9a5 5 0 0 1 10 0v11.5zM9.5 11h5M5 20.5h14" }]];
+SUMMARY_ICONS["encryption-van"] = [
+  ["path", { d: "M2.5 6.5h11v10h-11zM13.5 9.5h4l3 3.5v3.5h-7" }],
+  ["circle", { cx: 6.5, cy: 17.5, r: 1.8 }],
+  ["circle", { cx: 17, cy: 17.5, r: 1.8 }]
+];
+SUMMARY_ICONS["encryption-house"] = [["path", { d: "M3.5 11L12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5h4v5" }]];
 // A phone, for where your data starts and ends.
 SUMMARY_ICONS["encryption-phone"] = [
   ["rect", { x: 6.5, y: 2.5, width: 11, height: 19, rx: 2.2 }],
@@ -28,7 +36,9 @@ SUMMARY_ICONS["encryption-phone"] = [
 
 // Encryption Explained: what keeps secrets on the way. Encryption needs a key (and a Caesar shift has too few),
 // encoding isn't encryption, hashes are one-way and need salt, the padlock protects the journey, public keys lock
-// while private keys unlock, only the keys are secret, and end-to-end means only you two.
+// while private keys unlock, only the keys are secret, and end-to-end means only you two. It opens with a locker code
+// on a postcard, read at every stop on its way ("Would you send this postcard?"), and pauses after the Caesar shift to
+// ask whether a stranger could read a new shifted message (spdd/storyboards/encryption-engage.json).
 SUMMARIES.encryption = (function () {
   // A group that fades in at `at` (and out at `out`, if given).
   function fade(at, out, children) {
@@ -146,9 +156,87 @@ SUMMARIES.encryption = (function () {
     ].concat(bubbleAt ? [fade(bubbleAt, undefined, bubble)] : bubble);
   }
 
+  // One stop the postcard passes in the opening: a badge with its icon, which a pink eye replaces at `eyeAt` (with a
+  // short dashed look line to the postcard going by, drawn in each layout), and its name.
+  function lookout(wideX, tallY, icon, name, at, eyeAt) {
+    const done = Number((eyeAt + 0.7).toFixed(1));
+    return [
+      summaryPlace(wideX, 470, 420, tallY, [
+        summaryNode("g", { class: "summary-pop", "data-in": at }, [
+          summaryNode("circle", { class: "summary-fill-card summary-stroke-border", r: 38, "stroke-width": 2 }),
+          fade(0, eyeAt, [summaryIcon(icon, -22, -22, 44, "summary-ic-link")]),
+          summaryNode("g", { class: "summary-pop", "data-in": eyeAt }, [summaryIcon("eye", -24, -24, 48, "summary-ic-pink")]),
+          words("summary-label summary-middle", name, { y: 70, "data-transcript": "" })
+        ])
+      ]),
+      summaryLine("wide", "M" + wideX + " 430V384", { class: "summary-fade summary-stroke-pink summary-dashed", "data-in": eyeAt, "data-out": done, "stroke-linecap": "butt" }),
+      summaryLine("tall", "M380 " + tallY + "H324", { class: "summary-fade summary-stroke-pink summary-dashed", "data-in": eyeAt, "data-out": done, "stroke-linecap": "butt" })
+    ];
+  }
+
+  // The opening: a postcard with a locker code travels along a route, and at each stop someone reads it (a pink eye).
+  // Then a red flash and a shake, and a banner says it was read three times. No pointer and no stamp: the secret is
+  // simply read by everyone it passes. Its times count from 0:00; the player fades it out at 6.6.
+  function opening(svg) {
+    svg.append(
+      summaryHeading("Would you send this postcard?", { class: "summary-heading summary-pop", "data-in": 0.9 }),
+      summaryShake(3.8, [
+        fade(0.2, undefined, [
+          summaryLine("wide", "M200 300H1080", { class: "summary-stroke-border summary-dashed", "stroke-linecap": "butt" }),
+          summaryLine("tall", "M170 290V600", { class: "summary-stroke-border summary-dashed", "stroke-linecap": "butt" })
+        ]),
+        summaryNode("g", {}, lookout(420, 330, "encryption-postbox", "Post office", 0.5, 1.9)
+          .concat(lookout(640, 450, "encryption-van", "Delivery van", 0.7, 2.5))
+          .concat(lookout(860, 570, "encryption-house", "Next door", 0.9, 3))),
+        // The postcard, sliding along the route.
+        summaryPlace(200, 300, 170, 290, [
+          summaryNode("g", { class: "summary-move", "data-at": 1.4, "data-dur": 2.2, "data-move": "880 0 0 310" }, [
+            summaryNode("g", { class: "summary-pop", "data-in": 0.2 }, [
+              summaryNode("rect", { class: "summary-fill-card summary-stroke-link", x: -150, y: -80, width: 300, height: 160, rx: 12, "stroke-width": 3 }),
+              summaryNode("rect", { class: "summary-stroke-accent", x: 96, y: -64, width: 40, height: 48, rx: 4, fill: "none", "stroke-width": 2 }),
+              words("summary-label", "To: Maya", { x: -126, y: -34 }),
+              words("summary-mono summary-ink-amber", "Locker code: 4721", { x: -126, y: 40, "data-transcript": "" })
+            ])
+          ])
+        ])
+      ]),
+      summaryFlash("wrong", 3.8),
+      summaryPlace(640, 170, 270, 725, [
+        summaryNode("g", { class: "summary-move-in", "data-at": 3.9, "data-dur": 0.5, "data-move": "0 -30 0 20" }, [
+          summaryNode("rect", { class: "summary-fill-card summary-stroke-pink", x: -230, y: -30, width: 460, height: 60, rx: 14, "stroke-width": 2 }),
+          words("summary-status summary-middle summary-ink-pink", "Read 3 times on the way", { y: 10 })
+        ])
+      ], { class: "summary-fade", "data-in": 3.9, "data-transcript": "" })
+    );
+  }
+
   return {
     length: 89,
     poster: 12.4, // the end of the opening: encryption, encoding and hashing side by side
+    opening: {
+      length: 7,
+      poster: 2.8, // the postcard halfway along its route, read at two stops
+      captions: [
+        { at: 0.3, until: 3.8, text: "Your locker code, on a postcard. Would you send it?" },
+        { at: 3.8, until: 7.3, text: "Everyone on the way can read it. Encryption scrambles it." }
+      ],
+      draw: opening
+    },
+    // After the "How many keys?" half of chapter 2, a new shifted message (not one from the quiz) to judge.
+    checkpoint: {
+      at: 27.9,
+      question: "This message uses a Caesar shift. Could a stranger read it?",
+      evidence: "phhw ph dw wkh oleudub",
+      options: [{ text: "Yes, in minutes", right: true }, { text: "No, not without the key", right: false }],
+      why: "A Caesar shift has only 25 possible keys, so anyone can try them all in minutes: this one is a shift of 3 " +
+        "and says 'meet me at the library'. Modern keys have far too many possibilities to try."
+    },
+    effects: {
+      // The Caesar shift is cracked, a look-alike shop with a padlock too, a fake "Support" asks for your code.
+      attacks: [22.5, 62.8, 77.6],
+      allClear: 84.2, // the friend's phone unlocks the end-to-end message, with nothing red after it
+      zooms: [{ at: 37.1, dur: 4, wide: [640, 300, 1.15], tall: [270, 390, 1.03] }] // pancake, Pancake and pancakes hashed
+    },
     chapters: [
       { title: "What is encryption?", start: 0 },
       { title: "Encryption or encoding?", start: 12.6 },

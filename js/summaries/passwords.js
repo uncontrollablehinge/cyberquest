@@ -19,7 +19,9 @@ SUMMARY_ICONS["passwords-phone"] = [
 
 // Password Power-Up: how passwords get guessed, then the four habits that beat the guessing (go long with a
 // passphrase, skip predictable patterns, one password per account kept by a manager) and what to do when one leaks
-// anyway (act on alerts, add a second proof).
+// anyway (act on alerts, add a second proof). It opens with a sign-up meter that calls a patterned password strong
+// ("Would you pick this password?") and pauses after the passphrase half to ask which of two phrases is better
+// (spdd/storyboards/passwords-engage.json).
 SUMMARIES.passwords = (function () {
   // One of the opening's two goals for a good password: a card with an icon, popping in at `at` seconds.
   function idea(wideX, wideY, tallX, tallY, at, icon, words) {
@@ -108,9 +110,108 @@ SUMMARIES.passwords = (function () {
     return summaryPlace(wideX, wideY, tallX, tallY, [summaryNode("g", { class: "summary-pop", "data-in": at }, parts)]);
   }
 
+  // The opening's typing: each step is [at, the words so far], shown from its time until the next step's (the last
+  // stays, or leaves at `until`). Only the last step goes in the transcript, with `spoken` as its words.
+  function typing(classes, x, y, steps, spoken, until) {
+    return steps.map(function ([at, words], index) {
+      const attributes = { class: classes + " summary-fade", x: x, y: y, "data-in": at };
+      if (index + 1 < steps.length) {
+        attributes["data-out"] = steps[index + 1][0];
+      } else {
+        if (until !== undefined) attributes["data-out"] = until;
+        if (spoken) Object.assign(attributes, { "data-transcript": "", "data-words": spoken });
+      }
+      return summaryNode("text", attributes, words);
+    });
+  }
+
+  // The opening: a sign-up form whose meter calls "Tigers2025!" strong, then a guessing computer finds it in seconds
+  // (a red flash, a shake, the meter struck through). Its times count from 0:00; the player fades it out at 6.6.
+  function opening(svg) {
+    const password = "Tigers2025!";
+    const steps = [];
+    for (let k = 1; k <= password.length; k += 1) {
+      steps.push([Number((0.5 + 0.14 * (k - 1)).toFixed(2)), password.slice(0, k)]);
+    }
+    const card = [
+      summaryNode("rect", { class: "summary-fill-card summary-stroke-accent", width: 480, height: 240, rx: 16, "stroke-width": 3 }),
+      summaryNode("text", { class: "summary-panel-title", x: 24, y: 42 }, "Create a password"),
+      summaryNode("rect", { class: "summary-fill-code", x: 24, y: 60, width: 432, height: 52, rx: 8 })
+    ].concat(
+      typing("summary-mono summary-ink-amber", 40, 94, steps, "Password: Tigers2025!"),
+      // The meter: four empty segments that fill green, then "Strong!" and three ticked chips.
+      [0, 1, 2, 3].map(function (k) {
+        return summaryNode("rect", { class: "summary-fill-border", x: 24 + 110 * k, y: 128, width: 102, height: 14, rx: 4 });
+      }),
+      [0, 1, 2, 3].map(function (k) {
+        return summaryNode("rect", { class: "summary-fade summary-fill-correct", x: 24 + 110 * k, y: 128, width: 102, height: 14, rx: 4, "data-in": Number((2 + 0.1 * k).toFixed(1)) });
+      }),
+      [
+        summaryNode("text", { class: "summary-status summary-ink-correct summary-fade", x: 24, y: 196, "data-in": 2.1, "data-transcript": "", "data-words": "The meter says: Strong!" }, "Strong!")
+      ],
+      ["A", "1", "!"].map(function (letter, k) {
+        return summaryNode("g", { class: "summary-fade", "data-in": Number((2.1 + 0.05 * k).toFixed(2)) }, [
+          summaryNode("rect", { class: "summary-fill-code summary-stroke-correct", x: 250 + 70 * k, y: 170, width: 62, height: 40, rx: 10, "stroke-width": 2 }),
+          summaryNode("text", { class: "summary-label summary-middle summary-ink-correct", x: 281 + 70 * k, y: 198 }, "✓" + letter)
+        ]);
+      }),
+      [
+        // Guessed: "Strong!" is struck through and a red tag covers the meter.
+        summaryNode("path", { class: "summary-draw summary-stroke-wrong", d: "M18 186H142", fill: "none", "stroke-width": 4, "stroke-linecap": "round", "data-at": 4.5, "data-dur": 0.3, "data-len": 124 }),
+        summaryNode("g", { class: "summary-pop", "data-in": 4.5 }, [
+          summaryNode("rect", { class: "summary-fill-wrong-bg summary-stroke-wrong", x: 60, y: 112, width: 360, height: 50, rx: 10, "stroke-width": 3 }),
+          summaryNode("text", { class: "summary-status summary-middle summary-ink-wrong", x: 240, y: 146, "data-transcript": "" }, "Guessed in seconds")
+        ])
+      ]
+    );
+    // The guessing computer slides up under the form and tries the usual dress-ups of "tigers".
+    const guesser = summaryNode("g", { class: "summary-move-in", "data-at": 3, "data-dur": 0.4, "data-move": "0 40 0 40" }, [
+      summaryNode("rect", { class: "summary-fill-card summary-stroke-link", width: 480, height: 110, rx: 14, "stroke-width": 2 }),
+      summaryNode("text", { class: "summary-panel-title summary-ink-muted", x: 20, y: 38 }, "Guessing computer")
+    ].concat(
+      typing("summary-mono summary-ink-amber", 20, 82, [[3, "tigers"], [3.3, "Tigers"], [3.6, "Tigers2025"], [3.9, "Tigers2025!"]]),
+      [summaryNode("text", { class: "summary-label summary-bold summary-ink-wrong summary-fade", x: 250, y: 82, "data-in": 4.3, "data-transcript": "", "data-words": "Guessing computer: Match found" }, "✗ Match found")]
+    ));
+    svg.append(
+      summaryHeading("Would you pick this password?", { class: "summary-heading summary-pop", "data-in": 0.9 }),
+      summaryShake(4.4, [
+        summaryZoom(1, 1.6, [640, 300, 1.12], [270, 420, 1.06], [
+          summaryPlace(400, 175, 30, 205, [summaryNode("g", { class: "summary-pop", "data-in": 0.2 }, card)]),
+          summaryPlace(400, 430, 30, 470, [guesser], { class: "summary-fade", "data-in": 3 })
+        ], true)
+      ]),
+      summaryFlash("wrong", 4.4)
+    );
+  }
+
   return {
     length: 86,
     poster: 12.9, // the end of the opening: the guessing computer and the two goals of a good password
+    opening: {
+      length: 7,
+      poster: 2.6, // the typed password and the green "Strong!", with the question asked
+      captions: [
+        { at: 0.3, until: 4.4, text: "The meter says Strong! Would you pick it?" },
+        { at: 4.4, until: 7.3, text: "Guessed in seconds: it follows a pattern." }
+      ],
+      draw: opening
+    },
+    // At the end of chapter 2 (the passphrase half): two six-word phrases, only one of them random.
+    checkpoint: {
+      at: 30.6,
+      question: "Which is the better passphrase?",
+      options: [{ text: "to be or not to be", right: false }, { text: "fig owl rust bean cog jam", right: true }],
+      why: "Both have six words, but attackers' computers try famous lines, lyrics and quotes early. " +
+        "Six words picked at random, by dice or a password manager, follow no pattern to guess."
+    },
+    effects: {
+      attacks: [42.4, 51.9], // the dressed-up falcons are guessed early; the leaked pair opens all three sites
+      allClear: 83.3, // "Turn on MFA, starting with your email" (this summary has no checklist chapter)
+      zooms: [
+        { at: 16.6, dur: 5.4, wide: [640, 82, 1.15], tall: [270, 106, 1.05] }, // the length ladder and its times
+        { at: 63.2, dur: 4, wide: [640, 82, 1.15], tall: [270, 106, 1.04] } // the real and look-alike login boxes
+      ]
+    },
     chapters: [
       { title: "How passwords get guessed", start: 0 },
       { title: "Go long with a passphrase", start: 13 },

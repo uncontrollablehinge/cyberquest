@@ -1,6 +1,6 @@
 // Log Detective's animated summary (see js/summaries.js for the format and the helpers it uses).
-// Its picture helpers (words, node, chip, field, tag, slot, rowCard, login, step, hour) live inside it, so they
-// don't add names to the shared scope.
+// Its picture helpers (words, node, chip, field, tag, slot, rowCard, login, step, hour, signIn, banner) live inside
+// it, so they don't add names to the shared scope.
 
 // Its own icons: a magnifying glass, an open door and an alert bell.
 SUMMARY_ICONS["logs-magnifier"] = [["circle", { cx: 10.5, cy: 10.5, r: 6.5 }], ["path", { d: "M15.3 15.3L21 21" }]];
@@ -13,7 +13,9 @@ SUMMARY_ICONS["logs-bell"] = [["path", { d: "M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2
 
 // Log Detective: reading logs for patterns. What one log line holds, then password guessing (brute force and
 // spraying), logins and data that don't fit (impossible travel, data leaving, a new admin), an analyst's habits
-// (baseline, triage, good rules), and responding in order.
+// (baseline, triage, good rules), and responding in order. It opens with your game's sign-in list, where forty
+// failed guesses then an OK give a stranger away ("Would you spot the stranger?"), and pauses after impossible
+// travel to ask whether a new pair of logins could be a real trip (spdd/storyboards/logs-engage.json).
 SUMMARIES.logs = (function () {
   // A text that fades in at `at` (and out at `out`, if given), placed in both layouts.
   function words(wideX, wideY, tallX, tallY, classes, text, at, out, extra) {
@@ -117,9 +119,99 @@ SUMMARIES.logs = (function () {
     ], { class: "summary-fade", "data-in": 64 });
   }
 
+  // One row of the opening's sign-in list, its three columns at fixed x (SVG collapses repeated spaces). Row 4 is
+  // the stranger: it turns red at 3.5.
+  function signIn(wideY, tallY, at, time, device, result, resultInk, stranger) {
+    const columns = function (ink, extra) {
+      return summaryNode("g", extra, [
+        summaryNode("text", { class: "summary-mono " + ink, x: 0 }, time),
+        summaryNode("text", { class: "summary-mono " + ink, x: 182 }, device),
+        summaryNode("text", { class: "summary-mono " + (ink || resultInk), x: 303 }, result)
+      ]);
+    };
+    const parts = [columns("", stranger ? { class: "summary-fade", "data-out": 3.5 } : {})];
+    if (stranger) {
+      parts.push(
+        summaryNode("rect", { class: "summary-fade summary-stroke-wrong", x: -8, y: -32, width: 444, height: 46, rx: 8, fill: "none", "stroke-width": 3, "data-in": 3.5 }),
+        columns("summary-ink-wrong", { class: "summary-fade", "data-in": 3.5 })
+      );
+    }
+    return summaryPlace(376, wideY, 36, tallY, parts, { class: "summary-fade", "data-in": at });
+  }
+
+  // A banner across the card's foot (528 across wide, 468 tall), centred where it is placed.
+  function banner(fill, stroke, ink, words) {
+    return [
+      summaryNode("rect", { class: fill + " " + stroke, x: -264, y: -28, width: 528, height: 56, rx: 10, "stroke-width": 3, "data-only": "wide" }),
+      summaryNode("rect", { class: fill + " " + stroke, x: -234, y: -28, width: 468, height: 56, rx: 10, "stroke-width": 3, "data-only": "tall" }),
+      summaryNode("text", { class: "summary-status summary-middle " + ink, y: 10 }, words)
+    ];
+  }
+
+  // The opening: your game's recent sign-ins, read with a magnifier as the camera pushes in. Forty failed guesses at
+  // 3 am, then an OK from an unknown device: a stranger guessed the password (a red row, a flash and a shake), then
+  // the fix. Its times count from 0:00; the player fades it out at 6.6.
+  function opening(svg) {
+    svg.append(
+      summaryHeading("Would you spot the stranger?", { class: "summary-heading summary-pop", "data-in": 0.9 }),
+      summaryShake(3.5, [
+        summaryZoom(1.3, 1.8, [640, 400, 1.15], [270, 500, 1.04], [
+          summaryPlace(360, 170, 20, 210, [
+            summaryNode("g", { class: "summary-pop", "data-in": 0.2 }, [
+              summaryNode("rect", { class: "summary-fill-card summary-stroke-link", width: 560, height: 380, rx: 16, "stroke-width": 3, "data-only": "wide" }),
+              summaryNode("rect", { class: "summary-fill-card summary-stroke-link", width: 500, height: 490, rx: 16, "stroke-width": 3, "data-only": "tall" }),
+              summaryNode("text", { class: "summary-panel-title", x: 16, y: 44 }, "PixelQuest · Recent sign-ins")
+            ])
+          ]),
+          signIn(250, 330, 0.4, "Mon 7:05 pm", "Home", "OK", "summary-ink-correct"),
+          signIn(310, 400, 0.7, "Tue 6:40 pm", "Home", "OK", "summary-ink-correct"),
+          signIn(370, 470, 1, "Wed 3:10 am", "Unknown", "FAIL x40", "summary-ink-amber"),
+          signIn(430, 540, 1.3, "Wed 3:12 am", "Unknown", "OK", "summary-ink-correct", true),
+          // The magnifier glides down the rows' right side, never over their words, from row 1 to row 3.
+          summaryPlace(830, 242, 490, 322, [
+            summaryNode("g", { class: "summary-move", "data-at": 1.3, "data-dur": 1.7, "data-move": "0 120 0 140" }, [
+              summaryNode("g", { class: "summary-fade", "data-in": 0.6 }, [summaryIcon("logs-magnifier", -28, -28, 56, "summary-ic-accent")])
+            ])
+          ]),
+          summaryPlace(640, 510, 270, 640, [
+            summaryNode("g", { class: "summary-pop", "data-in": 3.6, "data-out": 4.8 }, banner("summary-fill-wrong-bg", "summary-stroke-wrong", "summary-ink-wrong", "Not you: someone guessed it")),
+            summaryNode("g", { class: "summary-pop", "data-in": 4.8, "data-transcript": "" }, banner("summary-fill-card", "summary-stroke-correct", "summary-ink-correct", "Fix: new password + MFA"))
+          ])
+        ], true)
+      ]),
+      summaryFlash("wrong", 3.5)
+    );
+  }
+
   return {
     length: 90,
     poster: 11, // the end of the opening: one log line taken apart, and the four patterns to look for
+    opening: {
+      length: 7,
+      poster: 2.8, // the question asked and all four rows (the 3 am fails, then an OK) shown, before the reveal
+      captions: [
+        { at: 0.3, until: 3.6, text: "Your game's sign-in list. Would you spot the stranger?" },
+        { at: 3.6, until: 7.3, text: "Forty fails, then a 3 am login: someone guessed it." }
+      ],
+      draw: opening
+    },
+    // After the impossible-travel scene of chapter 3, a new pair of logins (not one from the quiz) to judge.
+    checkpoint: {
+      at: 47.5,
+      question: "Is this impossible travel?",
+      evidence: "09:00 OK Paris → 15:00 OK Rome (1,100 km apart)",
+      options: [{ text: "Yes, impossible travel", right: false }, { text: "No, a flight fits in 6 hours", right: true }],
+      why: "Rome is about a two-hour flight from Paris, and six hours passed between the logins, so the trip is possible. " +
+        "It's only impossible travel when nobody could make the trip in the time between."
+    },
+    effects: {
+      attacks: [20, 57], // an OK after the flood of fails on mia.chen; the back door's new admin account
+      allClear: 80.5, // respond in order: the closing steps
+      zooms: [
+        { at: 4.3, dur: 4, wide: [640, 82, 1.3], tall: [270, 106, 1.04] }, // the log line's four parts being named
+        { at: 40.1, dur: 3.4, wide: [640, 82, 1.1], tall: [270, 106, 1.03] } // the flight bar against 45 minutes
+      ]
+    },
     chapters: [
       { title: "What can a log tell you?", start: 0 },
       { title: "Guessing passwords", start: 11.6 },

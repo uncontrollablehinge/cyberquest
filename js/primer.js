@@ -138,7 +138,8 @@ function openPrimer(challenge, key) {
     }
     primerSummary.replaceChildren();
     primerSummary.dataset.challenge = challenge.id;
-    newBox = primer.summary ? playerBox(primer.summary) : null;
+    // Its end card leads to this challenge's quiz (the player never names a challenge itself).
+    newBox = primer.summary ? playerBox(primer.summary, "#" + challenge.id) : null;
     if (newBox) {
       primerSummary.appendChild(newBox);
     }

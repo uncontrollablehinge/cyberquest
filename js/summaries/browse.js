@@ -1,6 +1,6 @@
 // Browse Smart's animated summary (see js/summaries.js for the format and the helpers it uses).
-// Its picture helpers (tabs, ring, label, addressBar, safer, extension, watcher) live inside it, so they don't add
-// names to the shared scope.
+// Its picture helpers (tabs, ring, label, addressBar, safer, extension, watcher, typing) live inside it, so they don't
+// add names to the shared scope.
 
 // A download: an arrow down into a tray.
 SUMMARY_ICONS["browse-download"] = [["path", { d: "M12 4v10.5M7.5 10L12 14.5 16.5 10" }], ["path", { d: "M5 19.5h14" }]];
@@ -12,7 +12,9 @@ SUMMARY_ICONS["browse-warning"] = [
 SUMMARY_ICONS["browse-puzzle"] = [["path", { d: "M5 8h3.5a2.5 2.5 0 0 1 5 0H17v3.5a2.5 2.5 0 0 1 0 5V20H5z" }]];
 
 // Browse Smart: browsing safely. A copycat page's three tricks, then the padlock and the real domain, fake download
-// buttons and scary pop-ups, browser warnings and extensions, and what private mode does and doesn't hide.
+// buttons and scary pop-ups, browser warnings and extensions, and what private mode does and doesn't hide. It opens
+// with a padlocked sign-in page on a copycat address ("Would you sign in here?") and pauses after the warnings half
+// to ask whether no warning proves a site safe (spdd/storyboards/browse-engage.json).
 SUMMARIES.browse = (function () {
   // The chapter marker: a row of four browser tabs, the current chapter's tab filled orange.
   function tabs() {
@@ -156,9 +158,126 @@ SUMMARIES.browse = (function () {
     return summaryNode("text", Object.assign({ class: classes, x: x, y: y }, attributes), text);
   }
 
+  // The opening's typing: each step is [at, the words so far], shown from its time until the next step's (the last
+  // stays, or leaves at `until`).
+  function typing(classes, x, y, steps, until) {
+    return steps.map(function ([at, text], index) {
+      const attributes = { class: classes + " summary-fade", x: x, y: y, "data-in": at };
+      if (index + 1 < steps.length) {
+        attributes["data-out"] = steps[index + 1][0];
+      } else if (until !== undefined) {
+        attributes["data-out"] = until;
+      }
+      return summaryNode("text", attributes, text);
+    });
+  }
+
+  // The opening: a video site with a padlock asks you to sign in to keep watching. You do, then a closer look at the
+  // address shows "vv", not "w": a copycat now has your password (a red flash and a shake). The window is 480 wide on
+  // both grids and taller when tall. Its times count from 0:00; the player fades it out at 6.6.
+  function opening(svg) {
+    const dots = [];
+    for (let k = 1; k <= 8; k += 1) {
+      dots.push([Number((2.5 + 0.07 * (k - 1)).toFixed(2)), "•".repeat(k)]);
+    }
+    const page = [
+      summaryNode("rect", { class: "summary-fill-card summary-stroke-link", width: 480, height: 380, rx: 14, "stroke-width": 3, "data-only": "wide" }),
+      summaryNode("rect", { class: "summary-fill-card summary-stroke-link", width: 480, height: 500, rx: 14, "stroke-width": 3, "data-only": "tall" }),
+      summaryNode("circle", { class: "summary-fill-border", cx: 22, cy: 26, r: 6 }),
+      summaryNode("circle", { class: "summary-fill-border", cx: 42, cy: 26, r: 6 }),
+      summaryNode("circle", { class: "summary-fill-border", cx: 62, cy: 26, r: 6 }),
+      summaryNode("rect", { class: "summary-fill-code", x: 84, y: 8, width: 150, height: 40, rx: 8 }),
+      summaryNode("text", { class: "summary-label", x: 100, y: 36 }, "Wavelet"),
+
+      // The paused video behind the sign-in box: a dark frame and a big play triangle.
+      summaryNode("rect", { class: "summary-fill-bg summary-stroke-border", x: 16, y: 112, width: 448, height: 252, rx: 8, "stroke-width": 2, "data-only": "wide" }),
+      summaryNode("rect", { class: "summary-fill-bg summary-stroke-border", x: 16, y: 112, width: 448, height: 372, rx: 8, "stroke-width": 2, "data-only": "tall" }),
+      summaryNode("path", { class: "summary-fill-border", d: "M410 220L452 246L410 272Z", "data-only": "wide" }),
+      summaryNode("path", { class: "summary-fill-border", d: "M220 412L262 438L220 464Z", "data-only": "tall" }),
+
+      // The address bar: a padlock (which pulses green once) and the address, whose "vv" later turns red.
+      summaryNode("rect", { class: "summary-fill-code summary-stroke-link", x: 16, y: 56, width: 448, height: 44, rx: 22, "stroke-width": 2 }),
+      summaryIcon("lock", 28, 62, 32, "summary-ic-correct"),
+      summaryNode("g", { class: "summary-pop", "data-in": 1.5, "data-out": 2.3 }, [
+        summaryNode("circle", { class: "summary-stroke-correct", cx: 44, cy: 78, r: 24, fill: "none", "stroke-width": 3 })
+      ]),
+      summaryNode("text", { class: "summary-mono summary-fade", x: 70, y: 86, "data-out": 3.8 }, "vvavelet.example/watch"),
+      summaryNode("text", { class: "summary-mono summary-fade", x: 70, y: 86, "data-in": 3.8, "data-transcript": "", "data-words": "The address: vvavelet.example/watch" }, [
+        summaryNode("tspan", { class: "summary-changed" }, "vv"),
+        document.createTextNode("avelet.example/watch")
+      ]),
+      summaryNode("g", { class: "summary-pop", "data-in": 3.8 }, [
+        summaryNode("text", { class: "summary-label summary-ink-wrong", x: 150, y: 132, "data-transcript": "" }, "vv, not w: a copycat")
+      ]),
+
+      // The sign-in box: the email and password fill in, then Sign in is pressed and the password goes to the copycat.
+      summaryPlace(0, 0, 0, 40, [
+        summaryNode("rect", { class: "summary-fill-card summary-stroke-accent", x: 32, y: 140, width: 360, height: 214, rx: 14, "stroke-width": 2 }),
+        summaryNode("text", { class: "summary-panel-title", x: 50, y: 172 }, "Sign in to keep watching"),
+        summaryNode("rect", { class: "summary-fill-code", x: 50, y: 184, width: 324, height: 40, rx: 8 }),
+        summaryNode("rect", { class: "summary-fill-code", x: 50, y: 232, width: 324, height: 40, rx: 8 })
+      ].concat(
+        typing("summary-mono", 62, 212, [[2, "you"], [2.2, "you@mail"], [2.4, "you@mail.example"]]),
+        typing("summary-mono summary-ink-amber", 62, 261, dots, 4.2),
+        [
+          summaryNode("rect", { class: "summary-fill-accent", x: 50, y: 284, width: 160, height: 48, rx: 10 }),
+          summaryNode("text", { class: "summary-label summary-bold summary-middle summary-ink-on-accent", x: 130, y: 316 }, "Sign in"),
+          summaryNode("g", { class: "summary-pop", "data-in": 3.3, "data-out": 3.9 }, [
+            summaryNode("rect", { class: "summary-stroke-accent", x: 42, y: 276, width: 176, height: 64, rx: 14, fill: "none", "stroke-width": 3 })
+          ]),
+          summaryNode("g", { class: "summary-pop", "data-in": 4.2 }, [
+            summaryNode("rect", { class: "summary-fill-wrong-bg summary-stroke-wrong", x: 20, y: 226, width: 440, height: 54, rx: 10, "stroke-width": 3 }),
+            summaryNode("text", { class: "summary-status summary-middle summary-ink-wrong", x: 240, y: 262, "data-transcript": "" }, "Password sent to a copycat")
+          ])
+        ]
+      )),
+
+      // Look closer: a magnifying ring slides onto the start of the address.
+      summaryPlace(86, 78, 86, 78, [
+        summaryNode("g", { class: "summary-move-in", "data-at": 3.7, "data-dur": 0.5, "data-move": "200 60 200 60" }, [
+          summaryNode("circle", { class: "summary-stroke-accent", r: 30, fill: "none", "stroke-width": 4 }),
+          summaryNode("path", { class: "summary-stroke-accent", d: "M22 22L42 42", fill: "none", "stroke-width": 6, "stroke-linecap": "round" })
+        ])
+      ], { class: "summary-fade", "data-in": 3.7 })
+    ];
+    svg.append(
+      summaryHeading("Would you sign in here?", { class: "summary-heading summary-pop", "data-in": 0.9 }),
+      summaryShake(3.6, [
+        summaryZoom(3.7, 1, [640, 180, 1.12], [270, 200, 1.06], [
+          summaryPlace(400, 140, 30, 190, [summaryNode("g", { class: "summary-pop", "data-in": 0.2 }, page)])
+        ], true)
+      ]),
+      summaryFlash("wrong", 3.6)
+    );
+  }
+
   return {
     length: 88,
     poster: 13, // the end of the opening: the copycat page with all three tricks ringed and named, and the shield
+    opening: {
+      length: 7,
+      poster: 2.8, // the padlock and the half-typed password, with the question asked
+      captions: [
+        { at: 0.3, until: 3.7, text: "It has a padlock. Would you sign in here?" },
+        { at: 3.7, until: 7.3, text: "Look closer: vv, not w. It's a copycat." }
+      ],
+      draw: opening
+    },
+    // After the warnings half of chapter 4: a new site with no warning. Is that proof?
+    checkpoint: {
+      at: 68.4,
+      question: "No warning appeared. Is it proven safe?",
+      evidence: "giftcard-drop.example · (no warning shown)",
+      options: [{ text: "Yes, the browser checked it", right: false }, { text: "No, it may not be listed yet", right: true }],
+      why: "Browsers warn about pages already on their lists of known harmful sites. A brand-new scam may not be " +
+        "listed yet, so still read the address and think before you type."
+    },
+    effects: {
+      attacks: [40, 51.4], // an advert dressed as the download button; the scareware pop-up
+      allClear: 81.3, // the private window's "✓ Deleted" (this summary has no checklist chapter)
+      // The address in its parts, read from the right. Zoomed right of centre, so "Copycat, with a padlock" fits.
+      zooms: [{ at: 26.6, dur: 8, wide: [900, 82, 1.15], tall: [270, 106, 1.04] }]
+    },
     chapters: [
       { title: "Why browse smart?", start: 0 },
       { title: "The padlock and the real domain", start: 13.5 },

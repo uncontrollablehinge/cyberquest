@@ -12,6 +12,23 @@
 //   captions  [{ at, until, text }]: the words, one sentence each (the last has no until); the player wraps them
 //   draw(svg) adds the picture's parts to the player's <svg>
 //
+// and three optional fields that make it more than something to watch:
+//   opening     { length, poster, captions, draw(svg) }: a short scene before the summary's own first moment that
+//               asks the student something ("Would you click this?") and shows what happens. Its times (poster,
+//               captions, and the data- times of what its draw adds) count from 0:00; the player moves everything
+//               else later by its length, so the rest of the summary keeps its own times. Chapter 1 starts at 0:00
+//               and includes it. Its poster is the picture shown before Play.
+//   checkpoint  { at, question, evidence, options: [{ text, right }], why }: one "Your turn" pause. Playing past
+//               at stops the summary and asks the question about a new example (evidence is an optional line shown
+//               in a code box), with 2 or 3 short answers, one of them right, then explains why. Never use a
+//               question, example or answer from the challenge's quiz.
+//   effects     { attacks: [s], allClear: s, zooms: [{ at, dur, wide: [x, y, scale], tall: [x, y, scale] }] }: a
+//               red flash and a shake at each moment an attack lands, a green flash at the all-clear (usually the
+//               closing checklist), and camera pushes on the detail being read (zooming at x, y on each grid, in,
+//               held, then out). A point p moves to x + (p - x) * scale, so check the heading and the words being
+//               read stay inside the picture.
+// Times in checkpoint and effects are the summary's own, like everything in draw.
+//
 // Every summary has two layouts: wide (a 1280 x 720 grid, for laptops and phones turned sideways) and tall
 // (540 x 960, for phones held upright). Parts are the same size in both; only where they sit changes. So no text
 // may be smaller than 24 on either grid: that keeps it at 14px or more where students read it.
@@ -23,6 +40,8 @@
 //   data-in / data-out     when it appears and leaves (seconds); data-at / data-dur when it moves;
 //   data-len               a drawn line's length; data-n how many times a flood packet runs
 //   data-transcript        these on-screen words also go in the transcript (the captions always do)
+//   data-zoom              "wideX wideY wideScale tallX tallY tallScale": where and how far a .summary-zoom part
+//                          zooms (summaryZoom sets it)
 // The player draws the subtitle strip along the bottom (the captions, and the progress line on its top edge), so
 // a summary's own parts stay above y 590 in the wide layout and 770 in the tall one.
 // Parts are built with createElementNS, setAttribute and textContent only, like the card scenes.
@@ -62,7 +81,9 @@ const SUMMARY_ICONS = {
   "shield-check": [["path", { d: "M12 3l7 2.8v5.2c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V5.8z" }], ["path", { d: "M8.8 12.2l2.2 2.2 4.4-4.6" }]],
   clock: [["circle", { cx: 12, cy: 12, r: 8.5 }], ["path", { d: "M12 7.5V12l3 2" }]],
   fingerprint: [["path", { d: "M7 5.2A8 8 0 0 1 20 12v1.5M4 12a8 8 0 0 1 1.2-4.2M8 20.5V13a4 4 0 0 1 8 0v2.5M12 13v8M4.5 16.5c.4-1 .5-2 .5-3.5M19.5 17.5c.3-.9.5-1.8.5-2.5" }]],
-  drive: [["rect", { x: 3, y: 7, width: 18, height: 10, rx: 2 }], ["path", { d: "M6.5 12h6" }], ["path", { d: "M17 12h.01", "stroke-width": 2.6 }]]
+  drive: [["rect", { x: 3, y: 7, width: 18, height: 10, rx: 2 }], ["path", { d: "M6.5 12h6" }], ["path", { d: "M17 12h.01", "stroke-width": 2.6 }]],
+  // A mouse pointer, its tip near the top left (5, 3).
+  pointer: [["path", { d: "M5 3v15l4-3.5 2.6 5.6 2.6-1.2-2.6-5.5H17z" }]]
 };
 
 function summaryIcons() {
@@ -77,6 +98,48 @@ function summaryIcons() {
 
 function summaryIcon(name, x, y, size, colour) {
   return summaryNode("use", { href: "#summary-i-" + name, x: x, y: y, width: size, height: size, class: colour });
+}
+
+// --- Helpers for openings and effects (the player uses the last three too) ---
+
+// A mouse pointer at (wideX, wideY) / (tallX, tallY) that drifts by move ("dx dy tallDx tallDy") from at, for dur.
+function summaryPointer(wideX, wideY, tallX, tallY, at, dur, move) {
+  return summaryPlace(wideX, wideY, tallX, tallY, [
+    summaryNode("g", { class: "summary-move", "data-at": at, "data-dur": dur, "data-move": move }, [
+      summaryIcon("pointer", -12, -7, 56, "summary-pointer")
+    ])
+  ]);
+}
+
+// A tilted red stamp that pops in at at, centred on where it is placed, e.g. "TRAP! Phishing". Its box grows with
+// the words (about 24 units a letter at 44), so keep them to 18 letters or fewer: then it fits the tall grid. It is
+// meant to cover what it lands on (check-summary.py lets it).
+function summaryStamp(words, at, attributes) {
+  const width = words.length * 24 + 64;
+  return summaryNode("g", Object.assign({ class: "summary-stamp", transform: "rotate(-7)" }, attributes), [
+    summaryNode("g", { class: "summary-pop", "data-in": at }, [
+      summaryNode("rect", { class: "summary-fill-wrong-bg summary-stroke-wrong", x: -width / 2, y: -56, width: width, height: 76, rx: 10, "stroke-width": 4 }),
+      summaryNode("text", { class: "summary-heading summary-ink-wrong", y: -2 }, words)
+    ])
+  ]);
+}
+
+// A group that shakes for half a second from at (an attack landing).
+function summaryShake(at, children) {
+  return summaryNode("g", { class: "summary-shake", "data-at": at }, children);
+}
+
+// A camera push from at, for dur, around (x, y) by scale in each layout (wide and tall are [x, y, scale]). It zooms in,
+// holds and zooms back out, or with holds it zooms in and stays.
+function summaryZoom(at, dur, wide, tall, children, holds) {
+  return summaryNode("g", {
+    class: holds ? "summary-zoom-in" : "summary-zoom", "data-at": at, "data-dur": dur, "data-zoom": wide.concat(tall).join(" ")
+  }, children);
+}
+
+// One soft flash of colour over the whole picture at at: "wrong" (red, an attack) or "correct" (green, all clear).
+function summaryFlash(kind, at) {
+  return summaryNode("rect", { class: "summary-flash summary-flash-" + kind, width: 1280, height: 960, "data-at": at });
 }
 
 // A scene's heading, centred at the top (two lines in the tall layout when it is long).
