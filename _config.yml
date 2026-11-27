@@ -1,0 +1,10 @@
+# GitHub Pages runs this repository through Jekyll before publishing it. This list keeps everything that isn't
+# part of the website (the documentation, the README, the notes for AI assistants and these settings) off the
+# published site, so students only ever see the site itself. Don't add a .nojekyll file: it switches Jekyll off, and
+# these files would be published again. See docs/human/site-owners.md.
+exclude:
+  - docs
+  - README.md
+  - AGENTS.md
+  - _config.yml
+  - .gitignore
