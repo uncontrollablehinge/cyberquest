@@ -881,13 +881,34 @@ LABS.push({
     });
 
     // Shows the end of the test at once: switching the animations off leaves everything where it ends.
-    skipButton.addEventListener("click", function () {
+    function endRun() {
+      const skipHadFocus = skipBox.contains(document.activeElement);
       lab.classList.add("firewall-skip");
       lab.classList.remove("firewall-running");
       skipBox.hidden = true;
-      testButton.focus(); // the pressed button has gone; Test is just above the map
+      if (skipHadFocus) {
+        testButton.focus(); // Skip has gone; Test is just above the map
+      }
       playMission(); // the mission's result shows now, so its sound plays (the run's own sounds stop with its animations)
+    }
+
+    skipButton.addEventListener("click", function () {
+      endRun();
+      testButton.focus(); // the pressed button has gone; Test is just above the map
     });
+
+    // Reduced motion switched on during a run stops every animation, so the run would never reach its end (its
+    // last card's animationend) and the results would stay hidden. End it as Skip does instead. The listener lets
+    // go once this lab has been rebuilt (each visit builds a new one).
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const endRunIfStill = function () {
+      if (!lab.isConnected) {
+        reducedMotion.removeEventListener("change", endRunIfStill);
+      } else if (reducedMotion.matches && lab.classList.contains("firewall-running")) {
+        endRun();
+      }
+    };
+    reducedMotion.addEventListener("change", endRunIfStill);
 
     // The run's sounds follow what shows on screen. CSS shows each mark with the firewall-moment animation, so its
     // start is the moment the mark appears. Only marks make sounds, never glows, and Skip, clearing or leaving the
