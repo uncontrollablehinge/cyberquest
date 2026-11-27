@@ -1,12 +1,15 @@
-// Sound effects for the animated summaries: short sounds made in code, timed to what happens in each picture.
+// Sound effects for the site: the animated summaries (timed to their pictures) and the quizzes (answers and
+// results). Short sounds, made in code.
 //
 // Site owner: set SOUND_ENABLED to false to remove every sound and every Sound key from the site.
 //
 // Every sound is made here with the browser's Web Audio API: short tones and bursts of noise, each shaped by a
 // volume envelope (up quickly, then fading away). There are no sound files, so nothing is downloaded or licensed.
-// Sound is off until a student turns it on with a Sound key (in the banner, or beside a summary's Play), and the
-// choice is never saved, so it is off again after a reload, like Pause motion. Sounds only add to what is already
-// in the picture and captions: a student with the sound off misses nothing.
+// Sound is off until a student turns it on with a Sound key (the banner's "Sound effects", or the key beside a
+// summary's Play), which plays a short pop to say it works. The choice is never saved, so it is off again after a
+// reload, like Pause motion. Sounds only copy what is already on screen: a student with the sound off misses
+// nothing. Pause motion makes the site still and quiet (no sound while it is on); reduced motion doesn't silence
+// sound, though what doesn't play under it (the summaries) never sounds.
 //
 // What other files use:
 //   soundAvailable()     can this site make sounds at all? (SOUND_ENABLED, and a browser with Web Audio)
@@ -74,6 +77,12 @@ function soundSetOn(on) {
   if (on) {
     soundWake();
     soundOut.gain.setValueAtTime(SOUND_VOLUME, soundContext.currentTime);
+    // A short pop says sound works. Played once the audio has woken (soundPlay would skip it while it wakes).
+    soundContext.resume().then(function () {
+      if (soundOn && !document.documentElement.classList.contains("motion-paused")) {
+        SOUND_EFFECTS.pop();
+      }
+    });
   } else if (soundContext) {
     soundOut.gain.setValueAtTime(0, soundContext.currentTime); // silent at once, even mid-sound
   }

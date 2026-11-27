@@ -242,11 +242,19 @@ Story 95 (in `requirements/`, local, not in the repository); the approved mockup
 
 **Summaries can play sound effects** (story 93, in `requirements/`, local, not in the repository). The approved mockup is `samples/phish-sound/` (local, not in the repository); the cue lists' designs are `spdd/storyboards/<name>-sound.json` and `sound-palette.json` (local, not in the repository).
 
+**Sound is site-wide** (story 96): the same switch now covers the quizzes (see [quizzes-and-primers.md](./quizzes-and-primers.md), "Sound effects in quizzes") and, with story 97, the labs. This section is the home of the shared rules:
+- off until a student turns it on, one choice, never saved;
+- turning it on plays a short `pop` (from `soundSetOn`, after `soundContext.resume()`, so it isn't skipped while the audio wakes);
+- sounds only copy what is already on screen, at most one sound per student action, and nothing before Check that differs between right and wrong;
+- **Pause motion makes the site still and quiet** (`soundPlay` is silent while `motion-paused` is on);
+- **reduced motion doesn't silence sound**: the banner key shows under it; what doesn't play under it (the summaries) never sounds, and the summary's own key stays hidden there;
+- keep silent: before Check, every keystroke, hover, scroll and navigation, loops and things that run on load, reading moments (the recap, "Review this", primer sections), Base64, the padlock sign.
+
 **Site owner switch:** `SOUND_ENABLED` at the top of [`js/sound.js`](../../js/sound.js) set to `false` removes every Sound key and every sound (no audio context is made). A browser without `AudioContext` behaves the same. See also [../human/site-owners.md](../human/site-owners.md).
 
 ### `js/sound.js`
 
-- Top-level names start with `sound`/`SOUND`; it uses nothing; loaded after `quiz.js`.
+- Top-level names start with `sound`/`SOUND`; it uses nothing; loaded right after `pretend.js`, before every file that uses it.
 - Makes every sound in code with Web Audio: tones and filtered noise (one shared noise buffer) shaped by a volume envelope, through a gain (`SOUND_VOLUME` 0.35) and a limiter.
 - No sound files, so nothing is downloaded and the CSP is unchanged.
 - `SOUND_EFFECTS` holds 30 named sounds, each at most about 1.5 s: `arrive`, `pop`, `tick`, `click`, `trap`, `stamp`, `swish`, `whoosh`, `scribble`, `clue`, `good`, `bad`, `unsure`, `clock`, `stop`, `flag`, `attack`, `reveal`, `turn`, `right`, `wrong`, `clear`, `check`, `end`, `lock`, `unlock`, `typing`, `packet`, `scramble`, `crack`.
@@ -255,14 +263,14 @@ Story 95 (in `requirements/`, local, not in the repository); the approved mockup
 
 ### One choice, off at load and never saved
 
-- `soundSetOn` (from a click, which is when browsers allow sound) makes or wakes the context and sets the volume. Off drops the volume to 0 at once, cutting a sound mid-way.
+- `soundSetOn` (from a click, which is when browsers allow sound) makes or wakes the context, sets the volume, and plays `pop` once `resume()` has finished (unless Pause motion is on). Off drops the volume to 0 at once, cutting a sound mid-way, and plays nothing.
 - `soundListen` keeps every key in step.
 - `soundWire(button)` makes a button a toggle: a speaker `svg.sound-icon` showing `.sound-waves` when pressed and `.sound-cross` when not, `aria-pressed`, and a name that never changes.
 - `soundPlay(name, step)` does nothing unless sound is available, on, and the context is running.
 
 ### Two kinds of key
 
-- **The banner key:** the static `button#sound-button.sound-button` ("Sound" plus a visually hidden " for summaries"), before Pause motion, shown by `setUpSoundButton` in `app.js`. Under 600px only its speaker shows. The reduce block hides it. See the banner in [look-and-motion.md](./look-and-motion.md).
+- **The banner key:** the static `button#sound-button.sound-button` ("Sound" plus a visually hidden " effects", read "Sound effects"; shown under reduced motion too), before Pause motion, shown by `setUpSoundButton` in `app.js`. Under 600px only its speaker shows. See the banner in [look-and-motion.md](./look-and-motion.md).
 - **The summary key:** `button.summary-sound` ("Sound") after Play in each summary's controls row, made by `playerBox`, hidden under reduced motion; its unlisten runs in `state.stop`.
 - Both take the motion button's pressed look.
 - Whichever key comes first after a hidden status takes the free space (`.header-status[hidden] + .sound-button`, and Pause motion when the Sound key is hidden). At 320px the banner still fits on one line.
@@ -281,6 +289,7 @@ Story 95 (in `requirements/`, local, not in the repository); the approved mockup
 - A step over 1.5 s plays nothing, so seeking, chapters and Watch again never burst.
 - `playerTick` plays up to the pause or the end before stopping there.
 - The player also plays `turn` when the pause opens, `right`/`wrong` on an answer, and `end` at the end card.
+- Every summary sound (cues, `turn`, `right`/`wrong`, `end`) goes through `playerSound(state, name, step)`, which plays only while `state.inView` is true. `state.viewWatcher`, an `IntersectionObserver` on the box, keeps that flag, so a summary scrolled off screen plays on silently and its sounds carry on from the current moment when it is back (`playerSounds` still moves `soundLast` on); `state.stop` disconnects it. Never call `soundPlay` directly from the player.
 - Reduced motion means no playing, so no sound.
 - `soundPlay` stays silent while Pause motion is on (it reads `motion-paused` itself, as the rain does).
 - If a phone puts sound to sleep (a call, another app's audio), `soundPlay` skips that sound and wakes it, and every tap or key press while sound is on wakes it too.

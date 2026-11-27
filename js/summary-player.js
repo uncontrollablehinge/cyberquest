@@ -267,7 +267,7 @@ function playerTick(state) {
   if (now >= state.summary.length) {
     state.looping = false;
     playerSounds(state, state.summary.length);
-    soundPlay("end");
+    playerSound(state, "end");
     playerShow(state, state.summary.length);
     return;
   }
@@ -512,17 +512,25 @@ function playerSoundCues(source, later) {
 
 // Plays the sounds between the moment they were last played up to and `upTo`, in order, then remembers `upTo`.
 // Only a small step plays anything (a jump or seek sets soundLast to null, or starts it again from its new moment),
-// so a jump never plays every sound it skipped.
+// so a jump never plays every sound it skipped. While the box is scrolled out of view the moments still pass, but
+// silently (a sound only marks something you can see), so it carries on from the current moment when it is back.
 function playerSounds(state, upTo) {
   const last = state.soundLast;
   if (last !== null && upTo >= last && upTo - last <= 1.5) {
     for (const cue of state.summary.sounds) {
       if (cue.at > last && cue.at <= upTo) {
-        soundPlay(cue.sound, cue.step);
+        playerSound(state, cue.sound, cue.step);
       }
     }
   }
   state.soundLast = upTo;
+}
+
+// Plays one sound for this box, only while some of it is on screen (state.inView, kept by an IntersectionObserver).
+function playerSound(state, name, step) {
+  if (state.inView) {
+    soundPlay(name, step);
+  }
 }
 
 // Draws the picture: the summary's own parts (moved later past the opening, inside its camera pushes and shakes),
@@ -628,7 +636,7 @@ function playerOpenCheckpoint(state) {
     button.className = "button-link secondary summary-option";
     button.textContent = option.text;
     button.addEventListener("click", function () {
-      soundPlay(option.right ? "right" : "wrong");
+      playerSound(state, option.right ? "right" : "wrong");
       buttons.forEach(function (each, index) {
         const right = checkpoint.options[index].right;
         each.disabled = true;
@@ -656,7 +664,7 @@ function playerOpenCheckpoint(state) {
   const active = document.activeElement;
   const followed = !active || active === document.body || state.box.contains(active);
   parts.panel.hidden = false;
-  soundPlay("turn");
+  playerSound(state, "turn");
   playerUpdate(state);
   if (followed) {
     parts.question.focus({ preventScroll: true });
@@ -871,8 +879,13 @@ function playerBox(name, quizHref) {
     fresh: true, opened: false, startedAt: 0, looping: false, animations: [], reduced: reduced,
     name: name, frame: frame, checkpointParts: checkpointParts, checkpointOpen: false, lastNow: 0, endCard: endCard,
     watchedMark: watchedMark, seek: seek, seekResume: null, soundKey: soundKey, soundLast: null,
-    sizeKeys: null, fullKey: null, view: null, filling: false, wantFull: false, fullTimer: null
+    sizeKeys: null, fullKey: null, view: null, filling: false, wantFull: false, fullTimer: null, inView: true, viewWatcher: null
   };
+  // Is any of the box on screen? Its sounds wait while it is scrolled out of view (the picture plays on).
+  state.viewWatcher = new IntersectionObserver(function (entries) {
+    state.inView = entries[entries.length - 1].isIntersecting;
+  });
+  state.viewWatcher.observe(box);
   head.appendChild(playerViewKeys(state));
   playerShowSize(state);
 
@@ -1042,6 +1055,7 @@ function playerBox(name, quizHref) {
     state.playing = false;
     if (soundUnlisten) soundUnlisten();
     onLeave(); // a box leaving the page is never left full screen
+    state.viewWatcher.disconnect();
     document.removeEventListener("fullscreenchange", onFullChange);
     document.removeEventListener("keydown", onEscape);
     window.removeEventListener("hashchange", onLeave);

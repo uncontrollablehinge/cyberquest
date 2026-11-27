@@ -28,7 +28,7 @@ Each should show GitHub's "404: File not found" page. If any of them shows text,
 
 ## Sound effects
 
-The animated summaries (the one-minute videos at the top of each primer) can play short sound effects. Sound is **off by default**: a student has to press a Sound key to turn it on, either the one in the banner (labelled "Sound", or just a speaker on a phone) or the one beside a summary's Play button. Both share one on/off choice. The choice is never saved, so sound is off again after a reload. The sounds are made in code by the browser, so there are no sound files to download or license.
+The site can play short sound effects: in the animated summaries (the one-minute videos at the top of each primer) and in the quizzes (a ding or a soft bonk as each answer is marked, and one sound when the score appears). Sound is **off by default**: a student has to press a Sound key to turn it on, either the one in the banner (labelled "Sound", read out as "Sound effects", or just a speaker on a phone) or the one beside a summary's Play button. Both share one on/off choice. The choice is never saved, so sound is off again after a reload. The sounds are made in code by the browser, so there are no sound files to download or license.
 
 If your school would rather have no sound at all, open [`js/sound.js`](../../js/sound.js) and change this line near the top:
 
@@ -40,7 +40,7 @@ to `false`. Then:
 
 - the Sound key in the banner and the one beside every summary's Play button disappear;
 - no sound is ever played;
-- everything else is unchanged. The summaries play exactly as before, with all their pictures and captions, because sound only ever adds to what is already on screen. A student with sound off misses nothing.
+- everything else is unchanged. The summaries and quizzes work exactly as before, with all their pictures and captions, because sound only ever adds to what is already on screen. A student with sound off misses nothing.
 
 The site also hides the Sound keys by itself in a browser that can't make sound.
 

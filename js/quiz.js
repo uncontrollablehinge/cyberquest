@@ -331,6 +331,7 @@ function submitAnswer(response) {
 
   // Lock the controls and mark the right (and wrong) answers with ✓ and ✗ as well as colour.
   type.reveal(question, optionsBox, response);
+  quizAnswerSound(isCorrect);
   state.results[state.currentIndex] = isCorrect;
   renderPips();
   progressPips.children[state.currentIndex].classList.add("just-answered"); // its pip flashes once
@@ -573,6 +574,7 @@ function showFinalScore(score, total) {
 
   if (score === 0 || prefersReducedMotion()) {
     onScreen.textContent = finalText;
+    quizResultsSound(score, total);
     return;
   }
 
@@ -584,8 +586,24 @@ function showFinalScore(score, total) {
     onScreen.textContent = "You scored " + shown + " out of " + total;
     if (shown === score) {
       clearInterval(state.countUpTimer);
+      quizResultsSound(score, total); // as the count-up lands (Try again clears the timer, and with it this)
     }
   }, step);
+}
+
+// Sound effects (js/sound.js; off until a student turns them on). They only copy what is on screen.
+// A ding or a soft bonk as an answer is marked, with its ✓ or ✗ (never before Check, so nothing gives an answer away).
+function quizAnswerSound(isCorrect) {
+  soundPlay(isCorrect ? "right" : "wrong");
+}
+
+// One closing sound when the final score is shown: a chord for a perfect score, a short sting for any other score,
+// and nothing for zero (never a "you lost" sound). Only while the results are still on screen.
+function quizResultsSound(score, total) {
+  if (score === 0 || document.getElementById("results-screen").hidden) {
+    return;
+  }
+  soundPlay(score === total ? "clear" : "end");
 }
 
 // "Try it hands-on" on the results screen: the labs that go with this challenge (its optional labs list of lab
