@@ -194,6 +194,16 @@ SUMMARIES.passwords = (function () {
         { at: 0.3, until: 4.4, text: "The meter says Strong! Would you pick it?" },
         { at: 4.4, until: 7.3, text: "Guessed in seconds: it follows a pattern." }
       ],
+      // When each sound plays (js/sound.js), in the opening's own seconds.
+      sounds: [
+        { at: 0.2, sound: "pop" }, // the 'Create a password' sign-up card pops in
+        { at: 0.5, sound: "typing" }, // 'Tigers2025!' starts typing into the field, one character every 0.14 s (typing steps 0.5-1.06)
+        { at: 1.2, sound: "typing" }, // the second half of 'Tigers2025!' types in (typing steps 1.2-1.9)
+        { at: 2.1, sound: "good" }, // the meter has filled green (segments 2.0-2.3) and 'Strong!' appears with the ticked A, 1, ! chips
+        { at: 3, sound: "whoosh" }, // the 'Guessing computer' panel slides up under the form (summary-move-in data-at 3, 0.4 s) and starts on 'tigers'
+        { at: 4.4, sound: "trap" }, // the trap springs: summaryShake(4.4) and summaryFlash('wrong', 4.4), right after 'Match found' (4.3)
+        { at: 4.5, sound: "scribble" } // a red line strikes through 'Strong!' (summary-draw data-at 4.5, 0.3 s) as the 'Guessed in seconds' tag pops
+      ],
       draw: opening
     },
     // At the end of chapter 2 (the passphrase half): two six-word phrases, only one of them random.
@@ -240,6 +250,66 @@ SUMMARIES.passwords = (function () {
       { at: 72.1, until: 76.1, text: "Skip the alert's link: open the site yourself and change the password." },
       { at: 76.1, until: 80.8, text: "Multi-factor authentication (MFA) adds a second kind of proof, like a phone code." },
       { at: 80.8, text: "Never share a code, even with someone who says they're from the company." }
+    ],
+
+    // When each sound plays (js/sound.js), in the summary's own seconds. The player adds the sounds for
+    // effects, the "Your turn" pause, the answer and the end card itself.
+    sounds: [
+      // 1. How passwords get guessed
+      { at: 2.2, sound: "tick" }, // the guess counter changes from 0 to '1,000'
+      { at: 3.2, sound: "tick" }, // the counter changes to '1,000,000'
+      { at: 4.2, sound: "tick" }, // the counter reaches '1,000,000,000+'
+      { at: 4.6, sound: "bad" }, // the red 'Stolen copy' list of scrambled passwords pops in
+      { at: 9.2, sound: "good" }, // the first goal card 'Far too long to reach' pops in (idea at 9.2)
+      { at: 11, sound: "good" }, // the second goal card 'Used nowhere else' pops in (idea at 11.0)
+      // 2. Go long with a passphrase
+      { at: 13, sound: "clue", step: 0 }, // chapter 2: the power bar appears and its first segment lights orange
+      { at: 17, sound: "bad" }, // 'under a second' appears in red beside 6 letters (row timeIn 17.0)
+      { at: 17.8, sound: "bad" }, // 'about a day and a half' appears in red beside 10 letters (row timeIn 17.8)
+      { at: 19.4, sound: "good" }, // 'about 2,000 years' appears in green beside 14 letters (row timeIn 19.4)
+      { at: 22.7, sound: "pop" }, // the die pops in
+      { at: 23, sound: "pop" }, // random word 'kettle' pops in
+      { at: 23.4, sound: "pop" }, // random word 'zebra' pops in
+      { at: 23.8, sound: "pop" }, // random word 'plum' pops in
+      { at: 24.2, sound: "pop" }, // random word 'anchor' pops in
+      { at: 24.6, sound: "pop" }, // random word 'fog' pops in
+      { at: 25, sound: "pop" }, // random word 'violin' pops in
+      { at: 25.9, sound: "good" }, // green 'Six or more random words' fades in
+      // 3. Skip predictable patterns
+      { at: 30.7, sound: "clue", step: 1 }, // chapter 3: the power bar's second segment lights
+      { at: 31.6, sound: "tick" }, // 'Tried first' list: 'Common passwords' (tried at 31.6)
+      { at: 32.2, sound: "tick" }, // 'Dictionary words' (tried at 32.2)
+      { at: 32.8, sound: "tick" }, // 'Names and teams' (tried at 32.8)
+      { at: 33.4, sound: "tick" }, // 'Years and dates' (tried at 33.4)
+      { at: 34, sound: "tick" }, // 'Keyboard runs: qwerty' (tried at 34.0)
+      { at: 34.6, sound: "typing" }, // 'falcon' appears, tagged 'a dictionary word' (dressUp at 34.6)
+      { at: 35.6, sound: "typing" }, // 'Falcon', capital first (dressUp at 35.6)
+      { at: 36.8, sound: "typing" }, // 'Falcon2025', year at the end (dressUp at 36.8)
+      { at: 38, sound: "typing" }, // 'Falcon2025!', ! at the end (dressUp at 38.0)
+      { at: 39.4, sound: "typing" }, // 'F@lc0n2025!', look-alike swaps (dressUp at 39.4)
+      // 4. One account, one password
+      { at: 46.1, sound: "clue", step: 2 }, // chapter 4: the power bar's third segment lights
+      { at: 46.5, sound: "bad" }, // the red 'Hacked site's leaked list' pops in
+      { at: 47.2, sound: "pop" }, // site card 'Your email' pops in, locked (site at 47.2)
+      { at: 47.5, sound: "pop" }, // site card 'Photo app' pops in (site at 47.5)
+      { at: 47.8, sound: "pop" }, // site card 'Online shop' pops in (site at 47.8)
+      { at: 50.6, sound: "packet" }, // three copies of the leaked pair fly to the three sites (summaryPacket summary-move data-at 50.6, 1.2 s)
+      { at: 54.3, sound: "lock" }, // all three sites' locks shut again in green (data-in 54.3), just before 'A different password each' (54.4)
+      { at: 59.7, sound: "tick" }, // the manager's 'Your email' row and its own password appear
+      { at: 60.3, sound: "tick" }, // the 'Photo app' row appears with a different password
+      { at: 60.9, sound: "tick" }, // the 'Online shop' row appears with a different password
+      { at: 63.9, sound: "good" }, // '✓ Filled' and the dots appear in the real mail.example box (loginBox 63.4 + 0.5)
+      { at: 65, sound: "bad" }, // '✗ Left empty' appears in the look-alike rnail.example box (loginBox 64.6 + 0.4)
+      // 5. Alerts and a second proof
+      { at: 67.4, sound: "clue", step: 3 }, // chapter 5: the power bar's fourth and last segment lights
+      { at: 67.8, sound: "arrive" }, // the 'Login alert' notification card with its bell pops in
+      { at: 72.6, sound: "check", step: 0 }, // step 1 'Open the site yourself' appears (step at 72.6)
+      { at: 73.5, sound: "check", step: 1 }, // step 2 'Change the password' appears (step at 73.5)
+      { at: 74.4, sound: "check", step: 2 }, // step 3 'Check recent logins' appears (step at 74.4)
+      { at: 77.4, sound: "swish" }, // the stolen key flies from 'Someone with your password' into the login box
+      { at: 78.5, sound: "click" }, // the password row takes the key: its green ✓ appears
+      { at: 79.3, sound: "stop" }, // the 'Something you have' row gets a red ✗ and outline: no second proof
+      { at: 81.9, sound: "stop" } // red 'Never share a code' appears under 'Tell me your code?'
     ],
 
     draw: function (svg) {

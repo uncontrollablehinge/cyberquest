@@ -236,6 +236,16 @@ SUMMARIES.mfa = (function () {
         { at: 0.3, until: 4.0, text: "Your game password leaked. Would it alone keep a stranger out?" },
         { at: 4.0, until: 7.8, text: "With a password alone, they're in. A second lock stops that." }
       ],
+      // When each sound plays (js/sound.js), in the opening's own seconds.
+      sounds: [
+        { at: 0.2, sound: "pop" }, // the Novaplay login window pops in
+        { at: 2, sound: "typing" }, // first two password dots pop into the box (dots(0, 2.0)), typed by someone unseen
+        { at: 2.4, sound: "typing" }, // next two dots (dots(1, 2.4))
+        { at: 2.8, sound: "typing" }, // next two dots (dots(2, 2.8))
+        { at: 3.2, sound: "typing" }, // last two dots (dots(3, 3.2)): the leaked password is in
+        { at: 3.6, sound: "click" }, // press ring pops round the orange Log in key
+        { at: 4, sound: "trap" } // it works: 'Welcome back, sky_runner!' pops, the stranger pops in beside the window, summaryShake(4.0) and summaryFlash('wrong', 4.0)
+      ],
       draw: opening
     },
     // After the kinds of proof in chapter 2, a new pair (not one from the quiz): a password, then a PIN.
@@ -281,6 +291,64 @@ SUMMARIES.mfa = (function () {
       { at: 73.8, until: 78.2, text: "Phones get lost or broken, and your second lock can go with them." },
       { at: 78.2, until: 82.6, text: "Backup codes are one-time codes that can each stand in for your phone." },
       { at: 82.6, text: "Keep them safe like passwords, somewhere you can reach without your phone." }
+    ],
+
+    // When each sound plays (js/sound.js), in the summary's own seconds. The player adds the sounds for
+    // effects, the "Your turn" pause, the answer and the end card itself.
+    sounds: [
+      // 1. Why isn't a password enough?
+      { at: 1.2, sound: "pop" }, // 'Your password' key chip pops in
+      { at: 4.8, sound: "flag" }, // red-edged 'Hacked site' card pops in
+      { at: 5.8, sound: "flag" }, // red-edged 'Fake login page' card pops in
+      { at: 6.8, sound: "flag" }, // red-edged 'Reused password' card pops in
+      { at: 9.2, sound: "swish" }, // the thief's pink key copy slides into the door's only lock
+      { at: 11.6, sound: "lock" }, // the green second lock pops onto the door (lock(220, ..., 11.6))
+      { at: 13, sound: "good" }, // green ring fades in round the second lock: it holds (ring(220, ..., 13))
+      { at: 13.2, sound: "stop" }, // '✗ Stuck' fades in under the thief
+      { at: 15.4, sound: "pop" }, // 'Multi-factor authentication (MFA)' name fades in
+      // 2. Two different kinds of proof
+      { at: 21.6, sound: "good" }, // '✓ Two different kinds' appears under the Password + Your phone chips
+      { at: 23, sound: "clue", step: 0 }, // orange outline lights the 'Something you know' card (highlight at 23)
+      { at: 24, sound: "clue", step: 1 }, // orange outline lights the 'Something you have' card (highlight at 24)
+      { at: 25, sound: "clue", step: 2 }, // orange outline lights the 'Something you are' card (highlight at 25)
+      { at: 27, sound: "bad" }, // '✗ Same kind' appears under Password + Second password
+      { at: 32, sound: "click" }, // the email settings' 2-step verification switch knob slides across
+      { at: 32.5, sound: "good" }, // the switch turns green and 'On' fades in (fill 32.3, 'On' data-in 32.5)
+      // 3. Keep the second lock shut
+      { at: 35.6, sound: "arrive" }, // the Orbitly sign-in alert appears on the phone
+      { at: 36.6, sound: "good" }, // '✓ Act on it' advice fades in (advice data-in 36.6)
+      { at: 39.8, sound: "scribble" }, // a red line strikes through 'Tap here to fix' (stroke data-at 39.8, dur 0.4), just after '✗ Not a link in the alert' at 39.6
+      { at: 40.6, sound: "good" }, // '✓ Open the real app yourself' fades in (advice data-in 40.6)
+      { at: 44.5, sound: "arrive" }, // the second 'Was this you?' prompt pops onto the pile (prompt(1, 44.5)); the first, at 43.9, sits under the automatic zoom whoosh at 43.6
+      { at: 45.1, sound: "arrive" }, // the third prompt pops onto the pile (prompt(2, 45.1))
+      { at: 45.7, sound: "arrive" }, // the fourth prompt pops onto the pile (prompt(3, 45.7))
+      { at: 46.4, sound: "reveal" }, // the trick is named: 'MFA fatigue' fades in in pink (advice data-in 46.4), after '4 prompts in a row' at 46.2
+      { at: 48, sound: "click" }, // a green press ring appears round the Deny key (rect data-in 48)
+      { at: 48.4, sound: "good" }, // '✓ Didn't start it? Deny it.' fades in (advice data-in 48.4)
+      { at: 52.2, sound: "arrive" }, // the 'Orbitly: your code 730 158' message pops onto the phone
+      { at: 52.8, sound: "flag" }, // the pink 'Hi, it's support! What's that code?' bubble pops in
+      { at: 53.4, sound: "stop" }, // '✗ Never share a code' fades in (advice data-in 53.4)
+      { at: 54.4, sound: "good" }, // '✓ Only you should type it' fades in (advice data-in 54.4)
+      // 4. The strongest locks
+      { at: 57, sound: "swish" }, // the 'Code: 104662' text pill slides from the phone company to your phone (textCode move data-at 57, dur 0.9)
+      { at: 58.6, sound: "whoosh" }, // the 'Your number' SIM pill slides across to the scammer's phone (summary-move data-at 58.6, dur 1); the SIM swap attack sounds automatically at 59.4
+      { at: 60.1, sound: "swish" }, // the next text code now slides to the scammer's phone (textCode move data-at 60.1)
+      { at: 61.2, sound: "pop" }, // the green 'Authenticator app 264 087' card pops in
+      { at: 62.2, sound: "good" }, // '✓ Nothing to redirect' fades in
+      { at: 65.8, sound: "swish" }, // the typed code '730 158' slides to the fake site orb1tly.example
+      { at: 67, sound: "swish" }, // the fake site passes the code on, sliding it to the real site (summary-move data-at 67, dur 0.8); the attack sounds automatically at 67.8
+      { at: 69.5, sound: "swish" }, // the passkey chip slides toward the fake site (passkey move data-at 69.5, dur 0.6)
+      { at: 70.2, sound: "stop" }, // 'Gets nothing' appears under the fake site
+      { at: 71, sound: "swish" }, // a passkey chip slides to the real site (passkey move data-at 71, dur 0.6)
+      { at: 71.8, sound: "good" }, // 'Has public half' and '✓ Only works on the real site' fade in
+      // 5. Plan for a lost phone
+      { at: 74.2, sound: "lock" }, // the phone lock pops onto the door as the second lock (lock(220, ..., 74.2))
+      { at: 75.4, sound: "crack" }, // a red crack draws across the phone (stroke data-at 75.4, dur 0.4), then 'Lost or broken' at 75.8
+      { at: 76.8, sound: "stop" }, // '✗ Locked out' fades in (data-in 76.8), with the pink ring on the second lock from 76.4
+      { at: 78.4, sound: "pop" }, // the 'Backup codes' sheet fades in
+      { at: 79.4, sound: "swish" }, // backup code '4821 7730' slides from the sheet to the second lock (summary-move data-at 79.4, dur 1); the lock opens at 80.5 under the automatic all-clear at 80.8
+      { at: 82.8, sound: "pop" }, // 'Printed, kept at home' fades in
+      { at: 83.4, sound: "good" } // 'Treat it like a password' fades in
     ],
 
     draw: function (svg) {

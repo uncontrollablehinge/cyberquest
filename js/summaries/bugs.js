@@ -222,6 +222,16 @@ SUMMARIES.bugs = (function () {
         { at: 0.3, until: 3.7, text: "Your game's browser sends the score. Would you trust it?" },
         { at: 3.7, until: 7.3, text: "A player edited it first, and leapt to the top." }
       ],
+      // When each sound plays (js/sound.js), in the opening's own seconds.
+      sounds: [
+        { at: 0.2, sound: "pop" }, // the Browser and 'Top scores (server)' cards pop in
+        { at: 1.3, sound: "whoosh" }, // the score slip gets its accent outline (summary-pop 1.3) and the camera pushes in (summaryZoom at 1.3)
+        { at: 1.8, sound: "scribble" }, // the '12' is struck through in red
+        { at: 2.3, sound: "tick" }, // 'score=999999' replaces 'score=12' in amber (data-out/data-in 2.3)
+        { at: 3.4, sound: "packet" }, // the amber packet slides along the dashed line to the server (summaryPacket summary-move data-at 3.4)
+        { at: 4, sound: "trap" }, // red flash and the leaderboard shakes; 'zed_x 999999' pops in on top and the rows slide down (summaryFlash/summaryShake 4, data-in/data-at 4)
+        { at: 5, sound: "good" } // green pill 'Fix: the server keeps score' pops
+      ],
       draw: opening
     },
     // After the secrets half of chapter 2, a new deleted key (not one from the quiz): is deleting it enough?
@@ -273,6 +283,64 @@ SUMMARIES.bugs = (function () {
       { at: 75.5, until: 81, text: "A second reader asks: what could someone do with this?" },
       { at: 81, until: 85, text: "Automatic tools scan every change for secrets and risky patterns." },
       { at: 85, text: "People and tools together catch bugs before attackers do." }
+    ],
+
+    // When each sound plays (js/sound.js), in the summary's own seconds. The player adds the sounds for
+    // effects, the "Your turn" pause, the answer and the end card itself.
+    sounds: [
+      // 1. Small slips in code
+      { at: 1, sound: "tick" }, // code line 'login(user, password)' appears
+      { at: 2.2, sound: "tick" }, // "log('done')" appears
+      { at: 4.8, sound: "bad" }, // the red bug pops onto the highlighted saveFile line
+      { at: 5.6, sound: "reveal" }, // 'A vulnerability' fades in under the code
+      { at: 9, sound: "pop" }, // tag 'Keep secrets secret' pops (tag at 9.0)
+      { at: 10.5, sound: "pop" }, // tag 'Review every change' pops (tag at 10.5)
+      // 2. Keep secrets secret
+      { at: 12.5, sound: "clue", step: 0 }, // first chapter dot lights as chapter 2 begins (dot data-in 12.5)
+      { at: 17, sound: "swish" }, // a copy carrying the key slides out to 'Teammate' (copy summary-move-in data-at 17.0)
+      { at: 17.6, sound: "swish" }, // a copy slides out to 'Website'
+      { at: 18.5, sound: "bad" }, // 'Every copy has the key' fades in red
+      { at: 21.4, sound: "scribble" }, // the key is struck out in red (summary-draw data-at 21.4) as 'Leaked: change the key' appears (21.2)
+      { at: 25.2, sound: "tick" }, // the code line changes to mapKey=settings.get('MAP_KEY')
+      { at: 26.2, sound: "swish" }, // green arrow draws from the code to the settings
+      { at: 26.8, sound: "good" }, // the new key pops inside Protected settings
+      { at: 30.3, sound: "swish" }, // a copy of the log slides out to 'Backup'
+      { at: 30.9, sound: "swish" }, // a copy slides out to 'Support team'
+      { at: 31.9, sound: "scribble" }, // the 'pw=Pancake7' log line is struck out
+      { at: 32.2, sound: "bad" }, // red ✗ beside the password line
+      { at: 32.4, sound: "good" }, // 'Log events, not secrets' fades in green
+      // 3. The server decides
+      { at: 34, sound: "clue", step: 1 }, // second chapter dot lights (dot data-in 34)
+      { at: 35.9, sound: "tick" }, // 'typed text' turns amber: it can be changed (sentRow data-in 35.9)
+      { at: 36.8, sound: "tick" }, // 'cookies' turns amber (36.8)
+      { at: 39, sound: "packet" }, // the first request packet travels to the server (summaryPacket data-at 39.0)
+      { at: 40.3, sound: "good" }, // 'Checked ✓' fades in under the server
+      { at: 44, sound: "packet" }, // the second request (report/43) travels to the server
+      { at: 45.9, sound: "bad" }, // 'Allowed? ✗' fades in red
+      { at: 48.7, sound: "click" }, // the Log out button is pressed: its accent outline shows
+      { at: 49, sound: "packet" }, // the log-out request travels to the server
+      { at: 50.2, sound: "scribble" }, // 'Ticket 8f3a…' is crossed off in red
+      { at: 50.5, sound: "good" }, // 'Crossed off ✓' fades in
+      // 4. Random codes, careful uploads
+      { at: 52.5, sound: "clue", step: 2 }, // third chapter dot lights (dot data-in 52.5)
+      { at: 57, sound: "pop" }, // the 'Cryptographically secure' generator pops (pop 57.0)
+      { at: 58.4, sound: "good" }, // 'No pattern ✓' fades in (verdict 58.4)
+      { at: 59.2, sound: "pop" }, // chip 'At least 6 digits' pops (chip 59.2)
+      { at: 60.4, sound: "pop" }, // chip 'Stops after wrong tries' pops (chip 60.4)
+      { at: 61.7, sound: "whoosh" }, // the holiday.png upload slides in
+      { at: 62.4, sound: "unsure" }, // 'Name picked by the sender' fades in
+      { at: 66.6, sound: "pop" }, // the 'Safer uploads' checklist pops
+      { at: 67, sound: "check", step: 0 }, // tick 'Look at what's really inside' (tick 67.0)
+      { at: 67.6, sound: "check", step: 1 }, // tick 'Give it a new random name' (tick 67.6)
+      { at: 68.2, sound: "check", step: 2 }, // tick 'Limit its size' (tick 68.2)
+      { at: 68.8, sound: "check", step: 3 }, // tick 'Store it where it can't run' (tick 68.8)
+      // 5. Review every change
+      { at: 71, sound: "clue", step: 3 }, // fourth chapter dot lights (dot data-in 71)
+      { at: 76, sound: "pop" }, // the magnifier pops onto the change
+      { at: 77, sound: "bad" }, // line 1 'getReport(id)' is highlighted red
+      { at: 82.1, sound: "whoosh" }, // the scan bar sweeps down the change
+      { at: 83.6, sound: "flag" }, // line 3 "key = 'xyz-made-up'" is highlighted red
+      { at: 83.8, sound: "bad" } // 'Secret found: line 3' fades in
     ],
 
     draw: function (svg) {

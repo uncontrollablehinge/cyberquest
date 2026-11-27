@@ -109,6 +109,15 @@ SUMMARIES.phish = (function () {
         { at: 0.3, until: 3.4, text: "Locked out? Would you click to unlock it?" },
         { at: 3.4, until: 6.8, text: "Don't! It's a trap called phishing." }
       ],
+      // When each sound plays (js/sound.js), in the opening's own seconds.
+      sounds: [
+        { at: 0.2, sound: "arrive" }, // the locked-account email card pops in
+        { at: 0.9, sound: "pop" }, // heading 'Would you click this?' pops
+        { at: 1.3, sound: "whoosh" }, // the opening's own camera push starts (summaryZoom at 1.3, 1.8 s) as the pointer drifts to the button
+        { at: 3.1, sound: "click" }, // the ring round 'Unlock now' pops: the click
+        { at: 3.3, sound: "trap" }, // the trap springs: red flash and shake (summaryFlash / summaryShake at 3.3)
+        { at: 3.4, sound: "stamp" } // stamp 'TRAP! Phishing' pops (summaryStamp at 3.4)
+      ],
       draw: opening
     },
     // After the link half of chapter 4, a new address (not one from the quiz) to read from the right.
@@ -153,6 +162,66 @@ SUMMARIES.phish = (function () {
       { at: 76.8, until: 81.5, text: "A file you didn't expect, even from a friend? Check with them another way." },
       { at: 81.5, until: 85.3, text: "Six clues to check: sender, rush, secrets, links, attachments and greeting." },
       { at: 85.3, text: "When something feels off, slow down and check another way." }
+    ],
+
+    // When each sound plays (js/sound.js), in the summary's own seconds. The player adds the sounds for
+    // effects, the "Your turn" pause, the answer and the end card itself.
+    sounds: [
+      // 1. What is phishing?
+      { at: 1.8, sound: "swish" }, // bait envelope 1 of 6 flies from the scammer to a person (envelope summary-move data-at 1.8)
+      { at: 2.6, sound: "swish" }, // bait envelope 5 of 6 flies from the scammer to a person (envelope summary-move data-at 2.6)
+      { at: 4.8, sound: "arrive" }, // one email card pops in, dressed up as someone you trust
+      { at: 6.4, sound: "tick" }, // From: changes to 'Your bank'
+      { at: 7.5, sound: "tick" }, // From: changes to 'Your game'
+      { at: 8.6, sound: "tick" }, // From: changes to 'Your school'
+      { at: 9.6, sound: "pop" }, // 'No break-in / It tricks you' lock badge fades in
+      { at: 11.6, sound: "swish" }, // the magnifier slides in
+      // 2. Who is it really from?
+      { at: 13.8, sound: "clue", step: 0 }, // the six clue rings appear and dot 1 lights (dots data-in 13.8)
+      { at: 14.6, sound: "scribble" }, // pink underline draws under the sender name
+      { at: 16, sound: "scribble" }, // orange underline draws under the address after the @
+      { at: 18.8, sound: "good" }, // ✓ orders@brightmart.example, the real shop
+      { at: 19.8, sound: "bad" }, // ✗ look-alike with a number for a letter
+      { at: 20.8, sound: "bad" }, // ✗ look-alike with extra words added
+      { at: 22.9, sound: "unsure" }, // the real shop's ✓ becomes an amber ?
+      { at: 27.2, sound: "clue", step: 1 }, // clue dot 2 lights: generic greeting (dots data-in 27.2)
+      { at: 27.8, sound: "scribble" }, // pink underline draws under 'Dear Customer,'
+      { at: 28, sound: "pop" }, // copy 1 of 5 of the same email pops
+      { at: 28.48, sound: "pop" }, // copy 5 of 5 of the same email pops
+      // 3. Rushed, then asked for secrets
+      { at: 31.4, sound: "clue", step: 2 }, // clue dot 3 lights: urgency (dots data-in 31.4)
+      { at: 31.6, sound: "arrive" }, // threat banner 'Reply within 1 hour or lose your account!' fades in
+      { at: 32.2, sound: "clock" }, // countdown shows 59:59
+      { at: 33.3, sound: "clock" }, // countdown 59:58
+      { at: 34.4, sound: "clock" }, // countdown 59:57
+      { at: 35.5, sound: "clock" }, // countdown 59:56
+      { at: 36.4, sound: "stop" }, // STOP sign pops
+      { at: 37.6, sound: "good" }, // chip 'Open the app yourself'
+      { at: 38.2, sound: "good" }, // chip 'Ask someone you trust'
+      { at: 40.7, sound: "clue", step: 3 }, // clue dot 4 lights: asks for secrets (dots data-in 40.7)
+      { at: 41.6, sound: "flag" }, // flag pops beside the Password field
+      { at: 45.7, sound: "flag" }, // flag beside Date of birth
+      { at: 46.2, sound: "flag" }, // flag beside Home address
+      { at: 46.7, sound: "flag" }, // flag beside Card number
+      { at: 47.2, sound: "flag" }, // flag beside Code sent to your phone
+      { at: 51.9, sound: "click" }, // Send button turns into 'Don't send'
+      // 4. Links and attachments
+      { at: 54.2, sound: "clue", step: 4 }, // clue dot 5 lights: suspicious link (dots data-in 54.2)
+      { at: 54.5, sound: "pop" }, // 'Track my order' link pops
+      { at: 63.5, sound: "pop" }, // the last two parts, deals.example (the scam site), are boxed
+      { at: 65, sound: "reveal" }, // 'really goes to deals.example' verdict fades in
+      { at: 67.8, sound: "clue", step: 5 }, // clue dot 6 lights: unexpected attachment (dots data-in 67.8)
+      { at: 68, sound: "pop" }, // the attachment card appears, class-photos.jpg
+      { at: 70.3, sound: "attack" }, // a red '!' pops on 'Your device' (data-in 70.3); not in effects.attacks, so cued here
+      { at: 73.4, sound: "reveal" }, // the file name's hidden ending shows: .exe
+      { at: 77, sound: "pop" }, // Friend asks 'Did you send this?'
+      // 5. Six clues to check
+      { at: 82, sound: "check", step: 0 }, // checklist cell 'Lookalike sender' pops (cell data-in 82)
+      { at: 82.5, sound: "check", step: 1 }, // checklist cell 'Urgency or threats' pops (cell data-in 82.5)
+      { at: 83, sound: "check", step: 2 }, // checklist cell 'Asks for secrets' pops (cell data-in 83)
+      { at: 83.5, sound: "check", step: 3 }, // checklist cell 'Suspicious link' pops (cell data-in 83.5)
+      { at: 84, sound: "check", step: 4 }, // checklist cell 'Unexpected attachment' pops (cell data-in 84)
+      { at: 84.5, sound: "check", step: 5 } // checklist cell 'Generic greeting' pops (cell data-in 84.5)
     ],
 
     draw: function (svg) {

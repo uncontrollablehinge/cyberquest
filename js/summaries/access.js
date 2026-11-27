@@ -148,6 +148,16 @@ SUMMARIES.access = (function () {
         { at: 0.3, until: 4.2, text: "A class chat. Would you make all 30 people admins?" },
         { at: 4.2, until: 7.8, text: "Then one mistake, or one hacked account, can remove everyone." }
       ],
+      // When each sound plays (js/sound.js), in the opening's own seconds.
+      sounds: [
+        { at: 0.2, sound: "pop" }, // the Class 8B chat settings panel pops in
+        { at: 1.8, sound: "whoosh" }, // the opening's camera pushes in on the switch (summaryZoom at 1.8 for 1.2 s, drawn in the opening, not in effects)
+        { at: 2.6, sound: "click" }, // the 'Everyone is admin' switch flips on: green fill fades in and the knob slides
+        { at: 2.9, sound: "pop" }, // the first orange 'Admin' badge pops onto the first member
+        { at: 3.5, sound: "pop" }, // the last of the five 'Admin' badges pops in
+        { at: 4.2, sound: "trap" }, // the trap: 'ace_99 removed 29 members' pops in with the opening's red flash and shake (summaryShake / summaryFlash at 4.2)
+        { at: 4.6, sound: "reveal" } // the pink tag 'Anyone could do anything' pops in under the panel (data-in 4.6), as the last members fade to outlines
+      ],
       draw: opening
     },
     // After the roles part of chapter 4, a new place and person (not from the quiz) changing job.
@@ -203,6 +213,65 @@ SUMMARIES.access = (function () {
       { at: 81.4, until: 84.9, text: "Defenders assume some account will be taken over one day." },
       { at: 84.9, until: 89.6, text: "The blast radius is how far the damage spreads: keep each account's reach small." },
       { at: 89.6, text: "Like a ship's watertight sections: one leak floods one section, not the whole ship." }
+    ],
+
+    // When each sound plays (js/sound.js), in the summary's own seconds. The player adds the sounds for
+    // effects, the "Your turn" pause, the answer and the end card itself.
+    sounds: [
+      // 1. What is least privilege?
+      { at: 1, sound: "pop" }, // the hotel key card pops into the corridor
+      { at: 3.8, sound: "swish" }, // the key card starts sliding along the corridor
+      { at: 4.3, sound: "unlock" }, // Your room's open lock pops in as the card passes (popIcon lock-open at 4.3)
+      { at: 4.5, sound: "unlock" }, // the Gym's open lock pops in (popIcon lock-open at 4.5)
+      { at: 5.6, sound: "lock" }, // Room 12 and Room 15 stay locked: their grey locks pop in (popIcon lock at 5.6)
+      { at: 6.9, sound: "lock" }, // Room 14 and Staff only stay locked: their grey locks pop in (popIcon lock at 6.9)
+      { at: 7.8, sound: "pop" }, // someone who finds the dropped card fades in in the corridor (pink person, data-in 7.8)
+      { at: 11.1, sound: "pop" }, // the Permissions panel fades in (summaryPlace data-in 11.1)
+      { at: 14.1, sound: "tick" }, // the heading changes to 'Least privilege'
+      { at: 14.6, sound: "good" }, // '✓ Mistakes do less harm' fades in
+      { at: 15.2, sound: "good" }, // '✓ Attackers do less harm' fades in
+      // 2. Just enough, no more
+      { at: 18.6, sound: "pop" }, // the meter's orange pointer pops in over Too much
+      { at: 19.6, sound: "bad" }, // 'More that could go wrong' fades in under Too much
+      { at: 22.9, sound: "swish" }, // the pointer slides to Too little
+      { at: 23.6, sound: "bad" }, // 'Workarounds, like borrowed logins' fades in
+      { at: 25.2, sound: "swish" }, // the pointer slides back to Just enough
+      { at: 25.9, sound: "good" }, // 'Not everything, and not nothing' fades in in green
+      { at: 27.6, sound: "arrive" }, // the 'Bus timetable app asks for:' permission request panel fades in (summaryPlace data-in 27.6)
+      { at: 31.3, sound: "tick" }, // the main-job test's '?' pops onto Notifications
+      { at: 31.6, sound: "tick" }, // the '?' pops onto Contacts
+      { at: 31.9, sound: "tick" }, // the '?' pops onto Microphone
+      { at: 36, sound: "good" }, // Location's answer 'While in use' fades in in green
+      { at: 36.4, sound: "click" }, // the Contacts switch flips off: green fades and the knob slides left (switchRow off 36.4)
+      { at: 36.9, sound: "click" }, // the Microphone switch flips off (switchRow off 36.9)
+      // 3. Standard or admin?
+      { at: 40, sound: "pop" }, // the Standard account panel fades in
+      { at: 40.4, sound: "pop" }, // the Admin account panel fades in
+      { at: 45, sound: "swish" }, // the same harmful program (pink bug) slides into both accounts
+      { at: 48.2, sound: "good" }, // '✓ Protection usually stays on' fades in on the standard account
+      // 4. Roles and logins
+      { at: 55.2, sound: "pop" }, // the Member role card fades in (role at 55.2)
+      { at: 55.4, sound: "pop" }, // the Coach role card fades in (role at 55.4)
+      { at: 55.6, sound: "pop" }, // the Desk role card fades in (role at 55.6)
+      { at: 55.8, sound: "pop" }, // the Manager role card fades in (role at 55.8)
+      { at: 56.4, sound: "click" }, // Kai's highlight lands on the Coach card
+      { at: 60, sound: "good" }, // Kai's role changes: the highlight moves to Desk and the chip's word changes to 'Desk'
+      { at: 63, sound: "pop" }, // the 'Cancel' request pops in on the page
+      { at: 63.4, sound: "swish" }, // the Cancel request slides from the page to the server
+      { at: 64.8, sound: "bad" }, // the request gets a red outline at the server
+      { at: 65, sound: "stop" }, // '✗ Not allowed' fades in under the server: the request is blocked
+      { at: 67.7, sound: "unsure" }, // the club log appears with 'staff cancelled a booking' and 'Shared login: who was it?'
+      { at: 70.4, sound: "good" }, // the log line changes to 'kai cancelled a booking' with 'Own login: it was Kai'
+      // 5. Old access and blast radius
+      { at: 74, sound: "scribble" }, // the account's orange line of access draws down to Bookings (reach data-at 74)
+      { at: 74.8, sound: "scribble" }, // a pink line of old access draws to Payments (reach data-at 74.8)
+      { at: 75.4, sound: "bad" }, // 'Old access piling up' fades in
+      { at: 75.6, sound: "scribble" }, // a second pink line of old access draws to Prices (reach data-at 75.6)
+      { at: 77.6, sound: "swish" }, // the two pink old-access lines fade away (group data-out 77.6)
+      { at: 77.9, sound: "good" }, // 'Old access removed' fades in in green
+      { at: 89.8, sound: "bad" }, // the leak floods Bookings: red fill fades in and the water line draws
+      { at: 91.1, sound: "good" }, // the last dry section, Prices, gets its ✓
+      { at: 91.3, sound: "reveal" } // 'Blast radius: one section' fades in under the ship
     ],
 
     draw: function (svg) {
