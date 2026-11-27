@@ -332,6 +332,7 @@ The lab is a network map (`div.firewall-lab`):
 - Whole-test results carry `.firewall-after`: the goal marks, the mission summary, each rule's badge from `firewallRuleReport` and the no-match badge on the default line.
   - `.firewall-after` is `display: none` while `.firewall-running` (so nothing jumps apart), and is shown with a short fade when the run ends or on Skip.
 - Skip (`.firewall-skip` on the root) and reduced motion (no run) leave the end.
+- Reduced motion switched on **during** a run would stop every animation, so the `finished` card's `animationend` (which ends the run) would never fire and the results would stay hidden. A `matchMedia("(prefers-reduced-motion: reduce)")` `change` listener (`endRunIfStill`) ends the run as Skip does (`endRun()`: `firewall-skip` on, `firewall-running` off, Skip hidden, focus to Test only if it was on Skip, `playMission()`). It removes itself once the lab has been rebuilt (`lab.isConnected` is false).
 - Glows and marks never take the pointer, and `clearResults()` removes everything.
 
 ### The output table
@@ -350,7 +351,5 @@ Story 97 (in `requirements/`, local, not in the repository). Off until a student
 - **Keep silent:** the Shift app, Base64, "Try all 25", tab switches, the café's settings and prediction ticks, the inspector's lens, every keystroke and slider step.
 
 ## Known follow-up
-
-- **Firewall, reduced motion switched on during a run:** the run's animations stop, so `finished`'s `animationend` never fires, `firewall-running` stays on and the results stay hidden (and the mission sound doesn't play). Existing, out of scope for story 97; a `matchMedia` `change` listener doing what Skip does would fix it.
 
 The labs' own labels and badges (`.address-name`, `.verdict-label`, `.wifi-mark`, `.wifi-stop-site`, `.firewall-badge`, `.firewall-table th`) are still 12–13px and should be raised to at least 14px when a lab is next changed (see the 14px rule in [look-and-motion.md](./look-and-motion.md)).
