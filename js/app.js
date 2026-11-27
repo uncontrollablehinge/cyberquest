@@ -488,8 +488,8 @@ function setUpMotionButton() {
   });
 }
 
-// The banner's Sound key turns the summaries' sound effects on or off (js/sound.js), the same choice as the key
-// beside each summary's Play. It starts off, nothing is saved, and it stays hidden when the site owner has switched
+// The banner's Sound key ("Sound effects") turns the site's sound effects on or off (js/sound.js): the summaries
+// and the quizzes. It is the same choice as the key beside each summary's Play. It starts off, nothing is saved, and it stays hidden when the site owner has switched
 // sound off (SOUND_ENABLED) or the browser can't make sound.
 function setUpSoundButton() {
   if (soundAvailable()) {

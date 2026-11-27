@@ -211,6 +211,13 @@ The start screen is `div#start-panel.question-panel.start-panel` (after the back
 - A challenge without labs, and the Sentinel Gauntlet, show no box.
 - Which challenges point to which labs is listed in [labs.md](./labs.md).
 
+### Sound effects in quizzes
+
+Story 96 (in `requirements/`, local, not in the repository). Off until a student turns sound on; the shared rules are in [summaries.md](./summaries.md), "Sound effects".
+- **Answers:** `submitAnswer` calls `quizAnswerSound(isCorrect)` right after `type.reveal(...)`: `right` (a ding) or `wrong` (a soft bonk), once per question, for every question type and the Gauntlet. Nothing plays before Check (ticking, ordering, sorting, switches, hotspots) or for Next.
+- **Results:** `showFinalScore` calls `quizResultsSound(score, total)` as the count-up lands (inside its timer, so `startQuiz`'s `clearInterval` cancels it on Try again), or at once with no count-up (score 0 or reduced motion). It plays `clear` for a perfect score, `end` for any other score above 0, and nothing at 0 (never a "you lost" sound), and only while `#results-screen` is showing.
+- Both read only results, so `quiz.js` still never names a challenge.
+
 ## Primers
 
 Challenges can carry a **primer**, an optional reading page about the topic.

@@ -44,7 +44,7 @@
 
 ### Sound
 
-- **What:** the animated summaries can play short sound effects, made in code with the browser's Web Audio feature (there are no sound files). Sound is **off** until a student turns it on with a Sound key, the choice is never saved, and sound never plays while Pause motion is on. Under reduced motion a summary's own Sound key is hidden, because summaries show stills only. The site owner can remove sound completely with `SOUND_ENABLED` in [`js/sound.js`](../../js/sound.js) (see [site owners](./site-owners.md)).
+- **What:** the site can play short sound effects (in the animated summaries and the quizzes), made in code with the browser's Web Audio feature (there are no sound files). Sound is **off** until a student turns it on with the "Sound effects" key, the choice is never saved, and sound never plays while Pause motion is on ("still and quiet"). Reduced motion doesn't turn sound off, because sound isn't movement: the key still shows, though the summaries (stills only there) stay silent and their own Sound key is hidden. The site owner can remove sound completely with `SOUND_ENABLED` in [`js/sound.js`](../../js/sound.js) (see [site owners](./site-owners.md)).
 - **Why:** sudden sound in a classroom is unwelcome, and deaf students must miss nothing.
 - **Keep:** a sound only adds to something already in the picture or the captions. It is never the only way something is told.
 

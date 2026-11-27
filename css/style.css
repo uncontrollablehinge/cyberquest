@@ -410,7 +410,7 @@ header::after {
   display: none;
 }
 
-/* Its name is "Sound for summaries"; only "Sound" shows. */
+/* Its name is "Sound effects"; only "Sound" shows. */
 .sound-more {
   position: absolute;
   width: 1px;
@@ -495,7 +495,7 @@ header::after {
     margin-left: 4px;
   }
 
-  /* The Sound key shows just its speaker (its name is still "Sound for summaries"). */
+  /* The Sound key shows just its speaker (its name is still "Sound effects"). */
   .sound-button {
     min-width: 36px;
     justify-content: center;
@@ -8253,9 +8253,9 @@ button.option.chosen:disabled {
     transition: none !important;
   }
 
-  /* Nothing moves, so there is nothing to pause, and the summaries never play, so they never make a sound. */
-  .motion-button,
-  .sound-button {
+  /* Nothing moves, so there is nothing to pause. The Sound key stays: reduced motion is about movement, and the
+     quizzes still sound (the summaries never play here, so they never do). */
+  .motion-button {
     display: none;
   }
 
