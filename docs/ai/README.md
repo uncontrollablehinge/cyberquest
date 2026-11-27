@@ -24,7 +24,7 @@ These pages are the project's detailed working notes for AI coding assistants: e
 The maintainer's computer has more than a clone does. If you work in a clone, these don't exist:
 
 - `requirements/` (user stories) and `spdd/` (analyses, REASONS canvases, summary storyboards, and `spdd/tools/check-summary.py`, the summary checker);
-- `samples/` (approved mockups);
+- `samples/` (approved mockups, made before a feature is built and removed once it is; it may not exist at all);
 - `.claude/` (slash commands for the SPDD workflow, preview server config);
 - `CLAUDE.md` (a short pointer that loads `AGENTS.md`, this page and `rules.md`).
 

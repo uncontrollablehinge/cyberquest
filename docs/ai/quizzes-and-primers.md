@@ -347,4 +347,4 @@ Pretend addresses are explained where students meet them.
 - Evidence lines, "spot the line" lines and primer examples mark endings.
 - The inspector's sixth example, "A real .com address", is `https://www.example.com/help`: `example.com` is reserved for teaching, it is the one real `.com` address on the site, and its answer adds a footnote saying so.
 - The summaries' pictures are left alone; the transcript note and the primer callout cover them.
-- The approved mockup is in `samples/tld-note/` (local, not in the repository).
+- It was built from an approved mockup (`samples/tld-note/`, since removed).
