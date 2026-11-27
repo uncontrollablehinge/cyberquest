@@ -1,4 +1,5 @@
-# Only the files the site needs (index.html, the icons, css/, js/, fonts/) are published.
+# Only the files the site needs (index.html, the icons, robots.txt, css/, js/, fonts/) are published. docs/, README.md
+# and AGENTS.md are in the repository but kept off the website by _config.yml.
 # Everything below is local development material and stays out of the repo.
 
 # SPDD design files: stories, analyses and REASONS canvases

@@ -1,0 +1,342 @@
+# Labs
+
+## What this page covers
+
+This page holds the detailed notes on CyberQuest's labs: the lab format and how a lab is added, how lab cards (with their "Goes with" line) are drawn on the front page, the lab screen and its panel, and then one section for each of the five labs (the Password Strength Lab, the Web Address Inspector, the Secret Code Playground, What Can the Café Wi-Fi See? and the Firewall Rule Builder). Read [rules.md](./rules.md) first. Related pages: [architecture.md](./architecture.md) (screens, routing, script order), [quizzes-and-primers.md](./quizzes-and-primers.md) (challenges, the `labs` field and the results screen's "Try it hands-on"), [look-and-motion.md](./look-and-motion.md) (cards, scenes, icons, keys, "Rows stay complete", motion) and [summaries.md](./summaries.md). The index of all pages is [README.md](./README.md).
+
+Files: [`js/labs.js`](../../js/labs.js), [`js/labs/`](../../js/labs/) ([`password-strength.js`](../../js/labs/password-strength.js), [`web-address-inspector.js`](../../js/labs/web-address-inspector.js), [`secret-code-playground.js`](../../js/labs/secret-code-playground.js), [`cafe-wifi.js`](../../js/labs/cafe-wifi.js), [`firewall-rule-builder.js`](../../js/labs/firewall-rule-builder.js)), the lab parts of [`js/app.js`](../../js/app.js) and the lab rules in [`css/style.css`](../../css/style.css).
+
+## Labs are plug-in tools
+
+### The lab format
+
+- [`js/labs.js`](../../js/labs.js) creates the empty `LABS` list and documents the lab format (its top comment is the source for the format).
+- Each `js/labs/<id>.js` pushes `{ id, icon, title, summary, intro, setup(container) }`.
+- Unlike data-only challenges, a lab carries its own small logic in `setup`.
+- `setup` builds the tool **only inside the container it is given** and **never sends, fetches or saves anything the student types**.
+
+### Adding a lab
+
+- Adding a lab means a new file plus one `<script>` tag after `labs.js` (lab files load in card order; see the script order in [architecture.md](./architecture.md)).
+- A new lab also needs its own card scene and its own icon, never reused from another item (see "Every challenge gets its own card scene" in [rules.md](./rules.md), and the scene and icon rules in [look-and-motion.md](./look-and-motion.md)).
+- `app.js` never names a lab.
+
+### How challenges point to labs
+
+Challenges point to their labs with the `labs` field (shown on their results screen as "Try it hands-on", see [quizzes-and-primers.md](./quizzes-and-primers.md)):
+
+- Password Power-Up → Password Strength Lab
+- Spot the Phish and Browse Smart → Web Address Inspector
+- Encryption Explained → Secret Code Playground
+- Guard the Network → Firewall Rule Builder and the café Wi-Fi lab
+
+## Lab cards on the front page
+
+### The Labs section (a bento)
+
+- `app.js` draws a card per lab in the front page's Labs section: `ul#lab-list.challenge-grid.lab-list`, a bento.
+- The first lab in `LABS` gets `lab-feature` and leads the first row (sharing it with the next lab when two are left over; see "Rows stay complete" in [look-and-motion.md](./look-and-motion.md)).
+- From 600px the feature card has:
+  - a 64px socket;
+  - a 1.625rem title;
+  - a 1.0625rem summary capped at 30em;
+  - its scene at `scale(1.6)` with the cards' usual 0.3/0.4 opacity;
+  - a 14rem key.
+- A lab card opens `#lab-<id>` on the `#lab-screen`.
+
+### The "Goes with" line
+
+- Each lab card shows a "Goes with" line: `p.lab-goes-with`, built by `createGoesWith` from `labPartners(lab)`.
+- `labPartners(lab)` returns the challenges whose `labs` include it, in card order; there is no line when no challenge offers it.
+- The line is:
+  - a mono `--muted` "Goes with";
+  - a visually hidden ": ";
+  - one `span.lab-goes-chip` per challenge (its `glyphInline` icon and title, `--link` on `--bg`), with a visually hidden ", " between them,
+  - so screen readers hear "Goes with: Spot the Phish, Browse Smart".
+- The chips are plain text, **never links** (the whole card is the lab's link).
+- On phones the line takes the card's `facts` grid area with 24px right padding for the chevron.
+- `visuallyHiddenText(text)` in `app.js` makes those hidden spans.
+
+## The lab screen and its panel
+
+- The lab screen uses `main`'s full width: `#lab-screen` has no `screen-narrow` (the quiz screens keep it).
+- Everything after its back link is inside `div.lab-panel`:
+  - the question panel's HUD shape (same `clip-path`), 1px `--border` outline and 2px `--accent` top line;
+  - but filled with `--bg`, not `--card`, so the digital rain never shows behind the lab's words while the labs' own boxes (mostly `--card`) still stand out on it;
+  - padding 18px 20px 22px, and 14px 10px 18px under 600px so the tools keep their room. Every lab fits at 320px.
+- Lab prose is capped at `max-width: 36em` from 672px, never boxes, so their edges line up. The prose is:
+  - `#lab-intro`, `.lab-note`, `.lab-tip`, `.lab-why p`;
+  - `.lab-part > p` except boxes;
+  - the café's `.lab-body > .lab-summary`;
+  - Secret Code captions;
+  - the firewall table's `.small`.
+- From 880px the vault is 300px with a 28px gap, the code letters are 1rem and the café stops 2rem.
+- The labs, in card order, are the Password Strength Lab, the Web Address Inspector, the Secret Code Playground, What Can the Café Wi-Fi See? and the Firewall Rule Builder.
+
+## Password Strength Lab
+
+File: [`js/labs/password-strength.js`](../../js/labs/password-strength.js).
+
+### The strength bar and the live summary
+
+- The bar has 5 levels (`PASSWORD_LEVELS`), from the lab's own time estimate: under a day, a day, a year, 1,000 years, a million years.
+- A common or look-alike password is always Very weak, and an easy pattern at most Weak, through `passwordWarningKind`.
+- The levels are shown by filled steps.
+- The level's name starts the live summary ("Strong: a computer could try …").
+- When a warning applies, `PASSWORD_HEADLINES` gives the realistic outcome instead, such as "Weak: attackers try easy patterns like this early …", and the time to try everything moves to the workings line, so a huge number never sits next to "Weak".
+
+### The checklist, and saying each thing once
+
+- The "Ways to make it stronger" checklist (`passwordSuggestions`: 12 or more characters, showing the count, and the four kinds from `passwordKinds`) is always shown and is **not** a live region.
+- Each thing is said once: the lab has no facts box, and the possible-passwords count is in the small workings line under the tip.
+
+### Passphrases
+
+- Passphrases are also judged by words: `passwordWordCount` counts a password made only of words split by spaces, hyphens, underscores or dots.
+- The lab uses the smaller of `pool ^ length` and `WORD_LIST_SIZE ^ words` (`WORD_LIST_SIZE` is 7,776, a dice-roll word list), so:
+  - 4 words are Weak (about 42 days);
+  - 5 words are Fair;
+  - 6 words are Very strong.
+- The workings line says when the words decided it, and the tip asks for six or more random words.
+- The famous `correct horse battery staple` and `troubador` (from `Tr0ub4dor&3`) are in `COMMON_PASSWORDS`.
+
+### The vault picture
+
+The practice password is a vault's combination. `vaultPicture()` builds an `aria-hidden` SVG door beside the box (above it under 600px):
+
+- Shaded like steel with gradients and a drop-shadow filter in its `<defs>`, whose colours come from CSS (`stop-color`, `flood-color`, `--vault-*` tokens).
+- A frame with hinges, rivets and a dark recess.
+- One bolt per checklist idea, beside its lock, that slides out of the door into the recess only when that idea is met (green like the lit lock). Bolts are drawn before the door so drawn-back ones hide under it.
+- A rim clipped to the door so it thickens inwards (`stroke-width` per `.vault[data-level]`, set instantly), sharing `--strength-fill` with the bar.
+- 5 locks (`12+`, `a`, `A`, `1`, `#`) lit exactly for the checklist's 5 rows (`passwordSuggestions`).
+- A handle that turns by `--turn` (24° per character) inside an unturned group that carries its shadow.
+
+The summary is the vault's plaque (`vault-plaque`), still the one place the level (and, without a warning, the time) is said.
+
+### Examples
+
+`PASSWORD_EXAMPLES` fill the box like the Web Address Inspector's examples:
+
+- `qwerty123`
+- `Summer2024!`
+- `P@ssw0rd!`
+- `purple tiger eats tacos`
+- `orbit velvet pancake lantern mossy tuba`
+
+## Web Address Inspector
+
+File: [`js/labs/web-address-inspector.js`](../../js/labs/web-address-inspector.js).
+
+### Reading addresses safely
+
+- It reads addresses **only** with the browser's built-in `URL()` and **never** opens them or shows them as links.
+- Its real site name is the last two parts of the name, or the last three when the name ends in a shared ending from its short `COUNTRY_ENDINGS` or `FREE_HOSTING` lists.
+- A site on free hosting gets a warning that it belongs to whoever made it.
+
+### The Pretend Browser
+
+It is drawn as a Pretend Browser (the `.browser` classes, which the café Wi-Fi lab reuses):
+
+- A decorative tab bar. The tab shows the real site. Under 360px the bar's three lights are hidden and the tab loses its 60% cap, so a title isn't cut short.
+- An address bar around the real box: a visually hidden "Web address" label, a 🔒/🔓/🌐 sign, and the focus ring on the bar.
+- The examples under it.
+
+### The map of parts
+
+The address is drawn once as an `aria-hidden` map of parts, each with a bracket and a label:
+
+- start (or "start, added for you");
+- ignored (before an @, from `typedIgnoredPart`);
+- pretending (when `pretendingNames`, the same check as the "in front" warning) or extra names;
+- real site name;
+- page.
+
+A lens slides from the page part onto the real site name **only when the real site changes** (`--lens-dx`/`--lens-dy` measured once; it rests in place, so reduced motion and resizing leave it there).
+
+### The verdict card
+
+- The headline is the live summary ("This link really goes to …", with a visually hidden full stop, and "Not <imitated site>" for look-alikes).
+- It has a green/red `aria-hidden` light, the warnings and one footnote that includes the padlock point.
+- The look-alike comparison and its explanation come after it.
+- The host line, facts list and endings note are gone (the rule line under the map covers shared endings).
+
+### Pretend endings
+
+How the inspector explains `.example` addresses (its note first in the lab, the `pretendChip()` beside its answer, the reserved `203.0.113.5` and `example.com` examples, and the sixth example "A real .com address", `https://www.example.com/help`) is described under pretend addresses in [quizzes-and-primers.md](./quizzes-and-primers.md).
+
+## Secret Code Playground
+
+File: [`js/labs/secret-code-playground.js`](../../js/labs/secret-code-playground.js).
+
+### The terminal and its three apps
+
+- It is one terminal window (`div.code-terminal`) with three apps, Shift, Crack and Base64 (`CODE_APPS`).
+- The apps are picked with tabs that follow the ARIA tabs pattern (← → Home End, roving `tabindex`).
+- `openApp` only hides panels (never rebuilds them, so switching keeps what was typed; `.code-app[hidden]` has its own rule) and sets the window's `data-app`.
+- From `data-app`, CSS takes the app's colour (`--app-*` tokens: orange, hot pink, cyan) for its tab, the window's border, edge and glow, the slider and the outputs. Cyan is used only here, for Base64.
+
+### The apps
+
+- Shift and Crack share `dial()`: a real range slider with − and + keys and the number shown.
+- Shift has a letter row (the alphabet over the shifted alphabet, `aria-hidden`, with a visually hidden sentence) that highlights the letters being looked up.
+- Crack's **Try all 25** lists every shift **without marking the readable one**.
+- Base64 has its own message box.
+
+### Look and motion
+
+- The window is a box-shadow slab that **never tilts**: the pointer tilt was removed on request; only its glow brightens on hover. So it has no `pointermove` listener or `preserve-3d`.
+- It swings in once, and each app fades up when opened; reduced motion shows everything still.
+
+### Framing
+
+The playground presents the Caesar shift as a puzzle, not security, and Base64 as encoding, not encryption.
+
+## What Can the Café Wi-Fi See?
+
+File: [`js/labs/cafe-wifi.js`](../../js/labs/cafe-wifi.js).
+
+### The mission
+
+It is a mission (`WIFI_GOALS`):
+
+- someone else on the café Wi-Fi can't read your password;
+- they can't read your username;
+- they can't even tell which site you're on.
+
+### Who can read what: one rule
+
+Who can read what is one rule, `wifiReadable(stop, secure, vpn)`, for the stops `"wifi"`, `"middle"` (the internet, or the VPN server with the VPN on) and `"site"`:
+
+- a VPN hides everything from the café;
+- the internet sees what the café does, and the VPN server takes off the VPN's layer, so it sees what the café would without one;
+- HTTPS leaves only the site's name, and HTTP leaves everything;
+- the website reads all.
+
+### Helpers
+
+- `wifiStop` gives each stop's icon, name, who is there, and the one sentence (`note`) explaining it. That sentence is the **only** place the explanation is said.
+- `wifiReadSentence` turns a stop into a sentence for screen readers.
+- `wifiBreakable` builds the address after the scheme with a `<wbr>` after every "." and "/", so on a 320px phone it breaks as "homework-" / "hub." / "example/" / "login".
+- `wifiScramble` scrambles unreadable rows: a labelled picture, not real encryption.
+
+### "1. Get ready"
+
+`.wifi-setup`: browser and VPN beside the prediction from 880px, stacked below. It has:
+
+- A Pretend Browser (the Web Address Inspector's `.browser` classes), whose address start is `button.wifi-scheme`:
+  - it switches between `http://` 🔓 and `https://` 🔒;
+  - its name is the scheme plus a visually hidden ", switch to https://", and the whole bar shows the focus ring;
+  - under 600px the browser's arrows are hidden and the address is smaller, so it breaks once;
+  - it is a button that never looks like a key (see the keys section in [look-and-motion.md](./look-and-motion.md)).
+- The login page with Log in.
+- The laptop's VPN switch (the quiz's `label.option.switch-row`).
+- The prediction: `fieldset.switch-panel.wifi-predict` with 4 `label.option.option-check` rows.
+
+### Log in: marking and the result line
+
+- Log in marks each goal and each prediction row with a `.wifi-mark` chip: an `aria-hidden` ✓/✗ plus "Done"/"Not yet" or "Right/Wrong – they can read it/it's hidden". The firewall's goal styles are shared through grouped selectors.
+- It writes "N of 3 goals met · Your prediction: M of 4 right." and, at 3 of 3, a success line pointing to the VPN server (with `http://` it also warns that the VPN company can read the password).
+- Then it opens the café stop.
+
+### "2. Follow your packet"
+
+- It has the journey, now **not** `aria-hidden`: only the laptop, lane and stranger are.
+- Its three stops after the laptop are `button.wifi-stop`s with `aria-pressed` and a visually hidden "Open the packet at ".
+- `.wifi-inspector` shows the opened stop: "Packet N, opened at …: what … can read", the rows (readable, or scrambled by `wifiScramble`) and the note.
+
+### The announcer
+
+One hidden announcer speaks:
+
+- the new address;
+- the send result;
+- each opened stop;
+- "Nothing sent yet" before a send.
+
+Any change (the address, the VPN, a login box, a tick) clears the results; typing never announces.
+
+### Motion
+
+- The packet looks open, locked or double-locked.
+- The trip is CSS keyframes timed by the `--wifi-*` properties in `:root`, restarted by building a new runner each send.
+- The tunnel shows by `data-vpn="on"`.
+- The results (`.wifi-after`) fade in at `--wifi-at-wifi`, and every animated part rests at its end state, so reduced motion shows the result at once.
+
+### Pretend endings
+
+The pretend-address note (`pretendNote`) comes first in this lab, as in the Web Address Inspector; see pretend addresses in [quizzes-and-primers.md](./quizzes-and-primers.md).
+
+## Firewall Rule Builder
+
+File: [`js/labs/firewall-rule-builder.js`](../../js/labs/firewall-rule-builder.js). Its scene is `CARD_SCENES.rules` (see [look-and-motion.md](./look-and-motion.md)).
+
+### The setting and layout
+
+- It guards Northfield School's web server (Guard the Network's made-up server).
+- Test my rules and Reset come straight after the mission (before the run's card and the map) at every width, so they are in view without scrolling.
+- From 880px:
+  - the map's columns are 128/64/1fr/64/140;
+  - each rule is three rows (number with buttons; action beside service; place), using the `firewall-field-<action|service|from>` classes its lists get;
+  - the action column is at least 5.5rem.
+
+### Editing rules
+
+- Students edit up to 6 rules with native `<select>`s (action, service, place; nothing is typed), move them with ↑/↓ and remove them with ✕.
+- They start from one risky rule: "Allow · any service · from anywhere".
+- "Test my rules" runs the 6 `FIREWALL_CONNECTIONS`.
+
+### How rules are judged
+
+- There is **no hard-coded last rule**: a connection no rule matches is let through (the mission says so), so students add their own "Block · any service · from anywhere" at the bottom, and its reason names it as deny by default (`firewallBlocksEverything`).
+- `FIREWALL_PLACES` nest (anywhere ⊃ school network ⊃ IT room, via `covers`).
+- The first matching rule decides (`firewallDecidingRule`).
+- The mission is judged by outcomes, **never rule wording**.
+- `firewallVerdict` builds each reason (with a first-match note when a lower rule would have been right).
+
+### Changes, focus and the announcer
+
+- Every change clears old results.
+- Focus is put back after redraws.
+- Screen readers hear changes through one hidden announcer: moves, adds, removes, and the score after a test.
+
+### The network map
+
+The lab is a network map (`div.firewall-lab`):
+
+- **The mission box:** its `FIREWALL_GOALS` (each connection has a `goal`) tick "✓ Done"/"✗ Not yet" after a test, with "N of 3 goals met · M of 6 …".
+  - At 3 of 3 it says "Server locked down!" only when a Block · any service · from anywhere rule exists (`firewallBlocksEverything`).
+  - Otherwise it says "All 3 goals met for these six tests!" plus a nudge to add that rule (deny by default).
+- **Then a grid** of:
+  - `aria-hidden` sources |
+  - in-lane |
+  - the Firewall box ("first match wins" said once, the rules, Add, and a fixed dashed "No rule matched → let through" line) |
+  - out-lane |
+  - the server's port doors (services carry `port`, shown in the choices too).
+- Sources, lanes and doors share fixed rows (`--map-head`, then three `--map-row` rows of 112px), keep their own size evenly spaced, and sit level with the middle of the firewall (`align-items: center`).
+- Packets are one row tall, placed and moved by percentages of the lane and of their own height, so they line up.
+- Under 600px the map stacks and the lanes (and packets) are hidden.
+
+### Running a test
+
+- "Test my rules" builds everything at once (the score read out through the announcer) and plays the 6 connections one at a time: a card, Skip and the outcome line above the map.
+- On the map (`drawPackets`):
+  1. the source glows;
+  2. a packet slides in to the firewall (boxes as wide as the lane, moved by their own width) and waits while each rule checked gets a glow and a "no match"/"match" mark;
+  3. then a packet slides on to its door (moved by whole rows, `--rows`), which glows, or stops with a 🚫.
+- Timing is by `firewallTimeline` (`FIREWALL_STEP`, `FIREWALL_ON`, `FIREWALL_PAUSE`, all shortened together so a run takes at most `FIREWALL_MAX_RUN`, 15 seconds) through `--at`/`--for`.
+
+### What shows when
+
+- Passing moments rest hidden (`.firewall-moment`), and the table rows rest shown (`.firewall-reveal`).
+- Whole-test results carry `.firewall-after`: the goal marks, the mission summary, each rule's badge from `firewallRuleReport` and the no-match badge on the default line.
+  - `.firewall-after` is `display: none` while `.firewall-running` (so nothing jumps apart), and is shown with a short fade when the run ends or on Skip.
+- Skip (`.firewall-skip` on the root) and reduced motion (no run) leave the end.
+- Glows and marks never take the pointer, and `clearResults()` removes everything.
+
+### The output table
+
+The output (`.firewall-output`) is a table of the six connections: who and the reason, should be, what happened.
+
+## Known follow-up
+
+The labs' own labels and badges (`.address-name`, `.verdict-label`, `.wifi-mark`, `.wifi-stop-site`, `.firewall-badge`, `.firewall-table th`) are still 12–13px and should be raised to at least 14px when a lab is next changed (see the 14px rule in [look-and-motion.md](./look-and-motion.md)).
