@@ -28,6 +28,10 @@ const PLAYER_TALL_QUERY = "(max-width: 599px), (max-width: 849px) and (min-heigh
 const PLAYER_REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
 const playerStates = new WeakMap(); // each box's state, so several could share the page
 const PLAYER_WATCHED = new Set(); // the summaries watched to the end since the page loaded (memory only, never saved)
+// The picture's size on laptops and tablets: Standard or Large, the same for every summary until the page reloads
+// (memory only, never saved). Full screen is separate and per box.
+const PLAYER_SIZES = ["standard", "large"];
+let PLAYER_SIZE = "standard";
 
 // 70 -> "1:10"
 function playerClockText(seconds) {
@@ -48,7 +52,9 @@ function playerLengthText(seconds) {
 
 // Is the box on the screen? (Leaving the primer hides its screen.)
 function playerIsShown(state) {
-  return state.box.isConnected && state.box.offsetParent !== null;
+  // A box inside a hidden screen has no boxes on the page. (Not offsetParent: a full-screen box is position: fixed,
+  // whose offsetParent is null although it is shown.)
+  return state.box.isConnected && state.box.getClientRects().length > 0;
 }
 
 // The words a part says in the transcript: its text lines (or itself, if it is one), joined with ": ".
@@ -384,7 +390,9 @@ function playerUpdate(state) {
     (!state.checkpointOpen && state.checkpointParts.panel.contains(active)) ||
     (!endShown && state.endCard.contains(active)) ||
     (active === state.seek && !seekShown) ||
-    (state.soundKey !== null && active === state.soundKey && state.soundKey.hidden);
+    (state.soundKey !== null && active === state.soundKey && state.soundKey.hidden) ||
+    // A size or full-screen key that CSS has just hidden (the screen turned and the picture went tall).
+    (state.view !== null && state.view.contains(active) && getComputedStyle(state.view).display === "none");
   if (lost) {
     const target = endShown ? state.endCard.querySelector("a, button")
       : startShown ? state.startButton : state.chapterButtons[chapter];
@@ -767,6 +775,8 @@ function playerBox(name, quizHref) {
   watchedMark.textContent = " · Watched ✓";
   title.append("Watch the summary", length, watchedMark);
   head.appendChild(title);
+  // The size and full-screen keys follow the title (laptops and tablets only); playerViewKeys fills them in once
+  // the box's state exists.
 
   const transcriptToggle = document.createElement("button");
   transcriptToggle.type = "button";
@@ -860,8 +870,46 @@ function playerBox(name, quizHref) {
     chapterButtons: [], chapterList: list, chapter: -1, layout: "wide", time: summary.poster, playing: false,
     fresh: true, opened: false, startedAt: 0, looping: false, animations: [], reduced: reduced,
     name: name, frame: frame, checkpointParts: checkpointParts, checkpointOpen: false, lastNow: 0, endCard: endCard,
-    watchedMark: watchedMark, seek: seek, seekResume: null, soundKey: soundKey, soundLast: null
+    watchedMark: watchedMark, seek: seek, seekResume: null, soundKey: soundKey, soundLast: null,
+    sizeKeys: null, fullKey: null, view: null, filling: false, wantFull: false, fullTimer: null
   };
+  head.appendChild(playerViewKeys(state));
+  playerShowSize(state);
+
+  // Full screen ends cleanly: the browser's Esc (fullscreenchange), Esc in the window-filling fallback, and any
+  // change of address (leaving the primer, even by the end card's quiz link: the primer screen is only hidden, so a
+  // full-screen box would show a blank screen). state.stop removes these.
+  const onFullChange = function () {
+    if (document.fullscreenElement === state.box) {
+      clearTimeout(state.fullTimer); // the browser answered: no fallback needed
+    } else if (state.wantFull && !state.filling) {
+      state.wantFull = false; // left the browser's full screen with Esc
+    }
+    if (document.fullscreenElement === state.box && state.filling) {
+      // The real full screen arrived after the fallback took over: let it take over again.
+      state.filling = false;
+      state.box.classList.remove("summary-fill");
+      document.documentElement.classList.remove("summary-no-scroll");
+    }
+    const was = state.fullKey.getAttribute("aria-pressed") === "true";
+    playerShowFull(state);
+    if (was && !playerIsFull(state) && playerIsShown(state)) {
+      state.fullKey.focus({ preventScroll: true }); // left with Esc: back on the key
+    }
+  };
+  const onEscape = function (event) {
+    if (event.key === "Escape" && state.filling) {
+      playerFullScreen(state, false);
+    }
+  };
+  const onLeave = function () {
+    if (playerIsFull(state) || state.wantFull) {
+      playerFullScreen(state, false); // also cancels a request the browser hasn't answered yet
+    }
+  };
+  document.addEventListener("fullscreenchange", onFullChange);
+  document.addEventListener("keydown", onEscape);
+  window.addEventListener("hashchange", onLeave);
 
   seek.addEventListener("input", function () { playerSeekTo(state, Number(seek.value), false); });
   seek.addEventListener("change", function () { playerSeekTo(state, Number(seek.value), true); });
@@ -993,12 +1041,124 @@ function playerBox(name, quizHref) {
   state.stop = function () {
     state.playing = false;
     if (soundUnlisten) soundUnlisten();
+    onLeave(); // a box leaving the page is never left full screen
+    document.removeEventListener("fullscreenchange", onFullChange);
+    document.removeEventListener("keydown", onEscape);
+    window.removeEventListener("hashchange", onLeave);
     pauseWatcher.disconnect();
     tall.removeEventListener("change", switchLayout);
     reducedQuery.removeEventListener("change", followReduced);
   };
 
   return box;
+}
+
+// The size and full-screen keys for the heading row: a "Picture size" group (Standard, Large; the chosen one is
+// pressed) and a Full screen toggle. CSS shows them only where a bigger picture fits (the wide picture on a screen at
+// least 600px wide and 501px tall), so phones and the tall picture never get them.
+function playerViewKeys(state) {
+  const key = function (className, icon, words) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "button-link secondary " + className;
+    const mark = document.createElement("span");
+    mark.className = "summary-view-icon";
+    mark.dataset.icon = icon;
+    mark.setAttribute("aria-hidden", "true");
+    button.append(mark, words);
+    return button;
+  };
+  const view = document.createElement("div");
+  view.className = "summary-view";
+  const sizes = document.createElement("div");
+  sizes.className = "summary-sizes";
+  sizes.setAttribute("role", "group");
+  sizes.setAttribute("aria-label", "Picture size");
+  state.sizeKeys = {};
+  PLAYER_SIZES.forEach(function (size) {
+    const button = key("summary-size", size, size === "large" ? "Large" : "Standard");
+    button.addEventListener("click", function () { playerSetSize(size); });
+    state.sizeKeys[size] = button;
+    sizes.appendChild(button);
+  });
+  state.fullKey = key("summary-full", "expand", "Full screen");
+  state.fullKey.setAttribute("aria-pressed", "false");
+  state.fullKey.addEventListener("click", function () { playerFullScreen(state, !playerIsFull(state)); });
+  view.append(sizes, state.fullKey);
+  state.view = view;
+  return view;
+}
+
+// Shows one box at the page's size: its class and which size key is pressed.
+function playerShowSize(state) {
+  state.box.classList.toggle("summary-large", PLAYER_SIZE === "large");
+  PLAYER_SIZES.forEach(function (size) {
+    state.sizeKeys[size].setAttribute("aria-pressed", String(size === PLAYER_SIZE));
+  });
+}
+
+// Chooses Standard or Large for every summary on the page (and the ones opened later, until a reload).
+function playerSetSize(size) {
+  PLAYER_SIZE = size;
+  document.querySelectorAll(".summary").forEach(function (box) {
+    const state = playerStates.get(box);
+    if (state) playerShowSize(state);
+  });
+}
+
+// Is this box full screen (the browser's own, or covering the window)?
+function playerIsFull(state) {
+  return document.fullscreenElement === state.box || state.filling;
+}
+
+// Shows the Full screen key's state: pressed, and an icon to leave it, while the box is full screen.
+function playerShowFull(state) {
+  const on = playerIsFull(state);
+  state.fullKey.setAttribute("aria-pressed", String(on));
+  state.fullKey.querySelector(".summary-view-icon").dataset.icon = on ? "shrink" : "expand";
+}
+
+// Puts the box in full screen, or takes it out. The browser's own full screen where a page may use it; otherwise
+// (some older iPads, or inside a frame) the box covers the window and the page behind it stops scrolling. Focus goes
+// back to the Full screen key while the box is shown.
+function playerFullScreen(state, on) {
+  const fill = function (filling) {
+    state.filling = filling;
+    state.box.classList.toggle("summary-fill", filling);
+    document.documentElement.classList.toggle("summary-no-scroll", filling);
+    playerShowFull(state);
+  };
+  // wantFull is what the student last asked for: an answer from the browser that comes after they changed their mind
+  // (or left the primer) is undone instead of acted on.
+  clearTimeout(state.fullTimer);
+  state.wantFull = on;
+  if (on) {
+    // Opened, so the small card the tall layout shows before the first Play never appears in full screen.
+    state.opened = true;
+    playerUpdate(state);
+    if (document.fullscreenEnabled && typeof state.box.requestFullscreen === "function") {
+      state.box.requestFullscreen().then(function () {
+        if (!state.wantFull) document.exitFullscreen().catch(function () {});
+      }, function () {
+        if (state.wantFull && playerIsShown(state)) fill(true);
+      });
+      // Some embedded browsers never answer the request: fill the window if nothing has happened by then (if the
+      // real full screen arrives later, it takes over: see fullscreenchange in playerBox).
+      state.fullTimer = setTimeout(function () {
+        if (state.wantFull && !playerIsFull(state) && playerIsShown(state)) fill(true);
+      }, 1500);
+    } else {
+      fill(true);
+    }
+  } else {
+    if (document.fullscreenElement === state.box) {
+      document.exitFullscreen().catch(function () {});
+    }
+    fill(false);
+  }
+  if (playerIsShown(state)) {
+    state.fullKey.focus({ preventScroll: true });
+  }
 }
 
 // Stops a box that is leaving the page and removes its watchers.

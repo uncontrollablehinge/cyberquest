@@ -4748,6 +4748,11 @@ summary:focus-visible {
    - on a phone (the tall layout) before the first Play: a small card (.summary-collapsed), the picture shrunk to a
      thumbnail beside the heading, the start key and the transcript button. */
 .summary {
+  /* How wide the picture may be. The frame, the tall picture, the overlay (the pause and end card) and the seek
+     slider all read these, so a size only changes them. Standard: the smallest widths that keep the smallest words
+     at 14px. Large and full screen change them below. */
+  --pic-wide: 754px;
+  --pic-tall: 480px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
@@ -4760,9 +4765,14 @@ summary:focus-visible {
   align-items: center;
 }
 
+/* The heading row: the title, then (on laptops and tablets) the size and full-screen keys at its right. */
 .summary-head {
   grid-area: head;
   min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
 }
 
 .summary h3 {
@@ -4801,9 +4811,10 @@ summary:focus-visible {
   background: var(--bg);
 }
 
-/* The wide picture is no wider than it needs to be: 752px keeps its smallest words (24 of 1280) at 14px. */
+/* The wide picture is no wider than its size allows: at Standard, 752px keeps its smallest words (24 of 1280) at
+   14px (754px with the frame's border). */
 .summary-frame:has(> .summary-wide) {
-  max-width: 754px;
+  max-width: var(--pic-wide);
   justify-self: center;
 }
 
@@ -4816,7 +4827,7 @@ summary:focus-visible {
 /* The tall picture (phones held upright, tablets held upright): as wide as it can be on a phone, so its smallest
    words stay at 14px, and no wider than 480px on a tablet, so it isn't taller than the screen. */
 .summary-picture.summary-tall {
-  max-width: 480px;
+  max-width: var(--pic-tall);
   margin: 0 auto;
 }
 
@@ -4992,17 +5003,17 @@ summary:focus-visible {
   pointer-events: none;
 }
 
-/* As wide as the picture itself: the wide picture is capped at 754px, the tall one at 480px (both centred). */
+/* As wide as the picture itself (--pic-wide or --pic-tall, both centred). */
 .summary:has(.summary-wide) .summary-overlay {
   justify-self: center;
   width: 100%;
-  max-width: 754px;
+  max-width: var(--pic-wide);
 }
 
 .summary:has(.summary-tall) .summary-overlay {
   justify-self: center;
   width: 100%;
-  max-width: 480px;
+  max-width: var(--pic-tall);
 }
 
 .summary-panel {
@@ -5023,8 +5034,131 @@ summary:focus-visible {
   display: none;
 }
 
+/* Sizes (js/summary-player.js): Large fills the column with the wide picture (about 886px on a 1280px laptop, about
+   1,170px from 1440px). The keys only show with the wide picture, so the tall cap stays as it is. */
+.summary.summary-large {
+  --pic-wide: 100%;
+}
+
+/* Full screen: the browser's own (:fullscreen) or, where a page can't use it, the box covering the window
+   (summary-fill). The picture is as big as fits above its controls, centred on the site's background. */
+.summary:fullscreen,
+.summary.summary-fill {
+  --pic-wide: min(100%, calc((100dvh - 170px) * 16 / 9));
+  --pic-tall: min(100%, calc((100dvh - 170px) * 9 / 16));
+  box-sizing: border-box;
+  align-content: center;
+  overflow: auto;
+  padding: 16px 20px;
+  background: var(--bg);
+  clip-path: none;
+}
+
+.summary.summary-fill {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  margin: 0;
+  max-width: none;
+}
+
+/* Full screen is already the biggest size. */
+.summary:fullscreen .summary-sizes,
+.summary.summary-fill .summary-sizes {
+  display: none;
+}
+
+/* While the window-filling fallback is open, the page behind it doesn't scroll. */
+html.summary-no-scroll {
+  overflow: hidden;
+}
+
+/* The size and full-screen keys: small dark keys at the right of the heading row. Their pressed look is in
+   "Buttons that feel like keys". */
+.summary-view {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.summary-sizes {
+  display: flex;
+  gap: 6px;
+}
+
+.summary-view .button-link {
+  min-height: 36px;
+  padding: 4px 12px;
+  gap: 8px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+/* Only where a bigger picture fits: never with the tall picture (phones and tablets held upright), in the phone's
+   small card, on a screen under 600px wide or under 501px tall (a phone turned sideways). */
+.summary:has(.summary-tall) .summary-view,
+.summary-collapsed .summary-view {
+  display: none;
+}
+
+@media (max-width: 599px), (max-height: 500px) {
+  .summary-view {
+    display: none;
+  }
+}
+
+/* While full screen, the way out always shows, even if the picture turned tall (a tablet turned upright) or the
+   window got smaller; the size keys stay hidden by their own full-screen rule above. */
+.summary:fullscreen .summary-view,
+.summary.summary-fill .summary-view {
+  display: flex;
+}
+
+/* The keys' icons, drawn in the key's own colour: a small and a big outlined screen, four corners pointing out (go
+   full screen), and a box inside those corners (leave it). */
+.summary-view-icon {
+  flex: none;
+  box-sizing: border-box;
+}
+
+.summary-view-icon[data-icon="standard"] {
+  width: 10px;
+  height: 7px;
+  border: 2px solid currentColor;
+  border-radius: 1px;
+}
+
+.summary-view-icon[data-icon="large"] {
+  width: 16px;
+  height: 11px;
+  border: 2px solid currentColor;
+  border-radius: 1px;
+}
+
+.summary-view-icon[data-icon="expand"],
+.summary-view-icon[data-icon="shrink"] {
+  width: 14px;
+  height: 14px;
+  background:
+    linear-gradient(currentColor, currentColor) top left / 5px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) top left / 2px 5px no-repeat,
+    linear-gradient(currentColor, currentColor) top right / 5px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) top right / 2px 5px no-repeat,
+    linear-gradient(currentColor, currentColor) bottom left / 5px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) bottom left / 2px 5px no-repeat,
+    linear-gradient(currentColor, currentColor) bottom right / 5px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) bottom right / 2px 5px no-repeat;
+}
+
+.summary-view-icon[data-icon="shrink"] {
+  border: 2px solid transparent;
+  outline: 2px solid currentColor;
+  outline-offset: -6px;
+}
+
 /* The seek slider: a range input over the progress line (the picture's y 603 of 720 wide, 789 of 960 tall; the tall
-   picture is at most 480px wide and centred in its frame). Its track is clear, so the picture's own line shows the
+   picture is at most --pic-tall wide and centred in its frame). Its track is clear, so the picture's own line shows the
    progress, and its thumb is an orange dot on the line. It is 24px tall, so it is easy to grab. */
 .summary-seek {
   position: absolute;
@@ -5047,8 +5181,8 @@ summary:focus-visible {
 
 .summary-frame:has(.summary-tall) .summary-seek {
   top: 82.19%;
-  left: max(0px, calc((100% - 480px) / 2));
-  right: max(0px, calc((100% - 480px) / 2));
+  left: max(0px, calc((100% - var(--pic-tall)) / 2));
+  right: max(0px, calc((100% - var(--pic-tall)) / 2));
 }
 
 .summary-seek::-webkit-slider-runnable-track {
@@ -5552,8 +5686,10 @@ summary:focus-visible {
 /* High contrast: the browser doesn't recolour SVG, so the picture's lines and words take the system colours, and the
    chapter being shown gets an outline (its orange face is gone). The keys' drawn symbols go; their words stay. */
 @media (forced-colors: active) {
-  .summary-icon {
-    display: none;
+  .summary-icon,
+  .summary-view-icon[data-icon="expand"],
+  .summary-view-icon[data-icon="shrink"] {
+    display: none; /* drawn with gradients, which high contrast removes */
   }
 
   .summary-picture .summary-caption-box {
@@ -5561,7 +5697,9 @@ summary:focus-visible {
     stroke: CanvasText !important;
   }
 
-  .summary-chapters .summary-chapter[aria-current="true"] {
+  .summary-chapters .summary-chapter[aria-current="true"],
+  .summary-view .summary-size[aria-pressed="true"],
+  .summary-view .summary-full[aria-pressed="true"] {
     outline: 3px solid Highlight;
     outline-offset: 2px;
   }
@@ -7878,6 +8016,8 @@ button.wifi-stop,
 .header-inner .motion-button[aria-pressed="true"],
 .header-inner .sound-button[aria-pressed="true"],
 .summary-controls .summary-sound[aria-pressed="true"],
+.summary-view .summary-size[aria-pressed="true"],
+.summary-view .summary-full[aria-pressed="true"],
 .level-filter .level-button[aria-pressed="true"],
 .wifi-journey .wifi-stop[aria-pressed="true"],
 .summary-chapters .summary-chapter[aria-current="true"] {
