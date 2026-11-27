@@ -6,6 +6,7 @@ CHALLENGES.push({
   id: "log-detective",
   icon: "log-lines",
   scene: "logs",
+  labs: ["sign-in-log-hunt"], // offered as "Try it hands-on" on the results screen
   // A short reading page about the topic (see js/challenges.js): one section per key point below.
   primer: {
     heading: "How analysts read logs",

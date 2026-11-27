@@ -25,6 +25,7 @@ A small website that teaches teenagers – our Sentinels – the basics of cyber
 - **Secret Code Playground**: try a Caesar shift, crack a mystery message, and see why encoding isn't encryption.
 - **What Can the Café Wi-Fi See?**: log in on pretend café Wi-Fi and see what a stranger could read over HTTP, HTTPS and a VPN.
 - **Firewall Rule Builder**: set a school server's firewall rules, then test them with made-up traffic to see which rule decides each connection.
+- **Sign-In Log Hunt**: find a break-in hidden among a night of ordinary sign-in mistakes, then set an alarm that catches it without crying wolf.
 
 **Primers**: a short reading for every challenge, each opening with an animated summary of about a minute and a half (sound effects are off until you turn them on).
 

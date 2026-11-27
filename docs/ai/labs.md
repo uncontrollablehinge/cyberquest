@@ -2,9 +2,9 @@
 
 ## What this page covers
 
-This page holds the detailed notes on CyberQuest's labs: the lab format and how a lab is added, how lab cards (with their "Goes with" line) are drawn on the front page, the lab screen and its panel, and then one section for each of the five labs (the Password Strength Lab, the Web Address Inspector, the Secret Code Playground, What Can the Café Wi-Fi See? and the Firewall Rule Builder). Read [rules.md](./rules.md) first. Related pages: [architecture.md](./architecture.md) (screens, routing, script order), [quizzes-and-primers.md](./quizzes-and-primers.md) (challenges, the `labs` field and the results screen's "Try it hands-on"), [look-and-motion.md](./look-and-motion.md) (cards, scenes, icons, keys, "Rows stay complete", motion) and [summaries.md](./summaries.md). The index of all pages is [README.md](./README.md).
+This page holds the detailed notes on CyberQuest's labs: the lab format and how a lab is added, how lab cards (with their "Goes with" line) are drawn on the front page, the lab screen and its panel, and then one section for each of the six labs (the Password Strength Lab, the Web Address Inspector, the Secret Code Playground, What Can the Café Wi-Fi See?, the Firewall Rule Builder and the Sign-In Log Hunt). Read [rules.md](./rules.md) first. Related pages: [architecture.md](./architecture.md) (screens, routing, script order), [quizzes-and-primers.md](./quizzes-and-primers.md) (challenges, the `labs` field and the results screen's "Try it hands-on"), [look-and-motion.md](./look-and-motion.md) (cards, scenes, icons, keys, "Rows stay complete", motion) and [summaries.md](./summaries.md). The index of all pages is [README.md](./README.md).
 
-Files: [`js/labs.js`](../../js/labs.js), [`js/labs/`](../../js/labs/) ([`password-strength.js`](../../js/labs/password-strength.js), [`web-address-inspector.js`](../../js/labs/web-address-inspector.js), [`secret-code-playground.js`](../../js/labs/secret-code-playground.js), [`cafe-wifi.js`](../../js/labs/cafe-wifi.js), [`firewall-rule-builder.js`](../../js/labs/firewall-rule-builder.js)), the lab parts of [`js/app.js`](../../js/app.js) and the lab rules in [`css/style.css`](../../css/style.css).
+Files: [`js/labs.js`](../../js/labs.js), [`js/labs/`](../../js/labs/) ([`password-strength.js`](../../js/labs/password-strength.js), [`web-address-inspector.js`](../../js/labs/web-address-inspector.js), [`secret-code-playground.js`](../../js/labs/secret-code-playground.js), [`cafe-wifi.js`](../../js/labs/cafe-wifi.js), [`firewall-rule-builder.js`](../../js/labs/firewall-rule-builder.js), [`sign-in-log-hunt.js`](../../js/labs/sign-in-log-hunt.js)), the lab parts of [`js/app.js`](../../js/app.js) and the lab rules in [`css/style.css`](../../css/style.css).
 
 ## Labs are plug-in tools
 
@@ -29,6 +29,7 @@ Challenges point to their labs with the `labs` field (shown on their results scr
 - Spot the Phish and Browse Smart → Web Address Inspector
 - Encryption Explained → Secret Code Playground
 - Guard the Network → Firewall Rule Builder and the café Wi-Fi lab
+- Log Detective → Sign-In Log Hunt
 
 ## Lab cards on the front page
 
@@ -71,7 +72,7 @@ Challenges point to their labs with the `labs` field (shown on their results scr
   - Secret Code captions;
   - the firewall table's `.small`.
 - From 880px the vault is 300px with a 28px gap, the code letters are 1rem and the café stops 2rem.
-- The labs, in card order, are the Password Strength Lab, the Web Address Inspector, the Secret Code Playground, What Can the Café Wi-Fi See? and the Firewall Rule Builder.
+- The labs, in card order, are the Password Strength Lab, the Web Address Inspector, the Secret Code Playground, What Can the Café Wi-Fi See?, the Firewall Rule Builder and the Sign-In Log Hunt.
 
 ## Password Strength Lab
 
@@ -339,6 +340,71 @@ The lab is a network map (`div.firewall-lab`):
 
 The output (`.firewall-output`) is a table of the six connections: who and the reason, should be, what happened.
 
+## Sign-In Log Hunt
+
+File: [`js/labs/sign-in-log-hunt.js`](../../js/labs/sign-in-log-hunt.js) (story 98). Its scene is `CARD_SCENES.alarm` and its icon `alarm-bell`. It goes with Log Detective. Every top-level name starts with `LOGHUNT_` or `logHunt`.
+
+### The setting and the data
+
+- The student is on the night shift for Northfield School's homework portal (`homework-hub.example`), with one evening's made-up sign-in log: `LOGHUNT_LOG`, 35 fixed lines (22 failed, 13 signed in), oldest first, each `{ time, account, from, ok }`.
+- `LOGHUNT_ADDRESSES` (7, all from the ranges kept for examples) and `LOGHUNT_ACCOUNTS` (9, invented initials with a role) give the labels and the lists' order, plus the reason shown for each wrong pick (`why`) and each false alarm (`alarmWhy`).
+- What the log holds:
+  - **the attack**: `203.0.113.77` (a hosting company abroad) fails 8 times on t.okafor in under 3 minutes, gets in on the 9th try (21:16:57, `LOGHUNT_BREAK_IN`, computed), then fails 3 times on h.moreau, so 11 failures within 5 minutes;
+  - **noise**:
+    - the school's own address `192.0.2.10`, shared by everyone at school: 4 students in homework club each mistype once within 5 minutes;
+    - d.brennan (teacher) fails 4 times over 10 minutes from their usual home address, at most 3 within 5 minutes;
+    - j.osei mistypes twice in a minute; m.ruiz once.
+- **The data is the lesson.** Don't change a line without checking the threshold table below for every value from 1 to 12 (in the console: `logHuntAlerts(n)`).
+
+### The three parts
+
+- **The mission** lists the three alarm goals (`LOGHUNT_GOALS`), in the firewall's goal look (grouped selectors), marked after each alarm test.
+- **1. Read the log.**
+  - Three labelled `<select>`s (result, account, address) and Clear filters.
+  - "N of 35 lines".
+  - The log is a real `<table>` (with a hidden caption and `th scope="col"`) in `.loghunt-log`, a focusable, labelled region that scrolls inside itself (`max-height: 22rem`, sticky heading, `border-collapse: separate` so scrolled rows never show above the heading).
+  - Columns are Time, Result, Account, From. Result is second, as in a real log line, so on a phone only the long address scrolls out of view; under 600px each label drops under its address and the alert badge under the result.
+  - The table is built once. `logHuntMatches` sets each row's `hidden`, and an empty-state row shows when none match.
+- **2. What happened?**
+  - Two selects (starting on "Choose…") and Check.
+  - `logHuntAnswerVerdict` gives `right`/`wrong`/`empty` and a reason. Each tempting wrong pick has its own reason: the teacher's home, the school address, h.moreau (tried but never got in).
+  - An empty pick says "pick an answer first", with no mark.
+  - With both right, a `.lab-success` line says the case is solved.
+- **3. Set the alarm.**
+  - One rule: "Alert when one address has N or more failed sign-ins within 5 minutes".
+  - N is set by a 1–12 slider with − and + (the Secret Code dial's `code-dial-*` classes, coloured orange by `--app` on `.loghunt-lab`). It starts at 3 (`LOGHUNT_START_THRESHOLD`), which catches the attack with false alarms, so the first test teaches straight away.
+  - `logHuntAlerts(n)`: each address alerts once, at the failure that first brings its failures in the last 5 minutes (`LOGHUNT_WINDOW`, 300 s) to N. Successes never count.
+  - Test the alarm lists each alert (time, address, mark, and a false alarm's reason on its own line). It puts an "Alert" badge on that log row (with an `--accent` edge), marks the goals (`logHuntGoals`) and writes "N of 3 goals met · M alerts" plus `logHuntAlarmMessage`.
+
+| Threshold | Alerts | Goals |
+|---|---|---|
+| 1 | m.ruiz's home, the school, d.brennan's home, j.osei's home, the attack | 2 of 3 |
+| 2 | the school, d.brennan's home, j.osei's home, the attack | 2 of 3 |
+| 3 | the school, d.brennan's home, the attack | 2 of 3 |
+| 4 | the school, the attack | 2 of 3 |
+| 5–8 | the attack only, before 21:16:57 | 3 of 3 |
+| 9–11 | the attack only, after it got in | 2 of 3 |
+| 12 | none | 1 of 3 |
+
+### Changes, Reset and the announcer
+
+- Results never outlive their inputs:
+  - changing an answer clears the check;
+  - changing N (slider, − or +) clears the alarm's list, badges and goal marks;
+  - filters only change what is listed, never results.
+- Reset clears the filters, both answers and the results, and puts N back to 3.
+- One hidden polite announcer says the line count after a filter change, the check ("Address: right. Account: not quite."), the alarm's score and message, and "Lab reset to the start."
+
+### Motion
+
+- The lab has no motion of its own; results just appear.
+- The card scene (`alarm`): 8 red bars appear one by one past a dashed alarm line, and the bell swings and rings as the sixth appears (`transform-box: fill-box` so it swings from its top). Every part shares one 6s timeline started at `-3s` (each bar has its own `scene-alarm-bar-N` keyframes for when it appears; they all fade together), so a paused or off-screen picture is complete. At rest (reduced motion) every bar shows and the bell's rings are drawn.
+- −/+ at 1 or 12 change nothing, so they don't clear a result.
+
+### Pretend endings
+
+`pretendNote` comes first, with an extra sentence saying the number addresses come from ranges kept for examples too.
+
 ## Sound effects in labs
 
 Story 97 (in `requirements/`, local, not in the repository). Off until a student turns sound on; the shared rules are in [summaries.md](./summaries.md), "Sound effects". Each lab sounds only at its **result moments**, at most one sound per action, never per keystroke or slider step, and every sound copies something on screen. Waiting sounds check `soundShown` (leaving a lab only hides its screen) and are cancelled when results are cleared.
@@ -348,4 +414,5 @@ Story 97 (in `requirements/`, local, not in the repository). Off until a student
 - **What Can the Café Wi-Fi See?:** `packet` on each Log in; with 3 of 3 goals, the success line's own `animationstart` (`wifi-appear`, at `--wifi-at-wifi`) plays `clear` with `https://` or `unsure` with `http://` (its line warns the VPN company can read the password), at once under reduced motion. Any change removes the line, cancelling it.
 - **Password Strength Lab:** typing waits `SOUND_TYPING_PAUSE`, then plays only if the level rose since the last pause (`heardLevel`, always updated): `check` with the level as `step`, or `clear` at Very strong. Example buttons always play one sound at once. Nothing when the level falls or at setup.
 - **Web Address Inspector:** typing waits `SOUND_TYPING_PAUSE`, then `playVerdict()` sounds only if the verdict (`verdictKey`: real site and warnings) changed since `lastHeard`: `good` for a clear verdict, or one `flag` per warning (at most 4, 200 ms apart). Example buttons sound at once. Empty or invalid input is silent; a pause that settles on it resets `lastHeard` (in `playVerdict`), so the next real verdict sounds again, while passing through it mid-typing doesn't.
-- **Keep silent:** the Shift app, Base64, "Try all 25", tab switches, the café's settings and prediction ticks, the inspector's lens, every keystroke and slider step.
+- **Sign-In Log Hunt:** Check plays `good` when both answers are right, otherwise `flag`; Test the alarm plays `clear` at 3 of 3 goals, otherwise `unsure`. Both play at once, one per press.
+- **Keep silent:** the log's filters, Clear filters, the alarm's slider and − / + steps, Reset, the Shift app, Base64, "Try all 25", tab switches, the café's settings and prediction ticks, the inspector's lens, every keystroke and slider step.

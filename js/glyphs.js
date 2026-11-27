@@ -139,6 +139,11 @@ const GLYPHS = {
     ["line", "M12.5 4h9v16h-9zM12.5 9.3h9M12.5 14.7h9M17 4v5.3M14.8 9.3v5.4M19.2 9.3v5.4M17 14.7V20"],
     ["mark", "M2 12h7.5M7 9.5L9.5 12 7 14.5"]
   ],
+  // Sign-In Log Hunt: an alarm bell ringing
+  "alarm-bell": [
+    ["line", "M6 17v-6a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21.5h4"],
+    ["mark", "M2.5 9a9.5 9.5 0 0 1 3-5.5M21.5 9a9.5 9.5 0 0 0-3-5.5"]
+  ],
   // Read the primer first: an open book and its bookmark
   "open-book": [
     ["line", "M12 6.5C10 5 7 4.5 2.5 4.5v14c4.5 0 7.5.5 9.5 2 2-1.5 5-2 9.5-2v-14C17 4.5 14 5 12 6.5zM12 6.5v14"],

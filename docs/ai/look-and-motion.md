@@ -9,7 +9,7 @@ Related pages:
 - [rules.md](./rules.md): the guiding principles and non-negotiables (colour tokens and 14px text in brief).
 - [architecture.md](./architecture.md): screens, routing, script order and dependencies, page width, the frame guard.
 - [quizzes-and-primers.md](./quizzes-and-primers.md): the quiz player, question types, primers and the front page's Primers list.
-- [labs.md](./labs.md): the five labs.
+- [labs.md](./labs.md): the six labs.
 - [summaries.md](./summaries.md): the animated summaries, their player and their sound effects.
 
 ---
@@ -243,7 +243,7 @@ A small moving picture of the card's topic.
 - [`js/glyphs.js`](../../js/glyphs.js) is loaded after the lab files and before `question-types.js`; top-level names start with `glyph`/`GLYPH`; no dependencies.
 - `GLYPHS`: name → a list of `[part, path]` strokes on a 24×24 grid, where part is `line`, `mark`, `line-dot` or `mark-dot` (a dot is a path of no length, `M x yh0`, drawn 1.8× thicker).
 - Paths are literal strings, so a student changes an icon by editing one.
-- The `icon` field of a challenge, `GAUNTLET` or a lab holds a drawing's name: `hook`, `password-field`, `triad`, `compass`, `phone-check`, `keycard`, `infected-file`, `guarded-network`, `padlock`, `cracked-page`, `ai-chip`, `log-lines`, `code-bug`, `shuffle-shield` for the Gauntlet (the banner's shield), `vault-dial`, `address-lens`, `cipher-wheel`, `cafe-wifi`, `brick-wall`; plus `open-book` for `index.html`.
+- The `icon` field of a challenge, `GAUNTLET` or a lab holds a drawing's name: `hook`, `password-field`, `triad`, `compass`, `phone-check`, `keycard`, `infected-file`, `guarded-network`, `padlock`, `cracked-page`, `ai-chip`, `log-lines`, `code-bug`, `shuffle-shield` for the Gauntlet (the banner's shield), `vault-dial`, `address-lens`, `cipher-wheel`, `cafe-wifi`, `brick-wall`, `alarm-bell`; plus `open-book` for `index.html`.
 
 ### Functions
 - `glyphIcon(name)` builds an `aria-hidden`, `focusable="false"` `svg.glyph` with `createElementNS`/`setAttribute` (each stroke's class is `glyph-<part>`). For a name that isn't a drawing (an emoji, say) it returns a `span.glyph-text` showing it as written, so a new challenge shows something while its drawing is made.
@@ -337,7 +337,7 @@ Under 600px, in one `@media (max-width: 599px)` block after the card rules.
 
 ### Columns
 - `.challenge-grid` has fixed column counts: 1; 2 from 600px; and from 880px six narrow columns where each card takes two (`.challenge-grid > * { grid-column: span 2 }`), so three cards fill a row and each is 260px or wider.
-- There are no "coming soon" cards (removed on request: no more challenges, primers or labs are planned). Instead a short row shares its spare room among its cards rather than stretching one.
+- There are no "coming soon" cards (removed on request). New cards are added only on request (the sixth lab, the Sign-In Log Hunt, was). Instead a short row shares its spare room among its cards rather than stretching one.
 
 ### The challenge list (`.challenge-grid:not(.lab-list)`)
 - When the last row has two cards, the last card (`:last-child:nth-child(3n + 2 of :not([hidden]))`) and the one before it (`:nth-child(3n + 1 of :not([hidden])):nth-last-child(2 of :not([hidden]))`) take three columns each, so Spot the Bug and the Sentinel Gauntlet share the last row.
@@ -347,7 +347,7 @@ Under 600px, in one `@media (max-width: 599px)` block after the card rules.
 
 ### The lab list
 - Puts its spare room in its first row instead, so the feature card leads (see [labs.md](./labs.md) and [architecture.md](./architecture.md) for the `lab-feature` card):
-  - `:first-child:nth-last-child(3n + 2)` and `:nth-child(2):nth-last-child(3n + 1)` take three columns each (the Password Strength Lab and Web Address Inspector share the first row);
+  - `:first-child:nth-last-child(3n + 2)` and `:nth-child(2):nth-last-child(3n + 1)` take three columns each (with five labs, the Password Strength Lab and Web Address Inspector shared the first row; with six, both rows are full threes and these rules don't apply, so the feature card takes an ordinary third and keeps its larger title and socket);
   - `:first-child:nth-last-child(3n + 1)` takes all six;
   - on two columns an odd count gives the first lab the whole first row.
 
