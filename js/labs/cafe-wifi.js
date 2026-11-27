@@ -480,6 +480,8 @@ LABS.push({
       clearResults();
       shown = true;
       makeRunner(true);
+      // A whoosh as the new packet sets off across the map.
+      soundPlay("packet");
 
       let met = 0;
       goalItems.forEach(function (item, index) {
@@ -502,9 +504,29 @@ LABS.push({
       missionResult.appendChild(paragraph(score, "lab-summary wifi-after"));
       if (met === WIFI_GOALS.length) {
         // Nobody else on the café Wi-Fi can read anything either way, but with http:// the VPN company can still read the password.
-        missionResult.appendChild(paragraph(secure
+        const success = paragraph(secure
           ? "☕ Nobody else on the café Wi-Fi can read your login or tell which site you're on! Now open your packet at the VPN server to see who you're trusting instead."
-          : "☕ Nobody else on the café Wi-Fi can read your login or tell which site you're on! But with http://, the VPN company can read your password – open your packet at the VPN server to see, then switch to https:// too.", "lab-success wifi-after"));
+          : "☕ Nobody else on the café Wi-Fi can read your login or tell which site you're on! But with http://, the VPN company can read your password – open your packet at the VPN server to see, then switch to https:// too.", "lab-success wifi-after");
+        missionResult.appendChild(success);
+        // The success line's sound: "clear" when everything is safe, or "unsure" with http://, because the line
+        // warns that the VPN company can still read the password.
+        const chord = secure ? "clear" : "unsure";
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          // No animation under reduced motion: the line is already shown, so it sounds straight away.
+          soundPlay(chord);
+        } else {
+          // It sounds as the line starts to fade in. Any change removes the line (clearResults), so a
+          // removed line never sounds, and leaving the lab hides it (soundShown).
+          success.addEventListener("animationstart", function onAppear(event) {
+            if (event.target !== success || event.animationName !== "wifi-appear") {
+              return;
+            }
+            success.removeEventListener("animationstart", onAppear);
+            if (soundShown(success)) {
+              soundPlay(chord);
+            }
+          });
+        }
       }
       showStop("wifi", true);
       announcer.textContent = "Packet " + sent + " reached " + WIFI_SITE + ". " + score + " Opened at Café Wi-Fi. " + wifiReadSentence("wifi", secure, vpn);

@@ -8254,7 +8254,7 @@ button.option.chosen:disabled {
   }
 
   /* Nothing moves, so there is nothing to pause. The Sound key stays: reduced motion is about movement, and the
-     quizzes still sound (the summaries never play here, so they never do). */
+     quizzes and labs still sound (the summaries never play here, so they never do). */
   .motion-button {
     display: none;
   }

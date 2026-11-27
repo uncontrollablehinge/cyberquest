@@ -432,7 +432,7 @@ Under 600px, in one `@media (max-width: 599px)` block after the card rules.
 - Under reduced motion the button is hidden.
 
 ### The Sound key
-- Just before Pause motion is the **Sound** key for the site's sound effects (summaries and quizzes; the labs join with story 97), off at load and hidden when the site owner sets `SOUND_ENABLED` to `false` (in [`js/sound.js`](../../js/sound.js)). Full details are in "Summaries can play sound effects" in [summaries.md](./summaries.md).
+- Just before Pause motion is the **Sound** key for the site's sound effects (summaries, quizzes and labs), off at load and hidden when the site owner sets `SOUND_ENABLED` to `false` (in [`js/sound.js`](../../js/sound.js)). Full details are in "Summaries can play sound effects" in [summaries.md](./summaries.md).
 - It is the banner's static `button#sound-button.sound-button` ("Sound" plus a visually hidden " effects", read "Sound effects"; unlike Pause motion it stays under reduced motion), shown by `setUpSoundButton` in `app.js`; under 600px only its speaker shows. It takes the motion button's pressed look; the reduce block hides only Pause motion, never the Sound key.
 - Whichever key comes first after a hidden status takes the free space (`.header-status[hidden] + .sound-button`, and Pause motion when the Sound key is hidden); at 320px the banner still fits on one line.
 - Under 412px the banner's place is hidden while the Sound key shows (it would be a one-letter stub), and the front page's status gives way with "…" just over 600px so the keys stay inside.

@@ -609,6 +609,16 @@ LABS.push({
     skipBox.appendChild(skipButton);
     skipBox.hidden = true;
     let runHead = null;
+    // The sound that says how the mission went ("clear" or "unsure"), waiting for the run to end. Null when none.
+    let missionSound = null;
+
+    // Plays the mission's sound once, as its result shows: at the end of the run, on Skip, or at once with no run.
+    function playMission() {
+      if (missionSound) {
+        soundPlay(missionSound);
+      }
+      missionSound = null;
+    }
 
     // Says when an element shows, and for how long, in seconds from pressing Test. CSS reads these.
     function timed(element, at, length) {
@@ -648,6 +658,7 @@ LABS.push({
       }
       missionResult.replaceChildren();
       output.replaceChildren();
+      missionSound = null; // the result it would announce has gone
     }
 
     // The packets for the test, on the map. Each connection's place lights up and its packet slides to the
@@ -712,6 +723,7 @@ LABS.push({
       finished.addEventListener("animationend", function () {
         skipBox.hidden = true; // nothing left to skip
         lab.classList.remove("firewall-running"); // the rules' badges can show now
+        playMission(); // the mission's result fades in now, so its sound plays with it
       });
       cards.appendChild(finished);
       const top = document.createElement("div");
@@ -741,6 +753,7 @@ LABS.push({
         const marks = document.createElement("span");
         marks.className = "firewall-run-marks";
         marks.setAttribute("aria-hidden", "true");
+        marks.dataset.step = timeline[0].step; // how far apart the marks come, so quick runs don't tick (see the sounds below)
         for (const turn of timeline) {
           if (index < turn.checked) {
             const at = turn.atWall + (index + 1) * turn.step;
@@ -845,6 +858,8 @@ LABS.push({
           ? "🛡️ Server locked down! The website is open, remote login is only for the IT room, and everything else is blocked."
           : "🛡️ All 3 goals met for these six tests! But a service the test didn't try would still get through, because no rule blocks everything else. Add Block · any service · from anywhere as the last rule: that's deny by default.", "lab-success firewall-after");
         missionResult.appendChild(success);
+        // A bright chord when the server is locked down; a doubtful one when the goals are met but nothing blocks the rest.
+        missionSound = rules.some(firewallBlocksEverything) ? "clear" : "unsure";
       }
 
       // How each rule did, on the rule itself; and the connections no rule matched, on the "no rule matched" line.
@@ -860,6 +875,8 @@ LABS.push({
         FIREWALL_GOALS.length + " goals met. Your results are on your mission, your rules and below.";
       if (!still) {
         showRun(timeline);
+      } else {
+        playMission(); // no run to wait for: the mission's result is shown at once
       }
     });
 
@@ -869,6 +886,31 @@ LABS.push({
       lab.classList.remove("firewall-running");
       skipBox.hidden = true;
       testButton.focus(); // the pressed button has gone; Test is just above the map
+      playMission(); // the mission's result shows now, so its sound plays (the run's own sounds stop with its animations)
+    });
+
+    // The run's sounds follow what shows on screen. CSS shows each mark with the firewall-moment animation, so its
+    // start is the moment the mark appears. Only marks make sounds, never glows, and Skip, clearing or leaving the
+    // lab stop the animations, so no sound plays late.
+    lab.addEventListener("animationstart", function (event) {
+      if (event.animationName !== "firewall-moment") {
+        return;
+      }
+      const mark = event.target;
+      if (mark.classList.contains("firewall-mark-miss") && mark.closest(".firewall-run-marks")) {
+        // A soft tick for each rule that says "no match" as the packet is checked against it. When the rules are
+        // checked very fast, the ticks would blur into a buzz, so they only play when each rule gets 0.2 s or more.
+        if (Number(mark.closest(".firewall-run-marks").dataset.step) >= 0.2) {
+          soundPlay("tick");
+        }
+      } else if (mark.closest(".firewall-run-outcomes")) {
+        // The packet's outcome line: "Let in" sounds good, "Kept out" sounds a stop.
+        if (mark.classList.contains("firewall-mark-allow")) {
+          soundPlay("good");
+        } else if (mark.classList.contains("firewall-mark-block")) {
+          soundPlay("stop");
+        }
+      }
     });
 
     resetButton.addEventListener("click", function () {

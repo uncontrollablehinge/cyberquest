@@ -264,6 +264,8 @@ LABS.push({
 
     // The hidden sentence and its secret shift.
     const mystery = { sentence: "", shift: 1 };
+    // Whether the message was readable the last time it was decoded, so the unlock sound plays once per crack.
+    let wasCracked = false;
 
     function updateCrack() {
       const guess = clampShift(crackDial.slider.value);
@@ -274,6 +276,10 @@ LABS.push({
       success.textContent = cracked
         ? "🎉 You cracked it! The secret shift was " + mystery.shift + ". You tried keys until one worked – that's a brute-force attack. With only 25 possible keys it's quick. Real encryption keys have so many possibilities (the smallest common kind has a 39-digit number of them) that trying them all would take far longer than the age of the universe."
         : "";
+      // The unlock sound goes with the "You cracked it!" line appearing: only when the message
+      // turns readable, never again while it stays readable, and never between wrong shifts.
+      if (cracked && !wasCracked) soundPlay("unlock");
+      wasCracked = cracked;
     }
 
     // Shows or hides the mystery decoded with every shift. The readable line isn't marked: spotting it is the point.

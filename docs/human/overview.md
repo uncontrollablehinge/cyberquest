@@ -62,7 +62,7 @@ Because these are ordinary links, the browser's Back button works and any screen
 | [`js/primer.js`](../../js/primer.js) | builds a primer page |
 | [`js/summaries.js`](../../js/summaries.js) and [`js/summaries/`](../../js/summaries/) | the animated summary format and shared drawing helpers, then one file per summary (13) |
 | [`js/summary-player.js`](../../js/summary-player.js) | plays any animated summary |
-| [`js/sound.js`](../../js/sound.js) | the site's optional sound effects (summaries and quizzes), made in code (no sound files) |
+| [`js/sound.js`](../../js/sound.js) | the site's optional sound effects (summaries, quizzes and labs), made in code (no sound files) |
 | [`js/glyphs.js`](../../js/glyphs.js) | the line-drawing icons |
 | [`js/card-scenes.js`](../../js/card-scenes.js) | the small moving pictures on the front-page cards |
 | [`js/pretend.js`](../../js/pretend.js) | explains the made-up `.example` web addresses where students meet them |
@@ -85,9 +85,9 @@ So adding a challenge means adding one file and one line in `index.html` (plus i
 The scripts are plain `<script defer>` tags at the bottom of `index.html`. They don't import each other; instead they share names (such as the `CHALLENGES` list) in one space, so a file can only use what an earlier file has already set up. That is why the order is fixed:
 
 1. `challenges.js`, then each challenge file (their order is the order of the cards)
-2. `gauntlet.js`
+2. `gauntlet.js`, then `sound.js` (the labs, quiz and summaries all use it)
 3. `labs.js`, then each lab file (in card order)
-4. `glyphs.js`, `pretend.js`, `sound.js`, `question-types.js`, `quiz.js`
+4. `glyphs.js`, `pretend.js`, `question-types.js`, `quiz.js`
 5. `summaries.js`, then the 13 summary files (in card order)
 6. `summary-player.js`, `primer.js`, `card-scenes.js`, `app.js`
 7. `background.js` last (nothing depends on it)

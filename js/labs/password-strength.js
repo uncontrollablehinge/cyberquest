@@ -421,7 +421,12 @@ LABS.push({
       button.textContent = example;
       button.addEventListener("click", function () {
         input.value = example;
-        update();
+        // A click is one clear action, so it always sounds the level the bar now shows, at once (even if it
+        // didn't rise), and that becomes the level typing has to beat.
+        clearTimeout(soundTimer);
+        const level = update();
+        passwordSound(level);
+        heardLevel = level;
         input.focus();
       });
       examples.appendChild(button);
@@ -435,7 +440,8 @@ LABS.push({
     panel.className = "vault-panel";
     panel.append(vault.box, controls);
 
-    // Works everything out again each time the student types.
+    // Works everything out again each time the student types, and gives back the level the bar now shows
+    // (its place in PASSWORD_LEVELS), or -1 when the box is empty.
     function update() {
       const text = input.value;
       showSuggestions(text);
@@ -445,7 +451,8 @@ LABS.push({
         workings.hidden = true;
         warning.hidden = true;
         vault.show("", 0, passwordSuggestions(""));
-        return;
+        shownLevel = -1;
+        return -1;
       }
 
       const kinds = passwordKinds(text);
@@ -490,10 +497,41 @@ LABS.push({
           : " The time above is how long a computer would take to try them all. It's only an estimate: real attackers try common passwords and patterns first.");
       workings.hidden = false;
       vault.show(text, level, passwordSuggestions(text));
+      shownLevel = level;
+      return level;
     }
 
-    input.addEventListener("input", update);
+    // Sound copies the strength bar. Nothing sounds per key: once typing pauses, one sound says the bar has
+    // gone up a level. A level that falls stays silent, so deleting a character never sounds like a reward.
+    let heardLevel = -1; // the level the last sound (or the last pause) settled on; -1 for an empty box
+    let soundTimer = 0; // the pause that is waiting to sound, if any
+    let shownLevel = -1; // the level the bar shows now (update() keeps it), so a pause reads it without redrawing
+
+    // The sound for a level: the bright "clear" chord when the bar is full (Very strong), otherwise a "check"
+    // that climbs with the level, as the bar's filled steps do.
+    function passwordSound(level) {
+      soundPlay(level === 4 ? "clear" : "check", level);
+    }
+
+    // Runs when typing has paused. Plays only if the bar now shows a higher level than last time, and never
+    // once the lab has been left (its screen is only hidden).
+    function passwordSettle() {
+      if (!soundShown(input)) {
+        return;
+      }
+      const level = shownLevel; // not update(): redrawing would make screen readers repeat the summary
+      if (level > heardLevel) {
+        passwordSound(level);
+      }
+      heardLevel = level;
+    }
+
+    input.addEventListener("input", function () {
+      update();
+      clearTimeout(soundTimer);
+      soundTimer = setTimeout(passwordSettle, SOUND_TYPING_PAUSE);
+    });
     container.append(note, panel, ideasTitle, ideas, tip, workings);
-    update();
+    update(); // the empty box at the start: no sound
   }
 });

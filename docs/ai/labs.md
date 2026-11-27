@@ -338,6 +338,19 @@ The lab is a network map (`div.firewall-lab`):
 
 The output (`.firewall-output`) is a table of the six connections: who and the reason, should be, what happened.
 
+## Sound effects in labs
+
+Story 97 (in `requirements/`, local, not in the repository). Off until a student turns sound on; the shared rules are in [summaries.md](./summaries.md), "Sound effects". Each lab sounds only at its **result moments**, at most one sound per action, never per keystroke or slider step, and every sound copies something on screen. Waiting sounds check `soundShown` (leaving a lab only hides its screen) and are cancelled when results are cleared.
+
+- **Firewall Rule Builder** (timed by the run's own CSS, so Skip, `clearResults` and a hidden screen cancel it with no timers): one `animationstart` listener on the lab element, for `firewall-moment` only. A rule checked and not matching (`.firewall-mark-miss` in `.firewall-run-marks`) plays `tick`, only when that turn's `step` is 0.2 s or more; an outcome line at `arrive` (`.firewall-run-outcomes`) plays `good` (let in) or `stop` (kept out). The mission sound (`missionSound`: `clear` for "Server locked down!", `unsure` for "All 3 goals met" without a block-everything rule, nothing otherwise) plays once through `playMission()`: at the run's end (`finished`'s `animationend`), on Skip, or straight away under reduced motion (no run, so no run sounds). `clearResults()` resets it.
+- **Secret Code Playground:** a `wasCracked` latch in `updateCrack()` plays `unlock` each time the message becomes readable; never between wrong shifts or on a new mystery.
+- **What Can the Café Wi-Fi See?:** `packet` on each Log in; with 3 of 3 goals, the success line's own `animationstart` (`wifi-appear`, at `--wifi-at-wifi`) plays `clear` with `https://` or `unsure` with `http://` (its line warns the VPN company can read the password), at once under reduced motion. Any change removes the line, cancelling it.
+- **Password Strength Lab:** typing waits `SOUND_TYPING_PAUSE`, then plays only if the level rose since the last pause (`heardLevel`, always updated): `check` with the level as `step`, or `clear` at Very strong. Example buttons always play one sound at once. Nothing when the level falls or at setup.
+- **Web Address Inspector:** typing waits `SOUND_TYPING_PAUSE`, then `playVerdict()` sounds only if the verdict (`verdictKey`: real site and warnings) changed since `lastHeard`: `good` for a clear verdict, or one `flag` per warning (at most 4, 200 ms apart). Example buttons sound at once. Empty or invalid input is silent; a pause that settles on it resets `lastHeard` (in `playVerdict`), so the next real verdict sounds again, while passing through it mid-typing doesn't.
+- **Keep silent:** the Shift app, Base64, "Try all 25", tab switches, the café's settings and prediction ticks, the inspector's lens, every keystroke and slider step.
+
 ## Known follow-up
+
+- **Firewall, reduced motion switched on during a run:** the run's animations stop, so `finished`'s `animationend` never fires, `firewall-running` stays on and the results stay hidden (and the mission sound doesn't play). Existing, out of scope for story 97; a `matchMedia` `change` listener doing what Skip does would fix it.
 
 The labs' own labels and badges (`.address-name`, `.verdict-label`, `.wifi-mark`, `.wifi-stop-site`, `.firewall-badge`, `.firewall-table th`) are still 12–13px and should be raised to at least 14px when a lab is next changed (see the 14px rule in [look-and-motion.md](./look-and-motion.md)).

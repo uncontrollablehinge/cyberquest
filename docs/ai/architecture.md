@@ -42,7 +42,7 @@ Cards and "All challenges" are plain `<a href="#...">` links, so the browser Bac
   - `primer.js` uses `showScreen` and `taughtKeyPoints`, and `playerBox`/`playerStart`/`playerStop` from `summary-player.js`;
   - `summary-player.js` uses `SUMMARIES` from `summaries.js` and the `sound*` functions from `sound.js`;
   - `sound.js` uses nothing;
-  - `app.js` and `quiz.js` use `sound.js` too (the banner key; the quiz's answer and results sounds).
+  - `app.js`, `quiz.js` and the five lab files use `sound.js` too (the banner key; the quiz's answer and results sounds; the labs' result sounds).
 - → `quiz.js` → `question-types.js` → `CHALLENGES`.
 - `app.js`, `primer.js` and `quiz.js` → `glyphs.js` (which uses nothing).
 - `quiz.js` also reads `LABS`, which loads before it, for "Try it hands-on".
@@ -54,10 +54,10 @@ The script tag order in `index.html` must match:
 1. `challenges.js`
 2. each challenge file (in card order)
 3. `gauntlet.js`
-4. `labs.js` and each lab file (in card order)
-5. `glyphs.js`
-6. `pretend.js`
-7. `sound.js` (before everything that uses it)
+4. `sound.js` (before everything that uses it: the labs, the quiz, the summary player, `app.js`)
+5. `labs.js` and each lab file (in card order)
+6. `glyphs.js`
+7. `pretend.js`
 8. `question-types.js`
 9. `quiz.js`
 10. `summaries.js`
