@@ -6365,7 +6365,7 @@ html.summary-no-scroll {
 .address-name {
   padding: 0 4px;
   font-family: var(--font-body);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   text-align: center;
 }
 
@@ -6457,7 +6457,7 @@ html.summary-no-scroll {
 
 .verdict-label {
   display: block;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
@@ -7132,7 +7132,7 @@ html.summary-no-scroll {
 .wifi-mark {
   padding: 1px 8px;
   border-radius: 999px;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
@@ -7372,7 +7372,7 @@ html.summary-no-scroll {
   border-left: 4px solid var(--muted);
   border-radius: 6px;
   color: var(--text);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 /* Results that belong to the whole test (the goals' marks, the mission's summary and the rules' badges) are kept
@@ -7581,7 +7581,7 @@ html.summary-no-scroll {
 
 .firewall-table th {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 .firewall-who {
@@ -7792,7 +7792,7 @@ button.wifi-stop {
 .wifi-stop-site {
   color: var(--code-text);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
 
