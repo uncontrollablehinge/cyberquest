@@ -31,6 +31,7 @@
   - *Focus* (where the keyboard is) is never lost: a new screen focuses its heading, and when a button disappears focus moves to a sensible next control.
   - Changes such as a lab's result are read out through a hidden *live region*, a part of the page that screen readers announce when it changes.
   - Every animated summary has a transcript with every caption and every word that teaches.
+  - On a laptop or tablet the summary can be made bigger (Large, or full screen). The sizes only ever enlarge it, and full screen always ends with Esc, the same key, or by leaving the page.
   - Decoration (card pictures, icons, progress dots, the rain) is marked `aria-hidden` so screen readers skip it; where a picture says something useful, a hidden sentence says it in words.
 - **Why:** a student who can't see the screen or use a mouse should miss nothing.
 - **Keep:** test a change with the keyboard alone (Tab, Enter, Space, the arrow keys). Mark new decoration `aria-hidden`. Add any word that teaches and only appears in a summary's picture to its transcript.

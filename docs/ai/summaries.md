@@ -85,7 +85,7 @@ The box is a **compact** `section.summary.question-panel`, laid out as a CSS gri
   - each caption is a timed `g.summary-fade` holding a `rect.summary-caption-box` (`--key`, rx 10, sized from the wrapped text's `getBBox()` plus 12 across and 8 down, after every caption is read) and a bold `text.summary-caption`;
   - summary files don't draw their own bar or progress line; they keep their parts above y 590 wide and 770 tall;
   - captions wrap at 1180 (wide) and 490 (tall), so a box always fits the 540 grid.
-  - The wide picture is capped at 752px, centred (`:has(> .summary-wide)`), the smallest that keeps its words at 14px.
+  - The wide picture is capped at `--pic-wide` (754px at Standard with the frame's border; 752px of picture), centred (`:has(> .summary-wide)`), the smallest that keeps its words at 14px; see "Sizes and full screen".
 - **The start key**, `button.button-link.summary-start`, centred on the picture before the first Play ("Play · 1:35"). After the end, the end card takes its place (see [The end card](#the-end-card)).
   - It and Play/Pause are built by `playerKey`: an `aria-hidden` `span.summary-icon` and a `span.summary-label`, set by `playerSetKey`.
   - `span.summary-icon` has `data-icon` `play`, `pause` or `none`, drawn in CSS: a `clip-path` triangle, two `linear-gradient` bars, and on the start key a triangle in an `--on-accent` circle. Hidden in forced colours.
@@ -113,7 +113,7 @@ The box is a **compact** `section.summary.question-panel`, laid out as a CSS gri
 
 ### The seek slider
 
-- `input.summary-seek` is a range input in the (positioned) frame, laid over the picture's progress line (`top` 83.75% wide, 82.19% tall, inset to the 480px tall picture).
+- `input.summary-seek` is a range input in the (positioned) frame, laid over the picture's progress line (`top` 83.75% wide, 82.19% tall, inset to the tall picture's `--pic-tall`, 480px at Standard).
 - Its track is clear and its thumb is an orange dot. It has `aria-label` "Seek" and `aria-valuetext` "0:42 of 1:35".
 - It shows once playing has started; never on the start key or card, while the pause asks, or with reduced motion.
 - Dragging shows that moment still, and letting go plays on if it was playing (`playerSeekTo`, `seekResume`).
@@ -224,6 +224,19 @@ Long texts and captions are wrapped into `tspan` lines in three passes, because 
 
 - The heading's `span.summary-watched` " · Watched ✓" shows once a summary has played to its end.
 - It comes from `PLAYER_WATCHED`, a `Set` kept in memory only (until reload).
+
+## Sizes and full screen
+
+Story 95 (in `requirements/`, local, not in the repository); the approved mockup is `samples/summary-size/` (local, not in the repository).
+
+- **The caps are custom properties.** `.summary` sets `--pic-wide: 754px` and `--pic-tall: 480px` (Standard: the smallest widths that keep the smallest words at 14px). The rules that cap the wide frame (`.summary-frame:has(> .summary-wide)`), the tall picture (`.summary-picture.summary-tall`), both overlays and the tall seek slider (`left`/`right: max(0px, calc((100% - var(--pic-tall)) / 2))`) read them, so a size only changes the two properties.
+- **Large:** `.summary.summary-large { --pic-wide: 100% }` fills the column (about 886px at 1280, about 1,170px from 1440px).
+- **Full screen:** `.summary:fullscreen` (the browser's own) and `.summary.summary-fill` (the fallback: `position: fixed; inset: 0; z-index: 100`, with `summary-no-scroll` on `<html>` stopping the page behind it scrolling) set the caps from the viewport (`min(100%, calc((100dvh - 170px) * 16 / 9))` and `* 9 / 16`), centre the box on `--bg`, reset its `clip-path` and let it scroll. The size group hides in full screen, but the Full screen key always shows there (`.summary:fullscreen .summary-view`, `.summary.summary-fill .summary-view`), even if the picture turns tall (a tablet turned upright), so there is always a way out. `playerIsShown` tests `getClientRects().length`, not `offsetParent`, because a full-screen box is `position: fixed` (whose `offsetParent` is null) and would otherwise stop playing. In forced colours the expand/shrink icons hide (gradients) and pressed view keys get a `Highlight` outline.
+- **The keys:** `playerViewKeys(state)` puts `div.summary-view` in `div.summary-head` after the title (the head is a wrapping flex row; the keys take `margin-left: auto`): a `div.summary-sizes` group (`role="group"`, "Picture size") of `button.summary-size` Standard and Large (exactly one `aria-pressed`) and the `button.summary-full` toggle (name always "Full screen", `aria-pressed`). Each has an `aria-hidden` `span.summary-view-icon` (`data-icon` `standard`, `large`, `expand`, `shrink`), drawn with borders and gradients in `currentColor`. They are small dark keys (36px, 0.875rem) with the site's pressed look (in "Buttons that feel like keys").
+- **Only where a bigger picture fits, by CSS alone:** hidden with the tall picture (`.summary:has(.summary-tall) .summary-view`), in the collapsed card, and under `@media (max-width: 599px), (max-height: 500px)`. So phones (upright or sideways) and tablets held upright never get them. If a focused key hides (the screen turns), `playerUpdate`'s `lost` rule moves focus on.
+- **The size carries over, never saved:** `PLAYER_SIZE` (`"standard"` or `"large"`, from `PLAYER_SIZES`) is a page-wide value like `PLAYER_WATCHED`. `playerSetSize(size)` updates every box on the page through `playerShowSize`; a new box applies it; a reload goes back to Standard.
+- **Full screen** (`playerFullScreen(state, on)`, `playerIsFull(state)`): keeps `state.wantFull` (what the student last asked for) and `state.fullTimer`; asks for the browser's own full screen when `document.fullscreenEnabled` (an answer after the student changed their mind is undone: a late success exits); a refusal, or no answer within 1.5 s (some embedded browsers never answer), falls back to `summary-fill`; if the real full screen arrives after the fallback took over, `fullscreenchange` removes the fallback. It ends with the key, Esc (the browser's own, or a `keydown` listener for the fallback), any `hashchange` (leaving the primer: the primer screen is only hidden, so a full-screen box would show a blank screen) and `state.stop`. Focus goes back to the Full screen key when the box is shown. The three listeners are removed in `state.stop`.
+- `check-summary.py` (local, not in the repository) also measures the pause and end card at Large on the laptop size.
 
 ## Sound effects
 
