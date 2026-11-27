@@ -349,7 +349,3 @@ Story 97 (in `requirements/`, local, not in the repository). Off until a student
 - **Password Strength Lab:** typing waits `SOUND_TYPING_PAUSE`, then plays only if the level rose since the last pause (`heardLevel`, always updated): `check` with the level as `step`, or `clear` at Very strong. Example buttons always play one sound at once. Nothing when the level falls or at setup.
 - **Web Address Inspector:** typing waits `SOUND_TYPING_PAUSE`, then `playVerdict()` sounds only if the verdict (`verdictKey`: real site and warnings) changed since `lastHeard`: `good` for a clear verdict, or one `flag` per warning (at most 4, 200 ms apart). Example buttons sound at once. Empty or invalid input is silent; a pause that settles on it resets `lastHeard` (in `playVerdict`), so the next real verdict sounds again, while passing through it mid-typing doesn't.
 - **Keep silent:** the Shift app, Base64, "Try all 25", tab switches, the café's settings and prediction ticks, the inspector's lens, every keystroke and slider step.
-
-## Known follow-up
-
-The labs' own labels and badges (`.address-name`, `.verdict-label`, `.wifi-mark`, `.wifi-stop-site`, `.firewall-badge`, `.firewall-table th`) are still 12–13px and should be raised to at least 14px when a lab is next changed (see the 14px rule in [look-and-motion.md](./look-and-motion.md)).

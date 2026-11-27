@@ -53,7 +53,7 @@ This is a guiding principle (also in [rules.md](./rules.md)); the details are in
   - the Pretend Mail title bar, toolbar and "to me" line;
   - the Pretend Browser tab;
   - the code terminal's bar and letter row.
-- Known exceptions to fix: the labs' own labels and badges (`.address-name`, `.verdict-label`, `.wifi-mark`, `.wifi-stop-site`, `.firewall-badge`, `.firewall-table th`) are still 12–13px and should be raised when a lab is next changed.
+- The labs' own labels and badges (`.address-name`, `.verdict-label`, `.wifi-mark` with `.firewall-goal-result`, `.wifi-stop-site`, `.firewall-badge`, `.firewall-table th`) were 12–13px and are now 14px too, checked with no overlap or sideways scroll at 320px, 375px and 1280px.
 
 ### Fonts
 - Fonts are tokens too:
