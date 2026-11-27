@@ -168,7 +168,7 @@ Long texts and captions are wrapped into `tspan` lines in three passes, because 
 
 ## Opening, pause and effects
 
-**Every summary also has an opening, one pause and effects**: three optional fields, documented in `js/summaries.js`. Each summary's design is `spdd/storyboards/<name>-engage.json` (local, not in the repository); the first came from the approved `samples/phish-v2/` mockup (local, not in the repository).
+**Every summary also has an opening, one pause and effects**: three optional fields, documented in `js/summaries.js`. Each summary's design is `spdd/storyboards/<name>-engage.json` (local, not in the repository); the first came from an approved mockup (`samples/phish-v2/`, since removed).
 
 ### `opening`: the scene before the summary
 
@@ -227,7 +227,7 @@ Long texts and captions are wrapped into `tspan` lines in three passes, because 
 
 ## Sizes and full screen
 
-Story 95 (in `requirements/`, local, not in the repository); the approved mockup is `samples/summary-size/` (local, not in the repository).
+Story 95 (in `requirements/`, local, not in the repository); it was built from an approved mockup (`samples/summary-size/`, since removed).
 
 - **The caps are custom properties.** `.summary` sets `--pic-wide: 754px` and `--pic-tall: 480px` (Standard: the smallest widths that keep the smallest words at 14px). The rules that cap the wide frame (`.summary-frame:has(> .summary-wide)`), the tall picture (`.summary-picture.summary-tall`), both overlays and the tall seek slider (`left`/`right: max(0px, calc((100% - var(--pic-tall)) / 2))`) read them, so a size only changes the two properties.
 - **Large:** `.summary.summary-large { --pic-wide: 100% }` fills the column (about 886px at 1280, about 1,170px from 1440px).
@@ -240,7 +240,7 @@ Story 95 (in `requirements/`, local, not in the repository); the approved mockup
 
 ## Sound effects
 
-**Summaries can play sound effects** (story 93, in `requirements/`, local, not in the repository). The approved mockup is `samples/phish-sound/` (local, not in the repository); the cue lists' designs are `spdd/storyboards/<name>-sound.json` and `sound-palette.json` (local, not in the repository).
+**Summaries can play sound effects** (story 93, in `requirements/`, local, not in the repository). It was built from an approved mockup (`samples/phish-sound/`, since removed); the cue lists' designs are `spdd/storyboards/<name>-sound.json` and `sound-palette.json` (local, not in the repository).
 
 **Sound is site-wide** (story 96): the same switch now covers the quizzes (see [quizzes-and-primers.md](./quizzes-and-primers.md), "Sound effects in quizzes") and the labs (story 97; see [labs.md](./labs.md), "Sound effects in labs"). This section is the home of the shared rules:
 - off until a student turns it on, one choice, never saved;
@@ -298,7 +298,7 @@ Story 95 (in `requirements/`, local, not in the repository); the approved mockup
 
 ## Where they came from
 
-- The approved sample the player came from, and a recorder that renders it to MP4, are in the untracked `samples/cia-triad/` folder (local, not in the repository), which is not part of the site.
+- The player came from an approved sample, with a recorder that rendered it to MP4 (`samples/cia-triad/`, since removed).
 - The other 12 summaries were built from reviewed storyboards, `spdd/storyboards/<name>.json` (local, not in the repository), with the build, review and cross-review reports beside them.
 
 ## Checking a summary: `check-summary.py`
