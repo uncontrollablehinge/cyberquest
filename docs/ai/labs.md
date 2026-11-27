@@ -180,6 +180,7 @@ File: [`js/labs/secret-code-playground.js`](../../js/labs/secret-code-playground
 - Shift and Crack share `dial()`: a real range slider with − and + keys and the number shown.
 - Shift has a letter row (the alphabet over the shifted alphabet, `aria-hidden`, with a visually hidden sentence) that highlights the letters being looked up.
 - Crack's **Try all 25** lists every shift **without marking the readable one**.
+- Crack's mystery uses a random shift from **2 to 25** (`newMystery`): never 0, which is already readable, and never 1, because the dial starts at 1 and the puzzle would open already cracked.
 - Base64 has its own message box.
 
 ### Look and motion

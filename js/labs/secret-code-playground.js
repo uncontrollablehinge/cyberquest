@@ -296,7 +296,9 @@ LABS.push({
     // Picks a new puzzle. Math.random() is fine here - it only chooses a puzzle, it protects nothing.
     function newMystery() {
       mystery.sentence = MYSTERY_SENTENCES[Math.floor(Math.random() * MYSTERY_SENTENCES.length)];
-      mystery.shift = 1 + Math.floor(Math.random() * 25); // 1 to 25, so it's never already readable
+      // 2 to 25: never 0 (it would already be readable) and never 1, because the dial starts at 1 and the puzzle
+      // would open already cracked.
+      mystery.shift = 2 + Math.floor(Math.random() * 24);
       mysteryBox.textContent = caesarShift(mystery.sentence, mystery.shift);
       allBox.hidden = true;
       allList.replaceChildren();
