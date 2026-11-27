@@ -242,7 +242,7 @@ Story 95 (in `requirements/`, local, not in the repository); the approved mockup
 
 **Summaries can play sound effects** (story 93, in `requirements/`, local, not in the repository). The approved mockup is `samples/phish-sound/` (local, not in the repository); the cue lists' designs are `spdd/storyboards/<name>-sound.json` and `sound-palette.json` (local, not in the repository).
 
-**Sound is site-wide** (story 96): the same switch now covers the quizzes (see [quizzes-and-primers.md](./quizzes-and-primers.md), "Sound effects in quizzes") and, with story 97, the labs. This section is the home of the shared rules:
+**Sound is site-wide** (story 96): the same switch now covers the quizzes (see [quizzes-and-primers.md](./quizzes-and-primers.md), "Sound effects in quizzes") and the labs (story 97; see [labs.md](./labs.md), "Sound effects in labs"). This section is the home of the shared rules:
 - off until a student turns it on, one choice, never saved;
 - turning it on plays a short `pop` (from `soundSetOn`, after `soundContext.resume()`, so it isn't skipped while the audio wakes);
 - sounds only copy what is already on screen, at most one sound per student action, and nothing before Check that differs between right and wrong;
@@ -254,7 +254,7 @@ Story 95 (in `requirements/`, local, not in the repository); the approved mockup
 
 ### `js/sound.js`
 
-- Top-level names start with `sound`/`SOUND`; it uses nothing; loaded right after `pretend.js`, before every file that uses it.
+- Top-level names start with `sound`/`SOUND`; it uses nothing; loaded right after `gauntlet.js` (before `labs.js`), before every file that uses it.
 - Makes every sound in code with Web Audio: tones and filtered noise (one shared noise buffer) shaped by a volume envelope, through a gain (`SOUND_VOLUME` 0.35) and a limiter.
 - No sound files, so nothing is downloaded and the CSP is unchanged.
 - `SOUND_EFFECTS` holds 30 named sounds, each at most about 1.5 s: `arrive`, `pop`, `tick`, `click`, `trap`, `stamp`, `swish`, `whoosh`, `scribble`, `clue`, `good`, `bad`, `unsure`, `clock`, `stop`, `flag`, `attack`, `reveal`, `turn`, `right`, `wrong`, `clear`, `check`, `end`, `lock`, `unlock`, `typing`, `packet`, `scramble`, `crack`.
@@ -267,6 +267,8 @@ Story 95 (in `requirements/`, local, not in the repository); the approved mockup
 - `soundListen` keeps every key in step.
 - `soundWire(button)` makes a button a toggle: a speaker `svg.sound-icon` showing `.sound-waves` when pressed and `.sound-cross` when not, `aria-pressed`, and a name that never changes.
 - `soundPlay(name, step)` does nothing unless sound is available, on, and the context is running.
+- `SOUND_TYPING_PAUSE` (700 ms): how long typing must pause before a lab sounds what the typed text has become, so nothing sounds per key.
+- `soundShown(element)`: is the element connected and not inside anything `hidden`? A sound that waits (a typing pause, a flag sequence, a run) checks it, because leaving a lab only hides its screen.
 
 ### Two kinds of key
 

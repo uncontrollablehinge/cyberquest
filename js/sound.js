@@ -1,5 +1,5 @@
-// Sound effects for the site: the animated summaries (timed to their pictures) and the quizzes (answers and
-// results). Short sounds, made in code.
+// Sound effects for the site: the animated summaries (timed to their pictures), the quizzes (answers and results)
+// and the labs (their results). Short sounds, made in code.
 //
 // Site owner: set SOUND_ENABLED to false to remove every sound and every Sound key from the site.
 //
@@ -18,9 +18,13 @@
 //   soundListen(fn)      fn(on) runs whenever sound is turned on or off; gives back a function that stops it
 //   soundWire(button)    makes a button a Sound key (icon, aria-pressed, click); gives back its stop function
 //   soundPlay(name, step) plays one of SOUND_EFFECTS now, if sound is on (never while Pause motion is on)
+//   SOUND_TYPING_PAUSE   how long typing must pause (ms) before a lab sounds what the typed text has become
+//   soundShown(element)  is this element still on the page and shown? (a waiting sound checks it first)
 // Top-level names start with sound/SOUND; it uses nothing.
 
 const SOUND_ENABLED = true;
+// How long typing must pause (ms) before a lab sounds what the typed text has become, so nothing sounds per key.
+const SOUND_TYPING_PAUSE = 700;
 const SOUND_VOLUME = 0.35; // quiet on purpose: a classroom, headphones, a phone's speaker
 // Notes of a bright, friendly scale (C major pentatonic), so sounds that overlap always agree with each other.
 const SOUND_NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760];
@@ -335,6 +339,12 @@ const SOUND_EFFECTS = {
     soundNoise(0.09, { from: 4000, filter: "highpass", attack: 0.001, decay: 0.02, peak: 0.25 });
   }
 };
+
+// Is this element still on the page and shown? A sound that waits (a typing pause, a run) checks it first, so leaving
+// a lab (its screen is only hidden) or clearing its results never sounds late.
+function soundShown(element) {
+  return element.isConnected && !element.closest("[hidden]");
+}
 
 // Plays one sound by name, only if sound is available and on, and never while the site's Pause motion is on (the
 // motion-paused class on <html>, which sound.js reads itself, as the digital rain does). If the browser has put

@@ -253,8 +253,12 @@ LABS.push({
       button.className = "example-button";
       button.textContent = name;
       button.addEventListener("click", function () {
+        cancelSounds();
         input.value = example;
         update();
+        // A click is a deliberate choice, so the verdict sounds at once, even for the same example again.
+        lastHeard = "";
+        playVerdict();
         input.focus();
       });
       examples.appendChild(button);
@@ -407,6 +411,44 @@ LABS.push({
     }
 
     let lastReal = ""; // the real site the lens last moved to
+    // Sounds (js/sound.js) copy the verdict card: one bright note for its green light, one blip per warning.
+    let verdictKey = ""; // the real site and its warnings, or "" when nothing is shown
+    let verdictWarnings = 0; // how many warnings the verdict card lists
+    let lastHeard = ""; // the verdict last sounded, so the same verdict never sounds twice in a row
+    let soundTimer = 0; // the pause after typing before the verdict sounds
+    let flagTimers = []; // the warning blips still waiting to play
+
+    // Stops any sound still waiting, so an old verdict never sounds after the address has changed.
+    function cancelSounds() {
+      clearTimeout(soundTimer);
+      for (const timer of flagTimers) {
+        clearTimeout(timer);
+      }
+      flagTimers = [];
+    }
+
+    // Sounds the verdict now on screen, if it is new and the lab can be seen.
+    function playVerdict() {
+      if (!soundShown(input) || verdictKey === lastHeard) {
+        return;
+      }
+      lastHeard = verdictKey;
+      if (!verdictKey) {
+        return; // a pause that settled on nothing: silent, and the next real verdict sounds again
+      }
+      if (verdict.dataset.status === "clear") {
+        soundPlay("good"); // the green light: no warning signs
+        return;
+      }
+      // One blip per warning listed (at most 4), 200 ms apart, like the warnings popping onto the card.
+      for (let i = 0; i < Math.min(verdictWarnings, 4); i++) {
+        flagTimers.push(setTimeout(function () {
+          if (soundShown(input)) {
+            soundPlay("flag");
+          }
+        }, i * 200));
+      }
+    }
 
     // Hides the results when there is no address to show.
     function showNothing(message) {
@@ -419,6 +461,9 @@ LABS.push({
       lock.textContent = "🌐";
       lastReal = "";
       reservedNote.hidden = true;
+      // Nothing on screen, so nothing to sound. (lastHeard is only reset once a pause settles here, in
+      // playVerdict, so passing through an empty box mid-typing doesn't make the same verdict sound again.)
+      verdictKey = "";
     }
 
     // Takes the address apart again each time the student types.
@@ -478,6 +523,8 @@ LABS.push({
       }
       warningList.hidden = warnings.length === 0;
       verdict.dataset.status = warnings.length === 0 ? "clear" : "warn"; // colours the light
+      verdictKey = site.real + "|" + warnings.join("|");
+      verdictWarnings = warnings.length;
 
       const pretendsToBe = hasLookalikes ? englishLookalike(typedName) : "";
       const lead = document.createElement("span");
@@ -501,7 +548,12 @@ LABS.push({
       reservedNote.hidden = site.real !== "example.com";
     }
 
-    input.addEventListener("input", update);
+    // Typing redraws at once, but sounds only after a pause, so each key press doesn't beep.
+    input.addEventListener("input", function () {
+      cancelSounds();
+      update();
+      soundTimer = setTimeout(playVerdict, SOUND_TYPING_PAUSE);
+    });
     // What the pretend .example ending means, before the browser (js/pretend.js).
     container.append(pretendNote("", "Two examples are real but kept for teaching too, so they never belong to a " +
       "scammer: the number address 203.0.113.5 and the .com address example.com."), browser);
