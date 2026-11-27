@@ -27,6 +27,7 @@ const headerPlaceName = document.getElementById("header-place-name");
 const headerStatus = document.getElementById("header-status");
 const headerStatusText = document.getElementById("header-status-text");
 const motionButton = document.getElementById("motion-button");
+const soundButton = document.getElementById("sound-button");
 const levelFilter = document.getElementById("level-filter");
 const levelStatus = document.getElementById("level-status");
 const opening = document.getElementById("opening");
@@ -487,6 +488,16 @@ function setUpMotionButton() {
   });
 }
 
+// The banner's Sound key turns the summaries' sound effects on or off (js/sound.js), the same choice as the key
+// beside each summary's Play. It starts off, nothing is saved, and it stays hidden when the site owner has switched
+// sound off (SOUND_ENABLED) or the browser can't make sound.
+function setUpSoundButton() {
+  if (soundAvailable()) {
+    soundWire(soundButton);
+    soundButton.hidden = false;
+  }
+}
+
 // The levels the challenges use, in the order they first appear in the card order (e.g. Beginner, Intermediate,
 // Advanced). The level filter and the primer board both use it, so they always match.
 function challengeLevels() {
@@ -704,6 +715,7 @@ document.addEventListener("touchstart", function () {}, { passive: true });
 
 setUpOpening();
 setUpMotionButton();
+setUpSoundButton();
 glyphFillSlots(); // the icon written into index.html ("Read the primer first")
 setUpHero();
 renderHome();

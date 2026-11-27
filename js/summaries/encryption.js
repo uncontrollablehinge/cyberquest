@@ -220,6 +220,16 @@ SUMMARIES.encryption = (function () {
         { at: 0.3, until: 3.8, text: "Your locker code, on a postcard. Would you send it?" },
         { at: 3.8, until: 7.3, text: "Everyone on the way can read it. Encryption scrambles it." }
       ],
+      // When each sound plays (js/sound.js), in the opening's own seconds.
+      sounds: [
+        { at: 0.2, sound: "pop" }, // the postcard 'To: Maya / Locker code: 4721' pops in at the route's start
+        { at: 0.5, sound: "pop" }, // the first stop, 'Post office', pops in beside the route (lookout at 0.5)
+        { at: 1.4, sound: "whoosh" }, // the postcard starts sliding along the route
+        { at: 1.9, sound: "bad" }, // a pink eye replaces the post office icon and a dashed look line reaches the card (eyeAt 1.9)
+        { at: 2.5, sound: "bad" }, // a pink eye pops on the delivery van as the card passes (eyeAt 2.5)
+        { at: 3, sound: "bad" }, // a pink eye pops on 'Next door' as the card passes (eyeAt 3)
+        { at: 3.8, sound: "trap" } // the red flash and shake (summaryFlash and summaryShake at 3.8); the 'Read 3 times on the way' banner follows at 3.9
+      ],
       draw: opening
     },
     // After the "How many keys?" half of chapter 2, a new shifted message (not one from the quiz) to judge.
@@ -267,6 +277,66 @@ SUMMARIES.encryption = (function () {
       { at: 76.7, until: 80.5, text: "Only the keys are secret. Real support staff never need yours." },
       { at: 80.5, until: 84.6, text: "End-to-end encryption locks a message on your phone; only theirs unlocks it." },
       { at: 84.6, text: "It protects what you say, not who you talk to or when." }
+    ],
+
+    // When each sound plays (js/sound.js), in the summary's own seconds. The player adds the sounds for
+    // effects, the "Your turn" pause, the answer and the end card itself.
+    sounds: [
+      // 1. What is encryption?
+      { at: 1.6, sound: "packet" }, // the amber (unprotected) packet starts its trip past the router, mast and other computers
+      { at: 4, sound: "scribble" }, // the orange cryptography bracket draws over the whole trip
+      { at: 4.8, sound: "lock" }, // the orange lock badge pops onto the bracket (badge(false, 4.8))
+      { at: 5.4, sound: "packet" }, // the orange (protected) packet makes the same trip
+      { at: 8.6, sound: "pop" }, // tool card 'Encryption: Keeps secrets' pops (toolCard at 8.6)
+      { at: 9.4, sound: "pop" }, // tool card 'Encoding: Changes the format' pops (toolCard at 9.4)
+      { at: 10.2, sound: "pop" }, // tool card 'Hashing: One-way fingerprint' pops (toolCard at 10.2)
+      // 2. Encryption or encoding?
+      { at: 14, sound: "pop" }, // the secret key pops above the Method box
+      { at: 15.9, sound: "scramble" }, // the Ciphertext panel 'Lw9#c!Tq2' pops out of the machine
+      { at: 16.9, sound: "whoosh" }, // the green decryption arrow draws back from ciphertext to plaintext
+      { at: 17.8, sound: "unlock" }, // the decryption arrowhead lands on the plaintext (headAt 17.8), with 'Decryption' shown from 17.6
+      { at: 20.1, sound: "tick" }, // Caesar key 1 of 25 lights red (rect data-in 20.10)
+      { at: 20.58, sound: "tick" }, // Caesar key 7 lights
+      { at: 21.06, sound: "tick" }, // Caesar key 13 lights
+      { at: 21.54, sound: "tick" }, // Caesar key 19 lights
+      { at: 22.02, sound: "tick" }, // Caesar key 25, the last, lights (data-in 22.02); the automatic attack follows at 22.5
+      { at: 24.6, sound: "whoosh" }, // the modern key's very long track draws across the picture
+      { at: 26.1, sound: "clock" }, // the tiny orange sliver tried so far and the still-running clock appear (fade 26.1)
+      { at: 26.6, sound: "good" }, // '✓ Too many to try them all' fades in
+      { at: 29, sound: "tick" }, // Base64 row 'Hi → SGk=' fades in
+      { at: 29.5, sound: "tick" }, // Base64 row 'Hi! → SGkh' fades in
+      { at: 30, sound: "tick" }, // Base64 row 'Hey → SGV5' fades in
+      { at: 30.6, sound: "unlock" }, // the open lock pops on the Base64 box
+      { at: 31, sound: "bad" }, // 'No key needed to undo' fades in, in red
+      // 3. Hashes and salt
+      { at: 33.8, sound: "pop" }, // the 'pancake' chip fades in beside the hash function (times[0] 33.8)
+      { at: 34.8, sound: "scramble" }, // its hash 'a9c1…7da0' pops out (times[3] 34.8)
+      { at: 38.3, sound: "scramble" }, // 'Pancake' comes out as a completely different hash '9071…e1cf' (times[3] 38.3, during the automatic zoom from 37.1)
+      { at: 39.7, sound: "scramble" }, // 'pancakes' comes out as 'd040…4f99' (times[3] 39.7)
+      { at: 41.1, sound: "scribble" }, // the red 'no way back' arrow draws from the hashes to the inputs
+      { at: 42.1, sound: "bad" }, // the ✗ pops on the arrow (summary-pop data-in 42.1), 'No key turns it back' from 42.3
+      { at: 45.3, sound: "flag" }, // 'Common passwords still get matched: use a long, unusual one' fades in
+      { at: 50.8, sound: "scramble" }, // salt 7Qx2 + pancake gives hash 'f116…0f5f' (times[4] 50.8)
+      { at: 52.4, sound: "scramble" }, // salt Lm9F + pancake gives a different hash 'bff3…6a06' (times[4] 52.4)
+      { at: 52.8, sound: "good" }, // 'Same password, different hashes' fades in, green
+      { at: 55, sound: "good" }, // '✓ No match in the table' fades in under the ready-made table
+      // 4. The padlock and key pairs
+      { at: 59.1, sound: "packet" }, // the first amber packet crosses the encrypted journey
+      { at: 61.1, sound: "unlock" }, // the green open lock badge pops at the website (badge(true, 61.1))
+      { at: 61.4, sound: "reveal" }, // 'Reads it all' fades in under the website
+      { at: 65.8, sound: "swish" }, // the first letter slides into the post box's slot
+      { at: 70, sound: "swish" }, // the owner's private key flies to the post box door
+      { at: 71.2, sound: "unlock" }, // the door swings open showing the letters inside (fade 71.2)
+      // 5. Secret keys and end-to-end
+      { at: 74.8, sound: "good" }, // '✓ Tested in the open for years' fades in under AES
+      { at: 77, sound: "lock" }, // the lock and 'Share with nobody' appear on 'Your keys: secret' (fade 77.0)
+      { at: 78.4, sound: "bad" }, // the ✗ pops on the fake '“Support”: send your code' request
+      { at: 78.8, sound: "good" }, // 'Real support never needs it' fades in, green
+      { at: 81, sound: "lock" }, // the orange lock badge pops under your phone: the message is locked there (badge(false, 81.0))
+      { at: 81.4, sound: "packet" }, // the packet's first leg starts towards the café Wi-Fi
+      { at: 82.3, sound: "scramble" }, // the café Wi-Fi sees only 'k#9Qz!'
+      { at: 83.4, sound: "scramble" }, // the app's server sees only 'k#9Qz!' too (data-in 83.4); the automatic all-clear at 84.2 marks the friend's phone unlocking
+      { at: 85, sound: "unsure" } // 'May know who and when' fades in, muted, under the app's server
     ],
 
     draw: function (svg) {

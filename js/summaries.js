@@ -29,6 +29,16 @@
 //               read stay inside the picture.
 // Times in checkpoint and effects are the summary's own, like everything in draw.
 //
+// Sound effects (js/sound.js), off until a student turns them on:
+//   sounds          [{ at, sound, step }]: when each sound plays, in the summary's own seconds. sound names one of
+//                   SOUND_EFFECTS in js/sound.js (step, 0 to 5, makes "clue" and "check" climb). Only mark something
+//                   that visibly happens at that moment (a part popping in, a line drawn, a counter ticking): a
+//                   sound never tells anything the picture and captions don't.
+//   opening.sounds  the same, for the opening, in the opening's own seconds.
+// The player adds the sounds every summary shares, so they are never listed: "attack" at each of effects.attacks,
+// "clear" at effects.allClear, "whoosh" at each camera push, a chime when the "Your turn" pause opens, a ding or a
+// soft bonk for the answer, and a closing sting at the end card.
+//
 // Every summary has two layouts: wide (a 1280 x 720 grid, for laptops and phones turned sideways) and tall
 // (540 x 960, for phones held upright). Parts are the same size in both; only where they sit changes. So no text
 // may be smaller than 24 on either grid: that keeps it at 14px or more where students read it.

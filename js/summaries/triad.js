@@ -151,6 +151,16 @@ SUMMARIES.triad = (function () {
         { at: 0.3, until: 4.1, text: "A secret plan for Jo's surprise party. Would you send it?" },
         { at: 4.1, until: 7.3, text: "Oops: the whole class saw it, Jo too." }
       ],
+      // When each sound plays (js/sound.js), in the opening's own seconds.
+      sounds: [
+        { at: 0.2, sound: "pop" }, // the Class 8B chat card pops in
+        { at: 0.5, sound: "typing" }, // the secret starts typing into the message box: 'Shh!' (0.5), then a word every 0.3 s to 'is Saturday' at 2.0 (typing steps)
+        { at: 0.9, sound: "pop" }, // the heading 'Would you hit Send?' pops in (summaryHeading, data-in 0.9)
+        { at: 1.1, sound: "typing" }, // 'Shh! Jo's surprise' types in (typing step 1.1)
+        { at: 3.2, sound: "click" }, // the round send key is pressed: its ring pops
+        { at: 4.1, sound: "trap" }, // the whole class has seen it ('Seen by 30' from 3.9): red flash and shake (summaryFlash / summaryShake at 4.1), Jo's reply pops at 4.2
+        { at: 4.4, sound: "reveal" } // a red ring circles '30 people' and the tag 'Wrong chat: the secret's out' pops
+      ],
       draw: opening
     },
     // At the end of chapter 3 (integrity): a new download whose fingerprint doesn't match the maker's.
@@ -192,6 +202,61 @@ SUMMARIES.triad = (function () {
       { at: 53.5, until: 59, text: "Accidents count too: if a drive breaks, a backup kept somewhere separate gets you going again." },
       { at: 59, until: 64, text: "Use the big three as a checklist whenever something goes wrong." },
       { at: 64, text: "One problem can hit more than one part, so check all three." }
+    ],
+
+    // When each sound plays (js/sound.js), in the summary's own seconds. The player adds the sounds for
+    // effects, the "Your turn" pause, the answer and the end card itself.
+    sounds: [
+      // 1. What is the CIA Triad?
+      { at: 0.6, sound: "pop" }, // the phone full of photos pops in
+      { at: 4, sound: "pop" }, // wish 1 'Nobody else sees them' pops in
+      { at: 5.2, sound: "pop" }, // wish 2 'They stay as you took them' pops in
+      { at: 6.4, sound: "pop" }, // wish 3 'They're there when you look' pops in
+      { at: 8.7, sound: "whoosh" }, // the wishes slide into the corners (summary-move, data-at 8.7) as the triangle draws
+      { at: 9.2, sound: "pop" }, // corner C pops in (corner, 9.2)
+      { at: 9.3, sound: "pop" }, // corner I pops in (corner, 9.3)
+      { at: 9.4, sound: "pop" }, // corner A pops in (corner, 9.4)
+      // 2. Confidentiality (keep it secret)
+      { at: 13, sound: "clue", step: 0 }, // the corner marker lights C (summary-fade, data-in 13): Confidentiality begins
+      { at: 13.4, sound: "pop" }, // 'Your friend' and the dashed path between you fade in
+      { at: 14, sound: "bad" }, // the pink eye 'Someone snooping' appears
+      { at: 17.3, sound: "lock" }, // a lock pops onto the message card
+      { at: 17.9, sound: "tick" }, // 'meet at the gate' turns into 'Xq7#vL2!pZ9@kW4m'
+      { at: 18.6, sound: "packet" }, // the scrambled message travels towards your friend
+      { at: 20.3, sound: "good" }, // the snooper's box 'All I see: Xq7#vL2!pZ9@kW4m' appears: the secret stays safe
+      { at: 24.6, sound: "pop" }, // the friend's key pops in
+      { at: 25.2, sound: "unlock" }, // the lock turns into a green open lock
+      { at: 25.4, sound: "good" }, // the message reads 'meet at the gate' again for your friend
+      // 3. Integrity (keep it correct)
+      { at: 28, sound: "clue", step: 1 }, // the corner marker lights I (summary-fade, data-in 28): Integrity begins
+      { at: 28.2, sound: "pop" }, // the file notes.pdf fades in
+      { at: 32.3, sound: "scribble" }, // the arrow from the file to the fingerprint panel draws
+      { at: 32.9, sound: "pop" }, // the fingerprint a41f…9c07 appears
+      { at: 33.8, sound: "tick" }, // 'The maker published: a41f…9c07' appears
+      { at: 34.6, sound: "good" }, // '✓ Match' appears
+      { at: 37.2, sound: "reveal" }, // the fingerprint changes to a red e8b2…13d5
+      { at: 37.6, sound: "bad" }, // '✗ No match: don't trust it' appears
+      // 4. Availability (keep it ready)
+      { at: 42, sound: "clue", step: 2 }, // the corner marker lights A (summary-fade, data-in 42): Availability begins
+      { at: 42.4, sound: "pop" }, // the game server fades in
+      { at: 43.1, sound: "packet" }, // three real players' green packets travel to the server
+      { at: 44.6, sound: "good" }, // 'Online ✓' appears under the server
+      { at: 46, sound: "bad" }, // the red label 'Fake traffic' appears
+      { at: 46.2, sound: "swish" }, // the flood of 12 red squares starts rushing at the server
+      { at: 50.1, sound: "packet" }, // one real player's packet sets off again
+      { at: 51.1, sound: "stop" }, // it is blocked: '✗' and 'Can't get in' appear
+      { at: 54, sound: "crack" }, // the server's drive cracks and 'Drive broken' appears
+      { at: 55, sound: "whoosh" }, // the Backup 'kept somewhere separate' slides in
+      { at: 55.9, sound: "scribble" }, // the green arrow from the backup to the server draws
+      { at: 56.7, sound: "good" }, // 'Back online ✓' appears
+      { at: 57.1, sound: "packet" }, // the real players' packets reach the server again
+      // 5. Check all three
+      { at: 59.6, sound: "check", step: 0 }, // checklist corner C pops in (corner, 59.6), its question at 59.7
+      { at: 60.8, sound: "check", step: 1 }, // checklist corner I pops in (corner, 60.8), its question at 60.9
+      { at: 62, sound: "check", step: 2 }, // checklist corner A pops in (corner, 62), its question at 62.1
+      { at: 64.6, sound: "check", step: 3 }, // a ring circles C (summary-fade, data-in 64.6): check all three
+      { at: 65, sound: "check", step: 4 }, // a ring circles I
+      { at: 65.4, sound: "check", step: 5 } // a ring circles A
     ],
 
     draw: function (svg) {

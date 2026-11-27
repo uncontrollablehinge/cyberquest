@@ -250,6 +250,15 @@ SUMMARIES.network = (function () {
         { at: 0.3, until: 3.7, text: "A friend asks for your Wi-Fi password. Share it?" },
         { at: 3.7, until: 7.8, text: "Their phone had hidden malware. A guest network keeps your laptop apart." }
       ],
+      // When each sound plays (js/sound.js), in the opening's own seconds.
+      sounds: [
+        { at: 0.4, sound: "pop" }, // the friend's speech bubble 'Can I have your Wi-Fi password?' pops
+        { at: 1.8, sound: "swish" }, // the 'Wi-Fi: maple42' card slides from the laptop to the phone
+        { at: 2.5, sound: "pop" }, // the green Wi-Fi icon pops over the phone: it has joined
+        { at: 2.8, sound: "packet" }, // the red packet hops from the phone towards the laptop (trip data-at 2.8, dur 0.7)
+        { at: 3.6, sound: "trap" }, // the trap springs: summaryShake(3.6) and summaryFlash('wrong', 3.6)
+        { at: 3.7, sound: "reveal" } // the pink '!' pops on the laptop and the 'Hidden malware' tag pops under the phone (trouble and summary-pop data-in 3.7)
+      ],
       draw: opening
     },
     // After the firewall rules half of chapter 2, a new pair of rules (not ones from the quiz) to read in order.
@@ -297,6 +306,66 @@ SUMMARIES.network = (function () {
       { at: 77.8, until: 82, text: "Like hundreds of failed logins, or one computer trying port after port." },
       { at: 82, until: 86.2, text: "Every defence has gaps, so stack different ones: that's defence in depth." },
       { at: 86.2, text: "Like a bike's lock, tracker and insurance: keep out, notice, recover." }
+    ],
+
+    // When each sound plays (js/sound.js), in the summary's own seconds. The player adds the sounds for
+    // effects, the "Your turn" pause, the answer and the end card itself.
+    sounds: [
+      // 1. What is network security?
+      { at: 0.8, sound: "packet" }, // a green packet travels in from the internet to the phone (trip data-at 0.8)
+      { at: 2.4, sound: "packet" }, // a green packet travels out from the phone to the internet (trip data-at 2.4)
+      { at: 4.9, sound: "packet" }, // a red packet heads for the firewall (trip data-at 4.9)
+      { at: 5.9, sound: "stop" }, // a red ✗ pops at the gate: the packet is stopped (cross data-in 5.9)
+      { at: 6.1, sound: "packet" }, // a green packet travels in to the laptop (trip data-at 6.1)
+      { at: 8, sound: "packet" }, // the odd amber packet travels in and gets through (trip data-at 8)
+      { at: 9, sound: "flag" }, // a pink ring pops around the odd packet: spotted
+      { at: 9.6, sound: "pop" }, // toolkit chip 'Firewall' pops (chip data-in 9.6)
+      { at: 10, sound: "pop" }, // toolkit chip 'Deny by default' pops (chip data-in 10)
+      { at: 10.4, sound: "pop" }, // toolkit chip 'VPN' pops (chip data-in 10.4)
+      { at: 10.8, sound: "pop" }, // toolkit chip 'Alerts' pops (chip data-in 10.8)
+      // 2. Firewalls and open doors
+      { at: 17, sound: "scribble" }, // the 'Port: 443' line of the packet's label is boxed (highlight data-in 17)
+      { at: 21.7, sound: "packet" }, // ticket 443 slides to the firewall (ticketTrip first move data-at 21.7)
+      { at: 22.7, sound: "good" }, // rule 1 'Allow website (443)' glows green (ruleGlow data-in 22.7)
+      { at: 23.1, sound: "packet" }, // ticket 443 is let through and slides on to its door (second move data-at 23.1)
+      { at: 24.1, sound: "packet" }, // ticket 22 slides to the firewall (first move data-at 24.1)
+      { at: 25, sound: "stop" }, // a red ✗ pops on ticket 22: blocked (cross data-in 25)
+      { at: 25.7, sound: "packet" }, // another ticket 443 slides to the firewall (first move data-at 25.7)
+      { at: 30.5, sound: "lock" }, // door 22 is closed: a shut door with a lock pops over it
+      { at: 32.1, sound: "good" }, // a green outline pops around the printer's door
+      { at: 35.7, sound: "whoosh" }, // the New face walks through the banned-list door (move data-at 35.7, dur 1.2)
+      { at: 37.1, sound: "bad" }, // 'Not on the list: let in' appears in red (resultAt 37.1)
+      { at: 40.2, sound: "stop" }, // a red ✗ pops on the guest-list door: the New face is stopped (crossAt 40.2)
+      { at: 40.4, sound: "good" }, // 'Not on the list: kept out' appears in green (resultAt 40.4)
+      // 3. Safe trips: Wi-Fi and VPNs
+      { at: 44, sound: "packet" }, // the 'hi Ana' message starts across to the router
+      { at: 44.4, sound: "lock" }, // the lock pops under the Wi-Fi icon
+      { at: 44.6, sound: "tick" }, // the message turns into scrambled 'q7#Lx2'
+      { at: 47.3, sound: "bad" }, // ladder row 'WEP easily broken: avoid' pops in red (standard data-in 47.3)
+      { at: 47.9, sound: "bad" }, // ladder row 'WPA outdated: avoid' pops in red (standard data-in 47.9)
+      { at: 49.1, sound: "good" }, // ladder row 'WPA3 newest and strongest' pops in green (standard data-in 49.1)
+      { at: 51.5, sound: "whoosh" }, // the VPN's extra layer is drawn from the laptop to the VPN company
+      { at: 52.7, sound: "packet" }, // the wrapped packet travels through the VPN layer
+      { at: 54.9, sound: "packet" }, // the unwrapped packet is sent on to the website
+      { at: 57.3, sound: "reveal" }, // the pink eye 'Sees: the sites you visit' appears by the VPN company
+      { at: 60.5, sound: "reveal" }, // the website is revealed as 'Fake site' with a pink outline
+      { at: 61.1, sound: "packet" }, // the fake site's red packet starts back towards the VPN company
+      // 4. Separate and watch
+      { at: 65.8, sound: "flag" }, // a pink '!' pops on the visitor's phone (trouble data-in 65.8)
+      { at: 66.5, sound: "packet" }, // the visitor's red packet travels across the one shared network to the laptop (trip data-at 66.5, dur 1.4)
+      { at: 69.2, sound: "lock" }, // the orange wall pops between the main and guest networks
+      { at: 71.4, sound: "stop" }, // a red ✗ pops at the wall: the packet is stopped (cross data-in 71.4)
+      { at: 73.9, sound: "tick" }, // log line 'login failed: kai' appears (logLine data-in 73.9)
+      { at: 74.5, sound: "whoosh" }, // the amber scan band sweeps down the logs
+      { at: 75.8, sound: "arrive" }, // the IDS's bell pops
+      { at: 78.4, sound: "flag" }, // the IDS shows 'Hundreds of failed logins' in red
+      { at: 80.2, sound: "flag" }, // the IDS shows 'One computer, port after port' in red
+      // 5. Defence in depth
+      { at: 83.1, sound: "packet" }, // a red packet slips through the first layer's gap (trip data-at 83.1, dur 1.6)
+      { at: 84.8, sound: "stop" }, // a red ✗ pops: the next layer stops it (cross data-in 84.8)
+      { at: 86.4, sound: "check", step: 0 }, // the bike's 'Lock: Keep attackers out' card pops (job data-in 86.4)
+      { at: 86.8, sound: "check", step: 1 }, // the 'Tracker: Notice when they get in' card pops (job data-in 86.8)
+      { at: 87.2, sound: "check", step: 2 } // the 'Insurance: Help you recover' card pops (job data-in 87.2)
     ],
 
     draw: function (svg) {

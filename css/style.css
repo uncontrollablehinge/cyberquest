@@ -331,11 +331,22 @@ header::after {
   }
 }
 
+/* The banner's Sound key (js/sound.js) takes about 52px of the place's room, so the same stub would show up to
+   411px while it is there. */
+@media (max-width: 411px) {
+  .header-place:has(~ .sound-button:not([hidden])) {
+    display: none;
+  }
+}
+
 /* On the front page: a green light and "Sentinel on watch" at the far right. The light's ring grows and
    fades like a heartbeat. */
 .header-status {
   margin: 0 0 0 auto;
-  flex-shrink: 0;
+  flex-shrink: 1; /* just over 600px it gives way (with "…") so the banner's keys stay inside */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--muted);
   font-family: var(--font-mono);
@@ -368,8 +379,10 @@ header::after {
 }
 
 /* The Pause motion button: a small dark key at the far right of the banner (its pressed look is in "Buttons that
-   feel like keys"). 36px tall: above the 24px minimum, while keeping the banner slim. */
-.motion-button {
+   feel like keys"). 36px tall: above the 24px minimum, while keeping the banner slim. The Sound key (js/sound.js)
+   sits just before it and looks the same. */
+.motion-button,
+.sound-button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -383,9 +396,48 @@ header::after {
   font-size: 0.875rem;
 }
 
-/* Inside a challenge or lab the status is hidden, so the button takes the far right itself. */
-.header-status[hidden] + .motion-button {
+/* Inside a challenge or lab the status is hidden, so the first key takes the far right itself: the Sound key, or
+   Pause motion when the site owner has switched sound off. */
+.header-status[hidden] + .sound-button,
+.header-status[hidden] + .motion-button,
+.header-status[hidden] + .sound-button[hidden] + .motion-button {
   margin-left: auto;
+}
+
+/* The Sound key: hidden until app.js shows it (never, when sound is switched off). .sound-button sets display, and
+   the site has no global [hidden] rule. */
+.sound-button[hidden] {
+  display: none;
+}
+
+/* Its name is "Sound for summaries"; only "Sound" shows. */
+.sound-more {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The Sound keys' speaker (js/sound.js): sound waves while sound is on, a cross while it is off. */
+.sound-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[aria-pressed="true"] > .sound-icon .sound-cross,
+[aria-pressed="false"] > .sound-icon .sound-waves {
+  display: none;
 }
 
 /* Its icon, drawn with borders: two pause bars, or a play triangle while motion is paused. */
@@ -433,10 +485,24 @@ header::after {
     display: none;
   }
 
-  .motion-button {
+  .motion-button,
+  .sound-button {
     margin-left: auto;
   }
 
+  /* With the Sound key there, it takes the free space and Pause motion sits right beside it. */
+  .sound-button:not([hidden]) + .motion-button {
+    margin-left: 4px;
+  }
+
+  /* The Sound key shows just its speaker (its name is still "Sound for summaries"). */
+  .sound-button {
+    min-width: 36px;
+    justify-content: center;
+    padding: 4px 9px;
+  }
+
+  .sound-word,
   .motion-more {
     position: absolute;
     width: 1px;
@@ -4819,8 +4885,16 @@ summary:focus-visible {
   min-width: 0;
 }
 
-.summary-controls .summary-play[hidden] {
+.summary-controls .summary-play[hidden],
+.summary-controls .summary-sound[hidden] {
   display: none; /* .button-link sets display, and the site has no global [hidden] rule */
+}
+
+/* The Sound key beside Play (js/sound.js): a dark key whose speaker shows waves while sound is on. */
+.summary-sound {
+  flex: none;
+  gap: 6px;
+  white-space: nowrap;
 }
 
 .summary-clock {
@@ -7721,6 +7795,7 @@ button.option,
 .example-button,
 .code-tab,
 .motion-button,
+.sound-button,
 .level-button,
 button.wifi-stop,
 .button-link.secondary,
@@ -7759,6 +7834,7 @@ button.wifi-stop,
   .example-button:hover:enabled,
   .code-tab:hover:enabled,
   .motion-button:hover:enabled,
+  .sound-button:hover:enabled,
   .level-button:hover:enabled,
   .wifi-stop:hover:enabled,
   .button-link.secondary:hover,
@@ -7797,9 +7873,11 @@ button.wifi-stop,
   font-weight: 700;
 }
 
-/* A pressed toggle (the Pause motion button while paused, the chosen level, the café lab's opened stop, the summary
-   chapter being shown): pushed in with an orange face, even under the pointer. */
+/* A pressed toggle (the Pause motion button while paused, the Sound keys while sound is on, the chosen level, the
+   café lab's opened stop, the summary chapter being shown): pushed in with an orange face, even under the pointer. */
 .header-inner .motion-button[aria-pressed="true"],
+.header-inner .sound-button[aria-pressed="true"],
+.summary-controls .summary-sound[aria-pressed="true"],
 .level-filter .level-button[aria-pressed="true"],
 .wifi-journey .wifi-stop[aria-pressed="true"],
 .summary-chapters .summary-chapter[aria-current="true"] {
@@ -8035,8 +8113,9 @@ button.option.chosen:disabled {
     transition: none !important;
   }
 
-  /* Nothing moves, so there is nothing to pause. */
-  .motion-button {
+  /* Nothing moves, so there is nothing to pause, and the summaries never play, so they never make a sound. */
+  .motion-button,
+  .sound-button {
     display: none;
   }
 

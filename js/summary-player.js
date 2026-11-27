@@ -11,6 +11,9 @@
 // A summary can also have an opening (played first, so the player moves everything else later), one "Your turn"
 // pause that stops on a question, and effects (flashes, shakes and camera pushes). At the end an end card leads on
 // to the quiz, whose address primer.js passes in, so the player still never names a challenge.
+// Sound (js/sound.js) is off until a student turns it on: then the summary's own sounds play as playing passes their
+// moments, timed by the same clock as the picture, and a Sound key sits beside Play (none if the site owner has
+// switched sound off).
 
 const PLAYER_TIMINGS = { length: "s", in: "s", out: "s", fade: "s", at: "s", dur: "s", len: "px", n: "" };
 const PLAYER_LAYOUTS = { wide: "0 0 1280 720", tall: "0 0 540 960" };
@@ -200,6 +203,7 @@ function playerNow(state) {
 // Freezes the picture at a moment (in seconds).
 function playerShow(state, seconds) {
   state.playing = false;
+  state.soundLast = null; // a still: nothing to play until playing starts again
   state.time = Math.max(0, Math.min(seconds, state.summary.length));
   for (const animation of state.animations) {
     animation.pause();
@@ -218,6 +222,7 @@ function playerPlay(state, from) {
   state.playing = true;
   state.lastNow = from; // so the pause stops it only when it plays up to it from before
   state.startedAt = document.timeline.currentTime - from * 1000;
+  state.soundLast = from - 0.001; // so a sound right on this moment (a chapter's first) still plays
   for (const animation of state.animations) {
     animation.startTime = state.startedAt;
   }
@@ -248,15 +253,19 @@ function playerTick(state) {
   state.lastNow = now;
   if (due) {
     state.looping = false;
+    playerSounds(state, checkpoint.at);
     playerShow(state, checkpoint.at);
     playerOpenCheckpoint(state);
     return;
   }
   if (now >= state.summary.length) {
     state.looping = false;
+    playerSounds(state, state.summary.length);
+    soundPlay("end");
     playerShow(state, state.summary.length);
     return;
   }
+  playerSounds(state, now);
   playerUpdate(state);
   requestAnimationFrame(function () { playerTick(state); });
 }
@@ -316,6 +325,9 @@ function playerUpdate(state) {
     : "Play · " + playerClockText(length),
   collapsed && state.reduced ? "none" : "play");
   state.playButton.hidden = playHidden;
+  if (state.soundKey) {
+    state.soundKey.hidden = state.reduced; // reduced motion: stills only, so nothing ever sounds
+  }
   state.endCard.hidden = !endShown;
   // The seek slider on the progress line: there once playing has started (not on the start key or card, not while the
   // pause asks its question, and not with reduced motion, where the chapter keys show stills). While a student drags
@@ -371,7 +383,8 @@ function playerUpdate(state) {
     (collapsed && controls.contains(active)) ||
     (!state.checkpointOpen && state.checkpointParts.panel.contains(active)) ||
     (!endShown && state.endCard.contains(active)) ||
-    (active === state.seek && !seekShown);
+    (active === state.seek && !seekShown) ||
+    (state.soundKey !== null && active === state.soundKey && state.soundKey.hidden);
   if (lost) {
     const target = endShown ? state.endCard.querySelector("a, button")
       : startShown ? state.startButton : state.chapterButtons[chapter];
@@ -470,8 +483,38 @@ function playerTimeline(source, quizHref) {
     checkpoint: source.checkpoint ? Object.assign({}, source.checkpoint, { at: later(source.checkpoint.at) }) : null,
     attacks: (effects.attacks || []).map(later),
     allClear: effects.allClear === undefined ? null : later(effects.allClear),
-    zooms: (effects.zooms || []).map(function (zoom) { return Object.assign({}, zoom, { at: later(zoom.at) }); })
+    zooms: (effects.zooms || []).map(function (zoom) { return Object.assign({}, zoom, { at: later(zoom.at) }); }),
+    sounds: playerSoundCues(source, later)
   };
+}
+
+// When each sound plays (js/sound.js): the opening's cues as they are, the summary's own cues moved later past the
+// opening, and the sounds every summary shares for its effects (an attack's buzz, the all-clear's chord, the
+// camera's whoosh), in time order.
+function playerSoundCues(source, later) {
+  const effects = source.effects || {};
+  const moved = function (cue) { return Object.assign({}, cue, { at: later(cue.at) }); };
+  return ((source.opening && source.opening.sounds) || [])
+    .concat((source.sounds || []).map(moved))
+    .concat((effects.attacks || []).map(function (at) { return { at: later(at), sound: "attack" }; }))
+    .concat(effects.allClear === undefined ? [] : [{ at: later(effects.allClear), sound: "clear" }])
+    .concat((effects.zooms || []).map(function (zoom) { return { at: later(zoom.at), sound: "whoosh" }; }))
+    .sort(function (a, b) { return a.at - b.at; });
+}
+
+// Plays the sounds between the moment they were last played up to and `upTo`, in order, then remembers `upTo`.
+// Only a small step plays anything (a jump or seek sets soundLast to null, or starts it again from its new moment),
+// so a jump never plays every sound it skipped.
+function playerSounds(state, upTo) {
+  const last = state.soundLast;
+  if (last !== null && upTo >= last && upTo - last <= 1.5) {
+    for (const cue of state.summary.sounds) {
+      if (cue.at > last && cue.at <= upTo) {
+        soundPlay(cue.sound, cue.step);
+      }
+    }
+  }
+  state.soundLast = upTo;
 }
 
 // Draws the picture: the summary's own parts (moved later past the opening, inside its camera pushes and shakes),
@@ -577,6 +620,7 @@ function playerOpenCheckpoint(state) {
     button.className = "button-link secondary summary-option";
     button.textContent = option.text;
     button.addEventListener("click", function () {
+      soundPlay(option.right ? "right" : "wrong");
       buttons.forEach(function (each, index) {
         const right = checkpoint.options[index].right;
         each.disabled = true;
@@ -604,6 +648,7 @@ function playerOpenCheckpoint(state) {
   const active = document.activeElement;
   const followed = !active || active === document.body || state.box.contains(active);
   parts.panel.hidden = false;
+  soundPlay("turn");
   playerUpdate(state);
   if (followed) {
     parts.question.focus({ preventScroll: true });
@@ -786,6 +831,18 @@ function playerBox(name, quizHref) {
   list.setAttribute("role", "list");
   nav.appendChild(list);
   controls.append(playButton, clock, nav);
+  // The Sound key (js/sound.js), right after Play: the same on/off choice as the banner's key, so turning it on
+  // here turns it on for every summary. There is none when the site owner has switched sound off.
+  let soundKey = null;
+  let soundUnlisten = null;
+  if (soundAvailable()) {
+    soundKey = document.createElement("button");
+    soundKey.type = "button";
+    soundKey.className = "button-link secondary summary-sound";
+    soundKey.textContent = "Sound";
+    soundUnlisten = soundWire(soundKey);
+    controls.insertBefore(soundKey, clock);
+  }
 
   const transcriptText = playerTranscript(summary, svg);
   transcriptText.id = "summary-transcript";
@@ -803,7 +860,7 @@ function playerBox(name, quizHref) {
     chapterButtons: [], chapterList: list, chapter: -1, layout: "wide", time: summary.poster, playing: false,
     fresh: true, opened: false, startedAt: 0, looping: false, animations: [], reduced: reduced,
     name: name, frame: frame, checkpointParts: checkpointParts, checkpointOpen: false, lastNow: 0, endCard: endCard,
-    watchedMark: watchedMark, seek: seek, seekResume: null
+    watchedMark: watchedMark, seek: seek, seekResume: null, soundKey: soundKey, soundLast: null
   };
 
   seek.addEventListener("input", function () { playerSeekTo(state, Number(seek.value), false); });
@@ -935,6 +992,7 @@ function playerBox(name, quizHref) {
   // Lets go of everything outside the box, so a replaced box can be thrown away (primer.js calls playerStop).
   state.stop = function () {
     state.playing = false;
+    if (soundUnlisten) soundUnlisten();
     pauseWatcher.disconnect();
     tall.removeEventListener("change", switchLayout);
     reducedQuery.removeEventListener("change", followReduced);

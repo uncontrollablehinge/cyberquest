@@ -193,6 +193,16 @@ SUMMARIES.logs = (function () {
         { at: 0.3, until: 3.6, text: "Your game's sign-in list. Would you spot the stranger?" },
         { at: 3.6, until: 7.3, text: "Forty fails, then a 3 am login: someone guessed it." }
       ],
+      // When each sound plays (js/sound.js), in the opening's own seconds.
+      sounds: [
+        { at: 0.2, sound: "pop" }, // the 'PixelQuest · Recent sign-ins' card pops in
+        { at: 0.4, sound: "tick" }, // row 1 'Mon 7:05 pm Home OK' fades in (signIn at 0.4)
+        { at: 0.9, sound: "pop" }, // heading 'Would you spot the stranger?' pops in (summaryHeading summary-pop data-in 0.9)
+        { at: 1, sound: "bad" }, // row 3 'Wed 3:10 am Unknown FAIL x40' fades in, FAIL x40 in amber (signIn at 1)
+        { at: 1.3, sound: "whoosh" }, // the camera pushes in on rows 3-4 (the opening's own summaryZoom at 1.3, dur 1.8) as row 4 fades in and the magnifier starts gliding
+        { at: 3.5, sound: "trap" }, // row 4 turns red with a red outline, the red flash and the shake (signIn stranger data-in 3.5, summaryShake 3.5, summaryFlash 3.5)
+        { at: 4.8, sound: "good" } // the banner swaps to the green 'Fix: new password + MFA'
+      ],
       draw: opening
     },
     // After the impossible-travel scene of chapter 3, a new pair of logins (not one from the quiz) to judge.
@@ -242,6 +252,66 @@ SUMMARIES.logs = (function () {
       { at: 75.8, until: 80.5, text: "Good rules catch what attacks do, without so many alerts that people stop looking." },
       { at: 80.5, until: 84.9, text: "Respond in order, like a leak: check, turn off the water, then repair." },
       { at: 84.9, text: "Contain before you fix, or an attacker still inside can undo your repair." }
+    ],
+
+    // When each sound plays (js/sound.js), in the summary's own seconds. The player adds the sounds for
+    // effects, the "Your turn" pause, the answer and the end card itself.
+    sounds: [
+      // 1. What can a log tell you?
+      { at: 0.6, sound: "pop" }, // the log line '14:02 mia.chen FAIL 203.0.113.7' fades in (summaryPlace data-in 0.6)
+      { at: 5.1, sound: "scribble" }, // 'Account' underline drawn under mia.chen (field data-in 5.1); 'When' at 4.5 is skipped, too close to the 4.3 zoom
+      { at: 5.7, sound: "scribble" }, // 'What' underline under FAIL
+      { at: 6.3, sound: "scribble" }, // 'Where from' underline under the address
+      { at: 8.6, sound: "clue", step: 0 }, // tag 'What repeats' pops in (tag at 8.6)
+      { at: 9, sound: "clue", step: 1 }, // tag 'Too fast' pops in (tag at 9.0)
+      { at: 9.4, sound: "clue", step: 2 }, // tag 'Too big' pops in (tag at 9.4)
+      { at: 9.8, sound: "clue", step: 3 }, // tag 'At an odd hour' pops in (tag at 9.8)
+      // 2. Guessing passwords
+      { at: 12, sound: "pop" }, // the '1 address' and 'mia.chen' boxes fade in (node at 12)
+      { at: 12.6, sound: "swish" }, // the red flood of tries starts toward mia.chen
+      { at: 15.4, sound: "pop" }, // 'Hundreds of fails in minutes' fades in (words at 15.4)
+      { at: 19.5, sound: "packet" }, // the green OK packet slides to mia.chen (summaryPacket data-at 19.5); the red outline at 20 is the automatic attack
+      { at: 23.6, sound: "good" }, // the 'Lockout' chip pops in (chip at 23.6)
+      { at: 24.6, sound: "good" }, // the 'MFA' chip pops in (chip at 24.6)
+      { at: 27.5, sound: "pop" }, // the spraying side's '1 address' box fades in (node at 27.5), beside 'Spraying' at 27.4
+      { at: 28.6, sound: "packet" }, // the spray packets start flying, one to each account (summaryPacket data-at 28.60, then 28.85, 29.10, 29.35)
+      { at: 29.5, sound: "flag" }, // a red ✗ appears beside ana.v (crossAt 29.5; ben.o follows at 29.75)
+      { at: 30, sound: "flag" }, // a red ✗ beside chi.l (crossAt 30; dev.s follows at 30.25)
+      { at: 31.8, sound: "scribble" }, // the accent bracket is drawn round all four accounts
+      { at: 32.2, sound: "good" }, // the magnifier and 'Look across accounts' fade in
+      // 3. Logins and data that don't fit
+      { at: 36.3, sound: "pop" }, // the '10:00 login OK, London' card fades in (login at 36.3)
+      { at: 36.9, sound: "pop" }, // the '10:45 login OK, Singapore' card fades in (login at 36.9)
+      { at: 41.4, sound: "scribble" }, // the tiny red 45-minute bar is drawn (summary-draw data-at 41.4); the 13-hour bar at 40.3 is skipped, too close to the 40.1 zoom
+      { at: 42.2, sound: "reveal" }, // '✗ Impossible travel' fades in (words at 42.2)
+      { at: 44.3, sound: "unsure" }, // the 'A VPN?' chip pops in (chip at 44.3)
+      { at: 44.9, sound: "unsure" }, // the 'Wrong location?' chip pops in (chip at 44.9)
+      { at: 48.3, sound: "swish" }, // amber data squares start flowing out
+      { at: 48.6, sound: "pop" }, // the row 'How much left?' pops in
+      { at: 52.3, sound: "flag" }, // an amber 'Unusual' appears in the How much slot (slot data-in 52.3)
+      { at: 53.9, sound: "bad" }, // 'Unusual' turns red in How much and appears in When (slot data-in 53.9)
+      { at: 54.1, sound: "reveal" }, // 'Unusual' in Where, and 'All at once: a stronger clue'
+      { at: 55.8, sound: "pop" }, // the 'Admin accounts' panel fades in
+      { at: 58.2, sound: "reveal" }, // the pink 'Back door' icon pops in
+      { at: 60.6, sound: "good" }, // '✓ Request' beside k.osei
+      { at: 60.9, sound: "good" }, // '✓ Request' beside l.park
+      { at: 61.4, sound: "bad" }, // '✗ No request' and a red outline round print-service
+      // 4. Normal, urgent or noise?
+      { at: 64, sound: "pop" }, // the two hour charts fade in (hour group data-in 64)
+      { at: 65, sound: "scribble" }, // the 3 am bar is drawn up
+      { at: 66.2, sound: "scribble" }, // the before-a-deadline bar is drawn up
+      { at: 68.4, sound: "bad" }, // 'Alarming' fades in over the 3 am bar (statusAt 68.4)
+      { at: 69.8, sound: "good" }, // 'Expected' fades in over the deadline bar (statusAt 69.8)
+      { at: 73.3, sound: "swish" }, // 'Account taken over?' moves to the top
+      { at: 74.1, sound: "flag" }, // 'Act now' appears on it
+      { at: 76, sound: "pop" }, // the eight grey bells start popping in
+      { at: 78, sound: "arrive" }, // the big orange bell pops in
+      // 5. Respond in order
+      { at: 81, sound: "check", step: 0 }, // step 1 'Check' pops in (step at 81)
+      { at: 82, sound: "check", step: 1 }, // step 2 'Contain' pops in (step at 82)
+      { at: 83, sound: "check", step: 2 }, // step 3 'Fix' pops in (step at 83)
+      { at: 84, sound: "check", step: 3 }, // step 4 'Learn' pops in (step at 84)
+      { at: 85.5, sound: "good" } // 'Contain before fixing' fades in (words at 85.5)
     ],
 
     draw: function (svg) {

@@ -231,6 +231,16 @@ SUMMARIES.owasp = (function () {
         { at: 0.3, until: 3.7, text: "Your game server came with password 'admin'. Keep it?" },
         { at: 3.7, until: 7.8, text: "Attackers try factory passwords first. Every weak spot has a fix." }
       ],
+      // When each sound plays (js/sound.js), in the opening's own seconds.
+      sounds: [
+        { at: 0.2, sound: "pop" }, // The 'Game server: admin panel' card pops in
+        { at: 0.9, sound: "pop" }, // Heading 'Would you keep this password?' pops in (summaryHeading summary-pop data-in 0.9)
+        { at: 1.5, sound: "tick" }, // The orange glow ring pops round 'Keep it'
+        { at: 2.9, sound: "click" }, // 'Keep it' presses in by itself: the orange pressed key fades in as the plain one goes (fade 2.9)
+        { at: 3.1, sound: "tick" }, // Login attempts: 'admin / 1234 ✗' appears (fade 3.1)
+        { at: 3.3, sound: "tick" }, // Login attempts: 'admin / password ✗' appears (fade 3.3)
+        { at: 3.6, sound: "trap" } // 'admin / admin ✓' has just turned up in red; the red flash and shake (summaryFlash and summaryShake at 3.6), the banner 'Someone else got in!' drops at 3.7
+      ],
       draw: opening
     },
     // After the access control half of chapter 2, a new request from a hidden button (not one from the quiz).
@@ -280,6 +290,66 @@ SUMMARIES.owasp = (function () {
       { at: 77.2, until: 81.6, text: "Exceptional conditions are unusual moments that code must plan for." },
       { at: 81.6, until: 85.8, text: "If a security check can't finish, stay locked: that's failing closed." },
       { at: 85.8, text: "Ten weak spots, and for every one, defenders know a fix." }
+    ],
+
+    // When each sound plays (js/sound.js), in the summary's own seconds. The player adds the sounds for
+    // effects, the "Your turn" pause, the answer and the end card itself.
+    sounds: [
+      // 1. What is the OWASP Top 10?
+      { at: 0.5, sound: "pop" }, // The three OWASP community people fade in (summaryPlace data-in 0.5)
+      { at: 4.6, sound: "pop" }, // Top 10 board: row A01 pops in (row 0, data-in 4.60)
+      { at: 5.1, sound: "pop" }, // Row A03 pops in (row 2, data-in 5.10)
+      { at: 5.6, sound: "pop" }, // Row A05 pops in (row 4, data-in 5.60)
+      { at: 6.1, sound: "pop" }, // Row A07 pops in (row 6, data-in 6.10)
+      { at: 6.6, sound: "pop" }, // Row A09 pops in (row 8, data-in 6.60)
+      // 2. Who are you? What can you do?
+      { at: 9.8, sound: "pop" }, // The pretend browser and the 'Two sides of a web app' heading fade in (browser() and heading data-in 9.8; 'Homework Hub' follows at 10)
+      { at: 14, sound: "clue", step: 0 }, // A07 dot lights (LIT[6] = 14) with the heading 'A07 Authentication Failures'
+      { at: 14.2, sound: "typing" }, // The Password field with '••••••••' fades in (fade 14.2)
+      { at: 17.4, sound: "good" }, // '✓ Logged in' appears
+      { at: 18.8, sound: "clue", step: 1 }, // A01 dot lights (LIT[0] = 18.8); heading 'A01 Broken Access Control' and the marks page
+      { at: 20.2, sound: "swish" }, // The 'see my marks' request slides to the server
+      { at: 21.5, sound: "good" }, // '✓ Allowed' by the server
+      { at: 24.7, sound: "swish" }, // The 'change marks' request (from the hidden button) slides to the server
+      { at: 26, sound: "stop" }, // The server refuses: '✗ Teachers only'
+      // 3. Typed text and weak plans
+      { at: 27.8, sound: "clue", step: 1 }, // A05 dot lights (LIT[4] = 27.8) as the fill-in note fades in (scene 27.6, note 28)
+      { at: 31.8, sound: "typing" }, // The blank's typed text becomes 'Kai, and the test is cancelled' with the extra words in pink (text data-in 31.8)
+      { at: 36.4, sound: "good" }, // The fix: the blank gets a green outline and holds the whole text as just a name
+      { at: 40.8, sound: "clue", step: 2 }, // A06 dot lights (LIT[5] = 40.8) with the heading 'A06 Insecure Design'
+      { at: 42.2, sound: "tick" }, // The first book leaves the book-swap shelf (book 0 data-out 42.20)
+      { at: 42.92, sound: "tick" }, // The fifth book leaves the shelf (book 4 data-out 42.92)
+      { at: 44.4, sound: "good" }, // '✓ Every line of code works'
+      { at: 45, sound: "bad" }, // '✗ The plan has no limit'
+      { at: 46, sound: "unsure" }, // The 'What can go wrong?' card pops in
+      // 4. Parts, settings and secrets
+      { at: 50.6, sound: "clue", step: 2 }, // A03 dot lights (LIT[2] = 50.6) and the A03 panel pops in
+      { at: 59.2, sound: "clue", step: 3 }, // A08 dot lights (LIT[7] = 59.2) and the A08 panel pops in
+      { at: 60.4, sound: "good" }, // The green seal check pops onto the update
+      { at: 63.8, sound: "clue", step: 3 }, // A02 dot lights (LIT[1] = 63.8) and the A02 panel pops in
+      { at: 64.2, sound: "pop" }, // First device copy with '1234' pops in
+      { at: 64.6, sound: "pop" }, // Third device copy with '1234' pops in
+      { at: 65, sound: "bad" }, // 'Same on every copy' in red (panelWords data-in 65)
+      { at: 68, sound: "clue", step: 4 }, // A04 dot lights (LIT[3] = 68) and the A04 panel pops in
+      { at: 68.3, sound: "lock" }, // The HTTPS lock icon and dashed line fade in (fade 68.3)
+      { at: 69.8, sound: "scramble" }, // The password 'maple-kite' becomes the hash '9f2c…a5e3' (fade 69.8)
+      // 5. When things go wrong
+      { at: 73, sound: "clue", step: 4 }, // A09 dot lights (LIT[8] = 73) and the server log fades in
+      { at: 74, sound: "bad" }, // The red log line '09:06 ari: 900 downloads' appears (fade 74)
+      { at: 74.6, sound: "arrive" }, // The 'Alert: unusual!' bell card pops in
+      { at: 77.2, sound: "clue", step: 5 }, // A10 dot lights (LIT[9] = 77.2), the last of the ten
+      { at: 77.6, sound: "pop" }, // '? A service stops answering' pops in
+      { at: 78.2, sound: "pop" }, // '? A file is missing' pops in
+      { at: 78.8, sound: "pop" }, // '? Quantity box: −3' pops in
+      { at: 82.2, sound: "crack" }, // Both card readers break: red light and spark on each door (fade 82.2)
+      { at: 83, sound: "swish" }, // The fire exit has swung open: its door is gone and the green arrow shows the way out
+      { at: 83.6, sound: "lock" }, // The lock pops onto the security check door
+      { at: 86.4, sound: "check", step: 0 }, // Closing board: shield on A01 (shieldAt 86.40)
+      { at: 86.64, sound: "check", step: 1 }, // Shield on A03 (shieldAt 86.64)
+      { at: 86.88, sound: "check", step: 2 }, // Shield on A05 (shieldAt 86.88)
+      { at: 87.12, sound: "check", step: 3 }, // Shield on A07 (shieldAt 87.12)
+      { at: 87.36, sound: "check", step: 4 }, // Shield on A09 (shieldAt 87.36)
+      { at: 87.48, sound: "check", step: 5 } // Shield on A10, the last row (shieldAt 87.48)
     ],
 
     draw: function (svg) {
