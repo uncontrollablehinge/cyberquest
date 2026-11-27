@@ -1949,6 +1949,111 @@ main {
   75%, 100% { transform: scale(1.8); opacity: 0; }
 }
 
+/* Sign-In Log Hunt: failed sign-ins appear one by one as red bars; as the sixth (at 30-34%) crosses the dashed
+   alarm line the bell swings and rings (from 30%). At rest (reduced motion) every bar shows and the bell is ringing. */
+/* Every part shares one 6s timeline, started 3s in (a negative delay), so a paused picture is complete: all
+   bars shown and the bell ringing. Each bar has its own keyframes for when it appears; they all fade together. */
+.scene-alarm-bar {
+  fill: var(--wrong);
+  animation: 6s ease-out -3s infinite;
+}
+
+.scene-alarm-bar:nth-child(1) { animation-name: scene-alarm-bar-1; }
+.scene-alarm-bar:nth-child(2) { animation-name: scene-alarm-bar-2; }
+.scene-alarm-bar:nth-child(3) { animation-name: scene-alarm-bar-3; }
+.scene-alarm-bar:nth-child(4) { animation-name: scene-alarm-bar-4; }
+.scene-alarm-bar:nth-child(5) { animation-name: scene-alarm-bar-5; }
+.scene-alarm-bar:nth-child(6) { animation-name: scene-alarm-bar-6; }
+.scene-alarm-bar:nth-child(7) { animation-name: scene-alarm-bar-7; }
+.scene-alarm-bar:nth-child(8) { animation-name: scene-alarm-bar-8; }
+
+.scene-alarm-line {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.scene-alarm-bell {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: scene-alarm-swing 6s ease-in-out -3s infinite;
+}
+
+.scene-alarm-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  animation: scene-alarm-ring 6s ease-out -3s infinite;
+}
+
+@keyframes scene-alarm-bar-1 {
+  0% { opacity: 0; }
+  4%, 85% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+
+@keyframes scene-alarm-bar-2 {
+  0%, 6% { opacity: 0; }
+  10%, 85% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+
+@keyframes scene-alarm-bar-3 {
+  0%, 12% { opacity: 0; }
+  16%, 85% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+
+@keyframes scene-alarm-bar-4 {
+  0%, 18% { opacity: 0; }
+  22%, 85% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+
+@keyframes scene-alarm-bar-5 {
+  0%, 24% { opacity: 0; }
+  28%, 85% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+
+@keyframes scene-alarm-bar-6 {
+  0%, 30% { opacity: 0; }
+  34%, 85% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+
+@keyframes scene-alarm-bar-7 {
+  0%, 36% { opacity: 0; }
+  40%, 85% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+
+@keyframes scene-alarm-bar-8 {
+  0%, 42% { opacity: 0; }
+  46%, 85% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+
+@keyframes scene-alarm-swing {
+  0%, 30% { transform: rotate(0); }
+  33% { transform: rotate(14deg); }
+  37% { transform: rotate(-12deg); }
+  41% { transform: rotate(10deg); }
+  45% { transform: rotate(-8deg); }
+  49%, 100% { transform: rotate(0); }
+}
+
+@keyframes scene-alarm-ring {
+  0%, 30% { opacity: 0; }
+  33%, 85% { opacity: 1; }
+  95%, 100% { opacity: 0; }
+}
+
 /* Welcome panel: friendly packets reach the home computer, an attacker's packet bounces off the shield,
    and the shield braces and sends out a pulse each time it is hit. */
 .scene-defender-link {
@@ -7106,7 +7211,8 @@ html.summary-no-scroll {
 
 /* (The café Wi-Fi lab's mission uses the same look.) */
 .firewall-goals,
-.wifi-goals {
+.wifi-goals,
+.loghunt-goals {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -7116,7 +7222,8 @@ html.summary-no-scroll {
 }
 
 .firewall-goals li,
-.wifi-goals li {
+.wifi-goals li,
+.loghunt-goals li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -7124,12 +7231,14 @@ html.summary-no-scroll {
 }
 
 .firewall-goal-box,
-.wifi-goal-box {
+.wifi-goal-box,
+.loghunt-goal-box {
   color: var(--muted);
 }
 
 .firewall-goal-result,
-.wifi-mark {
+.wifi-mark,
+.loghunt-mark {
   padding: 1px 8px;
   border-radius: 999px;
   font-size: 0.875rem;
@@ -7906,6 +8015,205 @@ button.wifi-stop {
 @keyframes wifi-unwrap {
   from { opacity: 1; }
   to { opacity: 0; }
+}
+
+/* Sign-In Log Hunt: the mission's goals (the firewall's look), then the log in its own scrolling box, the two
+   questions and the alarm. The threshold uses the Secret Code dial's slider, in orange. */
+.loghunt-lab {
+  --app: var(--accent);
+  --app-edge: var(--key-edge);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.loghunt-filters > div {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.loghunt-filters .lab-select {
+  width: 100%;
+}
+
+.loghunt-count,
+.loghunt-score {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+/* The log scrolls inside its own box, so a long night never pushes the rest of the lab away. */
+.loghunt-log {
+  max-height: 22rem;
+  overflow: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.loghunt-log:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.loghunt-table {
+  width: 100%;
+  border-collapse: separate; /* collapsed borders let scrolled rows show above the sticky heading */
+  border-spacing: 0;
+  font-size: 0.875rem;
+}
+
+.loghunt-table th,
+.loghunt-table td {
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.loghunt-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--card);
+}
+
+.loghunt-time,
+.loghunt-address {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.loghunt-muted {
+  color: var(--muted);
+}
+
+.loghunt-ok,
+.loghunt-fail,
+.loghunt-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.loghunt-ok {
+  background: var(--correct-bg);
+  color: var(--correct);
+}
+
+.loghunt-fail {
+  background: var(--wrong-bg);
+  color: var(--wrong);
+}
+
+.loghunt-badge {
+  margin-left: 6px;
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.loghunt-badge:empty {
+  display: none;
+}
+
+.loghunt-alerted td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.loghunt-empty {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* The two questions: side by side when there is room. */
+.loghunt-questions {
+  display: grid;
+  gap: 12px;
+}
+
+.loghunt-questions > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.loghunt-questions .lab-select {
+  width: 100%;
+}
+
+.loghunt-answers,
+.loghunt-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loghunt-answers:empty,
+.loghunt-alerts:empty,
+.loghunt-result:empty {
+  display: none;
+}
+
+.loghunt-alert-where {
+  font-family: var(--font-mono);
+}
+
+.loghunt-mark {
+  white-space: nowrap;
+}
+
+/* A false alarm's reason goes on its own line, under the time, address and mark. */
+.loghunt-why {
+  display: block;
+  margin-top: 2px;
+}
+
+.loghunt-result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.loghunt-number {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.loghunt-dial {
+  max-width: 28rem;
+}
+
+@media (min-width: 600px) {
+  .loghunt-questions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* On phones each address sits above its label and the alert badge under the result, so the table stays narrow
+   (the address, last, is what scrolls if anything must). */
+@media (max-width: 599px) {
+  .loghunt-table th,
+  .loghunt-table td {
+    padding: 6px;
+  }
+
+  .loghunt-table td .loghunt-muted {
+    display: block;
+  }
+
+  .loghunt-badge {
+    display: block;
+    width: max-content;
+    margin: 4px 0 0;
+  }
 }
 
 /* ---- Buttons that feel like keys ----

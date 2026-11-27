@@ -34,7 +34,7 @@ You never edit `js/quiz.js` or `js/app.js` for a new challenge. The front page, 
 
 ## A lab
 
-A lab is a hands-on tool, such as the Password Strength Lab. The site has 5, in [`js/labs/`](../../js/labs/). Unlike a challenge, a lab carries its own small piece of code.
+A lab is a hands-on tool, such as the Password Strength Lab. The site has 6, in [`js/labs/`](../../js/labs/). Unlike a challenge, a lab carries its own small piece of code.
 
 1. Copy [`js/labs/password-strength.js`](../../js/labs/password-strength.js) to `js/labs/<your-id>.js`. The format is at the top of [`js/labs.js`](../../js/labs.js).
 2. In [`index.html`](../../index.html), add its script tag after `js/labs.js` and the other lab scripts, before `js/glyphs.js`. Tag order is card order.

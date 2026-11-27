@@ -460,6 +460,24 @@ const CARD_SCENES = {
     svg.appendChild(place);
   },
 
+  // Sign-In Log Hunt: failed sign-ins (red bars) stack up one by one; when the sixth passes the dashed alarm
+  // line, the bell rings. The still picture shows them all, with the bell ringing.
+  alarm: function (container) {
+    const svg = sceneSvg(container);
+    for (let i = 0; i < 8; i += 1) {
+      svg.appendChild(sceneShape("rect", { x: 28 + i * 14, y: 50, width: 8, height: 28, rx: 2 }, "scene-alarm-bar"));
+    }
+    svg.appendChild(sceneShape("line", { x1: 109, y1: 42, x2: 109, y2: 86 }, "scene-alarm-line"));
+    const bell = sceneShape("g", { transform: "translate(178 36)" });
+    const swing = sceneShape("g", {}, "scene-alarm-bell");
+    swing.append(
+      sceneShape("path", { d: "M-11 12 v-9 a11 11 0 0 1 22 0 v9 l3 4 h-28 z" }),
+      sceneShape("circle", { cx: 0, cy: 20, r: 3 })
+    );
+    bell.append(swing, sceneShape("path", { d: "M-20 -2 a20 20 0 0 1 6 -12 M20 -2 a20 20 0 0 0 -6 -12" }, "scene-alarm-ring"));
+    svg.appendChild(bell);
+  },
+
   // Sentinel Gauntlet: topics from every challenge (an email, a padlock, a packet, a question) run at the
   // Sentinel's shield one after another, and ten step dots light up like "Question 1 of 10".
   gauntlet: function (container) {

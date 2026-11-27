@@ -42,7 +42,7 @@ Cards and "All challenges" are plain `<a href="#...">` links, so the browser Bac
   - `primer.js` uses `showScreen` and `taughtKeyPoints`, and `playerBox`/`playerStart`/`playerStop` from `summary-player.js`;
   - `summary-player.js` uses `SUMMARIES` from `summaries.js` and the `sound*` functions from `sound.js`;
   - `sound.js` uses nothing;
-  - `app.js`, `quiz.js` and the five lab files use `sound.js` too (the banner key; the quiz's answer and results sounds; the labs' result sounds).
+  - `app.js`, `quiz.js` and the six lab files use `sound.js` too (the banner key; the quiz's answer and results sounds; the labs' result sounds).
 - → `quiz.js` → `question-types.js` → `CHALLENGES`.
 - `app.js`, `primer.js` and `quiz.js` → `glyphs.js` (which uses nothing).
 - `quiz.js` also reads `LABS`, which loads before it, for "Try it hands-on".

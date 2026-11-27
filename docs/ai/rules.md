@@ -7,7 +7,7 @@ This page holds the rules that apply to every change in CyberQuest: what the pro
 - [README.md](./README.md): how to use these notes, which page covers which files, and what is local only.
 - [architecture.md](./architecture.md): screens, routing, scripts and their order, dependencies, page width, frames.
 - [quizzes-and-primers.md](./quizzes-and-primers.md): challenges, the Sentinel Gauntlet, question types, the quiz player, primers, pretend addresses, example emails.
-- [labs.md](./labs.md): the lab format and the five labs.
+- [labs.md](./labs.md): the lab format and the six labs.
 - [summaries.md](./summaries.md): animated summaries, the player, openings, pauses, effects, sound, the checker.
 - [look-and-motion.md](./look-and-motion.md): theme, fonts, keys, cards, scenes, icons, the welcome panel, banner, opening scene, rain, rows, motion.
 
