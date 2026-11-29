@@ -351,6 +351,9 @@ function playerUpdate(state) {
     state.seek.setAttribute("aria-valuetext", seekText);
   }
   state.frame.classList.toggle("summary-dimmed", endShown || state.checkpointOpen);
+  // Each pause comes just as the caption teaching its answer ends, so while it asks the picture's words and the
+  // subtitle hide (CSS), leaving only its dimmed shapes.
+  state.frame.classList.toggle("summary-asking", state.checkpointOpen);
   if (endShown && !PLAYER_WATCHED.has(state.name)) {
     PLAYER_WATCHED.add(state.name);
   }
@@ -816,7 +819,7 @@ function playerBox(name, quizHref) {
     summaryNode("rect", { class: "summary-fill-accent summary-progress", y: 786, width: 540, height: 6, "data-only": "tall" })
   );
   const captions = summary.captions.map(function (caption) {
-    const timing = { class: "summary-fade", "data-in": caption.at };
+    const timing = { class: "summary-fade summary-subtitle", "data-in": caption.at };
     if (caption.until !== undefined) {
       timing["data-out"] = caption.until;
     }

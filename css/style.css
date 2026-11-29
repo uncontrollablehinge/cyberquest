@@ -5092,6 +5092,14 @@ summary:focus-visible {
   opacity: 0.2;
 }
 
+/* While the "Your turn" pause asks, the dimmed picture behind it shows what was just taught, and its words (often the
+   answer) were still readable around the panel. So every word in the picture and the whole subtitle hide; the shapes
+   still show the scene. (Parts' own fades set their opacity, so these use visibility.) */
+.summary-asking .summary-picture text,
+.summary-asking .summary-subtitle {
+  visibility: hidden;
+}
+
 /* The overlay is exactly the picture's grid area and adds nothing to its size (contain: size), so a panel taller
    than the picture scrolls inside it rather than growing the row and pushing the controls down. It lets clicks
    through to nothing in particular: only its panels take them. */
