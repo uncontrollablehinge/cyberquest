@@ -82,7 +82,7 @@ The box is a **compact** `section.summary.question-panel`, laid out as a CSS gri
 - **The picture**: the `aria-hidden` `svg.summary-picture` in `div.summary-frame` (1px `--part-outline` edge). It holds the drawing, then the **subtitle strip** the player draws for every summary:
   - a `--code-bg` band along the bottom (wide y 600–720, tall 786–960);
   - its top edge is a 6-unit `--border` track with the `summary-progress` line;
-  - each caption is a timed `g.summary-fade` holding a `rect.summary-caption-box` (`--key`, rx 10, sized from the wrapped text's `getBBox()` plus 12 across and 8 down, after every caption is read) and a bold `text.summary-caption`;
+  - each caption is a timed `g.summary-fade.summary-subtitle` holding a `rect.summary-caption-box` (`--key`, rx 10, sized from the wrapped text's `getBBox()` plus 12 across and 8 down, after every caption is read) and a bold `text.summary-caption`;
   - summary files don't draw their own bar or progress line; they keep their parts above y 590 wide and 770 tall;
   - captions wrap at 1180 (wide) and 490 (tall), so a box always fits the 540 grid.
   - The wide picture is capped at `--pic-wide` (754px at Standard with the frame's border; 752px of picture), centred (`:has(> .summary-wide)`), the smallest that keeps its words at 14px; see "Sizes and full screen".
@@ -193,6 +193,7 @@ Long texts and captions are wrapped into `tspan` lines in three passes, because 
   - stills never open it.
 - The pause is HTML over the picture: `div.summary-panel.summary-checkpoint` inside `div.summary-overlay`, which covers the picture's grid area at the picture's own width with `contain: size`, so a panel taller than a short picture scrolls inside it instead of growing the row.
 - The picture is dimmed by `summary-dimmed`.
+- While the pause is open, the picture's words and the subtitle hide (`summary-asking` on the frame; `visibility: hidden` on the picture's `text` and on `.summary-subtitle`), leaving the dimmed shapes. Every summary's pause comes 0.1–0.7 s before the caption teaching its answer ends, and that caption, and picture labels like "Not listed yet: no warning", were still readable through the dimming.
 - The panel shows, in order:
   - "Your turn";
   - the question (focused only if focus was in the summary, so a student reading on keeps their place);
