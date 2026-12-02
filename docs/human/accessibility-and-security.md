@@ -28,7 +28,7 @@
 
 - **What:**
   - Everything works with the keyboard, using real buttons, tick boxes and radio buttons, never dragging.
-  - *Focus* (where the keyboard is) is never lost: a new screen focuses its heading, and when a button disappears focus moves to a sensible next control.
+  - *Focus* (where the keyboard is) is never lost: a new screen focuses its heading (each screen's main heading is its one top-level heading), coming back to the front page puts you on the card you opened instead of at the top, and when a button disappears focus moves to a sensible next control.
   - Changes such as a lab's result are read out through a hidden *live region*, a part of the page that screen readers announce when it changes.
   - Every animated summary has a transcript with every caption and every word that teaches.
   - On a laptop or tablet the summary can be made bigger (Large, or full screen). The sizes only ever enlarge it, and full screen always ends with Esc, the same key, or by leaving the page.

@@ -165,7 +165,7 @@ CHALLENGES.push({
     },
     {
       evidence: {
-        label: "Sign-in alert – Pixel Quest",
+        label: "Sign-in alert – PixelQuest",
         lines: [
           "New sign-in attempt",
           "Device:   unknown laptop",
@@ -179,7 +179,7 @@ CHALLENGES.push({
       options: [
         "Someone has your password, but MFA stopped them – change your password now",
         "Nothing – the login was blocked, so you can ignore it",
-        "Pixel Quest has been hacked, so delete your account",
+        "PixelQuest has been hacked, so delete your account",
         "You typed your password wrong earlier"
       ],
       correctIndex: 0,
@@ -190,11 +190,11 @@ CHALLENGES.push({
       evidence: {
         label: "Your phone, 2:04 a.m.",
         lines: [
-          "Pixel Quest: Approve sign-in?",
-          "Pixel Quest: Approve sign-in?",
-          "Pixel Quest: Approve sign-in?",
-          "Pixel Quest: Approve sign-in?",
-          "Pixel Quest: Approve sign-in?"
+          "PixelQuest: Approve sign-in?",
+          "PixelQuest: Approve sign-in?",
+          "PixelQuest: Approve sign-in?",
+          "PixelQuest: Approve sign-in?",
+          "PixelQuest: Approve sign-in?"
         ]
       },
       scenario: "These prompts wake you up, but you didn't try to log in.",
@@ -213,16 +213,16 @@ CHALLENGES.push({
       // A "hotspot" question: the student clicks the part of the email that gives it away.
       type: "hotspot",
       email: {
-        from: "Pixel Quest <support@pixelquest.example>",
+        from: "PixelQuest <support@pixelquest.example>",
         subject: "Quick account check",
         body: [
           "Hi Alex,",
           "To confirm your account, reply with the 6-digit code we just texted to your phone.",
-          "Thanks, the Pixel Quest team"
+          "Thanks, the PixelQuest team"
         ]
       },
       correctPart: "body-1",
-      scenario: "This message looks like it's from Pixel Quest. One part shows you must not trust it.",
+      scenario: "This message looks like it's from PixelQuest. One part shows you must not trust it.",
       prompt: "Click that part.",
       keyPoints: ["neverShare"],
       explanation: "A one-time code – a code that works only once, for a few minutes – is the second lock on your account, so whoever has it can log in as you. Scammers who already know your password make the site text you a code, then ask you to read it back, and the sender's name and address can be faked. Never share a code with anyone, even someone who says they're from the company."

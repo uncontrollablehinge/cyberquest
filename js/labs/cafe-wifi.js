@@ -148,7 +148,7 @@ LABS.push({
     function part(heading) {
       const section = document.createElement("section");
       section.className = "lab-part";
-      const title = document.createElement("h3");
+      const title = document.createElement("h2");
       title.textContent = heading;
       section.appendChild(title);
       return section;

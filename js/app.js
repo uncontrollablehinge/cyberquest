@@ -368,7 +368,7 @@ function createPrimerTile(challenge) {
 
 // Sets up the welcome panel: counts worked out from the lists (so they are always right), its moving picture,
 // its tilt and its three jump buttons. Its picture plays at one steady speed: the panel holds the heading that
-// gets focus on every visit, so the cards' "faster when focused" rule wouldn't mean anything here.
+// gets focus on most visits, so the cards' "faster when focused" rule wouldn't mean anything here.
 function setUpHero() {
   challengeCount.textContent = CHALLENGES.length + " quick challenges";
   labCount.textContent = LABS.length + " hands-on labs";
@@ -597,7 +597,7 @@ function showLevel(level, count) {
     card.hidden = level !== "All" && card.dataset.level !== level;
   }
   if (level === "All") {
-    levelStatus.textContent = "Showing all " + count + " challenges";
+    levelStatus.textContent = "Showing all " + count + " challenges, plus the " + GAUNTLET.title;
   } else {
     levelStatus.textContent = "Showing " + count + " " + level.toLowerCase() + " challenges, plus the " + GAUNTLET.title;
   }
@@ -656,11 +656,40 @@ function stopCardEntrance() {
   labList.classList.remove("cards-enter");
 }
 
-// Shows the front page.
+// The front-page link (a challenge card, primer tile or lab card) that opened the screen showing now. It is only
+// kept in memory, never saved: coming back to the front page (Back, or "All challenges") puts the student at that
+// card again instead of at the top, which on a phone is a long scroll away. The welcome panel's own links don't need it.
+let returnLink = null;
+
+// Notes which card or tile the student opened. A click is also what Enter on a focused link makes, so keyboards count.
+function setUpReturnLink() {
+  homeScreen.addEventListener("click", function (event) {
+    const link = event.target.closest("a[href]");
+    if (link && (challengeList.contains(link) || primerBoard.contains(link) || labList.contains(link))) {
+      returnLink = link;
+    }
+  });
+}
+
+// Is this address still the screen the remembered link opened? A primer's own contents links add "/<key>"
+// (e.g. #read-spot-the-phish/urgency), which is still the same primer.
+function stillOnReturnScreen(hash) {
+  const href = returnLink.getAttribute("href");
+  return hash === href || hash.startsWith(href + "/");
+}
+
+// Shows the front page. Focus goes to the card or tile the student came from (scrolled into the middle of the
+// screen), then the link is forgotten; on a first visit, or arriving any other way, it goes to the main heading.
 function showHome() {
   showScreen(homeScreen);
   document.title = "CyberQuest – Cybersecurity challenges";
-  homeHeading.focus();
+  if (returnLink && !returnLink.closest("[hidden]")) {
+    returnLink.closest("li").scrollIntoView({ block: "center", inline: "nearest" });
+    returnLink.focus({ preventScroll: true });
+  } else {
+    homeHeading.focus();
+  }
+  returnLink = null;
 }
 
 // Shows in the banner where the student is: the open challenge's or lab's name, or (with no title) the
@@ -688,6 +717,10 @@ function route() {
   const challenge = id === GAUNTLET.id ? GAUNTLET : findChallenge(id); // the Gauntlet plays like a challenge
   const lab = findLab(id);
   const reading = findReading(id);
+  // Moving on from the screen a card opened (to the next challenge, say) means the way back no longer leads to it.
+  if (returnLink && id && !stillOnReturnScreen(location.hash)) {
+    returnLink = null;
+  }
   if (challenge) {
     stopCardEntrance();
     openChallenge(challenge, nextChallengeAfter(challenge));
@@ -720,6 +753,7 @@ glyphFillSlots(); // the icon written into index.html ("Read the primer first")
 setUpHero();
 renderHome();
 setUpLevelFilter();
+setUpReturnLink();
 window.addEventListener("hashchange", route);
 route(); // also handles links that open a challenge directly
 setUpFrameGuard(); // last, so its heading keeps the focus route() gave the front page

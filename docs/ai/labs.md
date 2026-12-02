@@ -52,9 +52,9 @@ Challenges point to their labs with the `labs` field (shown on their results scr
 - The line is:
   - a mono `--muted` "Goes with";
   - a visually hidden ": ";
-  - one `span.lab-goes-chip` per challenge (its `glyphInline` icon and title, `--link` on `--bg`), with a visually hidden ", " between them,
+  - one `span.lab-goes-chip` per challenge (its `glyphInline` icon and title), with a visually hidden ", " between them and a 14px gap on screen,
   - so screen readers hear "Goes with: Spot the Phish, Browse Smart".
-- The chips are plain text, **never links** (the whole card is the lab's link).
+- The chips are plain text, **never links** (the whole card is the lab's link), so they look like a label too: the whole line is `--muted` 14px text with no pill, background or key shape. (They were once `--link` pills on `--bg`, which looked like separate buttons, but tapping one opened the lab.)
 - On phones the line takes the card's `facts` grid area with 24px right padding for the chevron.
 - `visuallyHiddenText(text)` in `app.js` makes those hidden spans.
 

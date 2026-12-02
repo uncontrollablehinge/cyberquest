@@ -36,6 +36,20 @@ Main files: [`index.html`](../../index.html), [`js/app.js`](../../js/app.js), [`
 
 Cards and "All challenges" are plain `<a href="#...">` links, so the browser Back button and shareable links work with no extra code.
 
+### Coming back to the front page
+
+- `showHome` focuses `#home-heading` on a first load, an unknown hash or any other arrival, which scrolls to the top.
+- But when a front-page **challenge card, primer tile or lab card** opened the screen, coming back (browser Back, "← All challenges", "Back to all challenges") focuses that card's link instead, after `scrollIntoView({ block: "center", inline: "nearest" })` on its `li` (the inline part brings a primer tile into its sideways shelf on a phone). Why: on a phone the front page is about 5,000px long, and starting again at the top meant scrolling back past every card.
+- How: a `click` listener on `#home-screen` (`setUpReturnLink`; Enter on a link also makes a click) keeps the link in `returnLink`, in memory only (nothing is saved). The welcome panel's own links aren't kept.
+- `route()` forgets it when the address moves on to anything that isn't that link's screen (`stillOnReturnScreen`: the same hash, or the same primer with `/<key>`), for example the results screen's Next, or a primer's "Go to the quiz". `showHome` forgets it once used.
+- A link inside something `hidden` is skipped (the level filter can't change while the card's screen is open, so this is only a safeguard). The level filter and the opening scene are untouched: Back is a hash change, not a reload.
+
+## Headings
+
+- Every screen's main title is its one `h1`: `#home-heading` (in the welcome panel), `#quiz-title` (start screen), `#question-prompt`, `#results-heading`, `#primer-title` and `#lab-title`. Screen readers list it as the page's heading, and it is what each screen focuses.
+- The headings under it are `h2` (the front page's sections, "You'll learn", "Your answers", the recap, "Try it hands-on", "On this page", a primer's sections, the summary's title, a lab's parts) and `h3` under those (cards, primer columns, the summary's chapters and panels, the firewall's results table), so no level is skipped.
+- They look as they did one level lower: the `:where(...)` rules after the base heading rule in `style.css` give them the browser's sizes and margins for that level, with no specificity, so each heading's own rules still win.
+
 ## Dependencies point one way
 
 - `app.js` → `primer.js`

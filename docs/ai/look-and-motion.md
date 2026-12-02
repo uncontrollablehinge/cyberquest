@@ -58,7 +58,7 @@ This is a guiding principle (also in [rules.md](./rules.md)); the details are in
 ### Fonts
 - Fonts are tokens too:
   - `--font-body`: Atkinson Hyperlegible Next;
-  - `--font-heading`: Space Grotesk, for `h1`–`h3` and `.site-name`;
+  - `--font-heading`: Space Grotesk, for `h1`–`h3` and `.site-name` (except the summary transcript's chapter headings and the Firewall Rule Builder's "Each test connection", which keep the text's own font);
   - `--font-mono`: Atkinson Hyperlegible Mono, for evidence, attachments and lab text.
 - Self-hosted in `fonts/` with their OFL licences, loaded by `@font-face` with `font-display: swap` and system fallbacks.
 - Card-scene lettering keeps the system monospace on purpose.
@@ -372,7 +372,7 @@ Under 600px, in one `@media (max-width: 599px)` block after the card rules.
 - Exactly one is pressed (`aria-pressed`, the same orange pushed-in look as the Pause motion button, sharing its rule in the keys section).
 - `showLevel` sets `hidden` on the challenge cards (`data-level`, set in `renderHome`) of other levels, never rebuilding or moving them.
 - The Sentinel Gauntlet has no level and always shows, and primers and labs aren't filtered.
-- The state is said on screen by the pressed button only; a visually hidden polite live region (`#level-status`, empty at load) says "Showing all 13 challenges" or "Showing 5 beginner challenges, plus the Sentinel Gauntlet".
+- The state is said on screen by the pressed button only; a visually hidden polite live region (`#level-status`, empty at load) says "Showing all 13 challenges, plus the Sentinel Gauntlet" or "Showing 5 beginner challenges, plus the Sentinel Gauntlet" (the Gauntlet has no level, so it shows under every choice and is named every time).
 - Nothing is saved: the filter stays while moving between screens and resets on reload.
 - Pressing a level button calls `stopCardEntrance()` first (as opening a challenge or lab does), so cards shown again appear at once instead of replaying the staggered entrance.
 
@@ -384,7 +384,7 @@ Under 600px, in one `@media (max-width: 599px)` block after the card rules.
 
 ### The slab
 - A slab like the cards: `--card-raised` under its thin orange edge, a 2px `--accent` top line drawn by `.hero::after` along the straight part of its rounded top, and the same pointer light.
-- It tilts at most 3° (`* 6deg`, half the cards' angle because it is about four times wider), only under the pointer and never on focus, because it holds `#home-heading`, which is focused on every visit.
+- It tilts at most 3° (`* 6deg`, half the cards' angle because it is about four times wider), only under the pointer and never on focus, because it holds `#home-heading`, which is focused on most visits (coming back from a card focuses that card instead, see [architecture.md](./architecture.md)).
 - `transform-style: preserve-3d` lets `.hero-content` float forward (`translateZ(24px)`) on hover, so **nothing on `.hero` itself may set `overflow`, `opacity`, `filter` or a mask**.
 
 ### The picture and text

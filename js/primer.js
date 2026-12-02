@@ -38,7 +38,7 @@ function primerSection(id, heading, part) {
   const section = document.createElement("section");
   section.className = "primer-section";
   section.setAttribute("aria-labelledby", id);
-  const title = document.createElement("h3");
+  const title = document.createElement("h2");
   title.id = id;
   title.tabIndex = -1;
   title.textContent = heading;

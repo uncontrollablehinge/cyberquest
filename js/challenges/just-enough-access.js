@@ -236,7 +236,7 @@ CHALLENGES.push({
       scenario: "A database account is the login a website uses to fetch its data. The GreenValley News website only ever shows articles to readers, but its account, news_site, can do anything.",
       prompt: "Which way should each permission be?",
       keyPoints: ["justEnough", "smallBlastRadius"],
-      explanation: "The website's only job is showing articles, so 'Read the articles table' stays On, and reading every other table, changing and deleting should all be Off. Then, if the website were ever hacked, an attacker could read articles but couldn't change or delete anything – the blast radius stays small. A longer password and backups are good habits, but they don't limit what a hacked website can do."
+      explanation: "The website's only job is showing articles, so 'Read the articles table' stays On, and reading every other table, changing and deleting should all be Off. Then, if the website were ever hacked, an attacker could read articles but couldn't change or delete anything – the blast radius stays small."
     },
     {
       evidence: {

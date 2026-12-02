@@ -87,7 +87,7 @@ LABS.push({
   setup: function (container) {
     // Small helpers to build the page.
     function heading(text) {
-      const title = document.createElement("h3");
+      const title = document.createElement("h2");
       title.textContent = text;
       return title;
     }

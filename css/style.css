@@ -191,6 +191,24 @@ h3,
   font-family: var(--font-heading);
 }
 
+/* Every screen's main title is an h1 (so screen readers find it as the page's heading), and the headings under it
+   are h2 and h3, so no level is skipped. They keep the look they had one level lower: these give them the browser's
+   own sizes and spacing for that level. :where() adds no weight, so each heading's own rules further down still win. */
+:where(#quiz-title, #results-heading, #primer-title, #lab-title) {
+  margin-block: 0.83em;
+  font-size: 1.5em;
+}
+
+:where(#answers-title, #recap-title, .primer-section h2, .summary h2, .lab-body h2) {
+  margin-block: 1em;
+  font-size: 1.17em;
+}
+
+:where(.summary h3, .lab-body h3) {
+  margin-block: 1.33em;
+  font-size: 1em;
+}
+
 /* The "digital rain" canvas sits behind everything. z-index -1 puts it above the page's backdrop
    colour but below all content; panels with their own background hide it. It never catches clicks.
    Three-quarter strength on screens where students read... */
@@ -2615,29 +2633,26 @@ main {
   }
 }
 
-/* A lab card's "Goes with" line: the challenges that offer the lab, as small chips with their icons. They are plain
-   text, not links: the whole card is already the lab's link. */
+/* A lab card's "Goes with" line: the challenges that offer the lab, each as its icon and name. They are plain
+   text, not links (the whole card is already the lab's link), so they look like a label: muted words, no pill or
+   key shape that would make them look like buttons of their own. */
 .lab-goes-with {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px 14px;
   margin: 0 0 16px;
   font-size: 0.875rem;
+  color: var(--muted);
 }
 
 .lab-goes-label {
-  color: var(--muted);
   font-family: var(--font-mono);
 }
 
 .lab-goes-chip {
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--link);
 }
 
 /* The labs are a bento: the first lab is the feature card (app.js adds lab-feature), with a bigger icon, title and
@@ -4617,7 +4632,7 @@ summary:focus-visible {
   margin: 24px 0;
 }
 
-.answer-review h3 {
+.answer-review h2 {
   margin: 0 0 12px;
 }
 
@@ -4715,7 +4730,7 @@ summary:focus-visible {
   border-radius: 8px;
 }
 
-.hands-on h3 {
+.hands-on h2 {
   margin: 0 0 12px;
   font-size: 0.875rem;
   letter-spacing: 0.06em;
@@ -4760,7 +4775,7 @@ summary:focus-visible {
   text-transform: uppercase;
 }
 
-.primer-kicker + h2 {
+.primer-kicker + h1 {
   margin-top: 4px;
 }
 
@@ -4809,7 +4824,7 @@ summary:focus-visible {
 }
 
 /* A heading scrolled to the top of the window (see primerFocus) keeps a little space above it. */
-.primer-section h3 {
+.primer-section h2 {
   margin: 0 0 8px;
   scroll-margin-top: 16px;
 }
@@ -4880,7 +4895,7 @@ summary:focus-visible {
   gap: 8px 16px;
 }
 
-.summary h3 {
+.summary h2 {
   margin: 0;
 }
 
@@ -5055,8 +5070,9 @@ summary:focus-visible {
   display: none;
 }
 
-.summary-transcript-text h4 {
+.summary-transcript-text h3 {
   margin: 12px 0 4px;
+  font-family: var(--font-body); /* the text's own font, as when this was an h4 */
   color: var(--link);
 }
 
@@ -5349,7 +5365,7 @@ html.summary-no-scroll {
   }
 }
 
-.summary-panel h4 {
+.summary-panel h3 {
   margin: 2px 0 8px;
   font-family: var(--font-heading);
   font-size: 1.125rem;
@@ -6673,7 +6689,7 @@ html.summary-no-scroll {
   border-radius: 8px;
 }
 
-.lab-part h3,
+.lab-part h2,
 .lab-part p {
   margin: 0;
 }
@@ -6983,7 +6999,7 @@ html.summary-no-scroll {
   display: none;
 }
 
-.code-app h3,
+.code-app h2,
 .code-app p {
   margin: 0;
 }
@@ -7349,7 +7365,7 @@ html.summary-no-scroll {
   box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px var(--key-border), 0 0 22px var(--card-glow);
 }
 
-.firewall-box h3,
+.firewall-box h2,
 .firewall-box p {
   margin: 0;
 }
@@ -7678,8 +7694,9 @@ html.summary-no-scroll {
   display: none;
 }
 
-.firewall-output h4 {
+.firewall-output h3 {
   margin: 4px 0 0;
+  font-family: var(--font-body); /* the text's own font, as when this was an h4 */
 }
 
 .firewall-table {

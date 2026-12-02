@@ -431,7 +431,7 @@ function playerTranscript(summary, svg) {
   summary.chapters.forEach(function (chapter, index) {
     const next = summary.chapters[index + 1];
     const end = next ? next.start : Infinity;
-    const heading = document.createElement("h4");
+    const heading = document.createElement("h3");
     heading.textContent = chapter.title;
     content.appendChild(heading);
     let run = null;
@@ -462,7 +462,7 @@ function playerTranscript(summary, svg) {
   });
   // A transcript starts by saying what the pretend .example ending means (js/pretend.js) when it, or the picture,
   // has one. Each block is tested on its own, because their words run together in textContent.
-  const words = Array.from(content.querySelectorAll("h4, p, li"), function (block) { return block.textContent; })
+  const words = Array.from(content.querySelectorAll("h3, p, li"), function (block) { return block.textContent; })
     .concat(Array.from(svg.querySelectorAll("text"), function (text) { return text.textContent; }));
   if (pretendHas(words)) {
     content.prepend(pretendNote("summary-transcript-pretend"));
@@ -584,7 +584,7 @@ function playerCheckpointPanel() {
   const kicker = document.createElement("p");
   kicker.className = "summary-kicker";
   kicker.textContent = "Your turn";
-  const question = document.createElement("h4");
+  const question = document.createElement("h3");
   question.id = "summary-checkpoint-question";
   question.tabIndex = -1;
   const evidence = document.createElement("p");
@@ -732,7 +732,7 @@ function playerEndCard(quizHref) {
   const kicker = document.createElement("p");
   kicker.className = "summary-kicker";
   kicker.textContent = "You've watched the summary";
-  const heading = document.createElement("h4");
+  const heading = document.createElement("h3");
   heading.id = "summary-end-title";
   heading.textContent = "Ready to test yourself?";
   const row = document.createElement("div");
@@ -776,7 +776,7 @@ function playerBox(name, quizHref) {
   box.setAttribute("aria-labelledby", "summary-title");
   const head = document.createElement("div");
   head.className = "summary-head";
-  const title = document.createElement("h3");
+  const title = document.createElement("h2");
   title.id = "summary-title";
   const length = document.createElement("span");
   length.className = "summary-length";
