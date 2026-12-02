@@ -3834,6 +3834,21 @@ body:has(#opening:not(.opening-open)) .hero-enter .hero-content > * {
   animation: line-in 0.15s ease-out backwards;
 }
 
+/* Every evidence line (and each line of a primer's still example, .evidence-row) has a hanging indent: a long line
+   that wraps on a phone carries on 2 characters past its own leading spaces (--lead, set by evidenceIndent in
+   question-types.js), so one line of code never looks like two. The font is monospaced, so 1ch is one space. It is
+   at most 8ch, so a deeply indented line (code lined up under a bracket) still has room to carry on at 320px. */
+.evidence-line,
+.evidence-row {
+  --hang: min(calc((var(--lead, 0) + 2) * 1ch), 8ch);
+  padding-left: var(--hang);
+  text-indent: calc(-1 * var(--hang));
+}
+
+.evidence-row {
+  display: block;
+}
+
 /* A blinking block cursor after the last line, like a terminal.
    It is a shape, not a character, so screen readers ignore it. */
 .evidence-line:last-child::after {
@@ -4171,6 +4186,36 @@ summary:focus-visible {
   align-self: flex-start;
 }
 
+/* On narrow phones (under 400px) the text gets most of the row: a step's ↑ and ↓ stack in a column at its right
+   (still 44px keys), and a setting's On/Off and switch sit on their own line under its name. The café lab's VPN
+   switch isn't in .options, so it keeps its own row. */
+@media (max-width: 399px) {
+  .order-step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    column-gap: 10px;
+    row-gap: 8px; /* room for a switched-off ↑, which sits 5px lower (see "Settled" in the keys rules) */
+  }
+
+  .order-step .option-text {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .options .switch-row {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .options .switch-row .switch-text {
+    flex-basis: 100%;
+  }
+
+  .options .switch-row .switch-state {
+    margin-left: auto;
+  }
+}
+
 /* Sort into groups is a table at every width: the group names once as column headings (.sort-heads, decoration,
    sticky so they stay in view while the items scroll past), then one box per item (a fieldset) with a key per
    group under its heading. Each key's group name is hidden on screen but still read out. --groups (set by the
@@ -4359,16 +4404,19 @@ summary:focus-visible {
   margin: 0 -10px; /* so the text lines up with the label, despite each line's padding and border */
 }
 
-/* Headings and blank lines aren't buttons, so they get the same inset as a button's padding and border. */
+/* Headings and blank lines aren't buttons, so they get the same inset as a button's padding and border (plus the
+   hanging indent every evidence line has). */
 .evidence-clickable .evidence-line:not(.line-part) {
-  padding: 0 10px;
+  padding: 0 10px 0 calc(10px + var(--hang));
 }
 
+/* A line's padding includes the hanging indent (--hang and text-indent from .evidence-line), so a wrapped line
+   carries on indented. */
 .line-part {
   display: block;
   width: 100%;
   min-height: 44px;
-  padding: 6px 8px;
+  padding: 6px 8px 6px calc(8px + var(--hang));
   text-align: left;
   background: transparent;
   margin-block: 3px; /* a small gap, so neighbouring outlines don't merge into one thick line */
@@ -4401,9 +4449,27 @@ summary:focus-visible {
   border-color: transparent;
 }
 
-/* Check stays off until a line is picked. */
+/* Check stays off until a line is picked or a box is ticked. */
 .check-button:disabled {
   opacity: 0.5;
+}
+
+/* "Missed": a right answer the student didn't tick or pick (a picked one gets ✓ instead). A word in an outlined chip,
+   so it isn't told apart by colour alone; its row's border is dashed too. text-indent: 0 because evidence lines have a
+   hanging indent, which an inline-block would inherit. */
+.missed-tag {
+  display: inline-block;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-indent: 0;
+  white-space: nowrap;
+}
+
+.option-check.missed {
+  border-style: dashed;
 }
 
 /* Settings switches: a made-up settings panel. Each row is a label, so tapping anywhere on it flips its
@@ -4523,6 +4589,7 @@ summary:focus-visible {
    [hidden] rule.) */
 .feedback-card {
   margin-top: 4px;
+  scroll-margin-top: 8px; /* quiz.js scrolls its top into view after answering; a little room above the verdict */
   padding: 0 16px 14px;
   background: var(--email-pane);
   border: 1px solid var(--border);
@@ -4616,7 +4683,27 @@ summary:focus-visible {
   margin-bottom: 8px;
 }
 
-/* A mixed round's recap: each challenge's name, with its points listed under it. */
+/* "Skip to what's next ↓" under the result message: a link-style button (not a key), still a 44px target, that moves
+   the focus to the keys at the bottom of the results. */
+#results-screen .skip-to-actions,
+#results-screen .skip-to-actions:hover:enabled,
+#results-screen .skip-to-actions:active:enabled {
+  min-height: 44px;
+  padding: 0;
+  transform: none;
+  box-shadow: none;
+  background: transparent;
+  border-color: transparent;
+  color: var(--link);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* A mixed round's recap: each challenge's name, with its points listed under it (a link to that challenge). */
+.key-point-group > strong > a {
+  color: var(--link);
+}
+
 .key-point-group ul {
   margin: 6px 0 0;
   padding-left: 20px;

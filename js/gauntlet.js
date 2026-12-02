@@ -5,11 +5,38 @@
 
 const GAUNTLET_SIZE = 10;
 const GAUNTLET_LEVELS = ["Beginner", "Intermediate", "Advanced"]; // easier challenges' questions come first
+const GAUNTLET_MIN_VARIETY = 3; // a round should have at least this many questions that aren't "pick one"
+const GAUNTLET_TRIES = 20; // how many draws to try for that, before keeping the most varied one
 
-// Draws one round. Challenges take turns giving one random question each, so 10 questions come from
+// How many questions in a draw are a kind other than "pick one" (see js/question-types.js).
+function gauntletVariety(drawn) {
+  return drawn.filter(function (question) {
+    return question.type && question.type !== "choice";
+  }).length;
+}
+
+// Draws one round, then sorts it Beginner first, Advanced last. Most questions are "pick one", so a round could be
+// nearly all of them: the round is drawn again (up to GAUNTLET_TRIES times) until it has at least
+// GAUNTLET_MIN_VARIETY questions of other kinds, and the most varied draw is kept if none does.
+function drawGauntletQuestions() {
+  let best = drawGauntletRound();
+  for (let tries = 1; tries < GAUNTLET_TRIES && gauntletVariety(best) < GAUNTLET_MIN_VARIETY; tries++) {
+    const another = drawGauntletRound();
+    if (gauntletVariety(another) > gauntletVariety(best)) {
+      best = another;
+    }
+  }
+
+  // Beginner questions first, Advanced last. sort keeps the random order within each level.
+  return best.sort(function (a, b) {
+    return GAUNTLET_LEVELS.indexOf(a.source.difficulty) - GAUNTLET_LEVELS.indexOf(b.source.difficulty);
+  });
+}
+
+// Draws one unsorted round. Challenges take turns giving one random question each, so 10 questions come from
 // 10 different challenges (with fewer challenges, they share as evenly as they can). No question appears twice.
 // Each drawn question is a copy that also remembers its challenge (source), for its label and the recap.
-function drawGauntletQuestions() {
+function drawGauntletRound() {
   const piles = shuffle(CHALLENGES).map(function (challenge) {
     const usable = challenge.questions.filter(function (question) {
       return question.gauntlet !== false;
@@ -25,11 +52,7 @@ function drawGauntletQuestions() {
       }
     }
   }
-
-  // Beginner questions first, Advanced last. sort keeps the random order within each level.
-  return drawn.sort(function (a, b) {
-    return GAUNTLET_LEVELS.indexOf(a.source.difficulty) - GAUNTLET_LEVELS.indexOf(b.source.difficulty);
-  });
+  return drawn;
 }
 
 const GAUNTLET = {
