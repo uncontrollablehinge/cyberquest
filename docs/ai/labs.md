@@ -71,7 +71,7 @@ Challenges point to their labs with the `labs` field (shown on their results scr
   - the café's `.lab-body > .lab-summary`;
   - Secret Code captions;
   - the firewall table's `.small`.
-- From 880px the vault is 300px with a 28px gap, the code letters are 1rem and the café stops 2rem.
+- From 880px the vault is 300px with a 28px gap, the code letters are 1rem in one line of 26 and the café stops 2rem.
 - The labs, in card order, are the Password Strength Lab, the Web Address Inspector, the Secret Code Playground, What Can the Café Wi-Fi See?, the Firewall Rule Builder and the Sign-In Log Hunt.
 
 ## Password Strength Lab
@@ -81,7 +81,12 @@ File: [`js/labs/password-strength.js`](../../js/labs/password-strength.js).
 ### The strength bar and the live summary
 
 - The bar has 5 levels (`PASSWORD_LEVELS`), from the lab's own time estimate: under a day, a day, a year, 1,000 years, a million years.
-- A common or look-alike password is always Very weak, and an easy pattern at most Weak, through `passwordWarningKind`.
+- A common or look-alike password is always Very weak, and an easy pattern (a word then numbers, or a year) at most Weak, through `passwordWarningKind`.
+- Repeats and runs (`passwordPattern`) get their own warnings, `repeat` and `run`, and their own estimate instead of a cap:
+  - a repeat is one character or a chunk copied (`aaaa`, `abcabc`, `passwordpassword`, nearly twice or more, so `tiger tiger` counts); guessing it costs the chunk's guesses (a common chunk is cheap) times the length;
+  - a run is the whole password made of up to 3 stretches of at least 3 characters, each the same as or next to the one before in `PASSWORD_ORDERS` (the alphabet, the numbers with 0 at both ends, the keyboard rows and columns), like `1234`, `dcba`, `qwerty` or `abcd1234`; about 100 guesses per character per stretch;
+  - when that is fewer than trying everything, the time and the bar come from it, the headline says "a computer that tries patterns like this first could find it in …", and the workings line gives both counts. So `aaaaaaaaaaaaaaaaaaaa` and `12345678901234567890` are Very weak, while a random 8-character chunk typed twice is only Fair.
+- Characters are counted as people see them (`passwordLength`: `Intl.Segmenter` graphemes, or code points in older browsers), so an emoji is one character in the checklist, the estimate and the handle's turn. Accented letters count as lowercase or capitals (`\p{Ll}`, `\p{Lu}`).
 - The levels are shown by filled steps.
 - The level's name starts the live summary ("Strong: a computer could try …").
 - When a warning applies, `PASSWORD_HEADLINES` gives the realistic outcome instead, such as "Weak: attackers try easy patterns like this early …", and the time to try everything moves to the workings line, so a huge number never sits next to "Weak".
@@ -93,7 +98,7 @@ File: [`js/labs/password-strength.js`](../../js/labs/password-strength.js).
 
 ### Passphrases
 
-- Passphrases are also judged by words: `passwordWordCount` counts a password made only of words split by spaces, hyphens, underscores or dots.
+- Passphrases are also judged by words: `passwordWordCount` counts a password made only of words (any letters, accented ones included, `\p{L}`) split by spaces, hyphens, underscores or dots.
 - The lab uses the smaller of `pool ^ length` and `WORD_LIST_SIZE ^ words` (`WORD_LIST_SIZE` is 7,776, a dice-roll word list), so:
   - 4 words are Weak (about 42 days);
   - 5 words are Fair;
@@ -133,14 +138,18 @@ File: [`js/labs/web-address-inspector.js`](../../js/labs/web-address-inspector.j
 - It reads addresses **only** with the browser's built-in `URL()` and **never** opens them or shows them as links.
 - Its real site name is the last two parts of the name, or the last three when the name ends in a shared ending from its short `COUNTRY_ENDINGS` or `FREE_HOSTING` lists.
 - A site on free hosting gets a warning that it belongs to whoever made it.
+- Some text gets a plain answer instead of a map and verdict:
+  - an email address (`friend@mail.example`, or `mailto:`; found by `emailDomain`: an @ with no start like https:// and no / after the name) is "not a web link", with the part after the @ to check, so it isn't mistaken for an "@ trick";
+  - a name with an empty part (`shop..example`, `.shop.example`) "isn't a real web address".
+- One dot at the end of the name (`shop.example.`) is the same site: `withoutEndDot` drops it before the name is read, and the map still draws it after the real site name.
 
 ### The Pretend Browser
 
 It is drawn as a Pretend Browser (the `.browser` classes, which the café Wi-Fi lab reuses):
 
 - A decorative tab bar. The tab shows the real site. Under 360px the bar's three lights are hidden and the tab loses its 60% cap, so a title isn't cut short.
-- An address bar around the real box: a visually hidden "Web address" label, a 🔒/🔓/🌐 sign, and the focus ring on the bar.
-- The examples under it.
+- An address bar around the real box: a visually hidden "Web address" label, a 🔒/🔓/🌐 sign, and the focus ring on the bar. Under 400px the decorative ← → arrows are hidden, so the box keeps room for the address.
+- The examples under it. Choosing one leaves focus on its button (focusing the box would open a phone's keyboard over the answer) and, when the verdict's headline isn't fully on screen, scrolls the page part (map first) to the top (`showResults`; smooth, instant under reduced motion).
 
 ### The map of parts
 
@@ -178,8 +187,9 @@ File: [`js/labs/secret-code-playground.js`](../../js/labs/secret-code-playground
 
 ### The apps
 
-- Shift and Crack share `dial()`: a real range slider with − and + keys and the number shown.
+- Shift and Crack share `dial()`: a real range slider with − and + keys and the number shown. The keys wrap round, as a Caesar shift is a circle: + from 25 goes to 1 and − from 1 goes to 25 (the slider itself stays a line from 1 to 25).
 - Shift has a letter row (the alphabet over the shifted alphabet, `aria-hidden`, with a visually hidden sentence) that highlights the letters being looked up.
+  - The letters are given in two halves (a–m plain, a–m coded, n–z plain, n–z coded). Below 880px they wrap into two blocks of 13 columns at 14px, the n–z block 6px lower; from 880px `grid-row` puts every plain letter in row 1 and every coded one in row 2 (26 columns, 1rem).
 - Crack's **Try all 25** lists every shift **without marking the readable one**.
 - Crack's mystery uses a random shift from **2 to 25** (`newMystery`): never 0, which is already readable, and never 1, because the dial starts at 1 and the puzzle would open already cracked.
 - Base64 has its own message box.
