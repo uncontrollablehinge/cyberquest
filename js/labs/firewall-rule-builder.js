@@ -399,7 +399,7 @@ LABS.push({
     missionPart.append(
       paragraph("Set the rules so that:"),
       goals,
-      paragraph("The firewall has just one rule now – something's wrong with it. Test it to find out what, then fix it and add the rules you need.", "small lab-tip"),
+      paragraph("The firewall starts with just one rule – something's wrong with it. Test it to find out what, then fix it and add the rules you need.", "small lab-tip"),
       missionResult);
 
     // ---- The map: where connections come from, the firewall with its rules, and the server's doors ----
@@ -599,6 +599,7 @@ LABS.push({
     testRow.className = "button-row";
     testRow.append(testButton, resetButton);
     const runSlot = document.createElement("div"); // the test's card and Skip go here, above the map
+    runSlot.className = "firewall-run-slot";
     // Every connection's result, under the buttons. It is built again on every test and emptied by any change.
     const output = document.createElement("div");
     output.className = "firewall-output";
@@ -768,10 +769,23 @@ LABS.push({
         row.querySelector(".firewall-number").appendChild(marks);
       });
 
-      // Bring the card and the map into view if they aren't, so the student can watch.
-      const shown = runHead.getBoundingClientRect();
-      if (shown.top < 0 || shown.bottom > window.innerHeight) {
-        runHead.scrollIntoView({ behavior: "smooth", block: "start" });
+      // Bring the run into view so the student can watch. While it plays, the card and Skip stick to the top of the
+      // screen (CSS), so the lanes the packets travel along go in the middle of the space under them (on a short
+      // landscape phone they start well below the card). If the lanes are taller than that space, their bottom row
+      // lines up with the screen's bottom, so only the "From" heading hides under the card. On phones the map
+      // stacks with no lanes, so the card is enough.
+      const lanes = laneIn.getBoundingClientRect(); // no size when the lanes are hidden
+      const cardHeight = runSlot.getBoundingClientRect().height;
+      if (lanes.height > 0) {
+        if (lanes.top < cardHeight || lanes.bottom > window.innerHeight) {
+          const middle = (lanes.top + lanes.bottom) / 2 - (cardHeight + window.innerHeight) / 2;
+          window.scrollBy({ top: Math.max(middle, lanes.bottom - window.innerHeight), behavior: "smooth" });
+        }
+      } else {
+        const shown = runHead.getBoundingClientRect();
+        if (shown.top < 0 || shown.bottom > window.innerHeight) {
+          runHead.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
       }
     }
 
@@ -795,32 +809,49 @@ LABS.push({
       // With less motion there's nothing to watch, so the run isn't shown and everything appears at once.
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      // Each connection's result, as a row of the table, shown as its turn ends.
+      // Each connection's result, as a row of the table, shown as its turn ends. On phones CSS lays each row out as
+      // a small card, with the column's name (data-label) shown beside the values; the roles keep it a table for
+      // screen readers, which some browsers would otherwise forget once the rows aren't laid out as a table.
       const table = document.createElement("table");
       table.className = "firewall-table";
+      table.setAttribute("role", "table");
       const head = document.createElement("tr");
+      head.setAttribute("role", "row");
       for (const title of ["Test connection", "Should be", "What happened"]) {
         const cell = document.createElement("th");
         cell.scope = "col";
+        cell.setAttribute("role", "columnheader");
         cell.textContent = title;
         head.appendChild(cell);
       }
       const headGroup = document.createElement("thead");
+      headGroup.setAttribute("role", "rowgroup");
       headGroup.appendChild(head);
       const body = document.createElement("tbody");
+      body.setAttribute("role", "rowgroup");
+      // A cell of a result row; label is the column's name the phone layout shows with it.
+      function resultCell(label) {
+        const cell = document.createElement("td");
+        cell.setAttribute("role", "cell");
+        if (label) {
+          cell.dataset.label = label;
+        }
+        return cell;
+      }
       const correct = [];
       for (const turn of timeline) {
         const connection = turn.connection;
         const verdict = firewallVerdict(rules, connection);
         correct.push(verdict.correct);
         const row = document.createElement("tr");
+        row.setAttribute("role", "row");
         row.className = "firewall-reveal " + (verdict.correct ? "firewall-right" : "firewall-wrong");
         timed(row, turn.end);
-        const who = document.createElement("td");
+        const who = resultCell();
         who.append(span(connection.who, "firewall-who"), span(verdict.reason, "small"));
-        const should = document.createElement("td");
+        const should = resultCell("Should be");
         should.textContent = connection.shouldPass ? "Let in" : "Kept out";
-        const got = document.createElement("td");
+        const got = resultCell("What happened");
         got.className = "firewall-got";
         const symbol = span(verdict.correct ? "✓ " : "✗ ", "");
         symbol.setAttribute("aria-hidden", "true");

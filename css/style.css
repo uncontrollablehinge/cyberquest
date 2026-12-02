@@ -7523,6 +7523,33 @@ html.summary-no-scroll {
   gap: 8px;
 }
 
+/* While a test plays, its card, Skip and outcome line stick to the top of the screen, so they stay in view (and
+   Skip in reach) while the map's lanes are scrolled into view under them. They cover the map as it passes
+   beneath. Phones have no lanes to watch and little height, so there the card stays in its place. */
+@media (min-width: 600px) {
+  .firewall-running .firewall-run-slot {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 8px 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/* On a short screen (a phone on its side) the map's rows are shorter, so the card and every row of the lanes fit
+   on screen together. */
+@media (min-width: 600px) and (max-height: 500px) {
+  .firewall-map {
+    --map-row: 88px;
+  }
+
+  .firewall-map-node,
+  .firewall-door {
+    margin: 6px 0;
+  }
+}
+
 .firewall-run-top {
   display: flex;
   flex-wrap: wrap;
@@ -7720,6 +7747,51 @@ html.summary-no-scroll {
   color: var(--correct);
 }
 
+/* On phones three columns would leave the reason a dozen letters a line, so each result row becomes a small card:
+   the connection and its reason across the full width, then "Should be" and "What happened" side by side, each
+   under its column's name (from data-label; the "/ ''" keeps screen readers from saying it twice, as the cells
+   already have their column headers). The heading row stays for screen readers only. */
+@media (max-width: 599px) {
+  .firewall-table,
+  .firewall-table tbody {
+    display: block;
+  }
+
+  .firewall-table thead tr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .firewall-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .firewall-table td {
+    padding: 0;
+    border-bottom: none;
+  }
+
+  .firewall-table td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .firewall-table td[data-label]::before {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    display: block;
+    color: var(--muted);
+    font-weight: 700;
+  }
+}
+
 /* What Can the Café Wi-Fi See?: the mission (its goals look like the firewall lab's), then "Get ready" - the Pretend
    Browser and the laptop's VPN switch beside the prediction, stacking under 880px - then the packet's journey, whose
    stops open the packet. */
@@ -7762,25 +7834,41 @@ html.summary-no-scroll {
   outline: none;
 }
 
+/* The address breaks only after "-", "." or "/" (its <wbr>s), never inside a word; break-word only steps in if a
+   piece could never fit. */
 .wifi-address-rest {
   min-width: 0;
   padding: 8px 0;
   color: var(--code-text);
   font-family: var(--font-mono);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: none;
 }
 
-/* On a phone the address bar has little room: the decorative arrows go and the address is a little smaller, so it
-   breaks once (after "homework-") instead of every few letters. */
+/* On a phone the address bar has little room: the decorative arrows go, the address is a little smaller and the
+   bar's inner spacing tighter, so even at 320px it breaks only at "homework-" / "hub." / "example/" / "login". */
 @media (max-width: 599px) {
   .wifi-device .browser-nav {
     display: none;
+  }
+
+  .wifi-device .browser-address {
+    gap: 4px;
+    padding: 0 10px;
   }
 
   .wifi-scheme,
   .wifi-address-rest {
     font-size: 0.875rem;
   }
+}
+
+/* The prediction with Log in under it, so Log in comes after everything it depends on. */
+.wifi-decide {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
 }
 
 .wifi-page-title {
@@ -7910,7 +7998,26 @@ button.wifi-stop {
   color: var(--code-text);
   font-family: var(--font-mono);
   font-size: 0.875rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: none;
+}
+
+/* The site's stop shows its full name ("homework-hub." / "example"), but on phones a stop is too narrow even for
+   "homework-", so it says "The website" instead of splitting the name inside a word. */
+.wifi-stop-short {
+  display: none;
+}
+
+@media (max-width: 539px) {
+  .wifi-stop-long {
+    display: none;
+  }
+
+  .wifi-stop-short {
+    display: inline;
+    color: var(--text);
+    font-family: var(--font-body);
+  }
 }
 
 .wifi-lane {
@@ -8205,12 +8312,22 @@ button.wifi-stop {
   }
 }
 
-/* On phones each address sits above its label and the alert badge under the result, so the table stays narrow
-   (the address, last, is what scrolls if anything must). */
+/* On phones each address sits above its label and the alert badge under the result, and the cells and result
+   badges are trimmed, so Time, Result and Account fit even at 320px: only the address, last, scrolls out of view. */
 @media (max-width: 599px) {
   .loghunt-table th,
   .loghunt-table td {
-    padding: 6px;
+    padding: 6px 3px;
+  }
+
+  .loghunt-table th:first-child,
+  .loghunt-table td:first-child {
+    padding-left: 5px; /* room for an alert's orange edge */
+  }
+
+  .loghunt-ok,
+  .loghunt-fail {
+    padding: 1px 5px;
   }
 
   .loghunt-table td .loghunt-muted {
