@@ -266,6 +266,8 @@ function playerTick(state) {
   }
   if (now >= state.summary.length) {
     state.looping = false;
+    // Watched: only when playing reaches the end (not a seek, a chapter key or End jumping there).
+    PLAYER_WATCHED.add(state.name);
     playerSounds(state, state.summary.length);
     playerSound(state, "end");
     playerShow(state, state.summary.length);
@@ -354,9 +356,6 @@ function playerUpdate(state) {
   // Each pause comes just as the caption teaching its answer ends, so while it asks the picture's words and the
   // subtitle hide (CSS), leaving only its dimmed shapes.
   state.frame.classList.toggle("summary-asking", state.checkpointOpen);
-  if (endShown && !PLAYER_WATCHED.has(state.name)) {
-    PLAYER_WATCHED.add(state.name);
-  }
   state.watchedMark.hidden = !PLAYER_WATCHED.has(state.name);
 
   playerSetText(state.clock, (state.fresh ? "0:00" : playerClockText(now)) + " / " + playerClockText(length));
@@ -681,10 +680,46 @@ function playerCloseCheckpoint(state) {
   }
 }
 
+// Scrolls the page so the picture's subtitles, and the key that has focus (Pause, or a chapter), are on screen when
+// playing starts or the card opens. The captions matter more than the top of the picture:
+//   - the picture and the key fit on the screen: all of it shows (scrolling as little as needed);
+//   - only the picture fits (an upright phone): the key's bottom goes to the screen's bottom, so the subtitles show
+//     just above it;
+//   - the picture is taller than the screen (a phone turned sideways, where the wide picture can't be any smaller
+//     without its words going under 14px): its bottom edge, the subtitles, goes to the screen's bottom.
+// Instant with reduced motion; never in full screen, where the box scrolls by itself.
+function playerReveal(state, key) {
+  if (playerIsFull(state) || !playerIsShown(state)) {
+    return;
+  }
+  const screen = window.innerHeight;
+  const edge = 8; // a little room, so nothing sits right on the screen's edge
+  const picture = state.frame.getBoundingClientRect();
+  const keyBox = key && key.getClientRects().length ? key.getBoundingClientRect() : picture;
+  const top = Math.min(picture.top, keyBox.top);
+  const bottom = Math.max(picture.bottom, keyBox.bottom);
+  // The subtitle strip's top (wide: 120 of 720; tall: 174 of 960). When the picture can't all show, a page already
+  // scrolled so the strip (and the key) are on screen is left where it is.
+  const stripTop = picture.bottom - picture.height * (state.layout === "wide" ? 120 / 720 : 174 / 960);
+  let by = 0;
+  if (bottom - top + edge * 2 <= screen) {
+    if (bottom > screen - edge) by = bottom - (screen - edge);
+    else if (top < edge) by = top - edge;
+  } else if (picture.height <= screen) {
+    if (stripTop < 0 || bottom > screen) by = bottom - (screen - edge);
+  } else if (stripTop < 0 || picture.bottom > screen) {
+    by = picture.bottom - screen;
+  }
+  if (Math.abs(by) >= 1) {
+    window.scrollBy({ top: by, behavior: state.reduced ? "instant" : "smooth" });
+  }
+}
+
 // Carry on (or Skip this, or Play) after the pause: plays on from it, with focus on Pause.
 function playerCarryOn(state) {
   playerPlay(state, state.summary.checkpoint.at);
   state.playButton.focus({ preventScroll: true });
+  playerReveal(state, state.playButton);
 }
 
 // The seek slider: a real range input laid over the picture's progress line, so the line can be dragged or
@@ -780,10 +815,11 @@ function playerBox(name, quizHref) {
   title.id = "summary-title";
   const length = document.createElement("span");
   length.className = "summary-length";
-  length.textContent = " · " + playerLengthText(summary.length);
+  // Non-breaking spaces keep "· 1 min 35 s" and "· Watched ✓" each on one line when the heading wraps.
+  length.textContent = " · " + playerLengthText(summary.length).replace(/ /g, " ");
   const watchedMark = document.createElement("span");
   watchedMark.className = "summary-watched";
-  watchedMark.textContent = " · Watched ✓";
+  watchedMark.textContent = " · Watched ✓";
   title.append("Watch the summary", length, watchedMark);
   head.appendChild(title);
   // The size and full-screen keys follow the title (laptops and tablets only); playerViewKeys fills them in once
@@ -949,10 +985,12 @@ function playerBox(name, quizHref) {
     if (state.reduced) {
       state.fresh = false;
       playerShow(state, summary.still);
-      state.chapterButtons[0].focus();
+      state.chapterButtons[0].focus({ preventScroll: true });
+      playerReveal(state, state.chapterButtons[0]);
     } else {
       playerPlay(state, 0);
       state.playButton.focus({ preventScroll: true });
+      playerReveal(state, state.playButton);
     }
   });
 
@@ -965,6 +1003,7 @@ function playerBox(name, quizHref) {
     } else {
       playerPlay(state, 0);
       state.playButton.focus({ preventScroll: true });
+      playerReveal(state, state.playButton);
     }
   });
 
@@ -991,6 +1030,7 @@ function playerBox(name, quizHref) {
         playerShow(state, (next ? next.start : summary.length) - 0.05);
       } else {
         playerPlay(state, chapter.start);
+        playerReveal(state, button);
       }
     });
     item.appendChild(button);
@@ -1005,6 +1045,7 @@ function playerBox(name, quizHref) {
       playerShow(state, playerNow(state));
     } else {
       playerPlay(state, state.time);
+      playerReveal(state, playButton);
     }
   });
 
