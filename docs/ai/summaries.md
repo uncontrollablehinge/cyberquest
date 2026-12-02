@@ -77,7 +77,7 @@ The box is a **compact** `section.summary.question-panel`, laid out as a CSS gri
 
 ### Its parts
 
-- **`div.summary-head`**, holding `h3#summary-title` "Watch the summary · 1 min 10 s".
+- **`div.summary-head`**, holding `h2#summary-title` "Watch the summary · 1 min 10 s".
 - **`button.summary-transcript-toggle`**: a link-style button (reset from the key look in the keys section) with `aria-expanded`/`aria-controls`, "Read the transcript"/"Hide the transcript".
 - **The picture**: the `aria-hidden` `svg.summary-picture` in `div.summary-frame` (1px `--part-outline` edge). It holds the drawing, then the **subtitle strip** the player draws for every summary:
   - a `--code-bg` band along the bottom (wide y 600–720, tall 786–960);
@@ -123,7 +123,7 @@ The box is a **compact** `section.summary.question-panel`, laid out as a CSS gri
 ### The transcript
 
 - `div#summary-transcript.summary-transcript-text` is `hidden` until toggled.
-- It has an `h4` per chapter, its captions as a paragraph and the `data-transcript` words as a list, built from the same words.
+- It has an `h3` per chapter (in the text's own font), its captions as a paragraph and the `data-transcript` words as a list, built from the same words.
 - The pause appears in it as a "Your turn:" paragraph (see [The pause](#checkpoint-the-your-turn-pause)).
 - When any transcript block or picture text has a pretend `.example` address, the transcript starts with the pretend-ending note (see "Pretend addresses" in [quizzes-and-primers.md](./quizzes-and-primers.md)).
 
@@ -215,7 +215,7 @@ Long texts and captions are wrapped into `tspan` lines in three passes, because 
 
 ### The end card
 
-- `div.summary-panel.summary-end`, a group labelled by its `h4#summary-end-title`.
+- `div.summary-panel.summary-end`, a group labelled by its `h3#summary-end-title`.
 - It shows "You've watched the summary", "Ready to test yourself?", **Start the quiz** (to `quizHref`, its arrow an `aria-hidden` `span.next-arrow`) and **Watch again**.
 - Focus moves to the quiz link when the control it was on goes.
 - It never shows under reduced motion, and Watch again there shows the still.

@@ -341,7 +341,7 @@ LABS.push({
     function part(heading) {
       const section = document.createElement("section");
       section.className = "lab-part";
-      const title = document.createElement("h3");
+      const title = document.createElement("h2");
       title.textContent = heading;
       section.appendChild(title);
       return section;
@@ -447,7 +447,7 @@ LABS.push({
     // The firewall: its rules, the button to add one, and what happens when no rule matches.
     const firewall = document.createElement("section");
     firewall.className = "firewall-box";
-    const firewallTitle = document.createElement("h3");
+    const firewallTitle = document.createElement("h2");
     const brick = document.createElement("span");
     brick.setAttribute("aria-hidden", "true"); // screen readers would say "brick"
     brick.textContent = "🧱 ";
@@ -829,7 +829,7 @@ LABS.push({
         body.appendChild(row);
       }
       table.append(headGroup, body);
-      const tableTitle = document.createElement("h4");
+      const tableTitle = document.createElement("h3");
       tableTitle.className = "firewall-reveal";
       tableTitle.textContent = "Each test connection";
       timed(tableTitle, timeline[0].end);

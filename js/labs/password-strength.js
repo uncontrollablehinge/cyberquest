@@ -369,7 +369,7 @@ LABS.push({
 
     // The checklist: a tick (✓) or an empty circle (○) for each idea, and a hidden word that
     // tells screen readers which, because they would skip the marks.
-    const ideasTitle = document.createElement("h3");
+    const ideasTitle = document.createElement("h2");
     ideasTitle.className = "lab-checklist-title";
     ideasTitle.textContent = "Ways to make it stronger";
     const ideas = document.createElement("ul");

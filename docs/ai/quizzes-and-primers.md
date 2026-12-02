@@ -51,7 +51,7 @@ Related pages:
 - Questions may omit `email`.
 - A question may add an optional `evidence` (`{ label, lines }`), shown as plain text between the question and its answer options.
 - A question that tells a story first has it in an optional `scenario`, and `prompt` is then just the question (93 of the 104 questions do).
-- `renderQuestion` builds `h2#question-prompt` from a `span.question-scenario` (normal text) and a `span.question-ask` (bold, with an orange line on its left), so the focused heading reads both.
+- `renderQuestion` builds `h1#question-prompt` from a `span.question-scenario` (normal text) and a `span.question-ask` (bold, with an orange line on its left), so the focused heading reads both.
 - "Your answers" shows the story (`p.answer-scenario`, small and `--muted`) above `prompt`, so a short question like "Is it?" still makes sense there.
 
 ### Question types (`js/question-types.js`)
@@ -237,11 +237,11 @@ Challenges can carry a **primer**, an optional reading page about the topic.
   - the back link "← <challenge>";
   - an `aria-hidden` icon (a 64px `.big-icon` socket);
   - "Primer";
-  - the focused `h2#primer-title` (the primer's heading);
+  - the focused `h1#primer-title` (the primer's heading);
   - the static `div#primer-summary` slot for the animated summary (between `#primer-title` and `.primer-layout`; `:empty` takes no room; see [summaries.md](./summaries.md));
   - `.primer-layout`, holding:
     - `nav.primer-contents` "On this page": an `ol` of real links to `#read-<id>` and `#read-<id>/<key>`. The open one has `aria-current="location"` with an orange left bar on `--selected-bg`; the others have a transparent bar so nothing shifts. Forced colours use `Canvas`/`Highlight`;
-    - `article.primer-article`: the opening, the sections with focusable `h3#primer-point-<key>`, and "Go to the quiz →", a `button-link` to the start screen, so the quiz always starts under the challenge's own address.
+    - `article.primer-article`: the opening, the sections with focusable `h2#primer-point-<key>`, and "Go to the quiz →", a `button-link` to the start screen, so the quiz always starts under the challenge's own address.
 - Both the contents and the article are `.question-panel`s.
 - From 880px the contents list sits on the left (`14rem`) and is sticky.
 - The screen uses `main`'s full width, and prose is capped at 36em.

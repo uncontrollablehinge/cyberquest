@@ -162,7 +162,7 @@ CHALLENGES.push({
     {
       evidence: {
         label: "Web address",
-        lines: ["https://shop.example/orders/1042"]
+        lines: ["https://shopzone.example/orders/1042"]
       },
       scenario: "You're logged in to ShopZone and viewing your order at the address below. You change 1042 to 1043 and see another customer's name, address and order.",
       prompt: "Which risk is this?",
