@@ -27,12 +27,13 @@ Related pages:
 - It has `questionCount` instead of `questions`, and a `drawQuestions()` that runs at every Start and Try again:
   - challenges take turns giving one random question (10 from 10 different challenges; with fewer challenges they share evenly, never repeating);
   - each is a shallow copy with a `source` field naming its challenge;
+  - most questions are pick one, so a round is redrawn (up to `GAUNTLET_TRIES`, 20) until at least `GAUNTLET_MIN_VARIETY` (3) of the 10 are another type (`gauntletVariety`), keeping the most varied draw if none is; without this about 5% of rounds had at most one other type, with it none of 3,000 test draws fell short;
   - the draw is then sorted Beginner → Intermediate → Advanced.
 - A question with `gauntlet: false` (Spot the Bug's "in this quiz" one) is never drawn.
 - `quiz.js` plays `state.questions`: a fresh draw when the challenge has `drawQuestions`, otherwise its own questions.
 - For a question with a `source`, `quiz.js` shows `#question-source` in the question header: "From the challenge:" (visually hidden), then the icon and title. In a normal challenge it shows the challenge itself, without that intro. Don't use "From:", which emails use.
 - `quiz.js` looks up each question's key points in its own challenge.
-- A mixed round's recap is one `.key-point-group` per challenge, in play order; its "Your answers" rows name each question's challenge; it has no Next link.
+- A mixed round's recap is one `.key-point-group` per challenge, in play order, each headed by a link (`#<id>`, in `--link`) to that challenge, so "Try the challenges in the recap below" is one press away; its "Your answers" rows name each question's challenge; it has no Next link.
 - `app.js` names the feature (never any challenge): its card goes last in the challenge list (`ul#challenge-list`), filling the rest of its row (see "Rows stay complete" in [look-and-motion.md](./look-and-motion.md)), with a "Mixed" outlined badge, and `#gauntlet` routes to it.
 - Its scene is `CARD_SCENES.gauntlet`; its icon is `shuffle-shield` (the banner's shield).
 - It never has a primer, so its start screen never shows "Read the primer first", and it shows no "Try it hands-on" box.
@@ -59,8 +60,10 @@ Related pages:
 Question types live in [`js/question-types.js`](../../js/question-types.js) as entries of `QUESTION_TYPES`. Use a mix of them (see [rules.md](./rules.md)).
 
 - **`QUESTION_TYPES.choice`** (the default): pick one answer.
-- **`.multi`**: tick boxes, then Check.
+- **`.multi`**: tick boxes, then Check. Check is disabled until a box is ticked (and again if all are unticked), as for spot the line, so an early press can't mark it wrong with nothing chosen.
 - **`.order`**: steps moved with ↑/↓ buttons, then Check. An order question never starts solved.
+  - Under 400px a step is a grid: the text spans two rows on the left and ↑ sits over ↓ in a 44px column (8px apart, room for a switched-off key's 5px drop), so at 320px the text has about 174px instead of 120px.
+- **Missed right answers** (select all, and spot the line with several right lines): a right answer the student didn't pick gets `.correct.missed` and a `span.missed-tag` "Missed" chip (14px, outlined in its own colour, `missedTag`) instead of ✓, plus visually hidden words (", a right answer you didn't tick:" / ", a right line you didn't pick"). A missed tick row's border is dashed (a missed line was already dashed). Picked right answers keep ✓. A one-line spot the line question marks its right line ✓ whether picked or not, as pick one does.
 - **`.hotspot`**: click the part of an example email that gives it away. Parts are buttons, never real links.
 - **`.line`**: click the line of an evidence box that gives it away.
   - `correctLines` with one entry answers on a click; with several, the lines toggle `aria-pressed` and Check marks them all-or-nothing.
@@ -87,6 +90,9 @@ Question types live in [`js/question-types.js`](../../js/question-types.js) as e
   - All-or-nothing, so a setting that starts safe must be left alone.
   - Reveal marks every row ✓, or ✗ with "should be On/Off".
   - Settings are never shuffled.
+  - Under 400px a row wraps: the name takes the whole first line and On/Off with the switch sit under it on the right (`.options .switch-row` only, so the café lab's VPN switch keeps its row).
+
+Evidence lines have a **hanging indent**: `evidenceIndent(row, line)` (in `question-types.js`, used by `quiz.js`, the line type and `primer.js`) sets `--lead` (the line's leading spaces) by CSSOM, and CSS gives `.evidence-line`/`.evidence-row` `padding-left: var(--hang)` with `text-indent: calc(-1 * var(--hang))`, where `--hang` is `lead + 2` characters, at most 8ch. So a line that wraps on a phone carries on further in than its own start and never looks like two lines, and a deeply indented line still has room at 320px. Spot the line rows add `--hang` to their own padding.
 
 How the types plug in:
 - Each type has `render(question, box, answer)`, `isCorrect`, `reveal` and `rightAnswer`. A type may also set `label` (shown as a chip), `showsAnswer`, `drawsEmail: true` or `drawsEvidence: true`.
@@ -151,6 +157,7 @@ Example emails are drawn as a message in a made-up dark-mode mail app, "Pretend 
 
 - After answering, `#feedback-card` (hidden until then, `data-result` right/wrong, cut corners by `clip-path`) holds the live `#feedback` and the Next button.
 - The Next button has `aria-describedby="feedback"`: the feedback appears as focus moves to the button, which can cut the live announcement short, so focusing the button reads it too.
+- Focus moves to Next with `preventScroll`, then `showFeedback` scrolls the card: one taller than the window to its top (`scroll-margin-top: 8px`), so the verdict is read first; a shorter one just enough to show it all (`block: "nearest"`). Smooth, instant under reduced motion. Letting the focus scroll used to push the verdict above the screen on small and landscape phones (39 of 104 questions at 320x568).
 - The title ("✓ Correct!" / "✗ Not quite") is a band across the card's top in `--correct-bg`/`--wrong-bg`. It is written `.feedback .feedback-title` to beat `.feedback p`.
 - The card holds, in order:
   - the title;
@@ -176,6 +183,11 @@ The start screen is `div#start-panel.question-panel.start-panel` (after the back
 
 ### The results screen
 
+#### "Skip to what's next"
+
+- `addSkipToActions` (run once at load) adds `button.skip-to-actions` "Skip to what's next ↓" (arrow `aria-hidden`) after `#result-message`: a link-style 44px button that focuses the first shown key in the results' `.button-row` (the Next link, else Try again) with `preventScroll` and scrolls the row to the middle (instant under reduced motion).
+- It is a button, not a `#fragment` link, because the address hash picks the screen. On a phone the results are about four screens long.
+
 #### "Your answers"
 
 - Before the recap, "Your answers" (`ol#answer-list`, built by `answerRow` from `state.questions` and `state.results`) has one `li.answer-row` per question, in play order:
@@ -191,7 +203,7 @@ The start screen is `div#start-panel.question-panel.start-panel` (after the back
 - The results recap uses the challenge's `recapTitle` and lists its `keyPoints` in the order they are written (only those a question teaches; `taughtKeyPoints`).
 - `missedKeyPoints` collects `"<owner id>/<key>"` for every missed question.
 - `keyPointItem` starts those recap lines with an amber `span.review-tag` "Review this" and, when the owner's primer has a section for that point, ends them with a "Read about it in the primer →" link (see "Primers" below).
-- A mixed round's recap is one `.key-point-group` per challenge, in play order.
+- A mixed round's recap is one `.key-point-group` per challenge, in play order, its name a link to the challenge.
 - The final score has a `.visually-hidden` copy for screen readers while the on-screen copy counts up; `prefersReducedMotion()` in `quiz.js` skips the count-up.
 
 #### The Next link
@@ -226,7 +238,7 @@ Challenges can carry a **primer**, an optional reading page about the topic.
 
 - Documented in [`js/challenges.js`](../../js/challenges.js): `{ heading, opening: { heading, paragraphs }, points: { <key>: { paragraphs, example? } } }`.
 - One section per key point, titled by the key point's `name` (written once), shown in the recap's order (`taughtKeyPoints`). A taught point without a section is skipped.
-- The optional `example` (`{ label, lines }`) is drawn as a still `figure.evidence` box whose lines break after every "." and "/" (`primerBreakable`, `<wbr>`, like the café lab's address).
+- The optional `example` (`{ label, lines }`) is drawn as a still `figure.evidence` box, one `span.evidence-row` per line (with the evidence hanging indent, and no fade-in or cursor), whose lines break after every "." and "/" (`primerBreakable`, `<wbr>`, like the café lab's address).
 - A primer may also name an animated summary with its `summary` field (see [summaries.md](./summaries.md)).
 
 ### The primer screen (`js/primer.js`)

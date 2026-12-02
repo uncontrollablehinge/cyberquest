@@ -271,6 +271,7 @@ function renderQuestion() {
       const next = question.evidence.lines[index + 1];
       row.append(...pretendMark([line === "" ? " " : line], next !== undefined && /^\s/.test(next)));
       row.style.animationDelay = index * gap + "ms";
+      evidenceIndent(row, line); // a wrapped line carries on indented (see question-types.js)
       evidenceText.appendChild(row);
     });
   }
@@ -377,7 +378,21 @@ function submitAnswer(response) {
 
   const isLastQuestion = state.currentIndex === state.questions.length - 1;
   nextButton.textContent = isLastQuestion ? "See my results" : "Next question";
-  nextButton.focus();
+  // Keyboard users land on Next, but focusing it must not scroll: on a small phone that would push the top of the
+  // feedback ("✓ Correct!" and the start of the explanation) above the screen. showFeedback scrolls instead.
+  nextButton.focus({ preventScroll: true });
+  showFeedback();
+}
+
+// Brings the feedback card into view, verdict first. A card taller than the window is scrolled to its top (the
+// "✓ Correct!" or "✗ Not quite" band), so the student reads down to Next; a shorter one is scrolled just enough to
+// show all of it. Instant under reduced motion.
+function showFeedback() {
+  const fits = feedbackCard.getBoundingClientRect().height <= window.innerHeight;
+  feedbackCard.scrollIntoView({
+    block: fits ? "nearest" : "start",
+    behavior: prefersReducedMotion() ? "auto" : "smooth"
+  });
 }
 
 // Moves to the next question, or to the results after the last one.
@@ -682,11 +697,15 @@ function showResults() {
       keyPointList.append(...items); // one challenge: a simple list, as always
       continue;
     }
-    // A mixed round: one entry per challenge, with its own points listed under its name.
+    // A mixed round: one entry per challenge, with its own points listed under its name. The name links to that
+    // challenge, so "try the challenges in the recap" is one press away.
     const groupItem = document.createElement("li");
     groupItem.className = "key-point-group";
     const name = document.createElement("strong");
-    name.append(glyphInline(group.challenge.icon), group.challenge.title);
+    const link = document.createElement("a");
+    link.href = "#" + group.challenge.id;
+    link.append(glyphInline(group.challenge.icon), group.challenge.title);
+    name.appendChild(link);
     const points = document.createElement("ul");
     points.append(...items);
     groupItem.append(name, points);
@@ -698,7 +717,28 @@ function showResults() {
   resultsHeading.focus();
 }
 
+// "Skip to what's next ↓", under the result message: the results are several screens long on a phone, so this moves
+// the focus straight to the keys at the bottom (Next, Try again, Back). It is a button, not a #link, because the
+// site's addresses after # choose the screen.
+function addSkipToActions() {
+  const actions = resultsScreen.querySelector(".button-row");
+  const skip = document.createElement("button");
+  skip.type = "button";
+  skip.className = "skip-to-actions";
+  const arrow = document.createElement("span");
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.textContent = " ↓";
+  skip.append("Skip to what's next", arrow);
+  skip.addEventListener("click", function () {
+    const first = nextLink.hidden ? tryAgainButton : nextLink;
+    first.focus({ preventScroll: true });
+    actions.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  });
+  resultMessage.after(skip);
+}
+
 // Connect the quiz buttons to the functions above.
+addSkipToActions();
 startButton.addEventListener("click", startQuiz);
 nextButton.addEventListener("click", nextQuestion);
 tryAgainButton.addEventListener("click", startQuiz);
