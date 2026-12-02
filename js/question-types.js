@@ -46,6 +46,21 @@ function evidenceLineGap(lines) {
   return Math.min(70, 600 / lines.length);
 }
 
+// Gives an evidence line a hanging indent that starts 2 characters past its own leading spaces (CSS uses --lead), so
+// when a long line wraps on a phone, its carry-on part is indented further than any line below it and is never
+// mistaken for a new line. Set through the CSSOM, because the security policy blocks style attributes in markup.
+// Used by quiz.js, the "line" type and primer.js.
+// The leading spaces become non-breaking spaces, so a phone can't break the line right after them, which would show
+// a blank row with the code on the row below (as a line lined up under a bracket did at 320px).
+function evidenceIndent(row, line) {
+  const lead = /^ */.exec(line)[0].length;
+  row.style.setProperty("--lead", lead);
+  const first = document.createTreeWalker(row, NodeFilter.SHOW_TEXT).nextNode();
+  if (lead > 0 && first && first.data.startsWith(" ".repeat(lead))) {
+    first.data = "\u00a0".repeat(lead) + first.data.slice(lead);
+  }
+}
+
 // A short line telling the student how to answer this kind of question.
 function addHint(box, text) {
   const hint = document.createElement("p");
@@ -58,6 +73,19 @@ function addHint(box, text) {
 function markRow(element, textElement, mark) {
   element.classList.add(mark === "✓" ? "correct" : "wrong");
   textElement.textContent = mark + " " + textElement.textContent;
+}
+
+// The word "Missed" on a right answer the student didn't pick, so it looks different from a right answer they did
+// pick (which gets ✓), and not by colour alone. Screen readers hear the rest of the sentence too, e.g.
+// "Missed, a right answer you didn't tick".
+function missedTag(whatWasMissed) {
+  const tag = document.createElement("span");
+  tag.className = "missed-tag";
+  const more = document.createElement("span");
+  more.className = "visually-hidden";
+  more.textContent = ", " + whatWasMissed;
+  tag.append("Missed", more);
+  return tag;
 }
 
 // The letter badge for an answer at this place on screen: A, B, C... Screen readers skip it,
@@ -259,9 +287,15 @@ const QUESTION_TYPES = {
         box.appendChild(row);
       });
 
+      // Check stays off until at least one box is ticked (and goes off again if every box is unticked), so an
+      // early press can't mark the question wrong with nothing chosen.
       const checkButton = document.createElement("button");
       checkButton.className = "check-button";
       checkButton.textContent = "Check";
+      checkButton.disabled = true;
+      box.addEventListener("change", function () {
+        checkButton.disabled = !box.querySelector("input:checked");
+      });
       checkButton.addEventListener("click", function () {
         const ticked = [];
         for (const tickBox of box.querySelectorAll("input:checked")) {
@@ -285,8 +319,11 @@ const QUESTION_TYPES = {
         const text = row.querySelector(".option-text");
         const index = Number(tickBox.value);
         tickBox.disabled = true;
-        if (question.correctIndexes.includes(index)) {
-          markRow(row, text, "✓"); // every right option, ticked or not
+        if (question.correctIndexes.includes(index) && tickBox.checked) {
+          markRow(row, text, "✓"); // a right option the student ticked
+        } else if (question.correctIndexes.includes(index)) {
+          row.classList.add("correct", "missed"); // a right option they didn't tick: "Missed" instead of ✓
+          text.prepend(missedTag("a right answer you didn't tick:"), " ");
         } else if (tickBox.checked) {
           markRow(row, text, "✗"); // ticked, but not a right answer
         }
@@ -556,6 +593,7 @@ const QUESTION_TYPES = {
         }
         row.classList.add("evidence-line"); // fades in after the line before, like normal evidence
         row.style.animationDelay = index * gap + "ms";
+        evidenceIndent(row, line);
         lines.appendChild(row);
       });
 
@@ -581,9 +619,14 @@ const QUESTION_TYPES = {
         button.disabled = true;
         button.style.animationDelay = ""; // so the ✓ glow or ✗ shake plays now, not after the entrance stagger
         button.classList.toggle("chosen", response.includes(index)); // the student's picks stay pushed in
-        if (question.correctLines.includes(index)) {
-          button.classList.add("correct"); // every right line, picked or not
-          button.querySelector(".part-mark").textContent = " ✓";
+        const mark = button.querySelector(".part-mark");
+        if (question.correctLines.includes(index) && question.correctLines.length > 1 && !response.includes(index)) {
+          // With several right lines, one the student didn't pick says "Missed" instead of ✓.
+          button.classList.add("correct", "missed");
+          mark.replaceChildren(" ", missedTag("a right line you didn't pick"));
+        } else if (question.correctLines.includes(index)) {
+          button.classList.add("correct"); // a right line (with only one, it is marked whether picked or not, as in pick one)
+          mark.textContent = " ✓";
         } else if (response.includes(index)) {
           button.classList.add("wrong"); // picked, but not a right line
           button.querySelector(".part-mark").textContent = " ✗";

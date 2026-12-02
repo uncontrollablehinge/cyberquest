@@ -16,7 +16,7 @@ const LOGHUNT_MAX_THRESHOLD = 12;
 // why: what the lab says if a student names it as the attacker. alarmWhy: what it says if it raises a false alarm.
 const LOGHUNT_ADDRESSES = [
   {
-    id: "192.0.2.10", label: "Northfield School (shared)",
+    id: "192.0.2.10", label: "Northfield School, shared",
     why: "Its failures were 4 different students in homework club, each mistyping once. Everyone at school shares this one address, so one address isn't always one person.",
     alarmWhy: "4 different students in homework club each mistyped once. Everyone at school shares this address, so one address isn't always one person."
   },
@@ -226,7 +226,7 @@ LABS.push({
     function part(heading) {
       const section = document.createElement("section");
       section.className = "lab-part";
-      const title = document.createElement("h3");
+      const title = document.createElement("h2");
       title.textContent = heading;
       section.appendChild(title);
       return section;

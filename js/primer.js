@@ -38,7 +38,7 @@ function primerSection(id, heading, part) {
   const section = document.createElement("section");
   section.className = "primer-section";
   section.setAttribute("aria-labelledby", id);
-  const title = document.createElement("h3");
+  const title = document.createElement("h2");
   title.id = id;
   title.tabIndex = -1;
   title.textContent = heading;
@@ -56,9 +56,14 @@ function primerSection(id, heading, part) {
     label.textContent = part.example.label;
     const lines = document.createElement("pre");
     lines.className = "evidence-text";
-    part.example.lines.forEach(function (line, index) {
-      lines.append(index === 0 ? "" : "\n", ...pretendMark(primerBreakable(line))); // .example endings marked
-    });
+    // Each line is its own row with a hanging indent, so a long line that wraps on a phone isn't read as two.
+    for (const line of part.example.lines) {
+      const row = document.createElement("span");
+      row.className = "evidence-row";
+      evidenceIndent(row, line); // from question-types.js
+      row.append(...pretendMark(primerBreakable(line === "" ? " " : line))); // .example endings marked; a blank line keeps its height
+      lines.appendChild(row);
+    }
     example.append(label, lines);
     section.appendChild(example);
   }

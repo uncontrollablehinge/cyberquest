@@ -77,8 +77,8 @@ The box is a **compact** `section.summary.question-panel`, laid out as a CSS gri
 
 ### Its parts
 
-- **`div.summary-head`**, holding `h3#summary-title` "Watch the summary · 1 min 10 s".
-- **`button.summary-transcript-toggle`**: a link-style button (reset from the key look in the keys section) with `aria-expanded`/`aria-controls`, "Read the transcript"/"Hide the transcript".
+- **`div.summary-head`**, holding `h2#summary-title` "Watch the summary · 1 min 10 s". The length and " · Watched ✓" are written with non-breaking spaces (`" · "`, and between the words), so a wrapping heading (at 320px) never splits "1" from "min 10 s".
+- **`button.summary-transcript-toggle`**: a link-style button (reset from the key look in the keys section) with `aria-expanded`/`aria-controls`, "Read the transcript"/"Hide the transcript". The reset keeps `min-height: 24px`, so it (and "Skip this", which shares the class) is a 24px-tall target even where its padding is taken off (phones, the card).
 - **The picture**: the `aria-hidden` `svg.summary-picture` in `div.summary-frame` (1px `--part-outline` edge). It holds the drawing, then the **subtitle strip** the player draws for every summary:
   - a `--code-bg` band along the bottom (wide y 600–720, tall 786–960);
   - its top edge is a 6-unit `--border` track with the `summary-progress` line;
@@ -102,7 +102,8 @@ The box is a **compact** `section.summary.question-panel`, laid out as a CSS gri
 
 - Applies while `summary-collapsed`: tall, `fresh` and not `opened`.
 - The box is a **card** of about 136px: the picture as a 60px decorative thumbnail beside the heading, the transcript button and the start key ("Play", or "Show the summary" with reduced motion, which opens a still with focus on chapter 1).
-- Opening sets `opened`, so turning the phone doesn't bring the card back.
+- The start key has an 8px top margin, so a slightly low tap on "Read the transcript" just above it doesn't start playing.
+- Opening sets `opened`, so turning the phone doesn't bring the card back. The full picture then opens where the card stood, so the page scrolls to show its subtitles and Pause (see [Scrolling to the subtitles](#scrolling-to-the-subtitles)).
 - On Spot the Phish this took the reading's start from 1,081 to 855px on a laptop and from about 1,750 to 412px on a phone.
 
 ### Focus is never lost
@@ -110,6 +111,17 @@ The box is a **compact** `section.summary.question-panel`, laid out as a CSS gri
 - Focus never falls to the page: `playerUpdate` notes the focused control before changing anything, and moves focus to the start key (or the current chapter) when the control it was on goes.
 - That covers the end of playback, reduced motion switched on, and the card returning.
 - Words are written only when they change (`playerSetText`), because `playerUpdate` runs every frame.
+
+### Scrolling to the subtitles
+
+- `playerReveal(state, key)` scrolls the page when playing starts (the start key, Play, a chapter key, Carry on or Skip this, Watch again) and when the card opens with reduced motion (`key` is then chapter 1). Focus moves with `preventScroll`, so the browser doesn't fight it.
+- The captions matter more than the top of the picture, so:
+  1. the picture and the key (Pause, or the chapter) fit on the screen: all of it shows, scrolling as little as needed (on a laptop, a few pixels at most);
+  2. only the picture fits (an upright phone or tablet, where the card opens into a picture over 500px tall): the key's bottom goes to the screen's bottom, so the subtitles show just above it and the picture's top may be cut;
+  3. the picture is taller than the screen (a phone turned sideways: at 812 × 375 the wide picture is 754 × 425): its bottom edge, the subtitle strip, goes to the screen's bottom, and the top and the controls are off screen.
+- In cases 2 and 3 a page already scrolled so the subtitle strip (and the key) are on screen is left alone, so pressing Play after scrolling down to Pause doesn't jump.
+- **The trade-off on a sideways phone:** the wide picture can't be smaller than `--pic-wide` (754px) without its words going under 14px, and the screen is shorter than it, so something is always cut. The subtitles win over the picture's top; a student scrolls (or uses Space on the focused Pause key) to reach the controls.
+- Smooth, and instant with reduced motion; never in full screen (the box scrolls by itself there) or when the box isn't shown.
 
 ### The seek slider
 
@@ -123,7 +135,7 @@ The box is a **compact** `section.summary.question-panel`, laid out as a CSS gri
 ### The transcript
 
 - `div#summary-transcript.summary-transcript-text` is `hidden` until toggled.
-- It has an `h4` per chapter, its captions as a paragraph and the `data-transcript` words as a list, built from the same words.
+- It has an `h3` per chapter (in the text's own font), its captions as a paragraph and the `data-transcript` words as a list, built from the same words.
 - The pause appears in it as a "Your turn:" paragraph (see [The pause](#checkpoint-the-your-turn-pause)).
 - When any transcript block or picture text has a pretend `.example` address, the transcript starts with the pretend-ending note (see "Pretend addresses" in [quizzes-and-primers.md](./quizzes-and-primers.md)).
 
@@ -215,7 +227,7 @@ Long texts and captions are wrapped into `tspan` lines in three passes, because 
 
 ### The end card
 
-- `div.summary-panel.summary-end`, a group labelled by its `h4#summary-end-title`.
+- `div.summary-panel.summary-end`, a group labelled by its `h3#summary-end-title`.
 - It shows "You've watched the summary", "Ready to test yourself?", **Start the quiz** (to `quizHref`, its arrow an `aria-hidden` `span.next-arrow`) and **Watch again**.
 - Focus moves to the quiz link when the control it was on goes.
 - It never shows under reduced motion, and Watch again there shows the still.
@@ -225,6 +237,7 @@ Long texts and captions are wrapped into `tspan` lines in three passes, because 
 
 - The heading's `span.summary-watched` " · Watched ✓" shows once a summary has played to its end.
 - It comes from `PLAYER_WATCHED`, a `Set` kept in memory only (until reload).
+- Only playing marks it: `playerTick` adds the summary when playing reaches the end. Jumping there (dragging the seek slider, its End key) shows the end card but doesn't mark it watched.
 
 ## Sizes and full screen
 

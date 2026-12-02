@@ -314,7 +314,7 @@ SUMMARIES.browse = (function () {
       { at: 64, until: 68.5, text: "No warning isn't proof: a brand-new scam site may not be listed yet." },
       { at: 68.5, until: 73, text: "Extensions add tricks to your browser, and some can see what you type." },
       { at: 73, until: 77.5, text: "Keep only the ones you need, and check what each one can see." },
-      { at: 77.5, until: 82, text: "A private window forgets its history, cookies and form entries once closed." },
+      { at: 77.5, until: 82, text: "Close every private window and its history, cookies and form entries are forgotten." },
       { at: 82, text: "Only your browser forgets: websites still see you, and networks usually do too." }
     ],
 
@@ -555,7 +555,7 @@ SUMMARIES.browse = (function () {
           ], { class: "summary-fade", "data-in": 75.0, "data-transcript": "" })
         ]),
 
-        // 5. Private mode: closing the window deletes its history, cookies and form entries, but downloads and
+        // 5. Private mode: closing every private window deletes their history, cookies and form entries, but downloads and
         // bookmarks stay, and the website and the networks on the way can still see where you go. The end picture.
         summaryNode("g", { class: "summary-fade", "data-in": 77.5 }, [
           summaryHeading("Private mode isn't invisible"),

@@ -29,6 +29,7 @@ const PASSWORD_LEVELS = [
 // What the lab says for each kind of password that attackers try early: the headline (after the level's
 // name), then the warning that says why. The headline replaces the time to try every password, because a
 // huge number next to "Weak" is the part a beginner remembers; that time moves to the workings line.
+// (Repeats and runs have no headline here: their estimate already counts the pattern, so the time is still said.)
 const PASSWORD_HEADLINES = {
   common: "attackers would guess this almost instantly.",
   swapped: "attackers would guess this almost instantly.",
@@ -38,8 +39,24 @@ const PASSWORD_HEADLINES = {
 const PASSWORD_WARNINGS = {
   common: "⚠️ This is one of the most common passwords. Attackers try lists of these first.",
   swapped: "⚠️ This is a common password with small changes – numbers or symbols added on, or letters swapped for look-alikes (like @ for a). Attackers' computers try these changes automatically.",
-  pattern: "⚠️ This follows an easy pattern – a word, then numbers or a year. Attackers try patterns like this long before random guesses."
+  pattern: "⚠️ This follows an easy pattern – a word, then numbers or a year. Attackers try patterns like this long before random guesses.",
+  repeat: "⚠️ This repeats itself – one character over and over, or the same chunk again (like abcabc). Making it longer this way barely helps: attackers' computers try repeats early, so it's only about as strong as the part that repeats.",
+  run: "⚠️ This is a run of characters in order – like 1234, abcd or qwerty (letters side by side on a keyboard). Attackers' computers try runs like these among the very first guesses, however long they are."
 };
+
+// Characters in an order people often follow, for spotting runs like "1234", "dcba" or "qwerty". The 0 is at both
+// ends of the numbers because people type "0123" and also "7890" (0 comes after 9 on a keyboard).
+const PASSWORD_ORDERS = ["abcdefghijklmnopqrstuvwxyz", "01234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm",
+  "1qaz2wsx3edc4rfv5tgb6yhn7ujm8ik9ol0p"]; // the last is down the keyboard's columns, as in "1qaz2wsx"
+
+// How many characters a password has, counting as people see them: an emoji or an accented letter is one character,
+// even when the computer stores it as two pieces.
+function passwordLength(text) {
+  if (window.Intl && Intl.Segmenter) {
+    return Array.from(new Intl.Segmenter().segment(text)).length;
+  }
+  return Array.from(text).length; // older browsers: one per code point, which still counts most emoji once
+}
 
 // Example practice passwords to try with one click: a common one, an easy pattern, look-alike swaps, a short
 // passphrase and a long one of random words. They're for comparing, not for using.
@@ -48,19 +65,20 @@ const PASSWORD_EXAMPLES = ["qwerty123", "Summer2024!", "P@ssw0rd!", "purple tige
 
 // Which kinds of characters a password uses, and how many characters each kind adds to the
 // "pool" an attacker's computer has to try for every position.
+// Accented letters count as letters too (\p{Ll} is any lowercase letter, \p{Lu} any capital).
 function passwordKinds(text) {
   const kinds = [];
-  if (/[a-z]/.test(text)) {
+  if (/\p{Ll}/u.test(text)) {
     kinds.push({ name: "lowercase letters", size: 26 });
   }
-  if (/[A-Z]/.test(text)) {
+  if (/\p{Lu}/u.test(text)) {
     kinds.push({ name: "capital letters", size: 26 });
   }
   if (/[0-9]/.test(text)) {
     kinds.push({ name: "numbers", size: 10 });
   }
-  if (/[^a-zA-Z0-9]/.test(text)) {
-    kinds.push({ name: "symbols or spaces", size: 33 }); // anything else, including spaces
+  if (/[^\p{Ll}\p{Lu}0-9]/u.test(text)) {
+    kinds.push({ name: "symbols or spaces", size: 33 }); // anything else, including spaces and emoji
   }
   return kinds;
 }
@@ -68,12 +86,79 @@ function passwordKinds(text) {
 // How many words a passphrase is made of, when it is only words split by spaces, hyphens, underscores or dots
 // (like "purple tiger eats tacos" or "Orbit-Velvet-Pancake"), or 0 when it isn't. Attackers guess whole words
 // from word lists, so a passphrase is only as strong as its number of words. (Capitals barely help: they try those.)
+// A word is any letters, accented ones included (\p{L}), so "héllo wörld" is two words like "hello world".
 function passwordWordCount(text) {
   const parts = text.trim().split(/[\s._-]+/);
   const allWords = parts.every(function (part) {
-    return /^[a-z]+$/i.test(part);
+    return /^\p{L}+$/u.test(part);
   });
   return parts.length >= 2 && allWords ? parts.length : 0;
+}
+
+// Does the password follow a pattern a guesser tries early: one character or chunk repeated ("aaaa", "abcabc",
+// "passwordpassword"), or runs of characters in order ("1234", "abcd", "qwerty")? Gives back
+// { kind: "repeat" or "run", guesses } with roughly how many guesses that kind of pattern takes, or null.
+function passwordPattern(text) {
+  const chars = Array.from(text.toLowerCase()); // one per character, so an emoji isn't split in two
+
+  // A chunk repeated: the shortest start that the rest copies, nearly twice or more (so "tiger tiger" counts).
+  // Guessing it means guessing the chunk (which may itself be common), then how many times it repeats.
+  for (let size = 1; size < chars.length && size * 2 - 1 <= chars.length; size++) {
+    const copies = chars.every(function (char, index) {
+      return index < size || char === chars[index - size];
+    });
+    if (copies) {
+      const chunk = text.slice(0, Array.from(text).slice(0, size).join("").length);
+      const chunkPattern = passwordPattern(chunk);
+      const pool = passwordKinds(chunk).reduce(function (total, kind) {
+        return total + kind.size;
+      }, 0);
+      let chunkGuesses = Math.pow(pool, size);
+      const chunkKind = passwordWarningKind(chunk);
+      if (chunkKind === "common" || chunkKind === "swapped") {
+        chunkGuesses = COMMON_PASSWORDS.length * 1000; // a common password, maybe with a few changes
+      } else if (chunkPattern) {
+        chunkGuesses = Math.min(chunkGuesses, chunkPattern.guesses);
+      }
+      return { kind: "repeat", guesses: chunkGuesses * chars.length };
+    }
+  }
+
+  // Runs: split the password into stretches where each character is the same as the one before (a repeat) or the
+  // next or previous one in an order (a step). If every stretch is at least 3 long, the whole password is runs.
+  // Each run is about 100 guesses (where it starts, which way, which order) for each character it has.
+  function isStep(before, after) {
+    return PASSWORD_ORDERS.some(function (order) {
+      for (let i = 0; i < order.length - 1; i++) {
+        if ((order[i] === before && order[i + 1] === after) || (order[i] === after && order[i + 1] === before)) {
+          return true;
+        }
+      }
+      return false;
+    });
+  }
+  const stretches = [];
+  let start = 0;
+  let steps = 0; // how many steps (not repeats) the stretches have, to tell a run from a repeat
+  for (let i = 1; i <= chars.length; i++) {
+    const joined = i < chars.length && (chars[i] === chars[i - 1] || isStep(chars[i - 1], chars[i]));
+    if (joined && chars[i] !== chars[i - 1]) {
+      steps++;
+    }
+    if (!joined) {
+      stretches.push(i - start);
+      start = i;
+    }
+  }
+  if (chars.length >= 3 && stretches.length <= 3 && stretches.every(function (size) { return size >= 3; })) {
+    const guesses = stretches.reduce(function (total, size) {
+      return total * 100 * size;
+    }, 1);
+    // It's a run when most of the joins are steps ("1234"); mostly the same character again ("aaaab") is a repeat.
+    const joins = chars.length - stretches.length;
+    return { kind: steps * 2 >= joins ? "run" : "repeat", guesses: guesses };
+  }
+  return null;
 }
 
 // Writes a big number in plain words, e.g. "17,576", "about 2 billion" or "about a 1 followed by 40 zeros".
@@ -126,13 +211,17 @@ function undoSwaps(text) {
     .replace(/7/g, "t");
 }
 
-// Which warning applies to a password ("common", "swapped" or "pattern"), or "" if none does.
+// Which warning applies to a password ("common", "swapped", "repeat", "run" or "pattern"), or "" if none does.
 function passwordWarningKind(text) {
   if (COMMON_PASSWORDS.includes(text.toLowerCase())) {
     return "common";
   }
   if (COMMON_PASSWORDS.includes(undoSwaps(text))) {
     return "swapped";
+  }
+  const pattern = passwordPattern(text); // repeats like "abcabc" and runs like "1234"
+  if (pattern) {
+    return pattern.kind;
   }
   // A word, then numbers, then maybe a symbol (like "Summer2024!"), or a year as the only numbers (like "2024Summer!").
   // A long random password that happens to hold a year somewhere among other numbers isn't a pattern.
@@ -144,6 +233,7 @@ function passwordWarningKind(text) {
 
 // The strength level's place in PASSWORD_LEVELS (0 = Very weak, 4 = Very strong).
 // Warnings win, because attackers try those passwords first: the bar never looks strong next to a warning.
+// (Repeats and runs aren't capped here: their time already counts only the guesses the pattern needs.)
 function passwordLevel(seconds, warningKind) {
   let level = 0;
   PASSWORD_LEVELS.forEach(function (each, index) {
@@ -167,8 +257,9 @@ function passwordSuggestions(text) {
   const used = passwordKinds(text).map(function (kind) {
     return kind.name;
   });
+  const length = passwordLength(text);
   return [
-    { label: "12 or more characters (you have " + text.length + ")", met: text.length >= 12 },
+    { label: "12 or more characters (you have " + length + ")", met: length >= 12 },
     { label: "Lowercase letters (a–z)", met: used.includes("lowercase letters") },
     { label: "Capital letters (A–Z)", met: used.includes("capital letters") },
     { label: "Numbers (0–9)", met: used.includes("numbers") },
@@ -310,7 +401,7 @@ function vaultPicture() {
     locks.forEach(function (lock, index) {
       lock.classList.toggle("on", ideas[index].met);
     });
-    box.style.setProperty("--turn", text.length * 24 + "deg");
+    box.style.setProperty("--turn", passwordLength(text) * 24 + "deg");
   }
 
   return { box: box, show: show };
@@ -369,7 +460,7 @@ LABS.push({
 
     // The checklist: a tick (✓) or an empty circle (○) for each idea, and a hidden word that
     // tells screen readers which, because they would skip the marks.
-    const ideasTitle = document.createElement("h3");
+    const ideasTitle = document.createElement("h2");
     ideasTitle.className = "lab-checklist-title";
     ideasTitle.textContent = "Ways to make it stronger";
     const ideas = document.createElement("ul");
@@ -461,15 +552,19 @@ LABS.push({
       }, 0);
       // Every position can be any character in the pool, so the number of possible passwords
       // is pool × pool × ... once for each character: pool to the power of the length.
-      const byLetters = Math.pow(pool, text.length);
+      const byLetters = Math.pow(pool, passwordLength(text));
       // A passphrase can also be guessed word by word: the word list's size, once for each word.
       // An attacker would use whichever way needs fewer guesses, so the lab does too.
       const words = passwordWordCount(text);
       const byWords = words ? Math.pow(WORD_LIST_SIZE, words) : Infinity;
       const possible = Math.min(byLetters, byWords);
-      const seconds = possible / GUESSES_PER_SECOND;
-      const time = describeTime(seconds);
       const warningKind = passwordWarningKind(text);
+      // A repeat or a run is found by trying patterns, which needs far fewer guesses than trying everything,
+      // so the time (and the bar) comes from the pattern when there is one.
+      const pattern = warningKind === "repeat" || warningKind === "run" ? passwordPattern(text) : null;
+      const patternFirst = pattern !== null && pattern.guesses < possible;
+      const seconds = (patternFirst ? pattern.guesses : possible) / GUESSES_PER_SECOND;
+      const time = describeTime(seconds);
       const level = passwordLevel(seconds, warningKind);
 
       // CSS colours the bar and the level's name by this.
@@ -482,8 +577,9 @@ LABS.push({
 
       const name = document.createElement("strong");
       name.textContent = PASSWORD_LEVELS[level].name;
-      summary.replaceChildren(name, ": " +
-        (PASSWORD_HEADLINES[warningKind] || "a computer could try every password like this in " + time + "."));
+      summary.replaceChildren(name, ": " + (PASSWORD_HEADLINES[warningKind] || (patternFirst
+        ? "a computer that tries patterns like this first could find it in " + time + "."
+        : "a computer could try every password like this in " + time + ".")));
 
       warning.textContent = PASSWORD_WARNINGS[warningKind] || "";
       warning.hidden = warning.textContent === "";
@@ -492,7 +588,10 @@ LABS.push({
         ? "🧮 This is made of " + words + " words, so an attacker can guess whole words instead of letters. From a list of " +
           WORD_LIST_SIZE.toLocaleString("en-GB") + " common words, that's " + describeCount(possible) + " possible passphrases."
         : "🧮 Possible passwords of this length and kind: " + describeCount(possible) + ".") +
-        (warningKind
+        (patternFirst
+          ? " Trying them all would take " + describeTime(possible / GUESSES_PER_SECOND) + ", but a computer that tries patterns first needs only about " +
+            describeCount(pattern.guesses) + " guesses – that's the time above."
+          : warningKind
           ? " Trying them all would take " + time + ", but attackers would try this one among the first."
           : " The time above is how long a computer would take to try them all. It's only an estimate: real attackers try common passwords and patterns first.");
       workings.hidden = false;

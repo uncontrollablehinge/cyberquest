@@ -67,7 +67,7 @@ CHALLENGES.push({
       },
       privateMode: {
         paragraphs: [
-          "Private mode (sometimes called incognito) opens a window that forgets: it doesn't save that window's history, and when you close it, the browser deletes its cookies (small files websites save) and anything typed into forms. Files you download and bookmarks you make do stay.",
+          "Private mode (sometimes called incognito) opens a window that forgets: it doesn't save that window's history, and when you close every private window, the browser deletes their cookies (small files websites save) and anything typed into forms. Files you download and bookmarks you make do stay.",
           "Only your browser forgets, though: websites still see your visit (and know it's you if you log in), and your school or home network and internet provider can usually still see which sites you visit.",
           "It's handy on a shared computer: close every private window and the next person won't find you still signed in."
         ]
@@ -143,7 +143,7 @@ CHALLENGES.push({
       scenario: "This address starts with 'shopsmart.example'.",
       prompt: "Whose website is it really?",
       options: [
-        "account-verify.example's – the real domain comes last",
+        "account-verify.example's – the name just before the first /",
         "ShopSmart's – its name comes first",
         "You can't tell – all addresses look like this"
       ],
@@ -257,13 +257,13 @@ CHALLENGES.push({
       prompt: "What does private (or incognito) browsing actually do?",
       options: [
         "Hides what you do from everyone, including websites",
-        "Stops the browser on that device keeping your history and cookies after you close it",
+        "Stops the browser on that device keeping your history and cookies once every private window is closed",
         "Protects your computer from viruses",
         "Hides your location from every website"
       ],
       correctIndex: 1,
       keyPoints: ["privateMode"],
-      explanation: "Private mode only stops the browser on that device keeping your history, cookies (small files websites save) and form entries once you close the window. The websites you visit, your school or home network and your internet provider can still see where you go. It's handy on a shared computer, but it isn't invisibility."
+      explanation: "Private mode only stops the browser on that device keeping your history, cookies (small files websites save) and form entries once you close every private window (the browser keeps the private session going until the last one closes). The websites you visit, your school or home network and your internet provider can still see where you go. It's handy on a shared computer, but it isn't invisibility."
     }
   ],
 

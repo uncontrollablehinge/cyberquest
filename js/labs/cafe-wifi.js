@@ -148,7 +148,7 @@ LABS.push({
     function part(heading) {
       const section = document.createElement("section");
       section.className = "lab-part";
-      const title = document.createElement("h3");
+      const title = document.createElement("h2");
       title.textContent = heading;
       section.appendChild(title);
       return section;
@@ -255,15 +255,9 @@ LABS.push({
       loginRow.appendChild(wrapper);
       boxes[key] = input;
     }
-    const logInButton = document.createElement("button");
-    logInButton.type = "button";
-    logInButton.textContent = "Log in";
-    const buttonRow = document.createElement("div");
-    buttonRow.className = "button-row";
-    buttonRow.appendChild(logInButton);
     const page = document.createElement("div");
     page.className = "browser-page";
-    page.append(paragraph("Homework Hub", "wifi-page-title"), loginRow, buttonRow);
+    page.append(paragraph("Homework Hub", "wifi-page-title"), loginRow);
 
     const browser = document.createElement("div");
     browser.className = "browser";
@@ -303,9 +297,21 @@ LABS.push({
       return { piece: piece, tick: tick, row: row };
     });
 
+    // Log in comes after the prediction, so going down the page (or tabbing) meets the address, the VPN switch and
+    // the prediction first, in the order the instructions give. On a wide screen it sits under the prediction.
+    const logInButton = document.createElement("button");
+    logInButton.type = "button";
+    logInButton.textContent = "Log in";
+    const buttonRow = document.createElement("div");
+    buttonRow.className = "button-row";
+    buttonRow.appendChild(logInButton);
+    const decide = document.createElement("div");
+    decide.className = "wifi-decide";
+    decide.append(predict, buttonRow);
+
     const setupGrid = document.createElement("div");
     setupGrid.className = "wifi-setup";
-    setupGrid.append(device, predict);
+    setupGrid.append(device, decide);
     readyPart.append(
       paragraph("Choose how you connect: click the start of the address to switch between http:// and https://, and use your laptop's VPN switch. Then make your prediction and press Log in."),
       setupGrid,
@@ -326,6 +332,13 @@ LABS.push({
       const icon = span("", "wifi-stop-icon");
       icon.setAttribute("aria-hidden", "true");
       const name = span("", stop === "site" ? "wifi-stop-name wifi-stop-site" : "wifi-stop-name");
+      if (stop === "site") {
+        // The site's name never changes. It breaks only after "." (never inside a word); on phones, where a stop is
+        // too narrow even for "homework-", CSS shows a short name instead.
+        const long = span("", "wifi-stop-long");
+        long.append(...wifiBreakable(WIFI_SITE));
+        name.append(long, span("The website", "wifi-stop-short"));
+      }
       const button = document.createElement("button");
       button.type = "button";
       button.className = "wifi-stop";
@@ -466,7 +479,9 @@ LABS.push({
       for (const [stop, parts] of Object.entries(stops)) {
         const place = wifiStop(stop, secure, vpn);
         parts.icon.textContent = place.icon;
-        parts.name.textContent = place.name;
+        if (stop !== "site") { // the site's name is built once, above
+          parts.name.textContent = place.name;
+        }
       }
       clearResults();
     }
@@ -530,6 +545,13 @@ LABS.push({
       }
       showStop("wifi", true);
       announcer.textContent = "Packet " + sent + " reached " + WIFI_SITE + ". " + score + " Opened at Café Wi-Fi. " + wifiReadSentence("wifi", secure, vpn);
+      // On a phone the journey is far below Log in, so nothing would seem to happen: bring it into view to watch the
+      // packet (at once with reduced motion). Focus stays on Log in; the next key after it is the journey's first stop.
+      const journeyBox = journey.getBoundingClientRect();
+      if (journeyBox.top < 0 || journeyBox.bottom > window.innerHeight) {
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        packetPart.scrollIntoView({ behavior: still ? "instant" : "smooth", block: "start" });
+      }
     }
 
     schemeButton.addEventListener("click", function () {

@@ -191,6 +191,24 @@ h3,
   font-family: var(--font-heading);
 }
 
+/* Every screen's main title is an h1 (so screen readers find it as the page's heading), and the headings under it
+   are h2 and h3, so no level is skipped. They keep the look they had one level lower: these give them the browser's
+   own sizes and spacing for that level. :where() adds no weight, so each heading's own rules further down still win. */
+:where(#quiz-title, #results-heading, #primer-title, #lab-title) {
+  margin-block: 0.83em;
+  font-size: 1.5em;
+}
+
+:where(#answers-title, #recap-title, .primer-section h2, .summary h2, .lab-body h2) {
+  margin-block: 1em;
+  font-size: 1.17em;
+}
+
+:where(.summary h3, .lab-body h3) {
+  margin-block: 1.33em;
+  font-size: 1em;
+}
+
 /* The "digital rain" canvas sits behind everything. z-index -1 puts it above the page's backdrop
    colour but below all content; panels with their own background hide it. It never catches clicks.
    Three-quarter strength on screens where students read... */
@@ -2615,29 +2633,26 @@ main {
   }
 }
 
-/* A lab card's "Goes with" line: the challenges that offer the lab, as small chips with their icons. They are plain
-   text, not links: the whole card is already the lab's link. */
+/* A lab card's "Goes with" line: the challenges that offer the lab, each as its icon and name. They are plain
+   text, not links (the whole card is already the lab's link), so they look like a label: muted words, no pill or
+   key shape that would make them look like buttons of their own. */
 .lab-goes-with {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px 14px;
   margin: 0 0 16px;
   font-size: 0.875rem;
+  color: var(--muted);
 }
 
 .lab-goes-label {
-  color: var(--muted);
   font-family: var(--font-mono);
 }
 
 .lab-goes-chip {
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--link);
 }
 
 /* The labs are a bento: the first lab is the feature card (app.js adds lab-feature), with a bigger icon, title and
@@ -3819,6 +3834,21 @@ body:has(#opening:not(.opening-open)) .hero-enter .hero-content > * {
   animation: line-in 0.15s ease-out backwards;
 }
 
+/* Every evidence line (and each line of a primer's still example, .evidence-row) has a hanging indent: a long line
+   that wraps on a phone carries on 2 characters past its own leading spaces (--lead, set by evidenceIndent in
+   question-types.js), so one line of code never looks like two. The font is monospaced, so 1ch is one space. It is
+   at most 8ch, so a deeply indented line (code lined up under a bracket) still has room to carry on at 320px. */
+.evidence-line,
+.evidence-row {
+  --hang: min(calc((var(--lead, 0) + 2) * 1ch), 8ch);
+  padding-left: var(--hang);
+  text-indent: calc(-1 * var(--hang));
+}
+
+.evidence-row {
+  display: block;
+}
+
 /* A blinking block cursor after the last line, like a terminal.
    It is a shape, not a character, so screen readers ignore it. */
 .evidence-line:last-child::after {
@@ -4156,6 +4186,36 @@ summary:focus-visible {
   align-self: flex-start;
 }
 
+/* On narrow phones (under 400px) the text gets most of the row: a step's ↑ and ↓ stack in a column at its right
+   (still 44px keys), and a setting's On/Off and switch sit on their own line under its name. The café lab's VPN
+   switch isn't in .options, so it keeps its own row. */
+@media (max-width: 399px) {
+  .order-step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    column-gap: 10px;
+    row-gap: 8px; /* room for a switched-off ↑, which sits 5px lower (see "Settled" in the keys rules) */
+  }
+
+  .order-step .option-text {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .options .switch-row {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .options .switch-row .switch-text {
+    flex-basis: 100%;
+  }
+
+  .options .switch-row .switch-state {
+    margin-left: auto;
+  }
+}
+
 /* Sort into groups is a table at every width: the group names once as column headings (.sort-heads, decoration,
    sticky so they stay in view while the items scroll past), then one box per item (a fieldset) with a key per
    group under its heading. Each key's group name is hidden on screen but still read out. --groups (set by the
@@ -4344,16 +4404,19 @@ summary:focus-visible {
   margin: 0 -10px; /* so the text lines up with the label, despite each line's padding and border */
 }
 
-/* Headings and blank lines aren't buttons, so they get the same inset as a button's padding and border. */
+/* Headings and blank lines aren't buttons, so they get the same inset as a button's padding and border (plus the
+   hanging indent every evidence line has). */
 .evidence-clickable .evidence-line:not(.line-part) {
-  padding: 0 10px;
+  padding: 0 10px 0 calc(10px + var(--hang));
 }
 
+/* A line's padding includes the hanging indent (--hang and text-indent from .evidence-line), so a wrapped line
+   carries on indented. */
 .line-part {
   display: block;
   width: 100%;
   min-height: 44px;
-  padding: 6px 8px;
+  padding: 6px 8px 6px calc(8px + var(--hang));
   text-align: left;
   background: transparent;
   margin-block: 3px; /* a small gap, so neighbouring outlines don't merge into one thick line */
@@ -4386,9 +4449,27 @@ summary:focus-visible {
   border-color: transparent;
 }
 
-/* Check stays off until a line is picked. */
+/* Check stays off until a line is picked or a box is ticked. */
 .check-button:disabled {
   opacity: 0.5;
+}
+
+/* "Missed": a right answer the student didn't tick or pick (a picked one gets ✓ instead). A word in an outlined chip,
+   so it isn't told apart by colour alone; its row's border is dashed too. text-indent: 0 because evidence lines have a
+   hanging indent, which an inline-block would inherit. */
+.missed-tag {
+  display: inline-block;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-indent: 0;
+  white-space: nowrap;
+}
+
+.option-check.missed {
+  border-style: dashed;
 }
 
 /* Settings switches: a made-up settings panel. Each row is a label, so tapping anywhere on it flips its
@@ -4508,6 +4589,7 @@ summary:focus-visible {
    [hidden] rule.) */
 .feedback-card {
   margin-top: 4px;
+  scroll-margin-top: 8px; /* quiz.js scrolls its top into view after answering; a little room above the verdict */
   padding: 0 16px 14px;
   background: var(--email-pane);
   border: 1px solid var(--border);
@@ -4601,7 +4683,27 @@ summary:focus-visible {
   margin-bottom: 8px;
 }
 
-/* A mixed round's recap: each challenge's name, with its points listed under it. */
+/* "Skip to what's next ↓" under the result message: a link-style button (not a key), still a 44px target, that moves
+   the focus to the keys at the bottom of the results. */
+#results-screen .skip-to-actions,
+#results-screen .skip-to-actions:hover:enabled,
+#results-screen .skip-to-actions:active:enabled {
+  min-height: 44px;
+  padding: 0;
+  transform: none;
+  box-shadow: none;
+  background: transparent;
+  border-color: transparent;
+  color: var(--link);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* A mixed round's recap: each challenge's name, with its points listed under it (a link to that challenge). */
+.key-point-group > strong > a {
+  color: var(--link);
+}
+
 .key-point-group ul {
   margin: 6px 0 0;
   padding-left: 20px;
@@ -4617,7 +4719,7 @@ summary:focus-visible {
   margin: 24px 0;
 }
 
-.answer-review h3 {
+.answer-review h2 {
   margin: 0 0 12px;
 }
 
@@ -4715,7 +4817,7 @@ summary:focus-visible {
   border-radius: 8px;
 }
 
-.hands-on h3 {
+.hands-on h2 {
   margin: 0 0 12px;
   font-size: 0.875rem;
   letter-spacing: 0.06em;
@@ -4760,7 +4862,7 @@ summary:focus-visible {
   text-transform: uppercase;
 }
 
-.primer-kicker + h2 {
+.primer-kicker + h1 {
   margin-top: 4px;
 }
 
@@ -4809,7 +4911,7 @@ summary:focus-visible {
 }
 
 /* A heading scrolled to the top of the window (see primerFocus) keeps a little space above it. */
-.primer-section h3 {
+.primer-section h2 {
   margin: 0 0 8px;
   scroll-margin-top: 16px;
 }
@@ -4880,7 +4982,7 @@ summary:focus-visible {
   gap: 8px 16px;
 }
 
-.summary h3 {
+.summary h2 {
   margin: 0;
 }
 
@@ -5055,8 +5157,9 @@ summary:focus-visible {
   display: none;
 }
 
-.summary-transcript-text h4 {
+.summary-transcript-text h3 {
   margin: 12px 0 4px;
+  font-family: var(--font-body); /* the text's own font, as when this was an h4 */
   color: var(--link);
 }
 
@@ -5349,7 +5452,7 @@ html.summary-no-scroll {
   }
 }
 
-.summary-panel h4 {
+.summary-panel h3 {
   margin: 2px 0 8px;
   font-family: var(--font-heading);
   font-size: 1.125rem;
@@ -5479,6 +5582,7 @@ html.summary-no-scroll {
 .summary-collapsed .summary-start {
   grid-area: start;
   place-self: start;
+  margin-top: 8px; /* clear of "Read the transcript" above, so a slightly low tap on it doesn't start playing */
   padding: 8px 18px;
   font-size: 1rem;
 }
@@ -6398,6 +6502,13 @@ html.summary-no-scroll {
   letter-spacing: 4px;
 }
 
+/* On narrow phones the decorative ← → arrows step aside, so the address box has room to show an address. */
+@media (max-width: 399px) {
+  .browser-nav {
+    display: none;
+  }
+}
+
 .browser-address {
   flex: 1;
   min-width: 0;
@@ -6451,6 +6562,12 @@ html.summary-no-scroll {
   padding-top: 6px;
   font-family: var(--font-mono);
   font-size: 1rem;
+}
+
+/* display: flex above would beat the hidden attribute (the site has no global [hidden] rule), leaving the last
+   address's map under a message that isn't about it (an email address, a name with an empty part). */
+.address-map[hidden] {
+  display: none;
 }
 
 .address-part {
@@ -6673,7 +6790,7 @@ html.summary-no-scroll {
   border-radius: 8px;
 }
 
-.lab-part h3,
+.lab-part h2,
 .lab-part p {
   margin: 0;
 }
@@ -6983,7 +7100,7 @@ html.summary-no-scroll {
   display: none;
 }
 
-.code-app h3,
+.code-app h2,
 .code-app p {
   margin: 0;
 }
@@ -7087,23 +7204,44 @@ html.summary-no-scroll {
   outline-offset: 2px;
 }
 
-/* The letter row: the alphabet over the shifted alphabet, one column per letter, small enough to fit a phone. */
+/* The letter row: the alphabet over the shifted alphabet, one column per letter. The script gives the letters in two
+   halves (a-m plain, a-m coded, n-z plain, n-z coded), so below 880px they wrap into two blocks of 13 columns, each
+   plain row over its coded row, with room between the blocks. That keeps the letters readable on a phone. */
 .code-letters {
   display: grid;
-  grid-template-columns: repeat(26, minmax(0, 1fr));
+  grid-template-columns: repeat(13, minmax(0, 1fr));
   gap: 2px 1px;
   padding: 6px;
   background: var(--key);
   border-radius: 8px;
   font-family: var(--font-mono);
-  font-size: 0.8125rem; /* under the 14px floor: decoration screen readers skip, in a fixed-size box */
+  font-size: 0.875rem;
   text-align: center;
 }
 
-/* Bigger letters when the terminal is wide. */
+/* The n-z block's plain row (letters 27 to 39) sits a little apart from the a-m block above it. */
+.code-letter:nth-child(n + 27):nth-child(-n + 39) {
+  margin-top: 6px;
+}
+
+/* When the terminal is wide, all 26 letters fit in one line: every plain letter goes in the first row and every
+   coded letter in the second, in order, and the letters are bigger. */
 @media (min-width: 880px) {
   .code-letters {
+    grid-template-columns: repeat(26, minmax(0, 1fr));
     font-size: 1rem;
+  }
+
+  .code-letter {
+    grid-row: 1;
+  }
+
+  .code-letter-coded {
+    grid-row: 2;
+  }
+
+  .code-letter:nth-child(n + 27):nth-child(-n + 39) {
+    margin-top: 0;
   }
 }
 
@@ -7349,7 +7487,7 @@ html.summary-no-scroll {
   box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px var(--key-border), 0 0 22px var(--card-glow);
 }
 
-.firewall-box h3,
+.firewall-box h2,
 .firewall-box p {
   margin: 0;
 }
@@ -7523,6 +7661,33 @@ html.summary-no-scroll {
   gap: 8px;
 }
 
+/* While a test plays, its card, Skip and outcome line stick to the top of the screen, so they stay in view (and
+   Skip in reach) while the map's lanes are scrolled into view under them. They cover the map as it passes
+   beneath. Phones have no lanes to watch and little height, so there the card stays in its place. */
+@media (min-width: 600px) {
+  .firewall-running .firewall-run-slot {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 8px 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/* On a short screen (a phone on its side) the map's rows are shorter, so the card and every row of the lanes fit
+   on screen together. */
+@media (min-width: 600px) and (max-height: 500px) {
+  .firewall-map {
+    --map-row: 88px;
+  }
+
+  .firewall-map-node,
+  .firewall-door {
+    margin: 6px 0;
+  }
+}
+
 .firewall-run-top {
   display: flex;
   flex-wrap: wrap;
@@ -7678,8 +7843,9 @@ html.summary-no-scroll {
   display: none;
 }
 
-.firewall-output h4 {
+.firewall-output h3 {
   margin: 4px 0 0;
+  font-family: var(--font-body); /* the text's own font, as when this was an h4 */
 }
 
 .firewall-table {
@@ -7718,6 +7884,51 @@ html.summary-no-scroll {
 
 .firewall-right .firewall-got {
   color: var(--correct);
+}
+
+/* On phones three columns would leave the reason a dozen letters a line, so each result row becomes a small card:
+   the connection and its reason across the full width, then "Should be" and "What happened" side by side, each
+   under its column's name (from data-label; the "/ ''" keeps screen readers from saying it twice, as the cells
+   already have their column headers). The heading row stays for screen readers only. */
+@media (max-width: 599px) {
+  .firewall-table,
+  .firewall-table tbody {
+    display: block;
+  }
+
+  .firewall-table thead tr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .firewall-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .firewall-table td {
+    padding: 0;
+    border-bottom: none;
+  }
+
+  .firewall-table td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .firewall-table td[data-label]::before {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    display: block;
+    color: var(--muted);
+    font-weight: 700;
+  }
 }
 
 /* What Can the Café Wi-Fi See?: the mission (its goals look like the firewall lab's), then "Get ready" - the Pretend
@@ -7762,25 +7973,41 @@ html.summary-no-scroll {
   outline: none;
 }
 
+/* The address breaks only after "-", "." or "/" (its <wbr>s), never inside a word; break-word only steps in if a
+   piece could never fit. */
 .wifi-address-rest {
   min-width: 0;
   padding: 8px 0;
   color: var(--code-text);
   font-family: var(--font-mono);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: none;
 }
 
-/* On a phone the address bar has little room: the decorative arrows go and the address is a little smaller, so it
-   breaks once (after "homework-") instead of every few letters. */
+/* On a phone the address bar has little room: the decorative arrows go, the address is a little smaller and the
+   bar's inner spacing tighter, so even at 320px it breaks only at "homework-" / "hub." / "example/" / "login". */
 @media (max-width: 599px) {
   .wifi-device .browser-nav {
     display: none;
+  }
+
+  .wifi-device .browser-address {
+    gap: 4px;
+    padding: 0 10px;
   }
 
   .wifi-scheme,
   .wifi-address-rest {
     font-size: 0.875rem;
   }
+}
+
+/* The prediction with Log in under it, so Log in comes after everything it depends on. */
+.wifi-decide {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
 }
 
 .wifi-page-title {
@@ -7875,6 +8102,20 @@ html.summary-no-scroll {
   overflow: hidden; /* the runner slides its own width to the right, past the edge; only the packet on it shows */
 }
 
+/* At 320px each stop is about 50px wide, a little less than "internet" or "website" at 14px: the journey reaches
+   into its section's padding and it and its stop keys give up their side padding there, so the names fit without
+   splitting a word. */
+@media (max-width: 359px) {
+  .wifi-journey {
+    margin-inline: -8px;
+    padding-inline: 4px;
+  }
+
+  .wifi-journey button.wifi-stop {
+    padding-inline: 0;
+  }
+}
+
 .wifi-stop {
   display: flex;
   flex-direction: column;
@@ -7910,7 +8151,26 @@ button.wifi-stop {
   color: var(--code-text);
   font-family: var(--font-mono);
   font-size: 0.875rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: none;
+}
+
+/* The site's stop shows its full name ("homework-hub." / "example"), but on phones a stop is too narrow even for
+   "homework-", so it says "The website" instead of splitting the name inside a word. */
+.wifi-stop-short {
+  display: none;
+}
+
+@media (max-width: 539px) {
+  .wifi-stop-long {
+    display: none;
+  }
+
+  .wifi-stop-short {
+    display: inline;
+    color: var(--text);
+    font-family: var(--font-body);
+  }
 }
 
 .wifi-lane {
@@ -8205,12 +8465,22 @@ button.wifi-stop {
   }
 }
 
-/* On phones each address sits above its label and the alert badge under the result, so the table stays narrow
-   (the address, last, is what scrolls if anything must). */
+/* On phones each address sits above its label and the alert badge under the result, and the cells and result
+   badges are trimmed, so Time, Result and Account fit even at 320px: only the address, last, scrolls out of view. */
 @media (max-width: 599px) {
   .loghunt-table th,
   .loghunt-table td {
-    padding: 6px;
+    padding: 6px 3px;
+  }
+
+  .loghunt-table th:first-child,
+  .loghunt-table td:first-child {
+    padding-left: 5px; /* room for an alert's orange edge */
+  }
+
+  .loghunt-ok,
+  .loghunt-fail {
+    padding: 1px 5px;
   }
 
   .loghunt-table td .loghunt-muted {
@@ -8421,11 +8691,12 @@ button.option.chosen:disabled {
   }
 }
 
-/* The summary's "Read the transcript" is a link-style button, not a key: no edge, lift or push. */
+/* The summary's "Read the transcript" (and "Skip this") is a link-style button, not a key: no edge, lift or push.
+   It is still at least 24px tall, a big enough target even where its padding is taken off (phones, the card). */
 .summary .summary-transcript-toggle,
 .summary .summary-transcript-toggle:hover:enabled,
 .summary .summary-transcript-toggle:active:enabled {
-  min-height: 0;
+  min-height: 24px;
   transform: none;
   box-shadow: none;
   background: transparent;
