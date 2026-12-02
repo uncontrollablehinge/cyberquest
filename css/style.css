@@ -6564,6 +6564,12 @@ html.summary-no-scroll {
   font-size: 1rem;
 }
 
+/* display: flex above would beat the hidden attribute (the site has no global [hidden] rule), leaving the last
+   address's map under a message that isn't about it (an email address, a name with an empty part). */
+.address-map[hidden] {
+  display: none;
+}
+
 .address-part {
   display: flex;
   flex-direction: column;
@@ -8094,6 +8100,20 @@ html.summary-no-scroll {
   border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden; /* the runner slides its own width to the right, past the edge; only the packet on it shows */
+}
+
+/* At 320px each stop is about 50px wide, a little less than "internet" or "website" at 14px: the journey reaches
+   into its section's padding and it and its stop keys give up their side padding there, so the names fit without
+   splitting a word. */
+@media (max-width: 359px) {
+  .wifi-journey {
+    margin-inline: -8px;
+    padding-inline: 4px;
+  }
+
+  .wifi-journey button.wifi-stop {
+    padding-inline: 0;
+  }
 }
 
 .wifi-stop {

@@ -84,7 +84,7 @@ File: [`js/labs/password-strength.js`](../../js/labs/password-strength.js).
 - A common or look-alike password is always Very weak, and an easy pattern (a word then numbers, or a year) at most Weak, through `passwordWarningKind`.
 - Repeats and runs (`passwordPattern`) get their own warnings, `repeat` and `run`, and their own estimate instead of a cap:
   - a repeat is one character or a chunk copied (`aaaa`, `abcabc`, `passwordpassword`, nearly twice or more, so `tiger tiger` counts); guessing it costs the chunk's guesses (a common chunk is cheap) times the length;
-  - a run is the whole password made of up to 3 stretches of at least 3 characters, each the same as or next to the one before in `PASSWORD_ORDERS` (the alphabet, the numbers with 0 at both ends, the keyboard rows and columns), like `1234`, `dcba`, `qwerty` or `abcd1234`; about 100 guesses per character per stretch;
+  - a run is the whole password made of up to 3 stretches of at least 3 characters, each the same as or next to the one before in `PASSWORD_ORDERS` (the alphabet, the numbers with 0 at both ends, the keyboard rows and columns), like `1234`, `dcba`, `qwerty` or `abcd1234`; about 100 guesses per character per stretch. It gets the `run` warning when at least half its joins are steps; mostly the same character again (`aaaaaaab`) gets the `repeat` warning;
   - when that is fewer than trying everything, the time and the bar come from it, the headline says "a computer that tries patterns like this first could find it in …", and the workings line gives both counts. So `aaaaaaaaaaaaaaaaaaaa` and `12345678901234567890` are Very weak, while a random 8-character chunk typed twice is only Fair.
 - Characters are counted as people see them (`passwordLength`: `Intl.Segmenter` graphemes, or code points in older browsers), so an emoji is one character in the checklist, the estimate and the handle's turn. Accented letters count as lowercase or capitals (`\p{Ll}`, `\p{Lu}`).
 - The levels are shown by filled steps.
@@ -141,6 +141,7 @@ File: [`js/labs/web-address-inspector.js`](../../js/labs/web-address-inspector.j
 - Some text gets a plain answer instead of a map and verdict:
   - an email address (`friend@mail.example`, or `mailto:`; found by `emailDomain`: an @ with no start like https:// and no / after the name) is "not a web link", with the part after the @ to check, so it isn't mistaken for an "@ trick";
   - a name with an empty part (`shop..example`, `.shop.example`) "isn't a real web address".
+  - With these messages (and "doesn't look like a web address") the address map is hidden; `.address-map[hidden]` needs its own `display: none`, because `.address-map` sets `display: flex` and the site has no global `[hidden]` rule (without it the last address's map stayed under the new message).
 - One dot at the end of the name (`shop.example.`) is the same site: `withoutEndDot` drops it before the name is read, and the map still draws it after the real site name.
 
 ### The Pretend Browser
@@ -255,7 +256,7 @@ Who can read what is one rule, `wifiReadable(stop, secure, vpn)`, for the stops 
 
 - It has the journey, now **not** `aria-hidden`: only the laptop, lane and stranger are.
 - Its three stops after the laptop are `button.wifi-stop`s with `aria-pressed` and a visually hidden "Open the packet at ".
-- The site's stop holds two names: `.wifi-stop-long` (`homework-hub.example`, breaking after its dots) and `.wifi-stop-short` ("The website"). Under 540px a stop is too narrow even for "homework-", so CSS shows the short one (a `display: none` name isn't read either).
+- The site's stop holds two names: `.wifi-stop-long` (`homework-hub.example`, breaking after its dots) and `.wifi-stop-short` ("The website"). Under 540px a stop is too narrow even for "homework-", so CSS shows the short one (a `display: none` name isn't read either). Under 360px the journey takes 8px of its section's padding on each side (`margin-inline: -8px`) and it and its stop keys drop their side padding, so "internet" and "website" fit their stops (about 53px) without splitting.
 - `.wifi-inspector` shows the opened stop: "Packet N, opened at …: what … can read", the rows (readable, or scrambled by `wifiScramble`) and the note.
 
 ### The announcer

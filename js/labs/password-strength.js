@@ -154,7 +154,9 @@ function passwordPattern(text) {
     const guesses = stretches.reduce(function (total, size) {
       return total * 100 * size;
     }, 1);
-    return { kind: steps > 0 ? "run" : "repeat", guesses: guesses };
+    // It's a run when most of the joins are steps ("1234"); mostly the same character again ("aaaab") is a repeat.
+    const joins = chars.length - stretches.length;
+    return { kind: steps * 2 >= joins ? "run" : "repeat", guesses: guesses };
   }
   return null;
 }

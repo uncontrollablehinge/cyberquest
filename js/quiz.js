@@ -729,10 +729,12 @@ function addSkipToActions() {
   arrow.setAttribute("aria-hidden", "true");
   arrow.textContent = " ↓";
   skip.append("Skip to what's next", arrow);
+  // What's next starts with "Try it hands-on" when the challenge has labs, so its first lab comes first.
   skip.addEventListener("click", function () {
-    const first = nextLink.hidden ? tryAgainButton : nextLink;
+    const lab = handsOn.hidden ? null : handsOnList.querySelector("a");
+    const first = lab || (nextLink.hidden ? tryAgainButton : nextLink);
     first.focus({ preventScroll: true });
-    actions.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    (lab ? handsOn : actions).scrollIntoView({ block: lab ? "start" : "center", behavior: prefersReducedMotion() ? "auto" : "smooth" });
   });
   resultMessage.after(skip);
 }

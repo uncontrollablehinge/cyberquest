@@ -50,8 +50,15 @@ function evidenceLineGap(lines) {
 // when a long line wraps on a phone, its carry-on part is indented further than any line below it and is never
 // mistaken for a new line. Set through the CSSOM, because the security policy blocks style attributes in markup.
 // Used by quiz.js, the "line" type and primer.js.
+// The leading spaces become non-breaking spaces, so a phone can't break the line right after them, which would show
+// a blank row with the code on the row below (as a line lined up under a bracket did at 320px).
 function evidenceIndent(row, line) {
-  row.style.setProperty("--lead", /^ */.exec(line)[0].length);
+  const lead = /^ */.exec(line)[0].length;
+  row.style.setProperty("--lead", lead);
+  const first = document.createTreeWalker(row, NodeFilter.SHOW_TEXT).nextNode();
+  if (lead > 0 && first && first.data.startsWith(" ".repeat(lead))) {
+    first.data = "\u00a0".repeat(lead) + first.data.slice(lead);
+  }
 }
 
 // A short line telling the student how to answer this kind of question.

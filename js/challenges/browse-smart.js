@@ -143,7 +143,7 @@ CHALLENGES.push({
       scenario: "This address starts with 'shopsmart.example'.",
       prompt: "Whose website is it really?",
       options: [
-        "account-verify.example's – the last name before the first /",
+        "account-verify.example's – the name just before the first /",
         "ShopSmart's – its name comes first",
         "You can't tell – all addresses look like this"
       ],

@@ -92,7 +92,7 @@ Question types live in [`js/question-types.js`](../../js/question-types.js) as e
   - Settings are never shuffled.
   - Under 400px a row wraps: the name takes the whole first line and On/Off with the switch sit under it on the right (`.options .switch-row` only, so the café lab's VPN switch keeps its row).
 
-Evidence lines have a **hanging indent**: `evidenceIndent(row, line)` (in `question-types.js`, used by `quiz.js`, the line type and `primer.js`) sets `--lead` (the line's leading spaces) by CSSOM, and CSS gives `.evidence-line`/`.evidence-row` `padding-left: var(--hang)` with `text-indent: calc(-1 * var(--hang))`, where `--hang` is `lead + 2` characters, at most 8ch. So a line that wraps on a phone carries on further in than its own start and never looks like two lines, and a deeply indented line still has room at 320px. Spot the line rows add `--hang` to their own padding.
+Evidence lines have a **hanging indent**: `evidenceIndent(row, line)` (in `question-types.js`, used by `quiz.js`, the line type and `primer.js`) sets `--lead` (the line's leading spaces) by CSSOM, and CSS gives `.evidence-line`/`.evidence-row` `padding-left: var(--hang)` with `text-indent: calc(-1 * var(--hang))`, where `--hang` is `lead + 2` characters, at most 8ch. So a line that wraps on a phone carries on further in than its own start and never looks like two lines, and a deeply indented line still has room at 320px. Spot the line rows add `--hang` to their own padding. `evidenceIndent` also turns the leading spaces into non-breaking spaces (in the row's first text node), so `pre-wrap` can't break right after them and show a blank row with the code under it (Spot the Bug's line lined up under a bracket did at 320px).
 
 How the types plug in:
 - Each type has `render(question, box, answer)`, `isCorrect`, `reveal` and `rightAnswer`. A type may also set `label` (shown as a chip), `showsAnswer`, `drawsEmail: true` or `drawsEvidence: true`.
@@ -185,7 +185,7 @@ The start screen is `div#start-panel.question-panel.start-panel` (after the back
 
 #### "Skip to what's next"
 
-- `addSkipToActions` (run once at load) adds `button.skip-to-actions` "Skip to what's next ↓" (arrow `aria-hidden`) after `#result-message`: a link-style 44px button that focuses the first shown key in the results' `.button-row` (the Next link, else Try again) with `preventScroll` and scrolls the row to the middle (instant under reduced motion).
+- `addSkipToActions` (run once at load) adds `button.skip-to-actions` "Skip to what's next ↓" (arrow `aria-hidden`) after `#result-message`: a link-style 44px button that focuses the start of what's next with `preventScroll`: the first "Open lab" link when "Try it hands-on" shows (scrolling that box to the top), otherwise the first shown key in the results' `.button-row` (the Next link, else Try again, scrolling the row to the middle). Instant under reduced motion.
 - It is a button, not a `#fragment` link, because the address hash picks the screen. On a phone the results are about four screens long.
 
 #### "Your answers"
