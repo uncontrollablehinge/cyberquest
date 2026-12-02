@@ -5479,6 +5479,7 @@ html.summary-no-scroll {
 .summary-collapsed .summary-start {
   grid-area: start;
   place-self: start;
+  margin-top: 8px; /* clear of "Read the transcript" above, so a slightly low tap on it doesn't start playing */
   padding: 8px 18px;
   font-size: 1rem;
 }
@@ -8421,11 +8422,12 @@ button.option.chosen:disabled {
   }
 }
 
-/* The summary's "Read the transcript" is a link-style button, not a key: no edge, lift or push. */
+/* The summary's "Read the transcript" (and "Skip this") is a link-style button, not a key: no edge, lift or push.
+   It is still at least 24px tall, a big enough target even where its padding is taken off (phones, the card). */
 .summary .summary-transcript-toggle,
 .summary .summary-transcript-toggle:hover:enabled,
 .summary .summary-transcript-toggle:active:enabled {
-  min-height: 0;
+  min-height: 24px;
   transform: none;
   box-shadow: none;
   background: transparent;
