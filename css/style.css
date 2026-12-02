@@ -6398,6 +6398,13 @@ html.summary-no-scroll {
   letter-spacing: 4px;
 }
 
+/* On narrow phones the decorative ← → arrows step aside, so the address box has room to show an address. */
+@media (max-width: 399px) {
+  .browser-nav {
+    display: none;
+  }
+}
+
 .browser-address {
   flex: 1;
   min-width: 0;
@@ -7087,23 +7094,44 @@ html.summary-no-scroll {
   outline-offset: 2px;
 }
 
-/* The letter row: the alphabet over the shifted alphabet, one column per letter, small enough to fit a phone. */
+/* The letter row: the alphabet over the shifted alphabet, one column per letter. The script gives the letters in two
+   halves (a-m plain, a-m coded, n-z plain, n-z coded), so below 880px they wrap into two blocks of 13 columns, each
+   plain row over its coded row, with room between the blocks. That keeps the letters readable on a phone. */
 .code-letters {
   display: grid;
-  grid-template-columns: repeat(26, minmax(0, 1fr));
+  grid-template-columns: repeat(13, minmax(0, 1fr));
   gap: 2px 1px;
   padding: 6px;
   background: var(--key);
   border-radius: 8px;
   font-family: var(--font-mono);
-  font-size: 0.8125rem; /* under the 14px floor: decoration screen readers skip, in a fixed-size box */
+  font-size: 0.875rem;
   text-align: center;
 }
 
-/* Bigger letters when the terminal is wide. */
+/* The n-z block's plain row (letters 27 to 39) sits a little apart from the a-m block above it. */
+.code-letter:nth-child(n + 27):nth-child(-n + 39) {
+  margin-top: 6px;
+}
+
+/* When the terminal is wide, all 26 letters fit in one line: every plain letter goes in the first row and every
+   coded letter in the second, in order, and the letters are bigger. */
 @media (min-width: 880px) {
   .code-letters {
+    grid-template-columns: repeat(26, minmax(0, 1fr));
     font-size: 1rem;
+  }
+
+  .code-letter {
+    grid-row: 1;
+  }
+
+  .code-letter-coded {
+    grid-row: 2;
+  }
+
+  .code-letter:nth-child(n + 27):nth-child(-n + 39) {
+    margin-top: 0;
   }
 }
 

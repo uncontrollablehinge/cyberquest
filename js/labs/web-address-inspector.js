@@ -84,6 +84,21 @@ function englishLookalike(name) {
   return result;
 }
 
+// If the text is an email address (like "friend@mail.example" or "mailto:friend@mail.example"), gives back the
+// part after its @ (where the email would go); otherwise "". An email address has no start like https:// and no
+// / after the name, so a link with an @ trick (which has them) is still read as a link.
+function emailDomain(text) {
+  const trimmed = text.trim().replace(/^mailto:/i, "").split("?")[0];
+  const match = /^[^\s@/:]+@([^\s@/:]+\.[^\s@/:]+)$/.exec(trimmed);
+  return match ? match[1].toLowerCase() : "";
+}
+
+// A site name with one dot at the very end ("shop.example.") is the same site as without it, so the dot is
+// dropped before the name is read.
+function withoutEndDot(hostname) {
+  return hostname.replace(/\.$/, "");
+}
+
 // Reads the text as a web address, or gives back null if it isn't one.
 // Making a URL only reads the text - it never contacts the address.
 function readAddress(text) {
@@ -259,7 +274,9 @@ LABS.push({
         // A click is a deliberate choice, so the verdict sounds at once, even for the same example again.
         lastHeard = "";
         playVerdict();
-        input.focus();
+        // Focus stays on the example button (moving it to the box would open a phone's keyboard over the
+        // answer), and the map and verdict are brought into view if they aren't already.
+        showResults();
       });
       examples.appendChild(button);
     }
@@ -450,6 +467,16 @@ LABS.push({
       }
     }
 
+    // Scrolls the page so the map's top is at the top of the screen, when the verdict's headline isn't fully
+    // on screen (as on a phone, where it is below the examples). Smoothly, unless the student asks for less motion.
+    function showResults() {
+      const headline = summary.getBoundingClientRect();
+      if (headline.top < 0 || headline.bottom > window.innerHeight) {
+        const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        page.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+      }
+    }
+
     // Hides the results when there is no address to show.
     function showNothing(message) {
       summary.textContent = message;
@@ -472,6 +499,14 @@ LABS.push({
         showNothing("Type or paste a web address to take it apart.");
         return;
       }
+      // An email address isn't a link to a page, so it gets its own answer instead of being read as an "@ trick".
+      const mailTo = emailDomain(input.value);
+      if (mailTo) {
+        showNothing("That's an email address, not a web link: it's for sending messages and never opens a page. " +
+          "The part after the @ (" + mailTo + ") is where your email would go, so check that it's a name you know, " +
+          "just like the real site name in a link.");
+        return;
+      }
       const result = readAddress(input.value);
       if (!result) {
         showNothing("That doesn't look like a web address. One looks like this: https://shop.example/sale");
@@ -479,8 +514,15 @@ LABS.push({
       }
 
       const url = result.url;
-      const site = realSiteName(url.hostname);
-      const typedName = typedSiteName(input.value);
+      const hostname = withoutEndDot(url.hostname);
+      // Every part of a name needs at least one letter or number: "shop..example" has an empty part between two dots.
+      if (hostname.split(".").includes("")) {
+        showNothing("That isn't a real web address: its name has an empty part, like two dots in a row (..) " +
+          "or a dot at the start. Every part between the dots needs at least one letter or number.");
+        return;
+      }
+      const site = realSiteName(hostname);
+      const typedName = withoutEndDot(typedSiteName(input.value));
       const hasLookalikes = url.hostname.includes("xn--") && lookalikeLetters(typedName).length > 0;
 
       // Draw the name as typed when it has look-alike letters (the xn-- form looks nothing like it).
@@ -493,7 +535,8 @@ LABS.push({
         const tricks = pretendingNames(site);
         parts.push(mapPart(shownSite.extra.join(".") + ".", tricks ? "pretend" : "extra", tricks ? "pretending" : "extra names"));
       }
-      const realPart = mapPart(shownSite.real, "real", "real site name");
+      // A dot at the very end is still drawn (it was typed), but it doesn't change the site.
+      const realPart = mapPart(shownSite.real + (hostname !== url.hostname ? "." : ""), "real", "real site name");
       const pagePart = mapPart((url.port ? ":" + url.port : "") + url.pathname + url.search + url.hash, "page", "page");
       parts.push(realPart, pagePart);
       map.replaceChildren(...parts.map(function (each) {

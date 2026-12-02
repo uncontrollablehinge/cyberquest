@@ -135,15 +135,20 @@ LABS.push({
         onChange();
       }
       function set(value) {
-        slider.value = clampShift(value); // stops at 1 and 25
+        slider.value = clampShift(value);
         changed();
+      }
+      // A Caesar shift goes round in a circle (shifting by 26 is no shift at all), so the keys wrap round too:
+      // + from 25 goes to 1, and − from 1 goes to 25. The slider stays a plain line from 1 to 25.
+      function step(by) {
+        set((Number(slider.value) - 1 + by + 25) % 25 + 1);
       }
       slider.addEventListener("input", changed);
       down.addEventListener("click", function () {
-        set(Number(slider.value) - 1);
+        step(-1);
       });
       up.addEventListener("click", function () {
-        set(Number(slider.value) + 1);
+        step(1);
       });
 
       const row = document.createElement("div");
@@ -219,7 +224,9 @@ LABS.push({
         top.push(letter(CODE_ALPHABET[i], "code-letter" + used));
         bottom.push(letter(coded[i], "code-letter code-letter-coded" + used));
       }
-      letters.replaceChildren(...top, ...bottom);
+      // In two halves, a to m and then n to z, each half's plain row over its coded row: narrow screens show the
+      // halves one under the other (13 columns, so the letters can be bigger), and wide ones put each row in one line.
+      letters.replaceChildren(...top.slice(0, 13), ...bottom.slice(0, 13), ...top.slice(13), ...bottom.slice(13));
 
       if (decoding) {
         lettersCaption.textContent = "Decode: find each letter on the bottom row and swap it for the one above.";
