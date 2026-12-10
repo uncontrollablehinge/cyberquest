@@ -86,11 +86,13 @@ The box is a **compact** `section.summary.question-panel`, laid out as a CSS gri
   - summary files don't draw their own bar or progress line; they keep their parts above y 590 wide and 770 tall;
   - captions wrap at 1180 (wide) and 490 (tall), so a box always fits the 540 grid.
   - The wide picture is capped at `--pic-wide` (754px at Standard with the frame's border; 752px of picture), centred (`:has(> .summary-wide)`), the smallest that keeps its words at 14px; see "Sizes and full screen".
-- **The start key**, `button.button-link.summary-start`, centred on the picture before the first Play ("Play · 1:35"). After the end, the end card takes its place (see [The end card](#the-end-card)).
+- **The start key** (the centre Play), `button.button-link.summary-start`, centred on the picture whenever it is stopped: before the first Play ("Play · 1:35") and when paused ("Play", carrying on from there). It hides while playing, while the pause asks, while a playing summary's seek slider is dragged, and with reduced motion (except as the card's key); after the end, the end card takes its place (see [The end card](#the-end-card)). Pressing it moves focus to Pause, since it goes. Except as the card's key it has `tabindex="-1"` and `aria-hidden="true"`: it only repeats Play/Pause, and two "Play" keys in a row confused keyboard and screen-reader users, so it is a mouse and touch target there.
+  - Before, Play/Pause appeared only once playing started, so the one Play key seemed to jump from the middle to the controls; now both are there from the start, like a video player's.
+- **Clicking or tapping the picture** plays or pauses it (a `click` listener on the frame), only as a shortcut: the picture is `aria-hidden` and the keys do the same from the keyboard. Not on the seek slider, the card's thumbnail, with reduced motion, or while the pause asks or the end card shows (their keys are the way on). `state.pictureClicks`, set in `playerUpdate`, decides, and `.summary-clickable` gives the frame the pointer and the picture `user-select: none` (a quick double click selected its words). A click with `detail > 1` is ignored, so double-clicking a key that hides as playing starts (the centre Play, Carry on, Watch again) doesn't pause again on its second click. `mousedown` on the frame is prevented (not on the slider), so focus stays on Play/Pause instead of falling to the page.
   - It and Play/Pause are built by `playerKey`: an `aria-hidden` `span.summary-icon` and a `span.summary-label`, set by `playerSetKey`.
   - `span.summary-icon` has `data-icon` `play`, `pause` or `none`, drawn in CSS: a `clip-path` triangle, two `linear-gradient` bars, and on the start key a triangle in an `--on-accent` circle. Hidden in forced colours.
 - **`div.summary-controls`**:
-  - `button.summary-play` (Play/Pause; hidden while the start key shows, and always with reduced motion);
+  - `button.summary-play` (Play/Pause, always at the start of the row; hidden only on the card and with reduced motion). Before the first Play and after the end it plays from the start (`playerPlay` sees to both). When playing reaches the end with focus on it, focus moves to the end card's first key;
   - `button.summary-sound` (see [Sound effects](#sound-effects));
   - an `aria-hidden` clock;
   - `nav.summary-chapters`: one sideways-scrolling row of dark keys `N. Title`. It is positioned so the player can scroll the current one (`aria-current="true"`, the pressed-toggle look, outlined in forced colours) into view without moving the page. It has 6px padding pulled back by a negative margin so focus rings aren't clipped, and no scroll snapping (it fought the player's scrolling).
@@ -108,8 +110,8 @@ The box is a **compact** `section.summary.question-panel`, laid out as a CSS gri
 
 ### Focus is never lost
 
-- Focus never falls to the page: `playerUpdate` notes the focused control before changing anything, and moves focus to the start key (or the current chapter) when the control it was on goes.
-- That covers the end of playback, reduced motion switched on, and the card returning.
+- Focus never falls to the page: `playerUpdate` notes the focused control before changing anything, and when the control it was on goes moves focus to the end card's first key if it shows, otherwise the card's start key, otherwise Play/Pause, otherwise (reduced motion) the current chapter.
+- That covers the centre Play going as playing starts, reduced motion switched on, and the card returning.
 - Words are written only when they change (`playerSetText`), because `playerUpdate` runs every frame.
 
 ### Scrolling to the subtitles
@@ -127,8 +129,8 @@ The box is a **compact** `section.summary.question-panel`, laid out as a CSS gri
 
 - `input.summary-seek` is a range input in the (positioned) frame, laid over the picture's progress line (`top` 83.75% wide, 82.19% tall, inset to the tall picture's `--pic-tall`, 480px at Standard).
 - Its track is clear and its thumb is an orange dot. It has `aria-label` "Seek" and `aria-valuetext` "0:42 of 1:35".
-- It shows once playing has started; never on the start key or card, while the pause asks, or with reduced motion.
-- Dragging shows that moment still, and letting go plays on if it was playing (`playerSeekTo`, `seekResume`).
+- It shows once playing has started, paused too; never before the first Play, on the card, while the pause asks, or with reduced motion.
+- Dragging shows that moment still, and letting go plays on if it was playing (`playerSeekTo`, `seekResume`). `pointerup` and `pointercancel` also end a drag, since one let go where it started fires no `change` (and a touch turned into a scroll is cancelled); otherwise `seekResume` stayed set and the centre Play never showed again.
 - Keys: arrows ±5 s, Page Up/Down ±15 s, Home and End.
 - Seeking past the pause skips it.
 
