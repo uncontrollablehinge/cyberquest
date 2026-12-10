@@ -271,6 +271,10 @@ function playerTick(state) {
     playerSounds(state, state.summary.length);
     playerSound(state, "end");
     playerShow(state, state.summary.length);
+    // Play/Pause stays at the end, but a keyboard user who was on it is taken to the end card's first key.
+    if (document.activeElement === state.playButton && !state.endCard.hidden) {
+      state.endCard.querySelector("a, button").focus({ preventScroll: true });
+    }
     return;
   }
   playerSounds(state, now);
@@ -307,8 +311,8 @@ function playerSetKey(key, words, icon) {
   }
 }
 
-// Brings the box in line with the moment shown: the start key or Play/Pause, the card or the full picture, the
-// end card, the clock and the chapter mark.
+// Brings the box in line with the moment shown: the centre Play key and Play/Pause, the card or the full picture,
+// the end card, the clock and the chapter mark.
 function playerUpdate(state) {
   const now = playerNow(state);
   const length = state.summary.length;
@@ -320,27 +324,44 @@ function playerUpdate(state) {
   playerSetKey(state.playButton, state.playing ? "Pause" : "Play", state.playing ? "pause" : "play");
   state.svg.classList.toggle("summary-fresh", state.fresh);
 
-  // Before the first Play in the tall layout the box is a small card; the start key sits on the picture before the
-  // first Play, the end card after the end, and Play/Pause takes over in between.
+  // Before the first Play in the tall layout the box is a small card. Otherwise Play/Pause is always at the start of
+  // the controls row, and the centre Play key (the start key) sits on the picture whenever it is stopped: before the
+  // first Play and when paused, but not while the pause asks or the end card shows (they use the middle of the
+  // picture), nor while the seek slider is dragged on a playing summary (it plays on when let go).
   const collapsed = state.layout === "tall" && state.fresh && !state.opened;
-  const startShown = collapsed || (!state.reduced && state.fresh);
   const endShown = ended && !state.fresh && !state.reduced; // reduced motion: stills only, so no end card either
-  const playHidden = state.reduced || startShown || endShown;
+  const startShown = collapsed ||
+    (!state.reduced && !state.playing && !endShown && !state.checkpointOpen && state.seekResume !== true);
+  const playHidden = state.reduced || collapsed;
+  // Clicking the picture plays or pauses it, except where its keys are the way on (see playerBox).
+  state.pictureClicks = !state.reduced && !collapsed && !endShown && !state.checkpointOpen;
+  state.frame.classList.toggle("summary-clickable", state.pictureClicks);
   state.box.classList.toggle("summary-collapsed", collapsed);
   state.box.classList.toggle("summary-start-shown", startShown);
+  // On the picture the centre Play only repeats Play/Pause (two "Play" keys in a row), so it is a mouse and touch
+  // target, kept out of the Tab order and hidden from screen readers; on the card it is the only key, so it is a key.
+  if (!collapsed !== (state.startButton.getAttribute("tabindex") === "-1")) {
+    if (collapsed) {
+      state.startButton.removeAttribute("tabindex");
+      state.startButton.removeAttribute("aria-hidden");
+    } else {
+      state.startButton.setAttribute("tabindex", "-1");
+      state.startButton.setAttribute("aria-hidden", "true");
+    }
+  }
   playerSetKey(state.startButton, collapsed
     ? (state.reduced ? "Show the summary" : "Play")
-    : "Play · " + playerClockText(length),
+    : state.fresh ? "Play · " + playerClockText(length) : "Play",
   collapsed && state.reduced ? "none" : "play");
   state.playButton.hidden = playHidden;
   if (state.soundKey) {
     state.soundKey.hidden = state.reduced; // reduced motion: stills only, so nothing ever sounds
   }
   state.endCard.hidden = !endShown;
-  // The seek slider on the progress line: there once playing has started (not on the start key or card, not while the
-  // pause asks its question, and not with reduced motion, where the chapter keys show stills). While a student drags
-  // it, it keeps their value.
-  const seekShown = !startShown && !state.reduced && !state.checkpointOpen;
+  // The seek slider on the progress line: there once playing has started, paused too (not before the first Play,
+  // not while the pause asks its question, and not with reduced motion, where the chapter keys show stills). While a
+  // student drags it, it keeps their value.
+  const seekShown = !state.fresh && !collapsed && !state.reduced && !state.checkpointOpen;
   state.seek.hidden = !seekShown;
   if (state.seekResume === null) {
     const value = String(Math.round(now * 10) / 10);
@@ -383,11 +404,12 @@ function playerUpdate(state) {
     }
   }
 
-  // Focus never falls to the page when the control it was on goes (the summary ended on Pause, the pause or the end
-  // card closed, reduced motion was turned on, or the screen turned and the card came back): it moves to the end
-  // card's first key if it shows, otherwise to the start key if it shows, otherwise to the current chapter.
+  // Focus never falls to the page when the control it was on goes (the centre Play key went as playing started, the
+  // pause or the end card closed, reduced motion was turned on, or the screen turned and the card came back): it
+  // moves to the end card's first key if it shows, otherwise to the card's key, otherwise to Play/Pause, otherwise
+  // (reduced motion) to the current chapter.
   const lost = (active === state.playButton && playHidden) ||
-    (active === state.startButton && !startShown) ||
+    (active === state.startButton && (!startShown || !collapsed)) ||
     (collapsed && controls.contains(active)) ||
     (!state.checkpointOpen && state.checkpointParts.panel.contains(active)) ||
     (!endShown && state.endCard.contains(active)) ||
@@ -397,7 +419,8 @@ function playerUpdate(state) {
     (state.view !== null && state.view.contains(active) && getComputedStyle(state.view).display === "none");
   if (lost) {
     const target = endShown ? state.endCard.querySelector("a, button")
-      : startShown ? state.startButton : state.chapterButtons[chapter];
+      : collapsed ? state.startButton
+      : !playHidden ? state.playButton : state.chapterButtons[chapter];
     target.focus({ preventScroll: true });
   }
 }
@@ -867,8 +890,9 @@ function playerBox(name, quizHref) {
   const seek = playerSeekSlider(summary.length);
   frame.appendChild(seek);
 
-  // The start key: on the picture before the first Play ("Play · 1:29"), and the card's own key on a phone.
-  // playerUpdate sets its words. Over the picture too: the "Your turn" pause and the end card.
+  // The start key, the centre Play: on the picture whenever it is stopped ("Play · 1:29" before the first Play,
+  // "Play" when paused), and the card's own key on a phone. playerUpdate sets its words and shows it. Over the
+  // picture too: the "Your turn" pause and the end card.
   const startButton = playerKey("button-link summary-start");
   const checkpointParts = playerCheckpointPanel();
   const endCard = playerEndCard(quizHref);
@@ -877,7 +901,7 @@ function playerBox(name, quizHref) {
   const controls = document.createElement("div");
   controls.className = "summary-controls";
   const playButton = playerKey("button-link summary-play");
-  playButton.hidden = true; // playerUpdate shows it once playing has started (never with reduced motion)
+  playButton.hidden = true; // playerUpdate shows it (always, except on the phone card and with reduced motion)
   const clock = document.createElement("span");
   clock.className = "summary-clock";
   clock.setAttribute("aria-hidden", "true");
@@ -917,6 +941,7 @@ function playerBox(name, quizHref) {
     chapterButtons: [], chapterList: list, chapter: -1, layout: "wide", time: summary.poster, playing: false,
     fresh: true, opened: false, startedAt: 0, looping: false, animations: [], reduced: reduced,
     name: name, frame: frame, checkpointParts: checkpointParts, checkpointOpen: false, lastNow: 0, endCard: endCard,
+    pictureClicks: false,
     watchedMark: watchedMark, seek: seek, seekResume: null, soundKey: soundKey, soundLast: null,
     sizeKeys: null, fullKey: null, view: null, filling: false, wantFull: false, fullTimer: null, inView: true, viewWatcher: null
   };
@@ -965,6 +990,15 @@ function playerBox(name, quizHref) {
 
   seek.addEventListener("input", function () { playerSeekTo(state, Number(seek.value), false); });
   seek.addEventListener("change", function () { playerSeekTo(state, Number(seek.value), true); });
+  // A drag let go where it started fires no change, and a touch the browser turns into a scroll is cancelled: either
+  // would leave the drag open (no centre Play, and the slider no longer following), so letting go always ends it.
+  const endDrag = function () {
+    if (state.seekResume !== null) {
+      playerSeekTo(state, Number(seek.value), true);
+    }
+  };
+  seek.addEventListener("pointerup", endDrag);
+  seek.addEventListener("pointercancel", endDrag);
   seek.addEventListener("keydown", function (event) {
     const steps = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -15, PageUp: 15 };
     let to = null;
@@ -979,7 +1013,8 @@ function playerBox(name, quizHref) {
   });
   playerStates.set(box, state);
 
-  // The start key plays from the beginning (or, with reduced motion, opens the card to the first picture, still).
+  // The start key plays from the beginning, or on from where it was paused (or, with reduced motion, opens the card
+  // to the first picture, still). It goes as playing starts, so focus moves to Pause.
   startButton.addEventListener("click", function () {
     state.opened = true;
     if (state.reduced) {
@@ -988,7 +1023,7 @@ function playerBox(name, quizHref) {
       state.chapterButtons[0].focus({ preventScroll: true });
       playerReveal(state, state.chapterButtons[0]);
     } else {
-      playerPlay(state, 0);
+      playerPlay(state, state.time); // from the start before the first Play (playerPlay sees to that)
       state.playButton.focus({ preventScroll: true });
       playerReveal(state, state.playButton);
     }
@@ -1038,14 +1073,40 @@ function playerBox(name, quizHref) {
     state.chapterButtons.push(button);
   });
 
+  // Play/Pause. Before the first Play and after the end it plays from the start (playerPlay sees to both).
   playButton.addEventListener("click", function () {
     if (state.checkpointOpen) {
       playerCarryOn(state);
     } else if (state.playing) {
       playerShow(state, playerNow(state));
     } else {
+      state.opened = true;
       playerPlay(state, state.time);
       playerReveal(state, playButton);
+    }
+  });
+
+  // Clicking or tapping the picture plays or pauses it, as on a video. It is only a shortcut: the picture is hidden
+  // from screen readers, and the keys do the same from the keyboard. Not on the seek slider, the phone card's
+  // thumbnail, with reduced motion, or while the pause asks or the end card shows (the picture is dimmed then, and
+  // their keys are the way on). Focus stays where it is, unless the key it was on goes (playerUpdate moves it).
+  // A double click counts once: its second click (detail 2) is ignored, so double-clicking a key that hides as it
+  // starts playing (the centre Play, Carry on, Watch again), whose second click lands on the picture, doesn't pause.
+  frame.addEventListener("click", function (event) {
+    if (event.target === seek || !state.pictureClicks || event.detail > 1) {
+      return;
+    }
+    if (state.playing) {
+      playerShow(state, playerNow(state));
+    } else {
+      state.opened = true;
+      playerPlay(state, state.time);
+    }
+  });
+  // The picture can't take focus, so without this pressing on it would move focus off Play/Pause to the page.
+  frame.addEventListener("mousedown", function (event) {
+    if (event.target !== seek && state.pictureClicks) {
+      event.preventDefault();
     }
   });
 

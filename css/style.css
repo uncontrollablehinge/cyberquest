@@ -4949,9 +4949,9 @@ summary:focus-visible {
 }
 
 /* The box is a grid, so one set of parts makes three looks (js/summary-player.js sets the classes):
-   - before Play: the heading line (title, then "Read the transcript"), the picture with the start key on it, then
-     the controls row (the clock and the chapters);
-   - playing or paused: the same without the start key, and with Play/Pause at the start of the controls row;
+   - stopped (before Play, or paused): the heading line (title, then "Read the transcript"), the picture with the
+     centre Play key (the start key) on it, then the controls row (Play/Pause, the clock and the chapters);
+   - playing: the same without the centre Play key;
    - on a phone (the tall layout) before the first Play: a small card (.summary-collapsed), the picture shrunk to a
      thumbnail beside the heading, the start key and the transcript button. */
 .summary {
@@ -5038,7 +5038,8 @@ summary:focus-visible {
   margin: 0 auto;
 }
 
-/* The start key, a big orange key in the middle of the picture (before the first Play and after the end). */
+/* The start key, a big orange key in the middle of the picture whenever it is stopped (before the first Play, and
+   paused). */
 .summary-start {
   grid-area: picture;
   place-self: center;
@@ -5092,6 +5093,17 @@ summary:focus-visible {
 
 .summary:not(.summary-start-shown) .summary-start {
   display: none;
+}
+
+/* A picture that plays or pauses when clicked (js/summary-player.js) shows it with the pointer (the whole frame,
+   so the bands beside the tall picture on a tablet too), and a quick double click doesn't select its words. */
+.summary-clickable {
+  cursor: pointer;
+}
+
+.summary-clickable .summary-picture {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* The controls row: Play/Pause, the clock, then the chapters in one row that scrolls sideways inside itself. */
